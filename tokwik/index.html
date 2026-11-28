@@ -138,6 +138,7 @@
       <input type="checkbox" id="autoSpeak" style="width:auto">
       <label for="autoSpeak" class="muted" data-t="autoSpeak">نطق الساعة تلقائياً كل ساعة</label>
     </div>
+    <div id="spokenClockText" class="muted" style="margin-top:12px;padding:12px;background:rgba(255,255,255,0.05);border-radius:12px;font-size:14px;line-height:1.7"></div>
   </div>
 </div>
 
@@ -764,6 +765,10 @@ function drawAnalog(d) {
   ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fillStyle = '#ffd166'; ctx.fill();
 }
 function updateClock() {
+  try {
+    const stc = document.getElementById('spokenClockText');
+    if (stc) stc.textContent = timeWords(nowInTz());
+  } catch (e) {}
   const d = nowInTz();
   const analog = localStorage.getItem('tokwik_clockmode') === 'analog';
   document.getElementById('clockTime').style.display = analog ? 'none' : 'block';
