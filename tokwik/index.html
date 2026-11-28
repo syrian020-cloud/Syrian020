@@ -1191,7 +1191,12 @@ async function gpsDetect() {
     updateClock();
     loadWeather();
     toast(city + ' ✓');
-    show('weather');
+    const cur = document.querySelector('nav button.on');
+    const curV = cur ? cur.dataset.v : 'clock';
+    if (curV === 'weather') loadWeather();
+    else if (curV === 'calendar') renderCal();
+    else if (curV === 'clock') updateClock();
+    renderCountryGrid();
   } catch (e) {
     toast(tr('locErr'));
   }
