@@ -129,6 +129,9 @@
   <div class="card center">
     <div class="rowflex" style="justify-content:center;margin-bottom:8px">
       <button class="btn ghost" id="clockModeBtn" style="width:auto;margin-top:0;padding:7px 16px;font-size:13.5px" data-t="clockMode">🔄 عقارب / رقمي</button>
+      <button class="btn ghost" id="clockStyleBtn" style="width:auto;margin-top:0;padding:7px 12px;font-size:15px" title="Styles">🎨</button>
+      <button class="btn ghost" id="clockImgBtn" style="width:auto;margin-top:0;padding:7px 12px;font-size:15px" title="Photo">🖼️</button>
+      <input type="file" id="clockImgInput" accept="image/*" style="display:none">
     </div>
     <div class="big-time" id="clockTime">--:--</div>
     <canvas id="analogClock" width="260" height="260" style="display:none;margin:0 auto"></canvas>
@@ -741,37 +744,74 @@ function nowInTz() {
 function fmtTime(d) {
   return d.toLocaleTimeString(state.lang === 'ar' ? 'ar-SY' : state.lang === 'fr' ? 'fr-FR' : 'en-US', { hour: '2-digit', minute: '2-digit' });
 }
+const CLOCK_STYLES = [
+  { ring:'#ffd166', face:'rgba(255,255,255,0.06)', tick:'#ffd166', num:'#eaf4ff', hour:'#eaf4ff', min:'#ffd166', sec:'#ff7b7b', dot:'#ffd166' },
+  { ring:'#4fc3f7', face:'rgba(79,195,247,0.10)', tick:'#4fc3f7', num:'#e1f5fe', hour:'#ffffff', min:'#4fc3f7', sec:'#ff5252', dot:'#4fc3f7' },
+  { ring:'#ff8a80', face:'rgba(255,138,128,0.10)', tick:'#ff8a80', num:'#ffeceb', hour:'#ffffff', min:'#ff8a80', sec:'#ffd166', dot:'#ff8a80' },
+  { ring:'#69f0ae', face:'rgba(105,240,174,0.10)', tick:'#69f0ae', num:'#e8fff2', hour:'#ffffff', min:'#69f0ae', sec:'#ff5252', dot:'#69f0ae' },
+  { ring:'#e1bee7', face:'rgba(225,190,231,0.12)', tick:'#ce93d8', num:'#f8eafc', hour:'#ffffff', min:'#ce93d8', sec:'#ffd166', dot:'#ce93d8' },
+  { ring:'#ffffff', face:'rgba(255,255,255,0.88)', tick:'#222', num:'#111', hour:'#111', min:'#333', sec:'#d32f2f', dot:'#d32f2f' },
+  { ring:'#ffab40', face:'rgba(60,30,0,0.55)', tick:'#ffab40', num:'#ffe0b2', hour:'#ffe0b2', min:'#ffab40', sec:'#ffff8d', dot:'#ffab40' },
+  { ring:'#80d8ff', face:'rgba(0,20,40,0.7)', tick:'#80d8ff', num:'#80d8ff', hour:'#e1f5fe', min:'#80d8ff', sec:'#ff4081', dot:'#ff4081' },
+  { ring:'#ffd700', face:'rgba(40,20,40,0.6)', tick:'#ffd700', num:'#ffd700', hour:'#fff8e1', min:'#ffd700', sec:'#ffffff', dot:'#ffffff', roman:true },
+  { ring:'#b0bec5', face:'rgba(20,28,36,0.8)', tick:'#b0bec5', num:'#b0bec5', hour:'#eceff1', min:'#90a4ae', sec:'#ef5350', dot:'#ef5350', noNum:true },
+];
+let clockFaceImg = null;
+(function loadClockFace() {
+  const d = localStorage.getItem('tokwik_clockface');
+  if (d) { const im = new Image(); im.onload = () => { clockFaceImg = im; }; im.src = d; }
+})();
+
 function drawAnalog(d) {
   const cv = document.getElementById('analogClock');
   const ctx = cv.getContext('2d');
   const S = cv.width, cx = S / 2, cy = S / 2, R = S / 2 - 12;
+  const st = CLOCK_STYLES[parseInt(localStorage.getItem('tokwik_clockstyle') || '0') % CLOCK_STYLES.length];
   ctx.clearRect(0, 0, S, S);
+  ctx.save();
   ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fill();
-  ctx.lineWidth = 5; ctx.strokeStyle = '#ffd166'; ctx.stroke();
+  ctx.fillStyle = st.face; ctx.fill();
+  if (clockFaceImg) {
+    ctx.clip();
+    const iw = clockFaceImg.width, ih = clockFaceImg.height;
+    const sc = Math.max((R * 2) / iw, (R * 2) / ih);
+    const dw = iw * sc, dh = ih * sc;
+    ctx.globalAlpha = 0.85;
+    ctx.drawImage(clockFaceImg, cx - dw / 2, cy - dh / 2, dw, dh);
+    ctx.globalAlpha = 1;
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  } else {
+    ctx.restore();
+  }
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.lineWidth = 5; ctx.strokeStyle = st.ring; ctx.stroke();
   for (let i = 0; i < 12; i++) {
     const a = Math.PI / 2 - i * Math.PI / 6;
     const r1 = R * 0.84, r2 = R * 0.94;
     ctx.beginPath();
     ctx.moveTo(cx + Math.cos(a) * r1, cy - Math.sin(a) * r1);
     ctx.lineTo(cx + Math.cos(a) * r2, cy - Math.sin(a) * r2);
-    ctx.lineWidth = i % 3 === 0 ? 6 : 3; ctx.strokeStyle = '#ffd166'; ctx.stroke();
+    ctx.lineWidth = i % 3 === 0 ? 6 : 3; ctx.strokeStyle = st.tick; ctx.stroke();
     const num = i === 0 ? 12 : i;
-    ctx.fillStyle = '#eaf4ff';
-    ctx.font = `bold ${R * 0.17}px sans-serif`;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(String(num), cx + Math.cos(a) * R * 0.68, cy - Math.sin(a) * R * 0.68);
+    if (!st.noNum) {
+      ctx.fillStyle = st.num;
+      ctx.font = `bold ${R * 0.17}px sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const label = st.roman ? ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'][i] : String(num);
+      ctx.fillText(label, cx + Math.cos(a) * R * 0.68, cy - Math.sin(a) * R * 0.68);
+    }
   }
   const h = d.getHours() % 12 + d.getMinutes() / 60, m = d.getMinutes() + d.getSeconds() / 60, s = d.getSeconds();
   const ah = Math.PI / 2 - h / 12 * Math.PI * 2, am = Math.PI / 2 - m / 60 * Math.PI * 2, as = Math.PI / 2 - s / 60 * Math.PI * 2;
   ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ah) * R * 0.5, cy - Math.sin(ah) * R * 0.5);
-  ctx.lineWidth = 9; ctx.strokeStyle = '#eaf4ff'; ctx.stroke();
+  ctx.lineWidth = 9; ctx.strokeStyle = st.hour; ctx.stroke();
   ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(am) * R * 0.72, cy - Math.sin(am) * R * 0.72);
-  ctx.lineWidth = 5; ctx.strokeStyle = '#ffd166'; ctx.stroke();
+  ctx.lineWidth = 5; ctx.strokeStyle = st.min; ctx.stroke();
   ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(as) * R * 0.82, cy - Math.sin(as) * R * 0.82);
-  ctx.lineWidth = 2; ctx.strokeStyle = '#ff7b7b'; ctx.stroke();
-  ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fillStyle = '#ffd166'; ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = st.sec; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fillStyle = st.dot; ctx.fill();
 }
 function updateClock() {
   try {
@@ -1271,6 +1311,53 @@ if (!state.country) {
   updateClock();
   loadWeather();
 }
+document.getElementById('clockStyleBtn').onclick = () => {
+  const cur = parseInt(localStorage.getItem('tokwik_clockstyle') || '0');
+  localStorage.setItem('tokwik_clockstyle', String((cur + 1) % CLOCK_STYLES.length));
+  updateClock();
+  toast('🎨 ' + ((cur + 1) % CLOCK_STYLES.length + 1) + '/' + CLOCK_STYLES.length);
+};
+document.getElementById('clockImgBtn').onclick = () => {
+  if (localStorage.getItem('tokwik_clockface')) {
+    if (confirm(state.lang === 'ar' ? 'موافق = اختيار صورة جديدة / إلغاء = إزالة الصورة' : state.lang === 'fr' ? 'OK = nouvelle image / Annuler = supprimer' : 'OK = pick new image / Cancel = remove image')) {
+      document.getElementById('clockImgInput').click();
+    } else {
+      localStorage.removeItem('tokwik_clockface');
+      clockFaceImg = null;
+      updateClock();
+      toast('🖼️ ✕');
+    }
+  } else {
+    document.getElementById('clockImgInput').click();
+  }
+};
+document.getElementById('clockImgInput').onchange = e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const cv2 = document.createElement('canvas');
+      cv2.width = cv2.height = 320;
+      const cx2 = cv2.getContext('2d');
+      const sc = Math.max(320 / im.width, 320 / im.height);
+      const dw = im.width * sc, dh = im.height * sc;
+      cx2.drawImage(im, (320 - dw) / 2, (320 - dh) / 2, dw, dh);
+      try {
+        const durl = cv2.toDataURL('image/jpeg', 0.8);
+        localStorage.setItem('tokwik_clockface', durl);
+        clockFaceImg = new Image();
+        clockFaceImg.onload = () => updateClock();
+        clockFaceImg.src = durl;
+        toast('🖼️ ✓');
+      } catch (err) { toast('err'); }
+    };
+    im.src = rd.result;
+  };
+  rd.readAsDataURL(f);
+  e.target.value = '';
+};
 document.getElementById('ttsBtn').onclick = () => { document.getElementById('ttsModal').style.display = 'flex'; loadVoices(); };
 document.getElementById('ttsClose').onclick = () => { document.getElementById('ttsModal').style.display = 'none'; };
 document.getElementById('ttsModal').onclick = e => { if (e.target.id === 'ttsModal') document.getElementById('ttsModal').style.display = 'none'; };
