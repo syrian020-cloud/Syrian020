@@ -158,7 +158,7 @@
       <div class="wbox"><div class="v" id="wHi">--</div><div class="k" data-t="highLow">العظمى/الصغرى</div></div>
     </div>
     <button class="btn" id="speakWeatherBtn">🗣️ <span data-t="speakWeather">انطق الطقس</span></button>
-    <button class="btn ghost" id="refreshWeatherBtn" data-t="refresh">تحديث</button>
+    <button class="btn ghost" id="refreshWeatherBtn" data-t="myLocation">📍 تحديد موقعي تلقائياً</button>
   </div>
 </div>
 
@@ -863,7 +863,8 @@ document.getElementById('speakWeatherBtn').onclick = () => {
   if (!state.weather) { toast(tr('loading')); loadWeather().then(() => speak(weatherWords())); return; }
   speak(weatherWords());
 };
-document.getElementById('refreshWeatherBtn').onclick = () => {
+document.getElementById('refreshWeatherBtn').onclick = () => gpsDetect();
+function _unusedWeatherRefresh() {
   state.weather = null;
   loadWeather();
 };
