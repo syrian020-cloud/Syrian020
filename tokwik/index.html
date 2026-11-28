@@ -119,6 +119,7 @@
   <div class="logo">⏰ WiK</div>
   <div class="spacer"></div>
   <button class="iconbtn" id="langBtn" title="Language">🌐</button>
+  <button class="iconbtn" id="gpsIconBtn" title="GPS">📍</button>
   <button class="iconbtn" id="ttsBtn" title="Voice">🔊</button>
   <button class="iconbtn" id="countryBtn" title="Country">🌍</button>
 </header>
@@ -176,7 +177,6 @@
   <div class="card">
     <h2 class="sec" data-t="chooseCountry">اختر بلد الإقامة</h2>
     <div class="muted" data-t="countryHint">تُضبط الساعة والطقس واللغة حسب البلد</div>
-    <button class="btn" id="gpsBtn" data-t="myLocation">📍 تحديد موقعي تلقائياً</button>
     <div class="country-grid" id="countryGrid"></div>
   </div>
 </div>
@@ -1044,7 +1044,7 @@ document.getElementById('langBtn').onclick = () => {
 };
 
 /* ================== GPS ================== */
-document.getElementById('gpsBtn').onclick = async () => {
+async function gpsDetect() {
   toast(tr('locating'));
   try {
     let lat, lon;
@@ -1099,7 +1099,8 @@ document.getElementById('gpsBtn').onclick = async () => {
   } catch (e) {
     toast(tr('locErr'));
   }
-};
+}
+document.getElementById('gpsIconBtn').onclick = gpsDetect;
 
 /* ================== boot ================== */
 applyLang();
