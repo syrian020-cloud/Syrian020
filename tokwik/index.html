@@ -956,11 +956,6 @@ document.getElementById('speakWeatherBtn').onclick = () => {
   if (!state.weather) { toast(tr('loading')); loadWeather().then(() => speak(weatherWords())); return; }
   speak(weatherWords());
 };
-document.getElementById('refreshWeatherBtn').onclick = () => gpsDetect();
-function _unusedWeatherRefresh() {
-  state.weather = null;
-  loadWeather();
-};
 
 /* ================== alarms ================== */
 function saveAlarms() { localStorage.setItem('tokwik_alarms', JSON.stringify(state.alarms)); }
