@@ -199,6 +199,7 @@
     </div>
     <div id="calGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;text-align:center"></div>
     <button class="btn" id="speakDayBtn">🗣️ <span data-t="todayIs">اليوم هو</span></button>
+    <div id="spokenDayText" class="muted" style="margin-top:10px;padding:12px;background:rgba(255,255,255,0.05);border-radius:12px;font-size:14px;line-height:1.7;display:none"></div>
     <h3 class="sec" data-t="holidayList" style="font-size:15px;margin-top:14px">أعياد هذا الشهر</h3>
     <div id="calHolList"></div>
   </div>
@@ -1265,7 +1266,7 @@ function dayText(y, m, d) {
   const loc = state.lang === 'ar' ? 'ar' : state.lang === 'fr' ? 'fr' : 'en';
   return new Intl.DateTimeFormat(loc, { dateStyle: 'full', timeZone: tz() }).format(new Date(y, m, d, 12));
 }
-function speakDay(y, m, d) {
+function daySpeech(y, m, d) {
   const hol = holOn(mmdd(m, d));
   const n = nowInTz();
   const isToday = y === n.getFullYear() && m === n.getMonth() && d === n.getDate();
@@ -1273,12 +1274,17 @@ function speakDay(y, m, d) {
   const base = prefix + dayText(y, m, d);
   if (hol) {
     const hw = T.holidayWord[state.lang];
-    speak(state.lang === 'ar' ? base + ' — ' + hw + ' ' + hol.ar
+    return state.lang === 'ar' ? base + ' — ' + hw + ' ' + hol.ar
          : state.lang === 'fr' ? base + ' — c’est la ' + hw + ' : ' + hol.fr
-         : base + ' — it is the ' + hw + ' of ' + hol.en);
-  } else {
-    speak(base);
+         : base + ' — it is the ' + hw + ' of ' + hol.en;
   }
+  return base;
+}
+function speakDay(y, m, d) {
+  const txt = daySpeech(y, m, d);
+  const el = document.getElementById('spokenDayText');
+  if (el) { el.style.display = 'block'; el.textContent = txt; }
+  speak(txt);
 }
 function renderCal() {
   const now = nowInTz();
