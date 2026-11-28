@@ -745,17 +745,68 @@ function fmtTime(d) {
   return d.toLocaleTimeString(state.lang === 'ar' ? 'ar-SY' : state.lang === 'fr' ? 'fr-FR' : 'en-US', { hour: '2-digit', minute: '2-digit' });
 }
 const CLOCK_STYLES = [
-  { ring:'#ffd166', face:'rgba(255,255,255,0.06)', tick:'#ffd166', num:'#eaf4ff', hour:'#eaf4ff', min:'#ffd166', sec:'#ff7b7b', dot:'#ffd166' },
-  { ring:'#4fc3f7', face:'rgba(79,195,247,0.10)', tick:'#4fc3f7', num:'#e1f5fe', hour:'#ffffff', min:'#4fc3f7', sec:'#ff5252', dot:'#4fc3f7' },
-  { ring:'#ff8a80', face:'rgba(255,138,128,0.10)', tick:'#ff8a80', num:'#ffeceb', hour:'#ffffff', min:'#ff8a80', sec:'#ffd166', dot:'#ff8a80' },
-  { ring:'#69f0ae', face:'rgba(105,240,174,0.10)', tick:'#69f0ae', num:'#e8fff2', hour:'#ffffff', min:'#69f0ae', sec:'#ff5252', dot:'#69f0ae' },
-  { ring:'#e1bee7', face:'rgba(225,190,231,0.12)', tick:'#ce93d8', num:'#f8eafc', hour:'#ffffff', min:'#ce93d8', sec:'#ffd166', dot:'#ce93d8' },
-  { ring:'#ffffff', face:'rgba(255,255,255,0.88)', tick:'#222', num:'#111', hour:'#111', min:'#333', sec:'#d32f2f', dot:'#d32f2f' },
-  { ring:'#ffab40', face:'rgba(60,30,0,0.55)', tick:'#ffab40', num:'#ffe0b2', hour:'#ffe0b2', min:'#ffab40', sec:'#ffff8d', dot:'#ffab40' },
-  { ring:'#80d8ff', face:'rgba(0,20,40,0.7)', tick:'#80d8ff', num:'#80d8ff', hour:'#e1f5fe', min:'#80d8ff', sec:'#ff4081', dot:'#ff4081' },
-  { ring:'#ffd700', face:'rgba(40,20,40,0.6)', tick:'#ffd700', num:'#ffd700', hour:'#fff8e1', min:'#ffd700', sec:'#ffffff', dot:'#ffffff', roman:true },
-  { ring:'#b0bec5', face:'rgba(20,28,36,0.8)', tick:'#b0bec5', num:'#b0bec5', hour:'#eceff1', min:'#90a4ae', sec:'#ef5350', dot:'#ef5350', noNum:true },
+  { shape:'circle',  ring:'#ffd166', face:'rgba(255,255,255,0.06)', tick:'#ffd166', num:'#eaf4ff', hour:'#eaf4ff', min:'#ffd166', sec:'#ff7b7b', dot:'#ffd166' },
+  { shape:'square',  ring:'#4fc3f7', face:'rgba(79,195,247,0.10)',  tick:'#4fc3f7', num:'#e1f5fe', hour:'#ffffff', min:'#4fc3f7', sec:'#ff5252', dot:'#4fc3f7' },
+  { shape:'roundsq', ring:'#ff8a80', face:'rgba(255,138,128,0.10)', tick:'#ff8a80', num:'#ffeceb', hour:'#ffffff', min:'#ff8a80', sec:'#ffd166', dot:'#ff8a80' },
+  { shape:'heart',   ring:'#ff5e8a', face:'rgba(255,94,138,0.14)',  tick:'#ff5e8a', num:'#ffe3ec', hour:'#ffffff', min:'#ff8fb0', sec:'#ffd166', dot:'#ff5e8a' },
+  { shape:'diamond', ring:'#69f0ae', face:'rgba(105,240,174,0.10)', tick:'#69f0ae', num:'#e8fff2', hour:'#ffffff', min:'#69f0ae', sec:'#ff5252', dot:'#69f0ae' },
+  { shape:'hexagon', ring:'#ce93d8', face:'rgba(206,147,216,0.12)', tick:'#ce93d8', num:'#f8eafc', hour:'#ffffff', min:'#ce93d8', sec:'#ffd166', dot:'#ce93d8' },
+  { shape:'star',    ring:'#ffab40', face:'rgba(255,171,64,0.12)',  tick:'#ffab40', num:'#ffe0b2', hour:'#fff3e0', min:'#ffab40', sec:'#ffff8d', dot:'#ffab40' },
+  { shape:'oval',    ring:'#80d8ff', face:'rgba(0,20,40,0.7)',      tick:'#80d8ff', num:'#b3e5fc', hour:'#e1f5fe', min:'#80d8ff', sec:'#ff4081', dot:'#ff4081' },
+  { shape:'octagon', ring:'#ffd700', face:'rgba(40,30,10,0.6)',     tick:'#ffd700', num:'#fff8e1', hour:'#fff8e1', min:'#ffd700', sec:'#ffffff', dot:'#ffffff' },
+  { shape:'triangle',ring:'#b0bec5', face:'rgba(20,28,36,0.8)',     tick:'#b0bec5', num:'#eceff1', hour:'#eceff1', min:'#90a4ae', sec:'#ef5350', dot:'#ef5350' },
 ];
+function shapePath(ctx, shape, cx, cy, R) {
+  ctx.beginPath();
+  if (shape === 'circle') {
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  } else if (shape === 'square') {
+    ctx.rect(cx - R * 0.92, cy - R * 0.92, R * 1.84, R * 1.84);
+  } else if (shape === 'roundsq') {
+    const x = cx - R * 0.92, y = cy - R * 0.92, w = R * 1.84, rr = R * 0.3;
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + w, rr);
+    ctx.arcTo(x + w, y + w, x, y + w, rr);
+    ctx.arcTo(x, y + w, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  } else if (shape === 'heart') {
+    const t = R * 1.1;
+    ctx.moveTo(cx, cy + t * 0.75);
+    ctx.bezierCurveTo(cx - t * 1.35, cy - t * 0.1, cx - t * 0.62, cy - t * 1.05, cx, cy - t * 0.35);
+    ctx.bezierCurveTo(cx + t * 0.62, cy - t * 1.05, cx + t * 1.35, cy - t * 0.1, cx, cy + t * 0.75);
+    ctx.closePath();
+  } else if (shape === 'diamond') {
+    ctx.moveTo(cx, cy - R * 1.1);
+    ctx.lineTo(cx + R * 1.1, cy);
+    ctx.lineTo(cx, cy + R * 1.1);
+    ctx.lineTo(cx - R * 1.1, cy);
+    ctx.closePath();
+  } else if (shape === 'hexagon' || shape === 'octagon') {
+    const n = shape === 'hexagon' ? 6 : 8;
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + i * Math.PI * 2 / n;
+      const px = cx + Math.cos(a) * R * 1.05, py = cy + Math.sin(a) * R * 1.05;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  } else if (shape === 'star') {
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 5;
+      const rr = i % 2 === 0 ? R * 1.25 : R * 0.62;
+      const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  } else if (shape === 'oval') {
+    ctx.ellipse(cx, cy, R * 1.05, R * 0.8, 0, 0, Math.PI * 2);
+  } else if (shape === 'triangle') {
+    ctx.moveTo(cx, cy - R * 1.05);
+    ctx.lineTo(cx + R * 1.05, cy + R * 0.85);
+    ctx.lineTo(cx - R * 1.05, cy + R * 0.85);
+    ctx.closePath();
+  }
+}
 let clockFaceImg = null;
 (function loadClockFace() {
   const d = localStorage.getItem('tokwik_clockface');
@@ -769,7 +820,7 @@ function drawAnalog(d) {
   const st = CLOCK_STYLES[parseInt(localStorage.getItem('tokwik_clockstyle') || '0') % CLOCK_STYLES.length];
   ctx.clearRect(0, 0, S, S);
   ctx.save();
-  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  shapePath(ctx, st.shape, cx, cy, R);
   ctx.fillStyle = st.face; ctx.fill();
   if (clockFaceImg) {
     ctx.clip();
@@ -779,16 +830,14 @@ function drawAnalog(d) {
     ctx.globalAlpha = 0.85;
     ctx.drawImage(clockFaceImg, cx - dw / 2, cy - dh / 2, dw, dh);
     ctx.globalAlpha = 1;
-    ctx.restore();
-    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
-  } else {
-    ctx.restore();
   }
-  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.restore();
+  shapePath(ctx, st.shape, cx, cy, R);
   ctx.lineWidth = 5; ctx.strokeStyle = st.ring; ctx.stroke();
+  const inR = (st.shape === 'circle') ? 1 : (st.shape === 'star' ? 0.62 : 0.8);
   for (let i = 0; i < 12; i++) {
     const a = Math.PI / 2 - i * Math.PI / 6;
-    const r1 = R * 0.84, r2 = R * 0.94;
+    const r1 = R * 0.84 * inR, r2 = R * 0.94 * inR;
     ctx.beginPath();
     ctx.moveTo(cx + Math.cos(a) * r1, cy - Math.sin(a) * r1);
     ctx.lineTo(cx + Math.cos(a) * r2, cy - Math.sin(a) * r2);
@@ -799,17 +848,17 @@ function drawAnalog(d) {
       ctx.font = `bold ${R * 0.17}px sans-serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const label = st.roman ? ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'][i] : String(num);
-      ctx.fillText(label, cx + Math.cos(a) * R * 0.68, cy - Math.sin(a) * R * 0.68);
+      ctx.fillText(label, cx + Math.cos(a) * R * 0.68 * inR, cy - Math.sin(a) * R * 0.68 * inR);
     }
   }
   const h = d.getHours() % 12 + d.getMinutes() / 60, m = d.getMinutes() + d.getSeconds() / 60, s = d.getSeconds();
   const ah = Math.PI / 2 - h / 12 * Math.PI * 2, am = Math.PI / 2 - m / 60 * Math.PI * 2, as = Math.PI / 2 - s / 60 * Math.PI * 2;
   ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ah) * R * 0.5, cy - Math.sin(ah) * R * 0.5);
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ah) * R * 0.5 * inR, cy - Math.sin(ah) * R * 0.5 * inR);
   ctx.lineWidth = 9; ctx.strokeStyle = st.hour; ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(am) * R * 0.72, cy - Math.sin(am) * R * 0.72);
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(am) * R * 0.72 * inR, cy - Math.sin(am) * R * 0.72 * inR);
   ctx.lineWidth = 5; ctx.strokeStyle = st.min; ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(as) * R * 0.82, cy - Math.sin(as) * R * 0.82);
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(as) * R * 0.82 * inR, cy - Math.sin(as) * R * 0.82 * inR);
   ctx.lineWidth = 2; ctx.strokeStyle = st.sec; ctx.stroke();
   ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fillStyle = st.dot; ctx.fill();
 }
