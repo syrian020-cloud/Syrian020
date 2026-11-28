@@ -771,7 +771,7 @@ function shapePath(ctx, shape, cx, cy, R) {
     ctx.arcTo(x, y, x + w, y, rr);
     ctx.closePath();
   } else if (shape === 'heart') {
-    const t = R * 1.1;
+    const t = R * 1.28;
     ctx.moveTo(cx, cy + t * 0.75);
     ctx.bezierCurveTo(cx - t * 1.35, cy - t * 0.1, cx - t * 0.62, cy - t * 1.05, cx, cy - t * 0.35);
     ctx.bezierCurveTo(cx + t * 0.62, cy - t * 1.05, cx + t * 1.35, cy - t * 0.1, cx, cy + t * 0.75);
@@ -834,7 +834,7 @@ function drawAnalog(d) {
   ctx.restore();
   shapePath(ctx, st.shape, cx, cy, R);
   ctx.lineWidth = 5; ctx.strokeStyle = st.ring; ctx.stroke();
-  const inR = (st.shape === 'circle') ? 1 : (st.shape === 'star' ? 0.62 : 0.8);
+  const inR = st.shape === 'circle' ? 1 : st.shape === 'heart' ? 0.55 : st.shape === 'star' ? 0.55 : st.shape === 'triangle' ? 0.55 : st.shape === 'diamond' ? 0.62 : 0.8;
   for (let i = 0; i < 12; i++) {
     const a = Math.PI / 2 - i * Math.PI / 6;
     const r1 = R * 0.84 * inR, r2 = R * 0.94 * inR;
