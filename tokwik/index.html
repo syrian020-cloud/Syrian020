@@ -1080,11 +1080,12 @@ document.getElementById('gpsBtn').onclick = async () => {
       const jj = await rr.json();
       city = jj.city || jj.locality || '';
       countryName = jj.countryName || '';
+      if (jj.countryCode && ISO2COUNTRY[jj.countryCode]) state.geoCountryId = ISO2COUNTRY[jj.countryCode];
     } catch (e) {}
     if (!city) city = lat.toFixed(2) + ',' + lon.toFixed(2);
     let devtz = '';
     try { devtz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-    state.geo = { lat, lon, city, countryName, tz: devtz };
+    state.geo = { lat, lon, city, countryName, tz: devtz, countryId: state.geoCountryId || null };
     localStorage.setItem('tokwik_geo', JSON.stringify(state.geo));
     state.weather = null;
     updateClock();
@@ -1145,11 +1146,13 @@ const HOLIDAYS = {
   india:   [['01-26',{ar:'عيد الجمهورية',fr:'République',en:'Republic Day'}],['08-15',{ar:'عيد الاستقلال',fr:'Indépendance',en:'Independence Day'}],['10-02',{ar:'عيد غاندي',fr:'Gandhi Jayanti',en:'Gandhi Jayanti'}]],
   brazil:  [['01-01',HN],['04-21',{ar:'عيد تيرادنتيس',fr:'Tiradentes',en:'Tiradentes'}],['09-07',{ar:'عيد الاستقلال',fr:'Indépendance',en:'Independence Day'}],['12-25',HX]],
 };
+const ISO2COUNTRY = { SY:'syria', FR:'france', DE:'germany', ES:'spain', IT:'italy', TR:'turkey', GB:'uk', US:'usa', CA:'canada', EG:'egypt', SA:'saudi', AE:'uae', JO:'jordan', LB:'lebanon', IQ:'iraq', MA:'morocco', DZ:'algeria', TN:'tunisia', SE:'sweden', NL:'netherlands', BE:'belgium', CH:'switzerland', AT:'austria', GR:'greece', RU:'russia', AU:'australia', JP:'japan', CN:'china', IN:'india', BR:'brazil' };
 function holFor(countryId) {
   return HOLIDAYS[countryId] || [];
 }
 function holOn(mmdd) {
-  const c = COUNTRIES.find(x => x.id === state.country) || COUNTRIES[0];
+  const cid = (state.geo && state.geo.countryId) || state.country;
+  const c = COUNTRIES.find(x => x.id === cid) || COUNTRIES[0];
   const hit = holFor(c.id).find(h => h[0] === mmdd);
   return hit ? hit[1] : null;
 }
@@ -1205,7 +1208,7 @@ function renderCal() {
   }
   const list = document.getElementById('calHolList');
   list.innerHTML = '';
-  const hols = holFor(state.country).filter(h => parseInt(h[0].slice(0, 2), 10) === calM + 1);
+  const hols = holFor((state.geo && state.geo.countryId) || state.country).filter(h => parseInt(h[0].slice(0, 2), 10) === calM + 1);
   if (!hols.length) {
     const el = document.createElement('div');
     el.className = 'muted'; el.style.padding = '6px';
