@@ -208,6 +208,13 @@ public class ClockWallpaperService extends WallpaperService {
                 int n = i == 0 ? 12 : i;
                 float nx = cx + (float) (r * 0.68 * Math.cos(a));
                 float ny = cy + (float) (r * 0.68 * Math.sin(a)) + num.getTextSize() * 0.35f;
+                if (faceBitmap != null) {
+                    num.setColor(Color.WHITE);
+                    num.setShadowLayer(r * 0.03f, 0, 0, Color.BLACK);
+                } else {
+                    num.setColor(col(numC));
+                    num.clearShadowLayer();
+                }
                 c.drawText(String.valueOf(n), nx, ny, num);
                 if (is24) {
                     String h24 = n == 12 ? "00" : String.valueOf(n + 12);
@@ -228,6 +235,8 @@ public class ClockWallpaperService extends WallpaperService {
 
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeCap(Paint.Cap.ROUND);
+            if (faceBitmap != null) p.setShadowLayer(r * 0.04f, 0, 0, Color.BLACK);
+            else p.clearShadowLayer();
             p.setStrokeWidth(11);
             p.setColor(col(hourC));
             c.drawLine(cx, cy, cx + (float) (r * 0.48 * Math.cos(hAng)), cy + (float) (r * 0.48 * Math.sin(hAng)), p);
@@ -237,6 +246,7 @@ public class ClockWallpaperService extends WallpaperService {
             p.setStrokeWidth(3);
             p.setColor(col(secC));
             c.drawLine(cx, cy, cx + (float) (r * 0.78 * Math.cos(sAng)), cy + (float) (r * 0.78 * Math.sin(sAng)), p);
+            p.clearShadowLayer();
             p.setStyle(Paint.Style.FILL);
             p.setColor(col(dotC));
             c.drawCircle(cx, cy, r * 0.045f, p);
