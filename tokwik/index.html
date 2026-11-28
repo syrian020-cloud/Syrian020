@@ -755,10 +755,11 @@ const CLOCK_STYLES = [
   { shape:'oval',    ring:'#80d8ff', face:'rgba(0,20,40,0.7)',      tick:'#80d8ff', num:'#b3e5fc', hour:'#e1f5fe', min:'#80d8ff', sec:'#ff4081', dot:'#ff4081' },
   { shape:'octagon', ring:'#ffd700', face:'rgba(40,30,10,0.6)',     tick:'#ffd700', num:'#fff8e1', hour:'#fff8e1', min:'#ffd700', sec:'#ffffff', dot:'#ffffff' },
   { shape:'triangle',ring:'#b0bec5', face:'rgba(20,28,36,0.8)',     tick:'#b0bec5', num:'#eceff1', hour:'#eceff1', min:'#90a4ae', sec:'#ef5350', dot:'#ef5350' },
+  { shape:'alarm',   ring:'#43a047', face:'#f8f4e6', tick:'#222', num:'#1a1a2e', hour:'#1a1a2e', min:'#1a1a2e', sec:'#c62828', dot:'#1a1a2e', serif:true },
 ];
 function shapePath(ctx, shape, cx, cy, R) {
   ctx.beginPath();
-  if (shape === 'circle') {
+  if (shape === 'circle' || shape === 'alarm') {
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
   } else if (shape === 'square') {
     ctx.rect(cx - R * 0.92, cy - R * 0.92, R * 1.84, R * 1.84);
@@ -816,9 +817,33 @@ let clockFaceImg = null;
 function drawAnalog(d) {
   const cv = document.getElementById('analogClock');
   const ctx = cv.getContext('2d');
-  const S = cv.width, cx = S / 2, cy = S / 2, R = S / 2 - 12;
+  const S = cv.width;
+  let cx = S / 2, cy = S / 2, R = S / 2 - 12;
+  const st0shape = CLOCK_STYLES[parseInt(localStorage.getItem('tokwik_clockstyle') || '0') % CLOCK_STYLES.length].shape;
+  if (st0shape === 'alarm') { R = R * 0.68; cy = S / 2 + R * 0.18; }
   const st = CLOCK_STYLES[parseInt(localStorage.getItem('tokwik_clockstyle') || '0') % CLOCK_STYLES.length];
   ctx.clearRect(0, 0, S, S);
+  if (st.shape === 'alarm') {
+    // legs
+    ctx.strokeStyle = '#888'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx - R * 0.55, cy + R * 0.85); ctx.lineTo(cx - R * 0.75, cy + R * 1.25); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + R * 0.55, cy + R * 0.85); ctx.lineTo(cx + R * 0.75, cy + R * 1.25); ctx.stroke();
+    // bell connectors
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(cx - R * 0.52, cy - R * 0.72); ctx.lineTo(cx - R * 0.85, cy - R * 1.05); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + R * 0.52, cy - R * 0.72); ctx.lineTo(cx + R * 0.85, cy - R * 1.05); ctx.stroke();
+    // bells: two domes
+    ctx.fillStyle = st.ring;
+    ctx.save(); ctx.translate(cx - R * 0.95, cy - R * 1.15); ctx.rotate(-0.5);
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.42, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.translate(cx + R * 0.95, cy - R * 1.15); ctx.rotate(0.5);
+    ctx.beginPath(); ctx.arc(0, 0, R * 0.42, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.restore();
+    // hammer knob top center
+    ctx.strokeStyle = '#aaa'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(cx, cy - R * 0.95); ctx.lineTo(cx, cy - R * 1.28); ctx.stroke();
+    ctx.fillStyle = '#ccc';
+    ctx.beginPath(); ctx.ellipse(cx, cy - R * 1.32, R * 0.13, R * 0.07, 0, 0, Math.PI * 2); ctx.fill();
+  }
   ctx.save();
   shapePath(ctx, st.shape, cx, cy, R);
   ctx.fillStyle = st.face; ctx.fill();
@@ -834,7 +859,16 @@ function drawAnalog(d) {
   ctx.restore();
   shapePath(ctx, st.shape, cx, cy, R);
   ctx.lineWidth = 5; ctx.strokeStyle = st.ring; ctx.stroke();
-  const inR = st.shape === 'circle' ? 1 : st.shape === 'heart' ? 0.6 : st.shape === 'star' ? 0.72 : st.shape === 'triangle' ? 0.6 : st.shape === 'diamond' ? 0.7 : 0.8;
+  if (st.shape === 'alarm') {
+    for (let i = 0; i < 60; i++) {
+      const a = Math.PI / 2 - i * Math.PI / 30;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * R * 0.90, cy - Math.sin(a) * R * 0.90);
+      ctx.lineTo(cx + Math.cos(a) * R * 0.95, cy - Math.sin(a) * R * 0.95);
+      ctx.lineWidth = 1.5; ctx.strokeStyle = '#444'; ctx.stroke();
+    }
+  }
+  const inR = (st.shape === 'circle' || st.shape === 'alarm') ? 1 : st.shape === 'heart' ? 0.6 : st.shape === 'star' ? 0.72 : st.shape === 'triangle' ? 0.6 : st.shape === 'diamond' ? 0.7 : 0.8;
   const numRX = st.shape === 'heart' ? 1.3 : st.shape === 'oval' ? 1.25 : st.shape === 'star' ? 1.05 : 1;
   const numRY = st.shape === 'heart' ? 0.8 : st.shape === 'oval' ? 0.72 : 1;
   for (let i = 0; i < 12; i++) {
@@ -847,7 +881,7 @@ function drawAnalog(d) {
     const num = i === 0 ? 12 : i;
     if (!st.noNum) {
       ctx.fillStyle = st.num;
-      ctx.font = `bold ${R * 0.17 * (inR < 1 ? 0.55 + 0.45 * inR : 1)}px sans-serif`;
+      ctx.font = `bold ${R * 0.17 * (inR < 1 ? 0.55 + 0.45 * inR : 1)}px ${st.serif ? 'serif' : 'sans-serif'}`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const label = st.roman ? ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'][i] : String(num);
       ctx.fillText(label, cx + Math.cos(a) * R * 0.68 * inR * numRX, cy - Math.sin(a) * R * 0.68 * inR * numRY);
