@@ -1267,7 +1267,10 @@ function dayText(y, m, d) {
 }
 function speakDay(y, m, d) {
   const hol = holOn(mmdd(m, d));
-  const base = (T.todayIs ? T.todayIs[state.lang] : '') + ' ' + dayText(y, m, d);
+  const n = nowInTz();
+  const isToday = y === n.getFullYear() && m === n.getMonth() && d === n.getDate();
+  const prefix = isToday ? (T.todayIs ? T.todayIs[state.lang] : '') + ' ' : '';
+  const base = prefix + dayText(y, m, d);
   if (hol) {
     const hw = T.holidayWord[state.lang];
     speak(state.lang === 'ar' ? base + ' — ' + hw + ' ' + hol.ar
