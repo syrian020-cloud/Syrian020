@@ -1080,7 +1080,11 @@ document.getElementById('gpsBtn').onclick = async () => {
       const jj = await rr.json();
       city = jj.city || jj.locality || '';
       countryName = jj.countryName || '';
-      if (jj.countryCode && ISO2COUNTRY[jj.countryCode]) state.geoCountryId = ISO2COUNTRY[jj.countryCode];
+      if (jj.countryCode && ISO2COUNTRY[jj.countryCode]) {
+        state.geoCountryId = ISO2COUNTRY[jj.countryCode];
+        state.country = state.geoCountryId;
+        localStorage.setItem('tokwik_country', state.country);
+      }
     } catch (e) {}
     if (!city) city = lat.toFixed(2) + ',' + lon.toFixed(2);
     let devtz = '';
