@@ -159,6 +159,7 @@
     </div>
     <button class="btn" id="speakWeatherBtn">🗣️ <span data-t="speakWeather">انطق الطقس</span></button>
     <button class="btn ghost" id="refreshWeatherBtn" data-t="myLocation">📍 تحديد موقعي تلقائياً</button>
+    <div id="spokenText" class="muted" style="margin-top:14px;padding:12px;background:rgba(255,255,255,0.05);border-radius:12px;font-size:14px;line-height:1.7;display:none"></div>
   </div>
 </div>
 
@@ -840,6 +841,8 @@ async function loadWeather() {
   document.getElementById('wWind').textContent = Math.round(w.wind) + ' km/h';
   document.getElementById('wHum').textContent = w.hum + '%';
   document.getElementById('wHi').textContent = Math.round(w.hi) + '°/' + Math.round(w.lo) + '°';
+  const st = document.getElementById('spokenText');
+  if (st) { st.style.display = 'block'; st.textContent = weatherWords(); }
 }
 
 function weatherWords() {
