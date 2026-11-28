@@ -834,7 +834,7 @@ function drawAnalog(d) {
   ctx.restore();
   shapePath(ctx, st.shape, cx, cy, R);
   ctx.lineWidth = 5; ctx.strokeStyle = st.ring; ctx.stroke();
-  const inR = st.shape === 'circle' ? 1 : st.shape === 'heart' ? 0.55 : st.shape === 'star' ? 0.55 : st.shape === 'triangle' ? 0.55 : st.shape === 'diamond' ? 0.62 : 0.8;
+  const inR = st.shape === 'circle' ? 1 : st.shape === 'heart' ? 0.6 : st.shape === 'star' ? 0.72 : st.shape === 'triangle' ? 0.6 : st.shape === 'diamond' ? 0.7 : 0.8;
   for (let i = 0; i < 12; i++) {
     const a = Math.PI / 2 - i * Math.PI / 6;
     const r1 = R * 0.84 * inR, r2 = R * 0.94 * inR;
@@ -845,7 +845,7 @@ function drawAnalog(d) {
     const num = i === 0 ? 12 : i;
     if (!st.noNum) {
       ctx.fillStyle = st.num;
-      ctx.font = `bold ${R * 0.17}px sans-serif`;
+      ctx.font = `bold ${R * 0.17 * (inR < 1 ? 0.55 + 0.45 * inR : 1)}px sans-serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const label = st.roman ? ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'][i] : String(num);
       ctx.fillText(label, cx + Math.cos(a) * R * 0.68 * inR, cy - Math.sin(a) * R * 0.68 * inR);
@@ -854,13 +854,13 @@ function drawAnalog(d) {
   const h = d.getHours() % 12 + d.getMinutes() / 60, m = d.getMinutes() + d.getSeconds() / 60, s = d.getSeconds();
   const ah = Math.PI / 2 - h / 12 * Math.PI * 2, am = Math.PI / 2 - m / 60 * Math.PI * 2, as = Math.PI / 2 - s / 60 * Math.PI * 2;
   ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ah) * R * 0.5 * inR, cy - Math.sin(ah) * R * 0.5 * inR);
-  ctx.lineWidth = 9; ctx.strokeStyle = st.hour; ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(am) * R * 0.72 * inR, cy - Math.sin(am) * R * 0.72 * inR);
-  ctx.lineWidth = 5; ctx.strokeStyle = st.min; ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(as) * R * 0.82 * inR, cy - Math.sin(as) * R * 0.82 * inR);
-  ctx.lineWidth = 2; ctx.strokeStyle = st.sec; ctx.stroke();
-  ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fillStyle = st.dot; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ah) * R * 0.62 * inR, cy - Math.sin(ah) * R * 0.62 * inR);
+  ctx.lineWidth = 12; ctx.strokeStyle = st.hour; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(am) * R * 0.88 * inR, cy - Math.sin(am) * R * 0.88 * inR);
+  ctx.lineWidth = 8; ctx.strokeStyle = st.min; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(as) * R * 0.95 * inR, cy - Math.sin(as) * R * 0.95 * inR);
+  ctx.lineWidth = 3; ctx.strokeStyle = st.sec; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fillStyle = st.dot; ctx.fill();
 }
 function updateClock() {
   try {
