@@ -1194,8 +1194,9 @@ async function gpsDetect() {
     const cur = document.querySelector('nav button.on');
     const curV = cur ? cur.dataset.v : 'clock';
     if (curV === 'weather') loadWeather();
-    else if (curV === 'calendar') renderCal();
+    else if (curV === 'calendar') { calY = null; calM = null; renderCal(); }
     else if (curV === 'clock') updateClock();
+    if (curV !== 'calendar') { calY = null; calM = null; }
     renderCountryGrid();
   } catch (e) {
     toast(tr('locErr'));
