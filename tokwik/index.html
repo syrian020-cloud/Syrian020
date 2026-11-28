@@ -97,6 +97,13 @@
   .center { text-align: center; }
   .muted { color: #9db8cc; font-size: 13.5px; }
   h2.sec { font-size: 18px; margin-bottom: 10px; color: #ffd166; }
+  .cal-dow{font-size:11px;color:#7fa8c9;padding:4px 0}
+  .cal-day{padding:8px 2px;border-radius:10px;font-size:14px;cursor:pointer;position:relative}
+  .cal-day:active{background:#1b3a55}
+  .cal-day.today{background:#e8a020;color:#0d1b2a;font-weight:700}
+  .cal-day.hol{color:#f0c24a;font-weight:700}
+  .cal-day.hol::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#e8a020}
+  .cal-hitem{padding:7px 4px;border-bottom:1px solid #1b3a55;font-size:14px}
   .country-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; max-height: 55vh; overflow-y: auto; }
   .country-grid button {
     padding: 13px 8px; border-radius: 12px; border: 1px solid #2a4d6e;
@@ -183,11 +190,25 @@
   </div>
 </div>
 
+<div class="view" id="view-calendar">
+  <div class="card">
+    <div class="rowflex" style="justify-content:space-between;align-items:center">
+      <button class="btn ghost" id="calPrev" style="width:auto;margin-top:0;padding:6px 14px">‹</button>
+      <h2 class="sec" id="calTitle" style="margin:0"></h2>
+      <button class="btn ghost" id="calNext" style="width:auto;margin-top:0;padding:6px 14px">›</button>
+    </div>
+    <div id="calGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;text-align:center"></div>
+    <button class="btn" id="speakDayBtn">🗣️ <span data-t="todayIs">اليوم هو</span></button>
+    <h3 class="sec" data-t="holidayList" style="font-size:15px;margin-top:14px">أعياد هذا الشهر</h3>
+    <div id="calHolList"></div>
+  </div>
+</div>
+
 <nav>
   <button class="on" data-v="clock"><span class="ic">🕐</span><span data-t="clock">الساعة</span></button>
   <button data-v="weather"><span class="ic">🌤️</span><span data-t="weather">الطقس</span></button>
   <button data-v="alarms"><span class="ic">⏰</span><span data-t="alarms">المنبهات</span></button>
-  <button data-v="country"><span class="ic">🌍</span><span data-t="country">البلد</span></button>
+  <button data-v="calendar"><span class="ic">📅</span><span data-t="calendar">الشهور</span></button>
 </nav>
 
 <div id="toast"></div>
@@ -232,6 +253,12 @@ const T = {
   weather:      { ar:'الطقس', fr:'Météo', en:'Weather' },
   alarms:       { ar:'المنبهات', fr:'Alarmes', en:'Alarms' },
   country:      { ar:'البلد', fr:'Pays', en:'Country' },
+  calendar:     { ar:'الشهور', fr:'Mois', en:'Months' },
+  holidayList:  { ar:'أعياد هذا الشهر', fr:'Fêtes du mois', en:'Holidays this month' },
+  noHoliday:    { ar:'لا أعياد رسمية هذا الشهر', fr:'Aucune fête ce mois', en:'No holidays this month' },
+  todayIs:      { ar:'اليوم هو', fr:"Aujourd'hui c'est", en:'Today is' },
+  holidayWord:  { ar:'عيد', fr:'fête', en:'holiday' },
+  autoDay:      { ar:'نطق اليوم تلقائياً عند فتح التطبيق', fr:'Annoncer le jour à l’ouverture', en:'Announce the day on app open' },
   speakTime:    { ar:'انطق الساعة', fr:'Annoncer l\u2019heure', en:'Speak the time' },
   speakWeather: { ar:'انطق الطقس', fr:'Annoncer la météo', en:'Speak the weather' },
   autoSpeak:    { ar:'نطق الساعة تلقائياً كل ساعة', fr:'Annoncer l\u2019heure chaque heure', en:'Announce the time every hour' },
@@ -395,6 +422,7 @@ function applyLang() {
 
 /* ================== navigation ================== */
 function show(v) {
+  if (v === 'calendar') setTimeout(renderCal, 50);
   document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'view-' + v));
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   if (v === 'weather') loadWeather();
@@ -776,6 +804,131 @@ if (!state.country) {
   loadWeather();
 }
 initTtsSettings();
+if (localStorage.getItem('tokwik_country')) setTimeout(autoSpeakDay, 2500);
+/* ================== holidays + calendar ================== */
+const HN = { ar:'رأس السنة الميلادية', fr:'Nouvel An', en:"New Year's Day" };
+const HL = { ar:'عيد العمال', fr:'Fête du travail', en:'Labour Day' };
+const HX = { ar:'عيد الميلاد', fr:'Noël', en:'Christmas Day' };
+const HOLIDAYS = {
+  syria:   [['01-01',HN],['03-08',{ar:'ثورة الثامن من آذار',fr:'Révolution du 8 mars',en:'March 8 Revolution'}],['03-21',{ar:'عيد الأم',fr:'Fête des mères',en:"Mother's Day"}],['04-17',{ar:'عيد الجلاء',fr:'Évacuation',en:'Evacuation Day'}],['05-01',HL],['10-06',{ar:'حرب تشرين',fr:'Guerre d’Octobre',en:'October War'}],['12-25',HX]],
+  france:  [['01-01',HN],['05-01',HL],['05-08',{ar:'عيد النصر',fr:'Victoire 1945',en:'Victory Day'}],['07-14',{ar:'العيد الوطني',fr:'Fête nationale',en:'Bastille Day'}],['11-11',{ar:'هدنة 1918',fr:'Armistice',en:'Armistice Day'}],['12-25',HX]],
+  germany: [['01-01',HN],['05-01',HL],['10-03',{ar:'عيد الوحدة',fr:'Unité allemande',en:'German Unity Day'}],['12-25',HX],['12-26',{ar:'ثاني أيام الميلاد',fr:'Saint-Étienne',en:'Boxing Day'}]],
+  spain:   [['01-01',HN],['01-06',{ar:'عيد الغطاس',fr:'Épiphanie',en:'Epiphany'}],['05-01',HL],['10-12',{ar:'العيد الوطني',fr:'Fête nationale',en:'National Day'}],['12-06',{ar:'عيد الدستور',fr:'Constitution',en:'Constitution Day'}],['12-25',HX]],
+  italy:   [['01-01',HN],['04-25',{ar:'عيد التحرير',fr:'Libération',en:'Liberation Day'}],['05-01',HL],['06-02',{ar:'عيد الجمهورية',fr:'République',en:'Republic Day'}],['08-15',{ar:'فيراغوستو',fr:'Ferragosto',en:'Ferragosto'}],['12-25',HX]],
+  turkey:  [['01-01',HN],['04-23',{ar:'عيد الطفولة',fr:'Fête des enfants',en:"Children's Day"}],['05-01',HL],['05-19',{ar:'عيد الشباب',fr:'Fête de la jeunesse',en:'Youth Day'}],['10-29',{ar:'عيد الجمهورية',fr:'République',en:'Republic Day'}]],
+  uk:      [['01-01',HN],['12-25',HX],['12-26',{ar:'عيد الصناديق',fr:'Boxing Day',en:'Boxing Day'}]],
+  usa:     [['01-01',HN],['07-04',{ar:'عيد الاستقلال',fr:'Indépendance',en:'Independence Day'}],['11-11',{ar:'عيد المحاربين',fr:'Veterans Day',en:'Veterans Day'}],['12-25',HX]],
+  canada:  [['01-01',HN],['07-01',{ar:'عيد كندا',fr:'Fête du Canada',en:'Canada Day'}],['12-25',HX],['12-26',{ar:'عيد الصناديق',fr:'Boxing Day',en:'Boxing Day'}]],
+  egypt:   [['01-01',HN],['01-07',{ar:'عيد الميلاد القبطي',fr:'Noël copte',en:'Coptic Christmas'}],['01-25',{ar:'عيد الشرطة',fr:'Fête de la police',en:'Police Day'}],['04-25',{ar:'عيد تحرير سيناء',fr:'Libération du Sinaï',en:'Sinai Liberation'}],['05-01',HL],['07-23',{ar:'عيد الثورة',fr:'Révolution',en:'Revolution Day'}],['10-06',{ar:'عيد القوات المسلحة',fr:'Forces armées',en:'Armed Forces Day'}]],
+  saudi:   [['02-22',{ar:'يوم التأسيس',fr:'Jour de la fondation',en:'Founding Day'}],['09-23',{ar:'اليوم الوطني',fr:'Fête nationale',en:'National Day'}]],
+  uae:     [['01-01',HN],['12-02',{ar:'اليوم الوطني',fr:'Fête nationale',en:'National Day'}]],
+  jordan:  [['01-01',HN],['05-01',HL],['05-25',{ar:'عيد الاستقلال',fr:'Indépendance',en:'Independence Day'}],['12-25',HX]],
+  lebanon: [['01-01',HN],['05-01',HL],['11-22',{ar:'عيد الاستقلال',fr:'Indépendance',en:'Independence Day'}],['12-25',HX]],
+  iraq:    [['01-01',HN],['01-06',{ar:'عيد الجيش',fr:'Fête de l’armée',en:'Army Day'}],['05-01',HL],['10-03',{ar:'عيد الاستقلال',fr:'Indépendance',en:'Independence Day'}]],
+  morocco: [['01-01',HN],['05-01',HL],['07-30',{ar:'عيد العرش',fr:'Fête du trône',en:'Throne Day'}],['08-14',{ar:'استرجاع وادي الذهب',fr:'Oued Eddahab',en:'Oued Eddahab'}],['11-18',{ar:'عيد الاستقلال',fr:'Indépendance',en:'Independence Day'}]],
+  algeria: [['01-01',HN],['05-01',HL],['07-05',{ar:'عيد الاستقلال',fr:'Indépendance',en:'Independence Day'}],['11-01',{ar:'عيد الثورة',fr:'Révolution',en:'Revolution Day'}]],
+  tunisia: [['01-01',HN],['03-20',{ar:'عيد الاستقلال',fr:'Indépendance',en:'Independence Day'}],['05-01',HL],['07-25',{ar:'عيد الجمهورية',fr:'République',en:'Republic Day'}]],
+  sweden:  [['01-01',HN],['05-01',HL],['06-06',{ar:'العيد الوطني',fr:'Fête nationale',en:'National Day'}],['12-25',HX]],
+  netherlands: [['01-01',HN],['04-27',{ar:'عيد الملك',fr:'Fête du roi',en:"King's Day"}],['05-05',{ar:'عيد التحرير',fr:'Libération',en:'Liberation Day'}],['12-25',HX]],
+  belgium: [['01-01',HN],['05-01',HL],['07-21',{ar:'العيد الوطني',fr:'Fête nationale',en:'National Day'}],['11-11',{ar:'هدنة 1918',fr:'Armistice',en:'Armistice Day'}],['12-25',HX]],
+  switzerland: [['01-01',HN],['08-01',{ar:'العيد الوطني',fr:'Fête nationale',en:'National Day'}],['12-25',HX]],
+  austria: [['01-01',HN],['05-01',HL],['10-26',{ar:'العيد الوطني',fr:'Fête nationale',en:'National Day'}],['12-25',HX]],
+  greece:  [['01-01',HN],['03-25',{ar:'عيد الاستقلال',fr:'Indépendance',en:'Independence Day'}],['10-28',{ar:'عيد أوchi',fr:'Jour du Non',en:'Ohi Day'}],['12-25',HX]],
+  russia:  [['01-01',HN],['01-07',{ar:'عيد الميلاد',fr:'Noël orthodoxe',en:'Orthodox Christmas'}],['05-09',{ar:'عيد النصر',fr:'Victoire',en:'Victory Day'}],['06-12',{ar:'عيد روسيا',fr:'Fête de la Russie',en:'Russia Day'}]],
+  australia: [['01-01',HN],['01-26',{ar:'عيد أستراليا',fr:'Australia Day',en:'Australia Day'}],['04-25',{ar:'يوم الأنزاك',fr:'Anzac Day',en:'Anzac Day'}],['12-25',HX],['12-26',{ar:'عيد الصناديق',fr:'Boxing Day',en:'Boxing Day'}]],
+  japan:   [['01-01',HN],['02-11',{ar:'عيد التأسيس',fr:'Fondation',en:'Foundation Day'}],['04-29',{ar:'عيد شووا',fr:'Shōwa',en:'Showa Day'}],['05-03',{ar:'عيد الدستور',fr:'Constitution',en:'Constitution Day'}]],
+  china:   [['01-01',HN],['05-01',HL],['10-01',{ar:'العيد الوطني',fr:'Fête nationale',en:'National Day'}]],
+  india:   [['01-26',{ar:'عيد الجمهورية',fr:'République',en:'Republic Day'}],['08-15',{ar:'عيد الاستقلال',fr:'Indépendance',en:'Independence Day'}],['10-02',{ar:'عيد غاندي',fr:'Gandhi Jayanti',en:'Gandhi Jayanti'}]],
+  brazil:  [['01-01',HN],['04-21',{ar:'عيد تيرادنتيس',fr:'Tiradentes',en:'Tiradentes'}],['09-07',{ar:'عيد الاستقلال',fr:'Indépendance',en:'Independence Day'}],['12-25',HX]],
+};
+function holFor(countryId) {
+  return HOLIDAYS[countryId] || [];
+}
+function holOn(mmdd) {
+  const c = COUNTRIES.find(x => x.id === state.country) || COUNTRIES[0];
+  const hit = holFor(c.id).find(h => h[0] === mmdd);
+  return hit ? hit[1] : null;
+}
+function pad2(n) { return String(n).padStart(2, '0'); }
+function mmdd(m, d) { return pad2(m + 1) + '-' + pad2(d); }
+
+let calY = null, calM = null;
+function dayText(y, m, d) {
+  const loc = state.lang === 'ar' ? 'ar' : state.lang === 'fr' ? 'fr' : 'en';
+  return new Intl.DateTimeFormat(loc, { dateStyle: 'full', timeZone: tz() }).format(new Date(y, m, d, 12));
+}
+function speakDay(y, m, d) {
+  const hol = holOn(mmdd(m, d));
+  const base = (T.todayIs ? T.todayIs[state.lang] : '') + ' ' + dayText(y, m, d);
+  if (hol) {
+    const hw = T.holidayWord[state.lang];
+    speak(state.lang === 'ar' ? base + ' — ' + hw + ' ' + hol.ar
+         : state.lang === 'fr' ? base + ' — c’est la ' + hw + ' : ' + hol.fr
+         : base + ' — it is the ' + hw + ' of ' + hol.en);
+  } else {
+    speak(base);
+  }
+}
+function renderCal() {
+  const now = nowInTz();
+  if (calY === null) { calY = now.getFullYear(); calM = now.getMonth(); }
+  const loc = state.lang === 'ar' ? 'ar' : state.lang === 'fr' ? 'fr' : 'en';
+  document.getElementById('calTitle').textContent =
+    new Intl.DateTimeFormat(loc, { month: 'long', year: 'numeric', timeZone: tz() }).format(new Date(calY, calM, 1, 12));
+  const dows = [];
+  for (let i = 0; i < 7; i++) {
+    dows.push(new Intl.DateTimeFormat(loc, { weekday: 'short' }).format(new Date(2024, 0, 1 + i))); // Jan 1 2024 = Monday
+  }
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+  dows.forEach(w => {
+    const el = document.createElement('div');
+    el.className = 'cal-dow'; el.textContent = w;
+    grid.appendChild(el);
+  });
+  const first = new Date(calY, calM, 1);
+  let startIdx = (first.getDay() + 6) % 7; // Monday-first
+  const daysIn = new Date(calY, calM + 1, 0).getDate();
+  for (let i = 0; i < startIdx; i++) grid.appendChild(document.createElement('div'));
+  for (let d = 1; d <= daysIn; d++) {
+    const cell = document.createElement('div');
+    cell.className = 'cal-day';
+    if (calY === now.getFullYear() && calM === now.getMonth() && d === now.getDate()) cell.classList.add('today');
+    if (holOn(mmdd(calM, d))) cell.classList.add('hol');
+    cell.textContent = d;
+    cell.onclick = () => speakDay(calY, calM, d);
+    grid.appendChild(cell);
+  }
+  const list = document.getElementById('calHolList');
+  list.innerHTML = '';
+  const hols = holFor(state.country).filter(h => parseInt(h[0].slice(0, 2), 10) === calM + 1);
+  if (!hols.length) {
+    const el = document.createElement('div');
+    el.className = 'muted'; el.style.padding = '6px';
+    el.textContent = T.noHoliday[state.lang];
+    list.appendChild(el);
+  }
+  hols.sort((a, b) => a[0].localeCompare(b[0])).forEach(h => {
+    const el = document.createElement('div');
+    el.className = 'cal-hitem';
+    el.textContent = '🎉 ' + parseInt(h[0].slice(3), 10) + ' — ' + h[1][state.lang];
+    list.appendChild(el);
+  });
+}
+document.getElementById('calPrev').onclick = () => { calM--; if (calM < 0) { calM = 11; calY--; } renderCal(); };
+document.getElementById('calNext').onclick = () => { calM++; if (calM > 11) { calM = 0; calY++; } renderCal(); };
+document.getElementById('speakDayBtn').onclick = () => { const n = nowInTz(); speakDay(n.getFullYear(), n.getMonth(), n.getDate()); };
+
+/* announce the day once per calendar day on app open */
+function autoSpeakDay() {
+  if (localStorage.getItem('tokwik_autoday') === '0') return;
+  const n = nowInTz();
+  const key = n.getFullYear() + '-' + n.getMonth() + '-' + n.getDate();
+  if (localStorage.getItem('tokwik_lastday') === key) return;
+  localStorage.setItem('tokwik_lastday', key);
+  setTimeout(() => speakDay(n.getFullYear(), n.getMonth(), n.getDate()), 1200);
+}
+
 /* re-schedule enabled alarms on boot */
 state.alarms.filter(a => a.on).forEach(a => scheduleNative(a));
 
