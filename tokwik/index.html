@@ -149,6 +149,7 @@
     <div style="display:flex;align-items:center;gap:16px;margin-top:8px">
       <div class="wtemp" id="wTemp">--°</div>
       <div>
+        <img id="wIcon" src="wx/cloudy.svg" style="width:110px;height:110px;display:block;margin:4px auto" alt="">
         <div class="wdesc" id="wDesc"></div>
         <div class="muted" id="wFeels"></div>
       </div>
@@ -836,6 +837,7 @@ async function loadWeather() {
       return;
     }
   }
+  const WICON = { 0:'clear-day', 1:'clear-day', 2:'partly-cloudy-day', 3:'overcast', 45:'fog', 48:'fog', 51:'drizzle', 53:'drizzle', 55:'drizzle', 56:'drizzle', 57:'drizzle', 61:'rain', 63:'rain', 65:'rain', 66:'sleet', 67:'sleet', 71:'snow', 73:'snow', 75:'snow', 77:'snow', 80:'rain', 81:'rain', 82:'rain', 85:'snow', 86:'snow', 95:'thunderstorms-rain', 96:'thunderstorms-rain', 99:'hail' };
   const w = state.weather;
   const wc = WTEXT[w.code] || WTEXT[0];
   const cityLabel = state.geo ? state.geo.city + ', ' + state.geo.countryName : `${c.city[state.lang] || c.city.en}, ${c[state.lang] || c.en}`;
@@ -846,6 +848,8 @@ async function loadWeather() {
   document.getElementById('wWind').textContent = Math.round(w.wind) + ' km/h';
   document.getElementById('wHum').textContent = w.hum + '%';
   document.getElementById('wHi').textContent = Math.round(w.hi) + '°/' + Math.round(w.lo) + '°';
+  const wi = document.getElementById('wIcon');
+  if (wi) wi.src = 'wx/' + (WICON[w.code] || 'cloudy') + '.svg';
   const st = document.getElementById('spokenText');
   if (st) { st.style.display = 'block'; st.textContent = weatherWords(); }
 }
