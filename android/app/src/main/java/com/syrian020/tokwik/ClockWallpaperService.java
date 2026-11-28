@@ -237,12 +237,27 @@ public class ClockWallpaperService extends WallpaperService {
             p.setStrokeCap(Paint.Cap.ROUND);
             if (faceBitmap != null) p.setShadowLayer(r * 0.04f, 0, 0, Color.BLACK);
             else p.clearShadowLayer();
-            p.setStrokeWidth(11);
-            p.setColor(col(hourC));
-            c.drawLine(cx, cy, cx + (float) (r * 0.48 * Math.cos(hAng)), cy + (float) (r * 0.48 * Math.sin(hAng)), p);
-            p.setStrokeWidth(8);
-            p.setColor(col(minC));
-            c.drawLine(cx, cy, cx + (float) (r * 0.62 * Math.cos(mAng)), cy + (float) (r * 0.62 * Math.sin(mAng)), p);
+            float hx = cx + (float) (r * 0.48 * Math.cos(hAng)), hy = cy + (float) (r * 0.48 * Math.sin(hAng));
+            float mx = cx + (float) (r * 0.62 * Math.cos(mAng)), my = cy + (float) (r * 0.62 * Math.sin(mAng));
+            if (faceBitmap != null) {
+                p.setStrokeWidth(14);
+                p.setColor(Color.rgb(8, 8, 16));
+                c.drawLine(cx, cy, hx, hy, p);
+                p.setStrokeWidth(10);
+                c.drawLine(cx, cy, mx, my, p);
+                p.setStrokeWidth(9);
+                p.setColor(Color.rgb(245, 245, 245));
+                c.drawLine(cx, cy, hx, hy, p);
+                p.setStrokeWidth(6);
+                c.drawLine(cx, cy, mx, my, p);
+            } else {
+                p.setStrokeWidth(11);
+                p.setColor(col(hourC));
+                c.drawLine(cx, cy, hx, hy, p);
+                p.setStrokeWidth(8);
+                p.setColor(col(minC));
+                c.drawLine(cx, cy, mx, my, p);
+            }
             p.setStrokeWidth(3);
             p.setColor(col(secC));
             c.drawLine(cx, cy, cx + (float) (r * 0.78 * Math.cos(sAng)), cy + (float) (r * 0.78 * Math.sin(sAng)), p);
