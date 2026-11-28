@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>tokwik</title>
+<title>WiK</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
   html, body { height: 100%; }
@@ -116,7 +116,7 @@
 </head>
 <body>
 <header>
-  <div class="logo">⏰ tokwik</div>
+  <div class="logo">⏰ WiK</div>
   <div class="spacer"></div>
   <button class="iconbtn" id="langBtn" title="Language">🌐</button>
   <button class="iconbtn" id="ttsBtn" title="Voice">🔊</button>
@@ -888,7 +888,7 @@ async function scheduleNative(a) {
     await LN.schedule({
       notifications: [{
         id: a.id,
-        title: '⏰ tokwik',
+        title: '⏰ WiK',
         body: tr('alarmRings'),
         schedule: { at: nextOccurrence(hh, mm), every: 'day', allowWhileIdle: true },
         sound: 'alarm.wav',
