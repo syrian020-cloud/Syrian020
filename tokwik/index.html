@@ -834,7 +834,7 @@ async function loadWeather() {
       const cur = j.current_condition[0];
       state.weather = {
         temp: +cur.temp_C, feels: +cur.FeelsLikeC, hum: +cur.humidity,
-        wind: +cur.windspeedKmph, code: WCODE[cur.weatherCode] || 0,
+        wind: +cur.windspeedKmph, code: WCODE[cur.weatherCode] || 0, raw: +cur.weatherCode,
         hi: +j.weather[0].maxtempC, lo: +j.weather[0].mintempC,
         sunrise: (j.weather[0].astronomy && j.weather[0].astronomy[0] || {}).sunrise || '',
         sunset: (j.weather[0].astronomy && j.weather[0].astronomy[0] || {}).sunset || '',
@@ -872,7 +872,8 @@ async function loadWeather() {
     const mins = nowD.getHours() * 60 + nowD.getMinutes();
     if (sr !== null && ss !== null) night = mins < sr || mins >= ss;
     else night = nowD.getHours() < 6 || nowD.getHours() >= 20;
-    let icon = WICON[w.code] || 'cloudy';
+    const RAWICON = { 113:'clear-day', 116:'partly-cloudy-day', 119:'cloudy', 122:'overcast', 143:'mist', 176:'rain', 179:'snow', 182:'sleet', 185:'drizzle', 200:'thunderstorms-rain', 227:'wind', 230:'extreme-snow', 248:'fog', 260:'fog', 263:'drizzle', 266:'drizzle', 281:'drizzle', 284:'drizzle', 293:'rain', 296:'rain', 299:'rain', 302:'rain', 305:'extreme-rain', 308:'extreme-rain', 311:'sleet', 314:'sleet', 317:'sleet', 320:'sleet', 323:'snow', 326:'snow', 329:'snow', 332:'snow', 335:'extreme-snow', 338:'extreme-snow', 350:'hail', 353:'rain', 356:'rain', 359:'extreme-rain', 362:'sleet', 365:'sleet', 368:'snow', 371:'snow', 374:'hail', 377:'hail', 386:'thunderstorms-rain', 389:'thunderstorms-rain', 392:'extreme-snow', 395:'extreme-snow' };
+    let icon = RAWICON[w.raw] || WICON[w.code] || 'cloudy';
     if (night) {
       const nv = { 'clear-day': 'clear-night', 'partly-cloudy-day': 'partly-cloudy-night', 'overcast': 'overcast-night', 'fog': 'fog-night', 'thunderstorms-rain': 'thunderstorms-night' }[icon];
       if (nv) icon = nv;
