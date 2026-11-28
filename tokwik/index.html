@@ -177,6 +177,7 @@
   <div class="card">
     <h2 class="sec" data-t="chooseCountry">اختر بلد الإقامة</h2>
     <div class="muted" data-t="countryHint">تُضبط الساعة والطقس واللغة حسب البلد</div>
+    <button class="btn" id="gpsBtn" data-t="myLocation">📍 تحديد موقعي تلقائياً</button>
     <div class="country-grid" id="countryGrid"></div>
   </div>
 </div>
@@ -1101,6 +1102,7 @@ async function gpsDetect() {
   }
 }
 document.getElementById('gpsIconBtn').onclick = gpsDetect;
+document.getElementById('gpsBtn').onclick = gpsDetect;
 
 /* ================== boot ================== */
 applyLang();
