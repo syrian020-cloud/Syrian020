@@ -119,7 +119,7 @@ public class ClockWallpaperService extends WallpaperService {
 
             float cx = w / 2f;
             float cy = h / 2f - h * 0.04f;
-            float r = Math.min(w, h) * 0.30f;
+            float r = Math.min(w, h) * 0.37f;
 
             // style params: ring, face, tick, num, hour, min, sec, dot colors
             String ringC = "#ffd166", faceC = "#19ffffff", tickC = "#ffd166", numC = "#eaf4ff";
