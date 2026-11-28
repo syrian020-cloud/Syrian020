@@ -134,7 +134,7 @@
       <input type="file" id="clockImgInput" accept="image/*" style="display:none">
     </div>
     <div class="big-time" id="clockTime">--:--</div>
-    <canvas id="analogClock" width="260" height="260" style="display:none;margin:0 auto"></canvas>
+    <canvas id="analogClock" width="340" height="340" style="display:none;margin:0 auto;max-width:92vw"></canvas>
     <div class="big-date" id="clockDate"></div>
     <div class="muted" id="clockCountry" style="margin-top:6px"></div>
     <button class="btn" id="speakTimeBtn">🗣️ <span data-t="speakTime">انطق الساعة</span></button>
@@ -835,6 +835,8 @@ function drawAnalog(d) {
   shapePath(ctx, st.shape, cx, cy, R);
   ctx.lineWidth = 5; ctx.strokeStyle = st.ring; ctx.stroke();
   const inR = st.shape === 'circle' ? 1 : st.shape === 'heart' ? 0.6 : st.shape === 'star' ? 0.72 : st.shape === 'triangle' ? 0.6 : st.shape === 'diamond' ? 0.7 : 0.8;
+  const numRX = st.shape === 'heart' ? 1.3 : st.shape === 'oval' ? 1.25 : st.shape === 'star' ? 1.05 : 1;
+  const numRY = st.shape === 'heart' ? 0.8 : st.shape === 'oval' ? 0.72 : 1;
   for (let i = 0; i < 12; i++) {
     const a = Math.PI / 2 - i * Math.PI / 6;
     const r1 = R * 0.84 * inR, r2 = R * 0.94 * inR;
@@ -848,7 +850,7 @@ function drawAnalog(d) {
       ctx.font = `bold ${R * 0.17 * (inR < 1 ? 0.55 + 0.45 * inR : 1)}px sans-serif`;
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const label = st.roman ? ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'][i] : String(num);
-      ctx.fillText(label, cx + Math.cos(a) * R * 0.68 * inR, cy - Math.sin(a) * R * 0.68 * inR);
+      ctx.fillText(label, cx + Math.cos(a) * R * 0.68 * inR * numRX, cy - Math.sin(a) * R * 0.68 * inR * numRY);
     }
   }
   const h = d.getHours() % 12 + d.getMinutes() / 60, m = d.getMinutes() + d.getSeconds() / 60, s = d.getSeconds();
