@@ -1,0 +1,17 @@
+package com.syrian020.tokwik;
+
+import android.os.Bundle;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+  @Override
+  public void onCreate(Bundle savedInstanceState) {
+    try {
+      Class<?> cls = Class.forName(getPackageName() + ".EdgeTTSPlugin");
+      if (com.getcapacitor.Plugin.class.isAssignableFrom(cls)) {
+        registerPlugin(cls.asSubclass(com.getcapacitor.Plugin.class));
+      }
+    } catch (Exception ignored) {}
+    super.onCreate(savedInstanceState);
+  }
+}
