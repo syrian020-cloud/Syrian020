@@ -830,6 +830,8 @@ async function loadWeather() {
         temp: +cur.temp_C, feels: +cur.FeelsLikeC, hum: +cur.humidity,
         wind: +cur.windspeedKmph, code: WCODE[cur.weatherCode] || 0,
         hi: +j.weather[0].maxtempC, lo: +j.weather[0].mintempC,
+        sunrise: (j.weather[0].astronomy && j.weather[0].astronomy[0] || {}).sunrise || '',
+        sunset: (j.weather[0].astronomy && j.weather[0].astronomy[0] || {}).sunset || '',
         _c: c.id, _at: Date.now()
       };
     } catch (e) {
@@ -849,7 +851,26 @@ async function loadWeather() {
   document.getElementById('wHum').textContent = w.hum + '%';
   document.getElementById('wHi').textContent = Math.round(w.hi) + '°/' + Math.round(w.lo) + '°';
   const wi = document.getElementById('wIcon');
-  if (wi) wi.src = 'wx/' + (WICON[w.code] || 'cloudy') + '.svg';
+  if (wi) {
+    function parseAmpm(s) {
+      const m = /(\d+):(\d+)\s*(AM|PM)/i.exec(s || '');
+      if (!m) return null;
+      let h = +m[1] % 12; if (/pm/i.test(m[3])) h += 12;
+      return h * 60 + (+m[2]);
+    }
+    let night = false;
+    const sr = parseAmpm(w.sunrise), ss = parseAmpm(w.sunset);
+    const nowD = nowInTz();
+    const mins = nowD.getHours() * 60 + nowD.getMinutes();
+    if (sr !== null && ss !== null) night = mins < sr || mins >= ss;
+    else night = nowD.getHours() < 6 || nowD.getHours() >= 20;
+    let icon = WICON[w.code] || 'cloudy';
+    if (night) {
+      const nv = { 'clear-day': 'clear-night', 'partly-cloudy-day': 'partly-cloudy-night', 'overcast': 'overcast-night', 'fog': 'fog-night', 'thunderstorms-rain': 'thunderstorms-night' }[icon];
+      if (nv) icon = nv;
+    }
+    wi.src = 'wx/' + icon + '.svg';
+  }
   const st = document.getElementById('spokenText');
   if (st) { st.style.display = 'block'; st.textContent = weatherWords(); }
 }
