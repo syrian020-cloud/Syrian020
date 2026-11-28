@@ -153,7 +153,14 @@ public class ClockWallpaperService extends WallpaperService {
             String dig = String.format("%02d:%02d:%02d", hh, mm, ss);
             c.drawText(dig, cx, cy + r * 1.55f, textPaint);
 
+            String place = getApplicationContext()
+                    .getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE)
+                    .getString("place", "");
+
             subPaint.setTextSize(r * 0.13f);
+            if (!place.isEmpty()) {
+                c.drawText("📍 " + place, cx, cy - r * 1.40f, subPaint);
+            }
             String date = String.format("%04d-%02d-%02d",
                     cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH));
             c.drawText(date + "  •  WiK", cx, cy + r * 1.80f, subPaint);

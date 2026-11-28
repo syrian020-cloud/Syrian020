@@ -13,6 +13,14 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 public class WallpaperPlugin extends Plugin {
 
     @PluginMethod
+    public void setPlace(PluginCall call) {
+        String name = call.getString("name", "");
+        getContext().getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE)
+                .edit().putString("place", name).apply();
+        call.resolve();
+    }
+
+    @PluginMethod
     public void setLive(PluginCall call) {
         try {
             Intent intent = new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER);

@@ -1156,6 +1156,7 @@ function renderCountryGrid() {
       localStorage.removeItem('tokwik_geo');
       state.weather = null;
       updateClock();
+      pushWallpaperPlace();
       toast((c[state.lang] || c.en) + ' ✓');
       show('clock');
     };
@@ -1173,6 +1174,20 @@ document.getElementById('langBtn').onclick = () => {
   if (typeof loadVoices === 'function') loadVoices();
   toast(state.lang === 'ar' ? 'العربية' : state.lang === 'fr' ? 'Français' : 'English');
 };
+
+function pushWallpaperPlace() {
+  try {
+    if (!(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Wallpaper)) return;
+    const c = COUNTRIES[state.country];
+    let name;
+    if (state.geo && state.geo.city) {
+      name = state.geo.city + (state.geo.countryName ? ', ' + state.geo.countryName : '');
+    } else if (c) {
+      name = (c.city[state.lang] || c.city.en) + ', ' + (c[state.lang] || c.en);
+    } else return;
+    Capacitor.Plugins.Wallpaper.setPlace({ name });
+  } catch (e) {}
+}
 
 /* ================== GPS ================== */
 async function gpsDetect() {
@@ -1225,6 +1240,7 @@ async function gpsDetect() {
     state.weather = null;
     updateClock();
     loadWeather();
+    pushWallpaperPlace();
     toast(city + ' ✓');
     const cur = document.querySelector('nav button.on');
     const curV = cur ? cur.dataset.v : 'clock';
@@ -1261,6 +1277,7 @@ document.getElementById('ttsModal').onclick = e => { if (e.target.id === 'ttsMod
 initTtsSettings();
 if (localStorage.getItem('tokwik_country')) setTimeout(autoSpeakDay, 2500);
 if (localStorage.getItem('tokwik_autospeak') === '1') setTimeout(scheduleHourlyNotifs, 4000);
+setTimeout(pushWallpaperPlace, 2500);
 /* ================== holidays + calendar ================== */
 const HN = { ar:'رأس السنة الميلادية', fr:'Nouvel An', en:"New Year's Day" };
 const HL = { ar:'عيد العمال', fr:'Fête du travail', en:'Labour Day' };
