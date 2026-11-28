@@ -35,8 +35,8 @@ fi
 npx cap sync android
 
 # Apply the pickling package id and app name to the Android project
-sed -i -E 's@namespace "com\.syrian020\.(convip|pickling)"@namespace "com.syrian020.piclib"@; s@applicationId "com\.syrian020\.(convip|pickling)"@applicationId "com.syrian020.piclib"@' android/app/build.gradle
-sed -i -E 's/>(conVip|pickling)</>picLib</g; s/com\.syrian020\.(convip|pickling)/com.syrian020.piclib/g' android/app/src/main/res/values/strings.xml
+sed -i -E 's@namespace "com\.syrian020\.(convip|pickling|tokwik)"@namespace "com.syrian020.piclib"@; s@applicationId "com\.syrian020\.(convip|pickling|tokwik)"@applicationId "com.syrian020.piclib"@' android/app/build.gradle
+sed -i -E 's/>(conVip|pickling)</>picLib</g; s/com\.syrian020\.(convip|pickling|tokwik)/com.syrian020.piclib/g' android/app/src/main/res/values/strings.xml
 # Media permissions for gallery save
 MANIFEST="android/app/src/main/AndroidManifest.xml"
 if ! grep -q READ_MEDIA_IMAGES "$MANIFEST"; then
@@ -53,10 +53,10 @@ PYEOF
 fi
 
 JDIR="android/app/src/main/java/com/syrian020"
-for oldpkg in convip pickling; do
+for oldpkg in convip pickling tokwik; do
   if [ -f "$JDIR/$oldpkg/MainActivity.java" ] && [ "$oldpkg" != "piclib" ]; then
     mkdir -p "$JDIR/piclib"
-    sed -E 's/package com\.syrian020\.(convip|pickling);/package com.syrian020.piclib;/' "$JDIR/$oldpkg/MainActivity.java" > "$JDIR/piclib/MainActivity.java"
+    sed -E 's/package com\.syrian020\.(convip|pickling|tokwik);/package com.syrian020.piclib;/' "$JDIR/$oldpkg/MainActivity.java" > "$JDIR/piclib/MainActivity.java"
     rm -rf "$JDIR/$oldpkg"
   fi
 done

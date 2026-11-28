@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>tokwik</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  html, body { height: 100%; }
+  body {
+    background: linear-gradient(160deg, #0a1e35, #123a5c 55%, #0a1e35);
+    color: #eaf4ff;
+    min-height: 100vh;
+    padding-bottom: 90px;
+  }
+  header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 16px 10px;
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(10,30,53,0.92);
+    backdrop-filter: blur(8px);
+  }
+  .logo { font-size: 22px; font-weight: 800; letter-spacing: 1px; color: #ffd166; }
+  .spacer { flex: 1; }
+  .iconbtn {
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 1px solid #2a4d6e; background: rgba(255,255,255,0.06);
+    color: #eaf4ff; font-size: 19px; cursor: pointer;
+  }
+  .view { display: none; padding: 14px 16px; }
+  .view.on { display: block; }
+  nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+    display: flex; background: rgba(8,24,43,0.97);
+    border-top: 1px solid #2a4d6e;
+  }
+  nav button {
+    flex: 1; padding: 12px 4px 14px; border: none; background: none;
+    color: #9db8cc; font-size: 12.5px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  nav button .ic { font-size: 21px; }
+  nav button.on { color: #ffd166; }
+  .card {
+    background: rgba(255,255,255,0.055);
+    border: 1px solid #2a4d6e;
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .big-time { font-size: 64px; font-weight: 800; text-align: center; letter-spacing: 2px; color: #ffd166; font-variant-numeric: tabular-nums; }
+  .big-date { text-align: center; color: #9db8cc; margin-top: 4px; font-size: 15px; }
+  .btn {
+    display: block; width: 100%; padding: 13px;
+    border: none; border-radius: 12px;
+    background: #ffd166; color: #0a1e35;
+    font-size: 15.5px; font-weight: 700; cursor: pointer;
+    margin-top: 12px;
+  }
+  .btn.ghost { background: rgba(255,255,255,0.08); color: #eaf4ff; border: 1px solid #2a4d6e; }
+  select, input[type=text], input[type=time] {
+    width: 100%; padding: 12px; border-radius: 12px;
+    border: 1px solid #2a4d6e; background: rgba(255,255,255,0.07);
+    color: #eaf4ff; font-size: 15px; margin-top: 8px;
+  }
+  select option { color: #000; }
+  label.lbl { font-size: 13px; color: #9db8cc; display: block; margin-top: 12px; }
+  .wtemp { font-size: 54px; font-weight: 800; color: #ffd166; }
+  .wdesc { font-size: 17px; margin-top: 2px; }
+  .wrow { display: flex; gap: 14px; margin-top: 12px; flex-wrap: wrap; }
+  .wbox { flex: 1; min-width: 90px; background: rgba(255,255,255,0.05); border-radius: 12px; padding: 10px; text-align: center; }
+  .wbox .v { font-size: 17px; font-weight: 700; color: #ffd166; }
+  .wbox .k { font-size: 11.5px; color: #9db8cc; margin-top: 2px; }
+  .alarm-item {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(255,255,255,0.05); border: 1px solid #2a4d6e;
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 10px;
+  }
+  .alarm-item .tm { font-size: 26px; font-weight: 800; color: #ffd166; font-variant-numeric: tabular-nums; }
+  .alarm-item .sp { flex: 1; }
+  .switch { position: relative; width: 48px; height: 26px; }
+  .switch input { opacity: 0; width: 100%; height: 100%; position: absolute; margin: 0; cursor: pointer; z-index: 2; }
+  .switch .tr { position: absolute; inset: 0; border-radius: 20px; background: #37597a; transition: 0.2s; }
+  .switch .tr::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: 0.2s; }
+  .switch input:checked + .tr { background: #ffd166; }
+  .switch input:checked + .tr::after { transform: translateX(-22px); }
+  [dir=ltr] .switch input:checked + .tr::after { transform: translateX(22px); }
+  .del { background: none; border: none; color: #ff7b7b; font-size: 18px; cursor: pointer; padding: 4px 8px; }
+  #toast {
+    position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+    background: #ffd166; color: #0a1e35; padding: 10px 20px;
+    border-radius: 30px; font-weight: 700; font-size: 14px;
+    opacity: 0; transition: opacity 0.25s; pointer-events: none; z-index: 50;
+    max-width: 85%; text-align: center;
+  }
+  #toast.on { opacity: 1; }
+  .center { text-align: center; }
+  .muted { color: #9db8cc; font-size: 13.5px; }
+  h2.sec { font-size: 18px; margin-bottom: 10px; color: #ffd166; }
+  .country-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; max-height: 55vh; overflow-y: auto; }
+  .country-grid button {
+    padding: 13px 8px; border-radius: 12px; border: 1px solid #2a4d6e;
+    background: rgba(255,255,255,0.05); color: #eaf4ff;
+    font-size: 14.5px; cursor: pointer;
+  }
+  .country-grid button:active { background: #ffd166; color: #0a1e35; }
+  .rowflex { display: flex; gap: 8px; align-items: center; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">⏰ tokwik</div>
+  <div class="spacer"></div>
+  <button class="iconbtn" id="langBtn" title="Language">🌐</button>
+  <button class="iconbtn" id="countryBtn" title="Country">🌍</button>
+</header>
+
+<div class="view on" id="view-clock">
+  <div class="card center">
+    <div class="big-time" id="clockTime">--:--</div>
+    <div class="big-date" id="clockDate"></div>
+    <div class="muted" id="clockCountry" style="margin-top:6px"></div>
+    <button class="btn" id="speakTimeBtn">🗣️ <span data-t="speakTime">انطق الساعة</span></button>
+    <div class="rowflex" style="margin-top:12px;justify-content:center">
+      <input type="checkbox" id="autoSpeak" style="width:auto">
+      <label for="autoSpeak" class="muted" data-t="autoSpeak">نطق الساعة تلقائياً كل ساعة</label>
+    </div>
+  </div>
+</div>
+
+<div class="view" id="view-weather">
+  <div class="card">
+    <h2 class="sec" data-t="weather">الطقس</h2>
+    <div class="muted" id="wCity"></div>
+    <div style="display:flex;align-items:center;gap:16px;margin-top:8px">
+      <div class="wtemp" id="wTemp">--°</div>
+      <div>
+        <div class="wdesc" id="wDesc"></div>
+        <div class="muted" id="wFeels"></div>
+      </div>
+    </div>
+    <div class="wrow">
+      <div class="wbox"><div class="v" id="wWind">--</div><div class="k" data-t="wind">الرياح</div></div>
+      <div class="wbox"><div class="v" id="wHum">--</div><div class="k" data-t="humidity">الرطوبة</div></div>
+      <div class="wbox"><div class="v" id="wHi">--</div><div class="k" data-t="highLow">العظمى/الصغرى</div></div>
+    </div>
+    <button class="btn" id="speakWeatherBtn">🗣️ <span data-t="speakWeather">انطق الطقس</span></button>
+    <button class="btn ghost" id="refreshWeatherBtn" data-t="refresh">تحديث</button>
+  </div>
+</div>
+
+<div class="view" id="view-alarms">
+  <div class="card">
+    <h2 class="sec" data-t="alarms">المنبهات</h2>
+    <div class="rowflex">
+      <input type="time" id="alarmTime" style="flex:1;margin-top:0">
+      <button class="btn" id="addAlarmBtn" style="width:auto;margin-top:0;padding:12px 18px" data-t="add">إضافة</button>
+    </div>
+  </div>
+  <div id="alarmList"></div>
+</div>
+
+<div class="view" id="view-country">
+  <div class="card">
+    <h2 class="sec" data-t="chooseCountry">اختر بلد الإقامة</h2>
+    <div class="muted" data-t="countryHint">تُضبط الساعة والطقس واللغة حسب البلد</div>
+    <div class="country-grid" id="countryGrid"></div>
+  </div>
+</div>
+
+<nav>
+  <button class="on" data-v="clock"><span class="ic">🕐</span><span data-t="clock">الساعة</span></button>
+  <button data-v="weather"><span class="ic">🌤️</span><span data-t="weather">الطقس</span></button>
+  <button data-v="alarms"><span class="ic">⏰</span><span data-t="alarms">المنبهات</span></button>
+  <button data-v="country"><span class="ic">🌍</span><span data-t="country">البلد</span></button>
+</nav>
+
+<div id="toast"></div>
+
+<script>
+/* ================== data ================== */
+const COUNTRIES = [
+  { id:'syria',   ar:'سوريا',        fr:'Syrie',          en:'Syria',          tz:'Asia/Damascus',      lat:33.51, lon:36.29, lang:'ar', city:{ar:'دمشق',fr:'Damas',en:'Damascus'} },
+  { id:'france',  ar:'فرنسا',       fr:'France',         en:'France',         tz:'Europe/Paris',       lat:48.85, lon:2.35,  lang:'fr', city:{ar:'باريس',fr:'Paris',en:'Paris'} },
+  { id:'germany', ar:'ألمانيا',     fr:'Allemagne',      en:'Germany',        tz:'Europe/Berlin',      lat:52.52, lon:13.40, lang:'fr', city:{ar:'برلين',fr:'Berlin',en:'Berlin'} },
+  { id:'spain',   ar:'إسبانيا',     fr:'Espagne',        en:'Spain',          tz:'Europe/Madrid',      lat:40.41, lon:-3.70, lang:'fr', city:{ar:'مدريد',fr:'Madrid',en:'Madrid'} },
+  { id:'italy',   ar:'إيطاليا',     fr:'Italie',         en:'Italy',          tz:'Europe/Rome',        lat:41.90, lon:12.49, lang:'fr', city:{ar:'روما',fr:'Rome',en:'Rome'} },
+  { id:'turkey',  ar:'تركيا',       fr:'Turquie',        en:'Türkiye',        tz:'Europe/Istanbul',    lat:41.01, lon:28.97, lang:'ar', city:{ar:'إسطنبول',fr:'Istanbul',en:'Istanbul'} },
+  { id:'uk',      ar:'بريطانيا',    fr:'Royaume-Uni',    en:'United Kingdom', tz:'Europe/London',      lat:51.50, lon:-0.12, lang:'en', city:{ar:'لندن',fr:'Londres',en:'London'} },
+  { id:'usa',     ar:'أمريكا',      fr:'États-Unis',     en:'United States',  tz:'America/New_York',   lat:40.71, lon:-74.00, lang:'en', city:{ar:'نيويورك',fr:'New York',en:'New York'} },
+  { id:'canada',  ar:'كندا',        fr:'Canada',         en:'Canada',         tz:'America/Toronto',    lat:43.65, lon:-79.38, lang:'en', city:{ar:'تورونتو',fr:'Toronto',en:'Toronto'} },
+  { id:'egypt',   ar:'مصر',         fr:'Égypte',         en:'Egypt',          tz:'Africa/Cairo',       lat:30.04, lon:31.23, lang:'ar', city:{ar:'القاهرة',fr:'Le Caire',en:'Cairo'} },
+  { id:'saudi',   ar:'السعودية',    fr:'Arabie Saoudite',en:'Saudi Arabia',   tz:'Asia/Riyadh',        lat:24.71, lon:46.67, lang:'ar', city:{ar:'الرياض',fr:'Riyad',en:'Riyadh'} },
+  { id:'uae',     ar:'الإمارات',    fr:'Émirats Arabes Unis', en:'UAE',       tz:'Asia/Dubai',         lat:25.20, lon:55.27, lang:'ar', city:{ar:'دبي',fr:'Dubaï',en:'Dubai'} },
+  { id:'jordan',  ar:'الأردن',      fr:'Jordanie',       en:'Jordan',         tz:'Asia/Amman',         lat:31.95, lon:35.93, lang:'ar', city:{ar:'عمّان',fr:'Amman',en:'Amman'} },
+  { id:'lebanon', ar:'لبنان',       fr:'Liban',          en:'Lebanon',        tz:'Asia/Beirut',        lat:33.89, lon:35.50, lang:'ar', city:{ar:'بيروت',fr:'Beyrouth',en:'Beirut'} },
+  { id:'iraq',    ar:'العراق',      fr:'Irak',           en:'Iraq',           tz:'Asia/Baghdad',       lat:33.31, lon:44.36, lang:'ar', city:{ar:'بغداد',fr:'Bagdad',en:'Baghdad'} },
+  { id:'morocco', ar:'المغرب',      fr:'Maroc',          en:'Morocco',        tz:'Africa/Casablanca',  lat:33.57, lon:-7.58, lang:'ar', city:{ar:'الدار البيضاء',fr:'Casablanca',en:'Casablanca'} },
+  { id:'algeria', ar:'الجزائر',     fr:'Algérie',        en:'Algeria',        tz:'Africa/Algiers',     lat:36.75, lon:3.06,  lang:'ar', city:{ar:'الجزائر',fr:'Alger',en:'Algiers'} },
+  { id:'tunisia', ar:'تونس',        fr:'Tunisie',        en:'Tunisia',        tz:'Africa/Tunis',       lat:36.80, lon:10.18, lang:'ar', city:{ar:'تونس',fr:'Tunis',en:'Tunis'} },
+  { id:'sweden',  ar:'السويد',      fr:'Suède',          en:'Sweden',         tz:'Europe/Stockholm',   lat:59.32, lon:18.06, lang:'en', city:{ar:'ستوكهولم',fr:'Stockholm',en:'Stockholm'} },
+  { id:'netherlands', ar:'هولندا',  fr:'Pays-Bas',       en:'Netherlands',    tz:'Europe/Amsterdam',   lat:52.37, lon:4.90,  lang:'fr', city:{ar:'أمستردام',fr:'Amsterdam',en:'Amsterdam'} },
+  { id:'belgium', ar:'بلجيكا',      fr:'Belgique',       en:'Belgium',        tz:'Europe/Brussels',    lat:50.85, lon:4.35,  lang:'fr', city:{ar:'بروكسل',fr:'Bruxelles',en:'Brussels'} },
+  { id:'switzerland', ar:'سويسرا',  fr:'Suisse',         en:'Switzerland',    tz:'Europe/Zurich',      lat:47.37, lon:8.54,  lang:'fr', city:{ar:'زيورخ',fr:'Zurich',en:'Zurich'} },
+  { id:'austria', ar:'النمسا',      fr:'Autriche',       en:'Austria',        tz:'Europe/Vienna',      lat:48.20, lon:16.37, lang:'fr', city:{ar:'فيينا',fr:'Vienne',en:'Vienna'} },
+  { id:'greece',  ar:'اليونان',     fr:'Grèce',          en:'Greece',         tz:'Europe/Athens',      lat:37.98, lon:23.72, lang:'fr', city:{ar:'أثينا',fr:'Athènes',en:'Athens'} },
+  { id:'russia',  ar:'روسيا',       fr:'Russie',         en:'Russia',         tz:'Europe/Moscow',      lat:55.75, lon:37.61, lang:'en', city:{ar:'موسكو',fr:'Moscou',en:'Moscow'} },
+  { id:'australia', ar:'أستراليا',  fr:'Australie',      en:'Australia',      tz:'Australia/Sydney',   lat:-33.86, lon:151.20, lang:'en', city:{ar:'سيدني',fr:'Sydney',en:'Sydney'} },
+  { id:'japan',   ar:'اليابان',     fr:'Japon',          en:'Japan',          tz:'Asia/Tokyo',         lat:35.68, lon:139.69, lang:'en', city:{ar:'طوكيو',fr:'Tokyo',en:'Tokyo'} },
+  { id:'china',   ar:'الصين',       fr:'Chine',          en:'China',          tz:'Asia/Shanghai',      lat:31.23, lon:121.47, lang:'en', city:{ar:'شنغهاي',fr:'Shanghai',en:'Shanghai'} },
+  { id:'india',   ar:'الهند',       fr:'Inde',           en:'India',          tz:'Asia/Kolkata',       lat:28.61, lon:77.20, lang:'en', city:{ar:'نيودلهي',fr:'New Delhi',en:'New Delhi'} },
+  { id:'brazil',  ar:'البرازيل',    fr:'Brésil',         en:'Brazil',         tz:'America/Sao_Paulo',  lat:-23.55, lon:-46.63, lang:'fr', city:{ar:'ساو باولو',fr:'São Paulo',en:'São Paulo'} },
+];
+
+const T = {
+  clock:        { ar:'الساعة', fr:'Horloge', en:'Clock' },
+  weather:      { ar:'الطقس', fr:'Météo', en:'Weather' },
+  alarms:       { ar:'المنبهات', fr:'Alarmes', en:'Alarms' },
+  country:      { ar:'البلد', fr:'Pays', en:'Country' },
+  speakTime:    { ar:'انطق الساعة', fr:'Annoncer l\u2019heure', en:'Speak the time' },
+  speakWeather: { ar:'انطق الطقس', fr:'Annoncer la météo', en:'Speak the weather' },
+  autoSpeak:    { ar:'نطق الساعة تلقائياً كل ساعة', fr:'Annoncer l\u2019heure chaque heure', en:'Announce the time every hour' },
+  refresh:      { ar:'تحديث', fr:'Actualiser', en:'Refresh' },
+  wind:         { ar:'الرياح', fr:'Vent', en:'Wind' },
+  humidity:     { ar:'الرطوبة', fr:'Humidité', en:'Humidity' },
+  highLow:      { ar:'العظمى/الصغرى', fr:'Max/Min', en:'High/Low' },
+  add:          { ar:'إضافة', fr:'Ajouter', en:'Add' },
+  chooseCountry:{ ar:'اختر بلد الإقامة', fr:'Choisissez votre pays', en:'Choose your country' },
+  countryHint:  { ar:'تُضبط الساعة والطقس واللغة حسب البلد', fr:'L\u2019heure, la météo et la langue suivent le pays', en:'Clock, weather and language follow the country' },
+  noAlarms:     { ar:'لا توجد منبهات — أضف واحداً بالأعلى', fr:'Aucune alarme — ajoutez-en une ci-dessus', en:'No alarms — add one above' },
+  alarmSet:     { ar:'تم ضبط المنبه ✓', fr:'Alarme réglée ✓', en:'Alarm set ✓' },
+  alarmRings:   { ar:'⏰ المنبه يرن الآن!', fr:'⏰ L\u2019alarme sonne !', en:'⏰ Alarm ringing!' },
+  loading:      { ar:'جاري تحميل الطقس…', fr:'Chargement de la météo…', en:'Loading weather…' },
+  wErr:         { ar:'تعذر تحميل الطقس — تحقق من الإنترنت', fr:'Météo indisponible — vérifiez Internet', en:'Weather unavailable — check internet' },
+};
+
+const WTEXT = {
+  0:  { ar:'سماء صافية', fr:'ciel dégagé', en:'clear sky' },
+  1:  { ar:'صافٍ غالباً', fr:'plutôt dégagé', en:'mostly clear' },
+  2:  { ar:'غائم جزئياً', fr:'partiellement nuageux', en:'partly cloudy' },
+  3:  { ar:'غائم', fr:'nuageux', en:'overcast' },
+  45: { ar:'ضباب', fr:'brouillard', en:'fog' },
+  48: { ar:'ضباب متجمد', fr:'brouillard givrant', en:'freezing fog' },
+  51: { ar:'رذاذ خفيف', fr:'bruine légère', en:'light drizzle' },
+  53: { ar:'رذاذ', fr:'bruine', en:'drizzle' },
+  55: { ar:'رذاذ كثيف', fr:'bruine dense', en:'heavy drizzle' },
+  61: { ar:'مطر خفيف', fr:'pluie légère', en:'light rain' },
+  63: { ar:'مطر', fr:'pluie', en:'rain' },
+  65: { ar:'مطر غزير', fr:'forte pluie', en:'heavy rain' },
+  66: { ar:'مطر متجمد', fr:'pluie verglaçante', en:'freezing rain' },
+  71: { ar:'ثلج خفيف', fr:'neige légère', en:'light snow' },
+  73: { ar:'ثلج', fr:'neige', en:'snow' },
+  75: { ar:'ثلج كثيف', fr:'forte neige', en:'heavy snow' },
+  77: { ar:'حبيبات ثلج', fr:'grains de neige', en:'snow grains' },
+  80: { ar:'زخات خفيفة', fr:'averses légères', en:'light showers' },
+  81: { ar:'زخات مطر', fr:'averses', en:'showers' },
+  82: { ar:'زخات غزيرة', fr:'fortes averses', en:'heavy showers' },
+  85: { ar:'زخات ثلجية', fr:'averses de neige', en:'snow showers' },
+  95: { ar:'عاصفة رعدية', fr:'orage', en:'thunderstorm' },
+  96: { ar:'عاصفة مع برد', fr:'orage avec grêle', en:'storm with hail' },
+  99: { ar:'عاصفة قوية مع برد', fr:'fort orage avec grêle', en:'severe hail storm' },
+};
+
+
+const WCODE = {
+  113:0, 116:2, 119:3, 122:3, 143:45, 176:61, 179:71, 182:71, 185:66, 200:95,
+  227:73, 230:75, 248:45, 260:48, 263:51, 266:53, 281:66, 284:66, 293:61, 296:61,
+  299:63, 302:63, 305:65, 308:65, 311:66, 314:66, 317:71, 320:71, 323:71, 326:71,
+  329:73, 332:73, 335:75, 338:75, 350:77, 353:80, 356:81, 359:82, 362:80, 365:81,
+  368:85, 371:85, 386:95, 389:95, 392:95, 395:75
+};
+
+/* ================== state ================== */
+const state = {
+  lang: localStorage.getItem('tokwik_lang') || 'ar',
+  country: localStorage.getItem('tokwik_country') || null,
+  alarms: JSON.parse(localStorage.getItem('tokwik_alarms') || '[]'),
+  weather: null,
+};
+
+function tr(k) { return (T[k] && T[k][state.lang]) || k; }
+function country() { return COUNTRIES.find(c => c.id === state.country) || null; }
+function tz() { const c = country(); return c ? c.tz : Intl.DateTimeFormat().resolvedOptions().timeZone; }
+function ttsLang() { return { ar:'ar-SA', fr:'fr-FR', en:'en-US' }[state.lang]; }
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('on'), 2400);
+}
+
+/* ================== TTS ================== */
+async function speak(text) {
+  try {
+    if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.TextToSpeech) {
+      await Capacitor.Plugins.TextToSpeech.speak({ text, lang: ttsLang(), rate: 1.0, pitch: 1.0, volume: 1.0, category: 'ambient' });
+      return;
+    }
+  } catch (e) { console.warn(e); }
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = ttsLang();
+    speechSynthesis.speak(u);
+  } catch (e) { console.warn(e); }
+}
+
+/* ================== i18n ================== */
+function applyLang() {
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = tr(el.dataset.t); });
+  renderAlarms();
+  renderCountryGrid();
+  updateClock();
+}
+
+/* ================== navigation ================== */
+function show(v) {
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'view-' + v));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if (v === 'weather') loadWeather();
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.v));
+
+/* ================== clock ================== */
+function nowInTz() {
+  return new Date(new Date().toLocaleString('en-US', { timeZone: tz() }));
+}
+function fmtTime(d) {
+  return d.toLocaleTimeString(state.lang === 'ar' ? 'ar-SY' : state.lang === 'fr' ? 'fr-FR' : 'en-US', { hour: '2-digit', minute: '2-digit' });
+}
+function updateClock() {
+  const d = nowInTz();
+  document.getElementById('clockTime').textContent = fmtTime(d);
+  document.getElementById('clockDate').textContent = d.toLocaleDateString(state.lang === 'ar' ? 'ar-SY' : state.lang === 'fr' ? 'fr-FR' : 'en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  const c = country();
+  document.getElementById('clockCountry').textContent = c ? `🌍 ${c[state.lang] || c.en} — ${c.city[state.lang] || c.city.en}` : '';
+  checkAlarms(d);
+}
+setInterval(updateClock, 1000);
+
+function timeWords(d) {
+  const h = d.getHours(), m = d.getMinutes();
+  if (state.lang === 'ar') {
+    const mm = m === 0 ? 'تماماً' : m < 10 ? `و${m} دقائق` : m === 15 ? 'والربع' : m === 30 ? 'والنصف' : `و${m} دقيقة`;
+    const part = h < 12 ? 'صباحاً' : h < 18 ? 'مساءً' : 'ليلاً';
+    return `الساعة الآن ${h % 12 === 0 ? 12 : h % 12} ${mm} ${part}`;
+  }
+  if (state.lang === 'fr') return `Il est ${h} heures${m ? ' ' + m : ''}`;
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `The time is ${h12}${m ? ':' + String(m).padStart(2, '0') : ' o\u2019clock'} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
+let lastHourSpoken = -1;
+document.getElementById('speakTimeBtn').onclick = () => speak(timeWords(nowInTz()));
+document.getElementById('autoSpeak').checked = localStorage.getItem('tokwik_autospeak') === '1';
+document.getElementById('autoSpeak').onchange = e => localStorage.setItem('tokwik_autospeak', e.target.checked ? '1' : '0');
+setInterval(() => {
+  if (!document.getElementById('autoSpeak').checked) return;
+  const d = nowInTz();
+  if (d.getMinutes() === 0 && lastHourSpoken !== d.getHours()) {
+    lastHourSpoken = d.getHours();
+    speak(timeWords(d));
+  }
+}, 20000);
+
+/* ================== weather ================== */
+async function loadWeather() {
+  const c = country();
+  if (!c) { show('country'); return; }
+  const wEl = document.getElementById('wDesc');
+  if (!state.weather || state.weather._c !== c.id || Date.now() - state.weather._at > 10 * 60 * 1000) {
+    wEl.textContent = tr('loading');
+    try {
+      const city = encodeURIComponent(c.city.en);
+      const r = await fetch(`https://wttr.in/${city}?format=j1`);
+      const j = await r.json();
+      const cur = j.current_condition[0];
+      state.weather = {
+        temp: +cur.temp_C, feels: +cur.FeelsLikeC, hum: +cur.humidity,
+        wind: +cur.windspeedKmph, code: WCODE[cur.weatherCode] || 0,
+        hi: +j.weather[0].maxtempC, lo: +j.weather[0].mintempC,
+        _c: c.id, _at: Date.now()
+      };
+    } catch (e) {
+      wEl.textContent = tr('wErr');
+      return;
+    }
+  }
+  const w = state.weather;
+  const wc = WTEXT[w.code] || WTEXT[0];
+  document.getElementById('wCity').textContent = `📍 ${c.city[state.lang] || c.city.en}, ${c[state.lang] || c.en}`;
+  document.getElementById('wTemp').textContent = Math.round(w.temp) + '°';
+  wEl.textContent = wc[state.lang];
+  document.getElementById('wFeels').textContent = (state.lang === 'ar' ? 'الإحساس ' : state.lang === 'fr' ? 'Ressenti ' : 'Feels like ') + Math.round(w.feels) + '°';
+  document.getElementById('wWind').textContent = Math.round(w.wind) + ' km/h';
+  document.getElementById('wHum').textContent = w.hum + '%';
+  document.getElementById('wHi').textContent = Math.round(w.hi) + '°/' + Math.round(w.lo) + '°';
+}
+
+function weatherWords() {
+  const w = state.weather, c = country();
+  if (!w || !c) return '';
+  const wc = WTEXT[w.code] || WTEXT[0];
+  const t = Math.round(w.temp), feels = Math.round(w.feels);
+  const wind = Math.round(w.wind), hum = w.hum;
+  const hi = Math.round(w.hi), lo = Math.round(w.lo);
+  const city = c.city[state.lang] || c.city.en;
+  if (state.lang === 'ar') {
+    return `الطقس في ${city}: ${wc.ar}. درجة الحرارة ${t} درجة، والإحساس بها ${feels}. العظمى اليوم ${hi} والصغرى ${lo}. سرعة الرياح ${wind} كيلومتراً في الساعة، والرطوبة ${hum} بالمئة.`;
+  }
+  if (state.lang === 'fr') {
+    return `Météo à ${city}: ${wc.fr}. Il fait ${t} degrés, ressenti ${feels}. Maximum ${hi}, minimum ${lo}. Vent ${wind} kilomètres par heure, humidité ${hum} pour cent.`;
+  }
+  return `Weather in ${city}: ${wc.en}. Temperature is ${t} degrees, feels like ${feels}. High of ${hi}, low of ${lo}. Wind ${wind} kilometers per hour, humidity ${hum} percent.`;
+}
+
+document.getElementById('speakWeatherBtn').onclick = () => {
+  if (!state.weather) { toast(tr('loading')); loadWeather().then(() => speak(weatherWords())); return; }
+  speak(weatherWords());
+};
+document.getElementById('refreshWeatherBtn').onclick = () => {
+  state.weather = null;
+  loadWeather();
+};
+
+/* ================== alarms ================== */
+function saveAlarms() { localStorage.setItem('tokwik_alarms', JSON.stringify(state.alarms)); }
+
+function nextOccurrence(hh, mm) {
+  const d = nowInTz();
+  const at = new Date(d);
+  at.setHours(hh, mm, 0, 0);
+  if (at <= d) at.setDate(at.getDate() + 1);
+  return at;
+}
+
+async function scheduleNative(a) {
+  try {
+    const LN = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications;
+    if (!LN) return;
+    const perm = await LN.requestPermissions();
+    if (perm.display !== 'granted') return;
+    const [hh, mm] = a.time.split(':').map(Number);
+    await LN.schedule({
+      notifications: [{
+        id: a.id,
+        title: '⏰ tokwik',
+        body: tr('alarmRings'),
+        schedule: { at: nextOccurrence(hh, mm), every: 'day', allowWhileIdle: true },
+        sound: 'alarm.wav',
+        smallIcon: 'ic_stat_notify',
+      }]
+    });
+  } catch (e) { console.warn(e); }
+}
+async function cancelNative(a) {
+  try {
+    const LN = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications;
+    if (LN) await LN.cancel({ notifications: [{ id: a.id }] });
+  } catch (e) {}
+}
+
+function renderAlarms() {
+  const list = document.getElementById('alarmList');
+  if (!state.alarms.length) {
+    list.innerHTML = `<div class="muted center" style="padding:20px">${tr('noAlarms')}</div>`;
+    return;
+  }
+  list.innerHTML = state.alarms.map(a => `
+    <div class="alarm-item">
+      <div class="tm">${a.time}</div>
+      <div class="sp"></div>
+      <label class="switch"><input type="checkbox" data-id="${a.id}" ${a.on ? 'checked' : ''}><span class="tr"></span></label>
+      <button class="del" data-del="${a.id}">🗑️</button>
+    </div>`).join('');
+  list.querySelectorAll('input[type=checkbox]').forEach(cb => {
+    cb.onchange = async () => {
+      const a = state.alarms.find(x => x.id === +cb.dataset.id);
+      a.on = cb.checked;
+      saveAlarms();
+      if (a.on) { await scheduleNative(a); toast(tr('alarmSet')); }
+      else cancelNative(a);
+    };
+  });
+  list.querySelectorAll('[data-del]').forEach(btn => {
+    btn.onclick = () => {
+      const a = state.alarms.find(x => x.id === +btn.dataset.del);
+      cancelNative(a);
+      state.alarms = state.alarms.filter(x => x.id !== +btn.dataset.del);
+      saveAlarms();
+      renderAlarms();
+    };
+  });
+}
+
+document.getElementById('addAlarmBtn').onclick = async () => {
+  const v = document.getElementById('alarmTime').value;
+  if (!v) return;
+  const a = { id: Math.floor(Math.random() * 2000000000), time: v, on: true };
+  state.alarms.push(a);
+  state.alarms.sort((x, y) => x.time.localeCompare(y.time));
+  saveAlarms();
+  await scheduleNative(a);
+  renderAlarms();
+  toast(tr('alarmSet'));
+};
+
+/* in-app ringing when app is open */
+let ringingKey = null;
+function checkAlarms(d) {
+  const nowHHMM = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  const hit = state.alarms.find(a => a.on && a.time === nowHHMM);
+  if (hit && ringingKey !== nowHHMM + d.getDate()) {
+    ringingKey = nowHHMM + d.getDate();
+    ringAlarm();
+  }
+}
+function ringAlarm() {
+  toast(tr('alarmRings'));
+  speak(tr('alarmRings') + '. ' + timeWords(nowInTz()));
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    let n = 0;
+    const iv = setInterval(() => {
+      if (++n > 12) { clearInterval(iv); ctx.close(); return; }
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = 880;
+      o.type = 'sine';
+      g.gain.setValueAtTime(0.25, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + 0.4);
+    }, 500);
+  } catch (e) {}
+  try { navigator.vibrate && navigator.vibrate([400, 200, 400, 200, 400]); } catch (e) {}
+}
+
+/* ================== country ================== */
+function renderCountryGrid() {
+  const g = document.getElementById('countryGrid');
+  g.innerHTML = COUNTRIES.map(c => `<button data-c="${c.id}">${c[state.lang] || c.en}</button>`).join('');
+  g.querySelectorAll('button').forEach(b => {
+    b.onclick = () => {
+      state.country = b.dataset.c;
+      localStorage.setItem('tokwik_country', state.country);
+      const c = country();
+      if (c && !localStorage.getItem('tokwik_langset')) {
+        state.lang = c.lang;
+        localStorage.setItem('tokwik_lang', state.lang);
+        applyLang();
+      }
+      state.weather = null;
+      updateClock();
+      toast((c[state.lang] || c.en) + ' ✓');
+      show('clock');
+    };
+  });
+}
+document.getElementById('countryBtn').onclick = () => show('country');
+
+/* ================== language ================== */
+document.getElementById('langBtn').onclick = () => {
+  const order = ['ar', 'fr', 'en'];
+  state.lang = order[(order.indexOf(state.lang) + 1) % order.length];
+  localStorage.setItem('tokwik_lang', state.lang);
+  localStorage.setItem('tokwik_langset', '1');
+  applyLang();
+  toast(state.lang === 'ar' ? 'العربية' : state.lang === 'fr' ? 'Français' : 'English');
+};
+
+/* ================== boot ================== */
+applyLang();
+if (!state.country) {
+  show('country');
+} else {
+  updateClock();
+  loadWeather();
+}
+/* re-schedule enabled alarms on boot */
+state.alarms.filter(a => a.on).forEach(a => scheduleNative(a));
+
+/* notification tap brings app forward — nothing extra needed */
+</script>
+</body>
+</html>
