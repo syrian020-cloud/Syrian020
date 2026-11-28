@@ -119,6 +119,7 @@
   <div class="logo">⏰ WiK</div>
   <div class="spacer"></div>
   <button class="iconbtn" id="langBtn" title="Language">🌐</button>
+  <button class="iconbtn" id="wallBtn" title="Wallpaper">🕐</button>
   <button class="iconbtn" id="gpsIconBtn" title="GPS">📍</button>
   <button class="iconbtn" id="ttsBtn" title="Voice">🔊</button>
   <button class="iconbtn" id="countryBtn" title="Country">🌍</button>
@@ -1237,6 +1238,13 @@ async function gpsDetect() {
   }
 }
 document.getElementById('gpsIconBtn').onclick = gpsDetect;
+document.getElementById('wallBtn').onclick = async () => {
+  try {
+    if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Wallpaper) {
+      await Capacitor.Plugins.Wallpaper.setLive();
+    }
+  } catch (e) { console.log('wallpaper err', e); }
+};
 document.getElementById('gpsBtn').onclick = gpsDetect;
 
 /* ================== boot ================== */

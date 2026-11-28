@@ -11,6 +11,10 @@ public class MainActivity extends BridgeActivity {
       if (com.getcapacitor.Plugin.class.isAssignableFrom(cls)) {
         registerPlugin(cls.asSubclass(com.getcapacitor.Plugin.class));
       }
+      Class<?> wcls = Class.forName(getPackageName() + ".WallpaperPlugin");
+      if (com.getcapacitor.Plugin.class.isAssignableFrom(wcls)) {
+        registerPlugin(wcls.asSubclass(com.getcapacitor.Plugin.class));
+      }
     } catch (Exception ignored) {}
     super.onCreate(savedInstanceState);
   }
