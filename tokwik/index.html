@@ -159,6 +159,10 @@
       <div class="wbox"><div class="v" id="wHum">--</div><div class="k" data-t="humidity">الرطوبة</div></div>
       <div class="wbox"><div class="v" id="wHi">--</div><div class="k" data-t="highLow">العظمى/الصغرى</div></div>
     </div>
+    <div class="wrow" style="margin-top:8px">
+      <div class="wbox"><div class="v" id="wSunrise">--</div><div class="k" data-t="sunriseLbl">الشروق</div></div>
+      <div class="wbox"><div class="v" id="wSunset">--</div><div class="k" data-t="sunsetLbl">الغروب</div></div>
+    </div>
     <button class="btn" id="speakWeatherBtn">🗣️ <span data-t="speakWeather">انطق الطقس</span></button>
     <button class="btn ghost" id="refreshWeatherBtn" data-t="myLocation">📍 تحديد موقعي تلقائياً</button>
     <div id="spokenText" class="muted" style="margin-top:14px;padding:12px;background:rgba(255,255,255,0.05);border-radius:12px;font-size:14px;line-height:1.7;display:none"></div>
@@ -274,6 +278,8 @@ const T = {
   speakWeather: { ar:'انطق الطقس', fr:'Annoncer la météo', en:'Speak the weather' },
   autoSpeak:    { ar:'نطق الساعة تلقائياً كل ساعة', fr:'Annoncer l\u2019heure chaque heure', en:'Announce the time every hour' },
   refresh:      { ar:'تحديث', fr:'Actualiser', en:'Refresh' },
+  sunriseLbl:   { ar:'الشروق', fr:'Lever', en:'Sunrise' },
+  sunsetLbl:    { ar:'الغروب', fr:'Coucher', en:'Sunset' },
   wind:         { ar:'الرياح', fr:'Vent', en:'Wind' },
   humidity:     { ar:'الرطوبة', fr:'Humidité', en:'Humidity' },
   highLow:      { ar:'العظمى/الصغرى', fr:'Max/Min', en:'High/Low' },
@@ -850,6 +856,8 @@ async function loadWeather() {
   document.getElementById('wWind').textContent = Math.round(w.wind) + ' km/h';
   document.getElementById('wHum').textContent = w.hum + '%';
   document.getElementById('wHi').textContent = Math.round(w.hi) + '°/' + Math.round(w.lo) + '°';
+  document.getElementById('wSunrise').textContent = '🌅 ' + (w.sunrise || '--');
+  document.getElementById('wSunset').textContent = '🌇 ' + (w.sunset || '--');
   const wi = document.getElementById('wIcon');
   if (wi) {
     function parseAmpm(s) {
