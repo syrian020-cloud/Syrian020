@@ -756,10 +756,11 @@ const CLOCK_STYLES = [
   { shape:'octagon', ring:'#ffd700', face:'rgba(40,30,10,0.6)',     tick:'#ffd700', num:'#fff8e1', hour:'#fff8e1', min:'#ffd700', sec:'#ffffff', dot:'#ffffff' },
   { shape:'triangle',ring:'#b0bec5', face:'rgba(20,28,36,0.8)',     tick:'#b0bec5', num:'#eceff1', hour:'#eceff1', min:'#90a4ae', sec:'#ef5350', dot:'#ef5350' },
   { shape:'alarm',   ring:'#43a047', face:'#f8f4e6', tick:'#222', num:'#1a1a2e', hour:'#1a1a2e', min:'#1a1a2e', sec:'#c62828', dot:'#1a1a2e', serif:true },
+  { shape:'wall24',  ring:'#141418', face:'#f4f4f6', tick:'#333', num:'#16161c', hour:'#111118', min:'#111118', sec:'#c62828', dot:'#c62828' },
 ];
 function shapePath(ctx, shape, cx, cy, R) {
   ctx.beginPath();
-  if (shape === 'circle' || shape === 'alarm') {
+  if (shape === 'circle' || shape === 'alarm' || shape === 'wall24') {
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
   } else if (shape === 'square') {
     ctx.rect(cx - R * 0.92, cy - R * 0.92, R * 1.84, R * 1.84);
@@ -858,8 +859,8 @@ function drawAnalog(d) {
   }
   ctx.restore();
   shapePath(ctx, st.shape, cx, cy, R);
-  ctx.lineWidth = 5; ctx.strokeStyle = st.ring; ctx.stroke();
-  if (st.shape === 'alarm') {
+  ctx.lineWidth = st.shape === 'wall24' ? R * 0.09 : 5; ctx.strokeStyle = st.ring; ctx.stroke();
+  if (st.shape === 'alarm' || st.shape === 'wall24') {
     for (let i = 0; i < 60; i++) {
       const a = Math.PI / 2 - i * Math.PI / 30;
       ctx.beginPath();
@@ -868,7 +869,7 @@ function drawAnalog(d) {
       ctx.lineWidth = 1.5; ctx.strokeStyle = '#444'; ctx.stroke();
     }
   }
-  const inR = (st.shape === 'circle' || st.shape === 'alarm') ? 1 : st.shape === 'heart' ? 0.6 : st.shape === 'star' ? 0.72 : st.shape === 'triangle' ? 0.6 : st.shape === 'diamond' ? 0.7 : 0.8;
+  const inR = (st.shape === 'circle' || st.shape === 'alarm' || st.shape === 'wall24') ? 1 : st.shape === 'heart' ? 0.6 : st.shape === 'star' ? 0.72 : st.shape === 'triangle' ? 0.6 : st.shape === 'diamond' ? 0.7 : 0.8;
   const numRX = st.shape === 'heart' ? 1.3 : st.shape === 'oval' ? 1.25 : st.shape === 'star' ? 1.05 : 1;
   const numRY = st.shape === 'heart' ? 0.8 : st.shape === 'oval' ? 0.72 : 1;
   for (let i = 0; i < 12; i++) {
@@ -885,6 +886,12 @@ function drawAnalog(d) {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       const label = st.roman ? ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'][i] : String(num);
       ctx.fillText(label, cx + Math.cos(a) * R * 0.68 * inR * numRX, cy - Math.sin(a) * R * 0.68 * inR * numRY);
+      if (st.shape === 'wall24') {
+        ctx.fillStyle = '#a01828';
+        ctx.font = `bold ${R * 0.075}px sans-serif`;
+        const h24 = num === 12 ? '00' : String(num + 12);
+        ctx.fillText(h24, cx + Math.cos(a) * R * 0.83, cy - Math.sin(a) * R * 0.83);
+      }
     }
   }
   const h = d.getHours() % 12 + d.getMinutes() / 60, m = d.getMinutes() + d.getSeconds() / 60, s = d.getSeconds();
