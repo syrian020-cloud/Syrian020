@@ -117,7 +117,11 @@
 
 <div class="view on" id="view-clock">
   <div class="card center">
+    <div class="rowflex" style="justify-content:center;margin-bottom:8px">
+      <button class="btn ghost" id="clockModeBtn" style="width:auto;margin-top:0;padding:7px 16px;font-size:13.5px" data-t="clockMode">🔄 عقارب / رقمي</button>
+    </div>
     <div class="big-time" id="clockTime">--:--</div>
+    <canvas id="analogClock" width="260" height="260" style="display:none;margin:0 auto"></canvas>
     <div class="big-date" id="clockDate"></div>
     <div class="muted" id="clockCountry" style="margin-top:6px"></div>
     <button class="btn" id="speakTimeBtn">🗣️ <span data-t="speakTime">انطق الساعة</span></button>
@@ -164,6 +168,7 @@
   <div class="card">
     <h2 class="sec" data-t="chooseCountry">اختر بلد الإقامة</h2>
     <div class="muted" data-t="countryHint">تُضبط الساعة والطقس واللغة حسب البلد</div>
+    <button class="btn" id="gpsBtn" data-t="myLocation">📍 تحديد موقعي تلقائياً</button>
     <div class="country-grid" id="countryGrid"></div>
   </div>
 </div>
@@ -230,6 +235,10 @@ const T = {
   noAlarms:     { ar:'لا توجد منبهات — أضف واحداً بالأعلى', fr:'Aucune alarme — ajoutez-en une ci-dessus', en:'No alarms — add one above' },
   alarmSet:     { ar:'تم ضبط المنبه ✓', fr:'Alarme réglée ✓', en:'Alarm set ✓' },
   alarmRings:   { ar:'⏰ المنبه يرن الآن!', fr:'⏰ L\u2019alarme sonne !', en:'⏰ Alarm ringing!' },
+  clockMode:    { ar:'🔄 عقارب / رقمي', fr:'🔄 Aiguilles / digital', en:'🔄 Analog / digital' },
+  myLocation:   { ar:'📍 تحديد موقعي تلقائياً', fr:'📍 Détecter ma position', en:'📍 Detect my location' },
+  locating:     { ar:'جاري تحديد الموقع…', fr:'Localisation…', en:'Locating…' },
+  locErr:       { ar:'تعذر تحديد الموقع — فعّل GPS وامنح الإذن', fr:'Position indisponible — activez le GPS', en:'Location unavailable — enable GPS' },
   loading:      { ar:'جاري تحميل الطقس…', fr:'Chargement de la météo…', en:'Loading weather…' },
   wErr:         { ar:'تعذر تحميل الطقس — تحقق من الإنترنت', fr:'Météo indisponible — vérifiez Internet', en:'Weather unavailable — check internet' },
 };
@@ -280,6 +289,7 @@ const state = {
 
 function tr(k) { return (T[k] && T[k][state.lang]) || k; }
 function country() { return COUNTRIES.find(c => c.id === state.country) || null; }
+state.geo = JSON.parse(localStorage.getItem('tokwik_geo') || 'null');
 function tz() { const c = country(); return c ? c.tz : Intl.DateTimeFormat().resolvedOptions().timeZone; }
 function ttsLang() { return { ar:'ar-SA', fr:'fr-FR', en:'en-US' }[state.lang]; }
 
@@ -331,12 +341,43 @@ function nowInTz() {
 function fmtTime(d) {
   return d.toLocaleTimeString(state.lang === 'ar' ? 'ar-SY' : state.lang === 'fr' ? 'fr-FR' : 'en-US', { hour: '2-digit', minute: '2-digit' });
 }
+function drawAnalog(d) {
+  const cv = document.getElementById('analogClock');
+  const ctx = cv.getContext('2d');
+  const S = cv.width, cx = S / 2, cy = S / 2, R = S / 2 - 12;
+  ctx.clearRect(0, 0, S, S);
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fill();
+  ctx.lineWidth = 5; ctx.strokeStyle = '#ffd166'; ctx.stroke();
+  for (let i = 0; i < 12; i++) {
+    const a = Math.PI / 2 - i * Math.PI / 6;
+    const r1 = R * 0.84, r2 = R * 0.94;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * r1, cy - Math.sin(a) * r1);
+    ctx.lineTo(cx + Math.cos(a) * r2, cy - Math.sin(a) * r2);
+    ctx.lineWidth = i % 3 === 0 ? 6 : 3; ctx.strokeStyle = '#ffd166'; ctx.stroke();
+  }
+  const h = d.getHours() % 12 + d.getMinutes() / 60, m = d.getMinutes() + d.getSeconds() / 60, s = d.getSeconds();
+  const ah = Math.PI / 2 - h / 12 * Math.PI * 2, am = Math.PI / 2 - m / 60 * Math.PI * 2, as = Math.PI / 2 - s / 60 * Math.PI * 2;
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ah) * R * 0.5, cy - Math.sin(ah) * R * 0.5);
+  ctx.lineWidth = 9; ctx.strokeStyle = '#eaf4ff'; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(am) * R * 0.72, cy - Math.sin(am) * R * 0.72);
+  ctx.lineWidth = 5; ctx.strokeStyle = '#ffd166'; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(as) * R * 0.82, cy - Math.sin(as) * R * 0.82);
+  ctx.lineWidth = 2; ctx.strokeStyle = '#ff7b7b'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fillStyle = '#ffd166'; ctx.fill();
+}
 function updateClock() {
   const d = nowInTz();
+  const analog = localStorage.getItem('tokwik_clockmode') === 'analog';
+  document.getElementById('clockTime').style.display = analog ? 'none' : 'block';
+  document.getElementById('analogClock').style.display = analog ? 'block' : 'none';
+  if (analog) drawAnalog(d);
   document.getElementById('clockTime').textContent = fmtTime(d);
   document.getElementById('clockDate').textContent = d.toLocaleDateString(state.lang === 'ar' ? 'ar-SY' : state.lang === 'fr' ? 'fr-FR' : 'en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   const c = country();
-  document.getElementById('clockCountry').textContent = c ? `🌍 ${c[state.lang] || c.en} — ${c.city[state.lang] || c.city.en}` : '';
+  document.getElementById('clockCountry').textContent = state.geo ? `📍 ${state.geo.city}, ${state.geo.countryName}` : (c ? `🌍 ${c[state.lang] || c.en} — ${c.city[state.lang] || c.city.en}` : '');
   checkAlarms(d);
 }
 setInterval(updateClock, 1000);
@@ -355,6 +396,11 @@ function timeWords(d) {
 
 let lastHourSpoken = -1;
 document.getElementById('speakTimeBtn').onclick = () => speak(timeWords(nowInTz()));
+document.getElementById('clockModeBtn').onclick = () => {
+  const cur = localStorage.getItem('tokwik_clockmode') === 'analog' ? 'analog' : 'digital';
+  localStorage.setItem('tokwik_clockmode', cur === 'analog' ? 'digital' : 'analog');
+  updateClock();
+};
 document.getElementById('autoSpeak').checked = localStorage.getItem('tokwik_autospeak') === '1';
 document.getElementById('autoSpeak').onchange = e => localStorage.setItem('tokwik_autospeak', e.target.checked ? '1' : '0');
 setInterval(() => {
@@ -374,8 +420,8 @@ async function loadWeather() {
   if (!state.weather || state.weather._c !== c.id || Date.now() - state.weather._at > 10 * 60 * 1000) {
     wEl.textContent = tr('loading');
     try {
-      const city = encodeURIComponent(c.city.en);
-      const r = await fetch(`https://wttr.in/${city}?format=j1`);
+      const loc = state.geo ? state.geo.lat + ',' + state.geo.lon : encodeURIComponent(c.city.en);
+      const r = await fetch(`https://wttr.in/${loc}?format=j1`);
       const j = await r.json();
       const cur = j.current_condition[0];
       state.weather = {
@@ -391,7 +437,8 @@ async function loadWeather() {
   }
   const w = state.weather;
   const wc = WTEXT[w.code] || WTEXT[0];
-  document.getElementById('wCity').textContent = `📍 ${c.city[state.lang] || c.city.en}, ${c[state.lang] || c.en}`;
+  const cityLabel = state.geo ? state.geo.city + ', ' + state.geo.countryName : `${c.city[state.lang] || c.city.en}, ${c[state.lang] || c.en}`;
+  document.getElementById('wCity').textContent = `📍 ${cityLabel}`;
   document.getElementById('wTemp').textContent = Math.round(w.temp) + '°';
   wEl.textContent = wc[state.lang];
   document.getElementById('wFeels').textContent = (state.lang === 'ar' ? 'الإحساس ' : state.lang === 'fr' ? 'Ressenti ' : 'Feels like ') + Math.round(w.feels) + '°';
@@ -407,7 +454,7 @@ function weatherWords() {
   const t = Math.round(w.temp), feels = Math.round(w.feels);
   const wind = Math.round(w.wind), hum = w.hum;
   const hi = Math.round(w.hi), lo = Math.round(w.lo);
-  const city = c.city[state.lang] || c.city.en;
+  const city = state.geo ? state.geo.city : (c.city[state.lang] || c.city.en);
   if (state.lang === 'ar') {
     return `الطقس في ${city}: ${wc.ar}. درجة الحرارة ${t} درجة، والإحساس بها ${feels}. العظمى اليوم ${hi} والصغرى ${lo}. سرعة الرياح ${wind} كيلومتراً في الساعة، والرطوبة ${hum} بالمئة.`;
   }
@@ -552,6 +599,8 @@ function renderCountryGrid() {
         localStorage.setItem('tokwik_lang', state.lang);
         applyLang();
       }
+      state.geo = null;
+      localStorage.removeItem('tokwik_geo');
       state.weather = null;
       updateClock();
       toast((c[state.lang] || c.en) + ' ✓');
@@ -569,6 +618,38 @@ document.getElementById('langBtn').onclick = () => {
   localStorage.setItem('tokwik_langset', '1');
   applyLang();
   toast(state.lang === 'ar' ? 'العربية' : state.lang === 'fr' ? 'Français' : 'English');
+};
+
+/* ================== GPS ================== */
+document.getElementById('gpsBtn').onclick = async () => {
+  toast(tr('locating'));
+  try {
+    let lat, lon;
+    if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Geolocation) {
+      const pos = await Capacitor.Plugins.Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 10000 });
+      lat = pos.coords.latitude; lon = pos.coords.longitude;
+    } else {
+      const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { timeout: 10000 }));
+      lat = pos.coords.latitude; lon = pos.coords.longitude;
+    }
+    let city = '', countryName = '';
+    try {
+      const rr = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=${state.lang}`);
+      const jj = await rr.json();
+      city = jj.city || jj.locality || '';
+      countryName = jj.countryName || '';
+    } catch (e) {}
+    if (!city) city = lat.toFixed(2) + ',' + lon.toFixed(2);
+    state.geo = { lat, lon, city, countryName };
+    localStorage.setItem('tokwik_geo', JSON.stringify(state.geo));
+    state.weather = null;
+    updateClock();
+    loadWeather();
+    toast(city + ' ✓');
+    show('weather');
+  } catch (e) {
+    toast(tr('locErr'));
+  }
 };
 
 /* ================== boot ================== */

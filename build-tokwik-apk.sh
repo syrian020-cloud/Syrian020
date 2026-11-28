@@ -60,6 +60,8 @@ perms="""    <uses-permission android:name="android.permission.POST_NOTIFICATION
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 """
 open(sys.argv[1],'w').write(m.replace('</manifest>', perms + '</manifest>'))
