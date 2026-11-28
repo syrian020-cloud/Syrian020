@@ -1052,9 +1052,11 @@ async function loadWeather() {
       if (nv) icon = nv;
     }
     wi.src = 'wx/' + icon + '.svg';
+    state.weather._icon = icon;
   }
   const st = document.getElementById('spokenText');
   if (st) { st.style.display = 'block'; st.textContent = weatherWords(); }
+  pushWallpaperWeather();
   loadForecast();
 }
 
@@ -1305,6 +1307,31 @@ document.getElementById('langBtn').onclick = () => {
   if (typeof loadVoices === 'function') loadVoices();
   toast(state.lang === 'ar' ? 'العربية' : state.lang === 'fr' ? 'Français' : 'English');
 };
+
+function pushWallpaperWeather() {
+  try {
+    if (!(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Wallpaper)) return;
+    const w = state.weather;
+    if (!w) return;
+    const wc = (WTEXT[w.code] || WTEXT[0])[state.lang] || '';
+    const txt = Math.round(w.temp) + '° ' + wc + '  ↑' + Math.round(w.hi) + '° ↓' + Math.round(w.lo) + '°';
+    const iconName = w._icon || 'cloudy';
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const cv3 = document.createElement('canvas');
+        cv3.width = cv3.height = 96;
+        cv3.getContext('2d').drawImage(im, 0, 0, 96, 96);
+        const png = cv3.toDataURL('image/png').split(',')[1] || '';
+        Capacitor.Plugins.Wallpaper.setWeather({ txt, icon: png });
+      } catch (e) {
+        Capacitor.Plugins.Wallpaper.setWeather({ txt, icon: '' });
+      }
+    };
+    im.onerror = () => { try { Capacitor.Plugins.Wallpaper.setWeather({ txt, icon: '' }); } catch (e) {} };
+    im.src = 'wx/' + iconName + '.svg';
+  } catch (e) {}
+}
 
 function pushWallpaperStyle() {
   try {

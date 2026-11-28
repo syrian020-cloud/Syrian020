@@ -91,6 +91,15 @@ public class ClockWallpaperService extends WallpaperService {
                     .getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE);
             int style = sp.getInt("style", 0);
             String place = sp.getString("place", "");
+            String weatherTxt = sp.getString("weather", "");
+            String wicon64 = sp.getString("wicon", "");
+            Bitmap wiconBmp = null;
+            if (!wicon64.isEmpty()) {
+                try {
+                    byte[] bytes = Base64.decode(wicon64, Base64.DEFAULT);
+                    wiconBmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                } catch (Exception ignored) {}
+            }
             String face64 = sp.getString("face", "");
 
             if (!face64.equals(faceKey)) {
@@ -270,13 +279,33 @@ public class ClockWallpaperService extends WallpaperService {
             String dig = String.format("%02d:%02d:%02d", hh, mm, ss);
             c.drawText(dig, cx, cy + r * 1.55f, textPaint);
 
+            if (!weatherTxt.isEmpty()) {
+                Paint wp = new Paint(Paint.ANTI_ALIAS_FLAG);
+                wp.setColor(Color.rgb(255, 209, 102));
+                wp.setTextAlign(Paint.Align.CENTER);
+                wp.setTextSize(r * 0.17f);
+                wp.setTypeface(Typeface.DEFAULT_BOLD);
+                float wy = cy + r * 1.80f;
+                float iconSz = r * 0.22f;
+                float txOff = 0;
+                if (wiconBmp != null) txOff = iconSz * 0.6f;
+                c.drawText(weatherTxt, cx + txOff, wy, wp);
+                if (wiconBmp != null) {
+                    float txtW = wp.measureText(weatherTxt);
+                    float leftEdge = cx + txOff - txtW / 2f;
+                    float ix = leftEdge - iconSz - r * 0.05f;
+                    c.drawBitmap(wiconBmp, null,
+                            new android.graphics.RectF(ix, wy - iconSz * 0.85f, ix + iconSz, wy + iconSz * 0.15f), wp);
+                }
+            }
+
             subPaint.setTextSize(r * 0.12f);
             if (!place.isEmpty()) {
                 c.drawText(place, cx, cy - r * 1.45f, subPaint);
             }
             String date = String.format("%04d-%02d-%02d",
                     cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH));
-            c.drawText(date + "  •  WiK", cx, cy + r * 1.80f, subPaint);
+            c.drawText(date + "  •  WiK", cx, cy + r * 2.02f, subPaint);
         }
 
         private void drawBell(Canvas c, float bx, float by, float br, float deg) {
