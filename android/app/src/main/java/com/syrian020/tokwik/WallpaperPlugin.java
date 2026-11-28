@@ -13,6 +13,15 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 public class WallpaperPlugin extends Plugin {
 
     @PluginMethod
+    public void setStyle(PluginCall call) {
+        int style = call.getInt("style", 0);
+        String face = call.getString("face", "");
+        getContext().getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE)
+                .edit().putInt("style", style).putString("face", face).apply();
+        call.resolve();
+    }
+
+    @PluginMethod
     public void setPlace(PluginCall call) {
         String name = call.getString("name", "");
         getContext().getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE)

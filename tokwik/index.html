@@ -1298,6 +1298,16 @@ document.getElementById('langBtn').onclick = () => {
   toast(state.lang === 'ar' ? 'العربية' : state.lang === 'fr' ? 'Français' : 'English');
 };
 
+function pushWallpaperStyle() {
+  try {
+    if (!(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Wallpaper)) return;
+    const style = parseInt(localStorage.getItem('tokwik_clockstyle') || '0');
+    let face = localStorage.getItem('tokwik_clockface') || '';
+    if (face.startsWith('data:')) face = face.split(',')[1] || '';
+    Capacitor.Plugins.Wallpaper.setStyle({ style, face });
+  } catch (e) {}
+}
+
 function pushWallpaperPlace() {
   try {
     if (!(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Wallpaper)) return;
@@ -1398,6 +1408,7 @@ document.getElementById('clockStyleBtn').onclick = () => {
   const cur = parseInt(localStorage.getItem('tokwik_clockstyle') || '0');
   localStorage.setItem('tokwik_clockstyle', String((cur + 1) % CLOCK_STYLES.length));
   updateClock();
+  pushWallpaperStyle();
   toast('🎨 ' + ((cur + 1) % CLOCK_STYLES.length + 1) + '/' + CLOCK_STYLES.length);
 };
 document.getElementById('clockImgBtn').onclick = () => {
@@ -1408,6 +1419,7 @@ document.getElementById('clockImgBtn').onclick = () => {
       localStorage.removeItem('tokwik_clockface');
       clockFaceImg = null;
       updateClock();
+      pushWallpaperStyle();
       toast('🖼️ ✕');
     }
   } else {
@@ -1433,6 +1445,7 @@ document.getElementById('clockImgInput').onchange = e => {
         clockFaceImg = new Image();
         clockFaceImg.onload = () => updateClock();
         clockFaceImg.src = durl;
+        pushWallpaperStyle();
         toast('🖼️ ✓');
       } catch (err) { toast('err'); }
     };
@@ -1448,6 +1461,7 @@ initTtsSettings();
 if (localStorage.getItem('tokwik_country')) setTimeout(autoSpeakDay, 2500);
 if (localStorage.getItem('tokwik_autospeak') === '1') setTimeout(scheduleHourlyNotifs, 4000);
 setTimeout(pushWallpaperPlace, 2500);
+setTimeout(pushWallpaperStyle, 2600);
 /* ================== holidays + calendar ================== */
 const HN = { ar:'رأس السنة الميلادية', fr:'Nouvel An', en:"New Year's Day" };
 const HL = { ar:'عيد العمال', fr:'Fête du travail', en:'Labour Day' };
