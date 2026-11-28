@@ -239,6 +239,9 @@ const T = {
   myLocation:   { ar:'📍 تحديد موقعي تلقائياً', fr:'📍 Détecter ma position', en:'📍 Detect my location' },
   locating:     { ar:'جاري تحديد الموقع…', fr:'Localisation…', en:'Locating…' },
   locErr:       { ar:'تعذر تحديد الموقع — فعّل GPS وامنح الإذن', fr:'Position indisponible — activez le GPS', en:'Location unavailable — enable GPS' },
+  ringsIn:      { ar:'يرن بعد', fr:'Sonne dans', en:'Rings in' },
+  hour:         { ar:'ساعة', fr:'h', en:'h' },
+  minute:       { ar:'دقيقة', fr:'min', en:'min' },
   loading:      { ar:'جاري تحميل الطقس…', fr:'Chargement de la météo…', en:'Loading weather…' },
   wErr:         { ar:'تعذر تحميل الطقس — تحقق من الإنترنت', fr:'Météo indisponible — vérifiez Internet', en:'Weather unavailable — check internet' },
 };
@@ -381,6 +384,7 @@ function updateClock() {
   checkAlarms(d);
 }
 setInterval(updateClock, 1000);
+setInterval(() => { if (document.getElementById('view-alarms').classList.contains('on')) renderAlarms(); }, 30000);
 
 function timeWords(d) {
   const h = d.getHours(), m = d.getMinutes();
@@ -510,6 +514,16 @@ async function cancelNative(a) {
   } catch (e) {}
 }
 
+function remainingText(timeStr) {
+  const [hh, mm] = timeStr.split(':').map(Number);
+  const at = nextOccurrence(hh, mm);
+  const diff = Math.max(0, at - nowInTz());
+  const mins = Math.round(diff / 60000);
+  const h = Math.floor(mins / 60), m = mins % 60;
+  const hh_ = h ? h + ' ' + tr('hour') + ' ' : '';
+  return `${tr('ringsIn')} ${hh_}${m} ${tr('minute')}`;
+}
+
 function renderAlarms() {
   const list = document.getElementById('alarmList');
   if (!state.alarms.length) {
@@ -519,7 +533,7 @@ function renderAlarms() {
   list.innerHTML = state.alarms.map(a => `
     <div class="alarm-item">
       <div class="tm">${a.time}</div>
-      <div class="sp"></div>
+      <div class="sp"><div class="muted" style="font-size:12px">${a.on ? remainingText(a.time) : ''}</div></div>
       <label class="switch"><input type="checkbox" data-id="${a.id}" ${a.on ? 'checked' : ''}><span class="tr"></span></label>
       <button class="del" data-del="${a.id}">🗑️</button>
     </div>`).join('');
@@ -528,7 +542,7 @@ function renderAlarms() {
       const a = state.alarms.find(x => x.id === +cb.dataset.id);
       a.on = cb.checked;
       saveAlarms();
-      if (a.on) { await scheduleNative(a); toast(tr('alarmSet')); }
+      if (a.on) { await scheduleNative(a); toast(tr('alarmSet') + ' — ' + remainingText(a.time)); }
       else cancelNative(a);
     };
   });
@@ -552,7 +566,7 @@ document.getElementById('addAlarmBtn').onclick = async () => {
   saveAlarms();
   await scheduleNative(a);
   renderAlarms();
-  toast(tr('alarmSet'));
+  toast(tr('alarmSet') + ' — ' + remainingText(a.time));
 };
 
 /* in-app ringing when app is open */
