@@ -810,8 +810,48 @@ document.getElementById('clockModeBtn').onclick = () => {
   localStorage.setItem('tokwik_clockmode', cur === 'analog' ? 'digital' : 'analog');
   updateClock();
 };
+async function cancelHourlyNotifs() {
+  try {
+    const LN = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications;
+    if (!LN) return;
+    const pend = await LN.getPending();
+    const mine = (pend.notifications || []).filter(n => n.id >= 500 && n.id < 524).map(n => ({ id: n.id }));
+    if (mine.length) await LN.cancel({ notifications: mine });
+  } catch (e) {}
+}
+function hourText(h) {
+  if (state.lang === 'ar') return 'الساعة الآن ' + h + ':00';
+  if (state.lang === 'fr') return 'Il est ' + h + ' heures';
+  return 'It is ' + h + ':00';
+}
+async function scheduleHourlyNotifs() {
+  try {
+    const LN = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications;
+    if (!LN) return;
+    await cancelHourlyNotifs();
+    const perm = await LN.requestPermissions();
+    if (perm.display !== 'granted') return;
+    const list = [];
+    for (let h = 0; h < 24; h++) {
+      const at = new Date();
+      at.setHours(h, 0, 0, 0);
+      if (at.getTime() <= Date.now() + 30000) at.setDate(at.getDate() + 1);
+      list.push({
+        id: 500 + h,
+        title: '⏰ WiK',
+        body: hourText(h),
+        schedule: { at, every: 'day', allowWhileIdle: true },
+      });
+    }
+    await LN.schedule({ notifications: list });
+  } catch (e) { console.warn(e); }
+}
 document.getElementById('autoSpeak').checked = localStorage.getItem('tokwik_autospeak') === '1';
-document.getElementById('autoSpeak').onchange = e => localStorage.setItem('tokwik_autospeak', e.target.checked ? '1' : '0');
+document.getElementById('autoSpeak').onchange = e => {
+  localStorage.setItem('tokwik_autospeak', e.target.checked ? '1' : '0');
+  if (e.target.checked) scheduleHourlyNotifs();
+  else cancelHourlyNotifs();
+};
 setInterval(() => {
   if (!document.getElementById('autoSpeak').checked) return;
   const d = nowInTz();
@@ -1212,6 +1252,7 @@ document.getElementById('ttsClose').onclick = () => { document.getElementById('t
 document.getElementById('ttsModal').onclick = e => { if (e.target.id === 'ttsModal') document.getElementById('ttsModal').style.display = 'none'; };
 initTtsSettings();
 if (localStorage.getItem('tokwik_country')) setTimeout(autoSpeakDay, 2500);
+if (localStorage.getItem('tokwik_autospeak') === '1') setTimeout(scheduleHourlyNotifs, 4000);
 /* ================== holidays + calendar ================== */
 const HN = { ar:'رأس السنة الميلادية', fr:'Nouvel An', en:"New Year's Day" };
 const HL = { ar:'عيد العمال', fr:'Fête du travail', en:'Labour Day' };
