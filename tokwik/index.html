@@ -205,6 +205,7 @@
   <div class="card">
     <h2 class="sec" data-t="alarms">المنبهات</h2>
     <div id="alarmForm" style="display:none">
+    <div class="rowflex" id="alarmDaysRow" style="justify-content:center;gap:5px;margin-top:2px"></div>
     <div class="rowflex">
       <input type="time" id="alarmTime" style="flex:1;margin-top:0">
       <button class="btn" id="addAlarmBtn" style="width:auto;margin-top:0;padding:12px 18px" data-t="add">إضافة تنبيه</button>
@@ -362,6 +363,7 @@ const T = {
   fabAlarm:     { ar:'تنبيه جديد', fr:'Nouvelle alarme', en:'New alarm' },
   fabAppt:      { ar:'موعد جديد', fr:'Nouveau RDV', en:'New appointment' },
   apptName:     { ar:'🩺 اسم الموعد', fr:'🩺 Nom du RDV', en:'🩺 Appointment name' },
+  saveEdit:     { ar:'حفظ التعديل', fr:'Enregistrer', en:'Save changes' },
   apptHint:     { ar:'موعد', fr:'RDV', en:'Appointment' },
   apptRings:    { ar:'📅 حان موعدك الآن!', fr:'📅 C\u2019est l\u2019heure de votre rendez-vous !', en:'📅 Your appointment is now!' },
   remind0:      { ar:'بالوقت تماماً', fr:'À l\u2019heure exacte', en:'At exact time' },
@@ -1426,23 +1428,32 @@ async function scheduleNative(a) {
     const perm = await LN.requestPermissions();
     if (perm.display !== 'granted') return;
     const [hh, mm] = a.time.split(':').map(Number);
-    await LN.schedule({
-      notifications: [{
-        id: a.id,
-        title: '⏰ WiK',
-        body: tr('alarmRings'),
-        schedule: { at: nextOccurrence(hh, mm), every: 'day', allowWhileIdle: true },
-        channelId: 'wik_alarm',
-        sound: 'alarm.wav',
-        smallIcon: 'ic_stat_notify',
-      }]
+    const notif = (id, schedule) => ({
+      id,
+      title: '⏰ WiK',
+      body: tr('alarmRings'),
+      schedule,
+      channelId: 'wik_alarm',
+      sound: 'alarm.wav',
+      smallIcon: 'ic_stat_notify',
     });
+    if (a.days && a.days.length) {
+      /* Capacitor weekday: 1=Sunday..7=Saturday */
+      const list = a.days.map(jsDay => notif((a.id + (jsDay + 1) * 265443576) % 2000000000 + 1,
+        { on: { weekday: jsDay + 1, hour: hh, minute: mm }, allowWhileIdle: true }));
+      await LN.schedule({ notifications: list });
+    } else {
+      await LN.schedule({ notifications: [notif(a.id, { at: nextOccurrence(hh, mm), every: 'day', allowWhileIdle: true })] });
+    }
   } catch (e) { console.warn(e); }
 }
 async function cancelNative(a) {
   try {
     const LN = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications;
-    if (LN) await LN.cancel({ notifications: [{ id: a.id }] });
+    if (!LN) return;
+    const ids = [{ id: a.id }];
+    if (a.days && a.days.length) a.days.forEach(jsDay => ids.push({ id: (a.id + (jsDay + 1) * 265443576) % 2000000000 + 1 }));
+    await LN.cancel({ notifications: ids });
   } catch (e) {}
 }
 
@@ -1531,13 +1542,13 @@ function renderAlarms() {
     <div class="alarm-item appt">
       <div class="tm">📅 ${a.date.slice(5).split('-').reverse().join('/')} ${a.time}</div>
       <div class="sp"><div class="muted" style="font-size:12px">${(a.label ? a.label + ' — ' : '') + apptRemainingText(a)}</div></div>
-      <span style="width:44px"></span>
+      <button class="del" data-editappt="${a.id}" style="background:none;border:none;font-size:18px;cursor:pointer">✏️</button>
       <button class="del" data-delappt="${a.id}">🗑️</button>
     </div>`).join('');
   list.innerHTML = state.alarms.map(a => `
     <div class="alarm-item">
       <div class="tm">${a.time}</div>
-      <div class="sp"><div class="muted" style="font-size:12px">${a.on ? remainingText(a.time) : ''}</div></div>
+      <div class="sp"><div class="muted" style="font-size:12px">${a.on ? remainingText(a.time) : ''}${a.days && a.days.length ? ' · ' + a.days.slice().sort((x,y)=>((x+6)%7)-((y+6)%7)).map(dd => new Intl.DateTimeFormat(state.lang === 'ar' ? 'ar' : state.lang, { weekday: 'short' }).format(new Date(2024, 0, ((dd + 6) % 7) + 1))).join(' ') : ''}</div></div>
       <label class="switch"><input type="checkbox" data-id="${a.id}" ${a.on ? 'checked' : ''}><span class="tr"></span></label>
       <button class="del" data-del="${a.id}">🗑️</button>
     </div>`).join('') + apptRows;
@@ -1552,6 +1563,22 @@ function renderAlarms() {
   });
   list.querySelectorAll('[data-del]').forEach(btn => {
     btn.onclick = () => confirmDelete(+btn.dataset.del);
+  });
+  list.querySelectorAll('[data-editappt]').forEach(btn => {
+    btn.onclick = () => {
+      const a = (state.appts || []).find(x => x.id === +btn.dataset.editappt);
+      if (!a) return;
+      editingApptId = a.id;
+      document.getElementById('apptDate').value = a.date;
+      document.getElementById('apptTime').value = a.time;
+      document.getElementById('apptLabel').value = a.label || '';
+      document.getElementById('apptRemind').value = String(a.remind || 0);
+      document.getElementById('apptForm').style.display = 'block';
+      document.getElementById('alarmForm').style.display = 'none';
+      document.getElementById('fabMenu').style.display = 'none';
+      document.getElementById('addApptBtn').textContent = tr('saveEdit');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
   });
   list.querySelectorAll('[data-delappt]').forEach(btn => {
     btn.onclick = () => {
@@ -1591,10 +1618,35 @@ function confirmDelete(id) {
   m.onclick = e => { if (e.target === m) m.remove(); };
 }
 
+/* weekday chips for alarm repeat (0=Sun..6=Sat), default all = daily */
+let alarmDaysSel = new Set([0, 1, 2, 3, 4, 5, 6]);
+function renderAlarmDays() {
+  const row = document.getElementById('alarmDaysRow');
+  if (!row) return;
+  row.innerHTML = '';
+  const loc = state.lang === 'ar' ? 'ar' : state.lang === 'fr' ? 'fr' : 'en';
+  for (let i = 0; i < 7; i++) {
+    const dow = (i + 1) % 7; /* Mon..Sun order, value is JS getDay */
+    const nm = new Intl.DateTimeFormat(loc, { weekday: 'short' }).format(new Date(2024, 0, 1 + i));
+    const b = document.createElement('button');
+    const ARDOW = ['أحد','اثن','ثلا','ربع','خمي','جمع','سبت'];
+    b.textContent = state.lang === 'ar' ? ARDOW[dow] : nm.slice(0, 2);
+    const on = alarmDaysSel.has(dow);
+    b.style.cssText = 'padding:5px 8px;border-radius:8px;font-size:12px;cursor:pointer;border:1.5px solid ' + (on ? '#ffd166' : 'rgba(255,255,255,0.2)') + ';background:' + (on ? 'rgba(255,209,102,0.18)' : 'transparent') + ';color:' + (on ? '#ffd166' : '#8aa') + ';font-weight:700';
+    b.onclick = () => {
+      if (alarmDaysSel.has(dow)) alarmDaysSel.delete(dow); else alarmDaysSel.add(dow);
+      if (!alarmDaysSel.size) alarmDaysSel.add(dow);
+      renderAlarmDays();
+    };
+    row.appendChild(b);
+  }
+}
+renderAlarmDays();
+
 document.getElementById('addAlarmBtn').onclick = async () => {
   const v = document.getElementById('alarmTime').value;
   if (!v) return;
-  const a = { id: Math.floor(Math.random() * 2000000000), time: v, on: true };
+  const a = { id: Math.floor(Math.random() * 2000000000), time: v, on: true, days: alarmDaysSel.size === 7 ? null : [...alarmDaysSel] };
   state.alarms.push(a);
   state.alarms.sort((x, y) => x.time.localeCompare(y.time));
   saveAlarms();
@@ -1603,13 +1655,28 @@ document.getElementById('addAlarmBtn').onclick = async () => {
   toast(tr('alarmSet') + ' — ' + remainingText(a.time));
 };
 
+let editingApptId = null;
 document.getElementById('addApptBtn').onclick = async () => {
   const dv = document.getElementById('apptDate').value;
   const tv = document.getElementById('apptTime').value;
   if (!dv || !tv) { toast('📅 ⏰'); return; }
   const lb = (document.getElementById('apptLabel').value || '').trim();
-  const a = { id: Math.floor(Math.random() * 2000000000), date: dv, time: tv, label: lb, remind: +document.getElementById('apptRemind').value || 0, on: true };
-  state.appts.push(a);
+  let a;
+  if (editingApptId) {
+    a = state.appts.find(x => x.id === editingApptId);
+    if (a) {
+      await cancelAppt(a);
+      a.date = dv; a.time = tv; a.label = lb;
+      a.remind = +document.getElementById('apptRemind').value || 0;
+      a.on = true;
+    }
+    editingApptId = null;
+    document.getElementById('addApptBtn').textContent = tr('addAppt');
+  } else {
+    a = { id: Math.floor(Math.random() * 2000000000), date: dv, time: tv, label: lb, remind: +document.getElementById('apptRemind').value || 0, on: true };
+    state.appts.push(a);
+  }
+  if (!a) return;
   saveAppts();
   await scheduleAppt(a);
   renderAlarms();
@@ -1633,7 +1700,7 @@ try {
 let ringingKey = null;
 function checkAlarms(d) {
   const nowHHMM = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-  const hit = state.alarms.find(a => a.on && a.time === nowHHMM);
+  const hit = state.alarms.find(a => a.on && a.time === nowHHMM && (!a.days || a.days.includes(d.getDay())));
   if (hit && ringingKey !== nowHHMM + d.getDate()) {
     ringingKey = nowHHMM + d.getDate();
     ringAlarm();
