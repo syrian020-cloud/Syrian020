@@ -516,7 +516,7 @@ public class ClockWallpaperService extends WallpaperService {
             float digW = textPaint.measureText(dig);
             timeSpeakX = cx + digW / 2f + r * 0.28f;
             timeSpeakY = digY;
-            drawSyrianFlag(c, timeSpeakX, timeSpeakY - r * 0.06f, r * 0.14f);
+            drawLangFlag(c, timeSpeakX, timeSpeakY - r * 0.06f, r * 0.14f);
 
 
 
@@ -550,7 +550,7 @@ public class ClockWallpaperService extends WallpaperService {
                 c.drawText(weatherTxt, xcur, wy, wpl);
                 weatherSpeakX = xcur + txtW + gap + flagW / 2f;
                 weatherSpeakY = wy - r * 0.02f;
-                drawSyrianFlag(c, weatherSpeakX, weatherSpeakY - r * 0.05f, r * 0.12f);
+                drawLangFlag(c, weatherSpeakX, weatherSpeakY - r * 0.05f, r * 0.12f);
             }
             String[] arD = {"الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"};
             String[] frD = {"dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"};
@@ -572,7 +572,46 @@ public class ClockWallpaperService extends WallpaperService {
             float dateW = subPaint.measureText(dateLine);
             dateSpeakX = cx + dateW / 2f + r * 0.28f;
             dateSpeakY = dateY - r * 0.02f;
-            drawSyrianFlag(c, dateSpeakX, dateSpeakY - r * 0.05f, r * 0.12f);
+            drawLangFlag(c, dateSpeakX, dateSpeakY - r * 0.05f, r * 0.12f);
+        }
+
+        private void drawLangFlag(Canvas c, float centerX, float centerY, float h) {
+            String lg = getApplicationContext().getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE).getString("lang", "fr");
+            if ("ar".equals(lg)) { drawSyrianFlag(c, centerX, centerY, h); return; }
+            float w = h * 1.6f;
+            float left = centerX - w / 2f, top = centerY - h / 2f;
+            Paint fp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            fp.setStyle(Paint.Style.FILL);
+            if ("fr".equals(lg)) {
+                float sw = w / 3f;
+                fp.setColor(Color.rgb(0, 85, 164));
+                c.drawRect(left, top, left + sw, top + h, fp);
+                fp.setColor(Color.WHITE);
+                c.drawRect(left + sw, top, left + sw * 2, top + h, fp);
+                fp.setColor(Color.rgb(239, 65, 53));
+                c.drawRect(left + sw * 2, top, left + w, top + h, fp);
+            } else {
+                float stripe = h / 7f;
+                for (int i = 0; i < 7; i++) {
+                    fp.setColor(i % 2 == 0 ? Color.rgb(178, 34, 52) : Color.WHITE);
+                    c.drawRect(left, top + stripe * i, left + w, top + stripe * (i + 1), fp);
+                }
+                fp.setColor(Color.rgb(60, 59, 110));
+                float cantonW = w * 0.42f, cantonH = stripe * 4;
+                c.drawRect(left, top, left + cantonW, top + cantonH, fp);
+                fp.setColor(Color.WHITE);
+                float starR = stripe * 0.22f;
+                for (int row = 0; row < 3; row++) {
+                    for (int col = 0; col < 3; col++) {
+                        starPath(fp, c, left + cantonW * (0.2f + col * 0.3f), top + cantonH * (0.2f + row * 0.3f), starR);
+                    }
+                }
+            }
+            Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+            stroke.setStyle(Paint.Style.STROKE);
+            stroke.setStrokeWidth(1.5f);
+            stroke.setColor(Color.argb(120, 255, 255, 255));
+            c.drawRect(left, top, left + w, top + h, stroke);
         }
 
         private void drawSyrianFlag(Canvas c, float centerX, float centerY, float h) {
