@@ -29,6 +29,14 @@ import java.util.Locale;
  */
 public class AlarmRingService extends Service {
 
+    static volatile AlarmRingService instance;
+
+    /** Same-process hard stop — used by AlarmActivity so nothing depends on IPC delivery. */
+    static void forceStopRinging() {
+        AlarmRingService i = instance;
+        if (i != null) i.shutdown();
+    }
+
     static final String ACTION_RING = "com.syrian020.tokwik.RING";
     static final String ACTION_STOP = "com.syrian020.tokwik.STOP_RING";
     static final String ACTION_SNOOZE = "com.syrian020.tokwik.SNOOZE_RING";
@@ -43,6 +51,12 @@ public class AlarmRingService extends Service {
 
     @Override
     public IBinder onBind(Intent intent) { return null; }
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        instance = this;
+    }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
@@ -204,7 +218,8 @@ public class AlarmRingService extends Service {
         }, 1000);
     }
 
-    private void shutdown() {
+    private synchronized void shutdown() {
+        if (stopped) return;
         stopped = true;
         try { if (mp != null) { mp.stop(); mp.release(); mp = null; } } catch (Exception ignored) {}
         try { if (vib != null) vib.cancel(); } catch (Exception ignored) {}
@@ -218,6 +233,7 @@ public class AlarmRingService extends Service {
     @Override
     public void onDestroy() {
         if (!stopped) shutdown();
+        if (instance == this) instance = null;
         super.onDestroy();
     }
 }

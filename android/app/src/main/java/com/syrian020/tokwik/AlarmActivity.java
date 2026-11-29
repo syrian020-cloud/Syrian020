@@ -107,9 +107,12 @@ public class AlarmActivity extends Activity {
         rowLp.setMargins(0, 80, 0, 0);
         row.setLayoutParams(rowLp);
 
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(380, 150);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         lp.setMargins(16, 0, 16, 0);
         stop.setLayoutParams(lp);
+        stop.setMinWidth(300);
+        stop.setMinHeight(130);
+        stop.setPadding(50, 24, 50, 24);
         row.addView(stop);
 
         Button snooze = new Button(this);
@@ -121,14 +124,22 @@ public class AlarmActivity extends Activity {
         bg2.setColor(Color.rgb(230, 145, 30));
         bg2.setCornerRadius(60);
         snooze.setBackground(bg2);
-        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(440, 150);
+        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         lp2.setMargins(16, 0, 16, 0);
         snooze.setLayoutParams(lp2);
+        snooze.setMinWidth(420);
+        snooze.setMinHeight(130);
+        snooze.setPadding(40, 24, 40, 24);
+        snooze.setSingleLine(true);
         row.addView(snooze);
 
         root.addView(row);
 
         snooze.setOnClickListener(v -> {
+            try {
+                AlarmScheduler.snooze(this, id, 5, getIntent().getStringExtra("text"), label, lang);
+            } catch (Exception ignored) {}
+            try { AlarmRingService.forceStopRinging(); } catch (Exception ignored) {}
             try {
                 Intent svc = new Intent(this, AlarmRingService.class);
                 svc.setAction(AlarmRingService.ACTION_SNOOZE);
@@ -158,6 +169,7 @@ public class AlarmActivity extends Activity {
 
     private void stopAndFinish(int id) {
         stopped = true;
+        try { AlarmRingService.forceStopRinging(); } catch (Exception ignored) {}
         try {
             Intent svc = new Intent(this, AlarmRingService.class);
             svc.setAction(AlarmRingService.ACTION_STOP);
