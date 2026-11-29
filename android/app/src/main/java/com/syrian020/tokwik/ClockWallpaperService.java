@@ -367,15 +367,12 @@ public class ClockWallpaperService extends WallpaperService {
             float digY = cy + r * 1.55f;
             c.drawText(dig, cx, digY, textPaint);
 
-            // speaker icon next to time
-            Paint spk = new Paint(Paint.ANTI_ALIAS_FLAG);
-            spk.setTextAlign(Paint.Align.CENTER);
-            spk.setTextSize(r * 0.16f);
+            // syrian flag icon next to time (touch to speak)
             speakR = r * 0.16f;
             float digW = textPaint.measureText(dig);
             timeSpeakX = cx + digW / 2f + r * 0.28f;
             timeSpeakY = digY;
-            c.drawText("\uD83D\uDD0A", timeSpeakX, timeSpeakY + spk.getTextSize() * 0.1f, spk);
+            drawSyrianFlag(c, timeSpeakX, timeSpeakY - r * 0.06f, r * 0.14f);
 
 
 
@@ -399,10 +396,7 @@ public class ClockWallpaperService extends WallpaperService {
                 float wtxtW2 = wp.measureText(weatherTxt);
                 weatherSpeakX = cx + txOff + wtxtW2 / 2f + r * 0.25f;
                 weatherSpeakY = wy - r * 0.02f;
-                Paint spk2 = new Paint(Paint.ANTI_ALIAS_FLAG);
-                spk2.setTextAlign(Paint.Align.CENTER);
-                spk2.setTextSize(r * 0.14f);
-                c.drawText("\uD83D\uDD0A", weatherSpeakX, weatherSpeakY, spk2);
+                drawSyrianFlag(c, weatherSpeakX, weatherSpeakY - r * 0.05f, r * 0.12f);
                 if (wiconBmp != null) {
                     float txtW = wp.measureText(weatherTxt);
                     float leftEdge = cx + txOff - txtW / 2f;
@@ -414,6 +408,48 @@ public class ClockWallpaperService extends WallpaperService {
             String date = String.format("%04d-%02d-%02d",
                     cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH));
             c.drawText(date + "  •  WiK", cx, cy + r * 1.80f, subPaint);
+        }
+
+        private void drawSyrianFlag(Canvas c, float centerX, float centerY, float h) {
+            float w = h * 1.6f;
+            float left = centerX - w / 2f, top = centerY - h / 2f;
+            float stripe = h / 3f;
+            Paint fp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            fp.setStyle(Paint.Style.FILL);
+            fp.setColor(Color.rgb(0, 122, 61));
+            c.drawRect(left, top, left + w, top + stripe, fp);
+            fp.setColor(Color.WHITE);
+            c.drawRect(left, top + stripe, left + w, top + stripe * 2, fp);
+            fp.setColor(Color.BLACK);
+            c.drawRect(left, top + stripe * 2, left + w, top + h, fp);
+            fp.setColor(Color.rgb(206, 17, 38));
+            float starR = stripe * 0.28f;
+            float midY = top + stripe * 1.5f;
+            for (int i = 0; i < 3; i++) {
+                float sx = left + w * (0.25f + i * 0.25f);
+                starPath(fp, c, sx, midY, starR);
+            }
+            Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+            stroke.setStyle(Paint.Style.STROKE);
+            stroke.setStrokeWidth(1.5f);
+            stroke.setColor(Color.argb(120, 255, 255, 255));
+            c.drawRect(left, top, left + w, top + h, stroke);
+        }
+
+        private void starPath(Paint fp, Canvas c, float cx, float cy, float r) {
+            Path sp = new Path();
+            for (int i = 0; i < 5; i++) {
+                double ang = -Math.PI / 2 + i * 2 * Math.PI / 5;
+                float x1 = (float) (cx + r * Math.cos(ang));
+                float y1 = (float) (cy + r * Math.sin(ang));
+                double ang2 = ang + Math.PI / 5;
+                float x2 = (float) (cx + r * 0.42f * Math.cos(ang2));
+                float y2 = (float) (cy + r * 0.42f * Math.sin(ang2));
+                if (i == 0) sp.moveTo(x1, y1); else sp.lineTo(x1, y1);
+                sp.lineTo(x2, y2);
+            }
+            sp.close();
+            c.drawPath(sp, fp);
         }
 
         private Path shapePath(String shape, float cx, float cy, float r) {
