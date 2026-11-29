@@ -72,6 +72,8 @@ public class AlarmScheduler {
         i.putExtra("label", label == null ? "" : label);
         i.putExtra("lang", lang == null ? "ar" : lang);
         i.putExtra("oneshot", true);
+        i.putExtra("base", baseId);
+        prefs(ctx).edit().putLong("snz_" + baseId, c.getTimeInMillis()).apply();
         PendingIntent pi = PendingIntent.getBroadcast(ctx, id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Intent show = new Intent(ctx, MainActivity.class);
         PendingIntent showPi = PendingIntent.getActivity(ctx, 0, show, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);

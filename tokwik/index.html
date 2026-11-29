@@ -1564,6 +1564,22 @@ async function cancelNative(a) {
   } catch (e) {}
 }
 
+async function refreshSnoozeLabels() {
+  try {
+    const AW = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AlarmWake;
+    if (!AW || !AW.snoozes) return;
+    const m = await AW.snoozes();
+    document.querySelectorAll('[id^="snz-"]').forEach(el => {
+      const t = m[el.id.slice(4)];
+      if (t && Number(t) > Date.now()) {
+        const d = new Date(Number(t));
+        el.textContent = ' · 😴 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      } else el.textContent = '';
+    });
+  } catch (e) {}
+}
+setInterval(refreshSnoozeLabels, 10000);
+refreshSnoozeLabels();
 function remainingText(timeStr) {
   const [hh, mm] = timeStr.split(':').map(Number);
   const at = nextOccurrence(hh, mm);
@@ -1655,7 +1671,7 @@ function renderAlarms() {
   list.innerHTML = state.alarms.map(a => `
     <div class="alarm-item">
       <div class="tm">${a.time}</div>
-      <div class="sp"><div class="muted" style="font-size:12px">${a.on ? remainingText(a.time) : ''}${a.days && a.days.length ? ' · ' + a.days.slice().sort((x,y)=>((x+6)%7)-((y+6)%7)).map(dd => new Intl.DateTimeFormat(state.lang === 'ar' ? 'ar' : state.lang, { weekday: 'short' }).format(new Date(2024, 0, ((dd + 6) % 7) + 1))).join(' ') : ''}</div></div>
+      <div class="sp"><div class="muted" style="font-size:12px">${a.on ? remainingText(a.time) : ''}<span id="snz-${(a.id % 2000000000) + 1}" style="color:#ff9f1c;font-weight:bold"></span>${a.days && a.days.length ? ' · ' + a.days.slice().sort((x,y)=>((x+6)%7)-((y+6)%7)).map(dd => new Intl.DateTimeFormat(state.lang === 'ar' ? 'ar' : state.lang, { weekday: 'short' }).format(new Date(2024, 0, ((dd + 6) % 7) + 1))).join(' ') : ''}</div></div>
       <label class="switch"><input type="checkbox" data-id="${a.id}" ${a.on ? 'checked' : ''}><span class="tr"></span></label>
       <button class="del" data-del="${a.id}">🗑️</button>
     </div>`).join('') + apptRows;

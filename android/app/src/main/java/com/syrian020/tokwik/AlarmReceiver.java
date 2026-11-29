@@ -22,6 +22,14 @@ public class AlarmReceiver extends BroadcastReceiver {
         String lang = intent.getStringExtra("lang");
 
         // reschedule next occurrence (self-repeating chain) — skip for snooze one-shots
+        if (intent.getBooleanExtra("oneshot", false)) {
+            int base = intent.getIntExtra("base", -1);
+            if (base >= 0) {
+                try {
+                    ctx.getSharedPreferences("wik_alarm_sched", Context.MODE_PRIVATE).edit().remove("snz_" + base).apply();
+                } catch (Exception ignored) {}
+            }
+        }
         if (!intent.getBooleanExtra("oneshot", false)) {
             try {
                 AlarmScheduler.scheduleAlarm(ctx, id, hour, minute, days, text, label, lang);

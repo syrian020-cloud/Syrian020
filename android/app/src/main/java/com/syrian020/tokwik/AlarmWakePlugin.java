@@ -79,6 +79,20 @@ public class AlarmWakePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void snoozes(PluginCall call) {
+        JSObject ret = new JSObject();
+        try {
+            java.util.Map<String, ?> all = getContext().getSharedPreferences("wik_alarm_sched", Context.MODE_PRIVATE).getAll();
+            for (java.util.Map.Entry<String, ?> e : all.entrySet()) {
+                if (e.getKey().startsWith("snz_")) {
+                    ret.put(e.getKey().substring(4), e.getValue());
+                }
+            }
+        } catch (Exception ignored) {}
+        call.resolve(ret);
+    }
+
+    @PluginMethod
     public void cancel(PluginCall call) {
         try {
             int id = call.getInt("id");
