@@ -206,18 +206,23 @@ function stopSpeechAudio() {
   if (tts) { try { tts.stop(); } catch(e){} }
   if (window.speechSynthesis) speechSynthesis.cancel();
 }
-function speak(text, rate) {
-  stopSpeechAudio();
-  const tts = nativeTTS();
-  if (tts) {
-    tts.speak({ text: text, lang: 'fr-FR', rate: rate || 0.92, queueStrategy: 1 }).catch(function(){});
-    return;
-  }
+function speakWeb(text, rate) {
   if (!window.speechSynthesis) return;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'fr-FR';
   u.rate = rate || 0.92;
   speechSynthesis.speak(u);
+}
+function speak(text, rate) {
+  stopSpeechAudio();
+  const tts = nativeTTS();
+  if (tts) {
+    // fall back to web speech if the engine rejects (e.g. no French voice installed)
+    tts.speak({ text: text, lang: 'fr-FR', rate: rate || 0.92, queueStrategy: 1 })
+      .catch(function(){ speakWeb(text, rate); });
+    return;
+  }
+  speakWeb(text, rate);
 }
 function shuffle(arr) {
   const a = arr.slice();

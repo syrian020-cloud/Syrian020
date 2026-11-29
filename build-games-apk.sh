@@ -55,9 +55,39 @@ if [ -d "$TOKWIK_DIR" ]; then
   rm -rf "$TOKWIK_BAK"
   mv "$TOKWIK_DIR" "$TOKWIK_BAK"
 fi
-trap 'restore_config; restore_tokwik' EXIT
+# Back up the shared android files we modify so the tree is restored for the
+# other apps' builds (they do not all force their own identity).
+PROJ_BAK="$ROOT/.android-proj-backup"
+rm -rf "$PROJ_BAK"; mkdir -p "$PROJ_BAK"
+cp android/app/build.gradle "$PROJ_BAK/build.gradle" 2>/dev/null || true
+cp android/app/src/main/AndroidManifest.xml "$PROJ_BAK/AndroidManifest.xml" 2>/dev/null || true
+cp android/app/src/main/res/values/strings.xml "$PROJ_BAK/strings.xml" 2>/dev/null || true
+restore_proj() {
+  [ -f "$PROJ_BAK/build.gradle" ] && cp "$PROJ_BAK/build.gradle" android/app/build.gradle
+  [ -f "$PROJ_BAK/AndroidManifest.xml" ] && cp "$PROJ_BAK/AndroidManifest.xml" android/app/src/main/AndroidManifest.xml
+  [ -f "$PROJ_BAK/strings.xml" ] && cp "$PROJ_BAK/strings.xml" android/app/src/main/res/values/strings.xml
+  rm -rf "$PROJ_BAK"
+}
+trap 'restore_config; restore_tokwik; restore_proj' EXIT
 
 npx cap sync android
+
+# Strip tokwik component declarations from the manifest: their java sources are
+# moved aside for this build, and a declared-but-missing BootReceiver crashes the
+# app process when the device reboots.
+python3 - <<'PYEOF'
+import re
+p = "android/app/src/main/AndroidManifest.xml"
+src = open(p, encoding="utf-8").read()
+names = r"(AlarmActivity|AlarmReceiver|BootReceiver|AlarmRingService|HourlySpeakService|ClockWallpaperService|WallpaperService)"
+# drop self-closing or paired tags whose body/name references a tokwik component
+def strip_tag(m):
+    return "" if re.search(names, m.group(0)) else m.group(0)
+src = re.sub(r"<(activity|receiver|service)\b[^>]*/>", strip_tag, src)
+src = re.sub(r"<(activity|receiver|service)\b[^>]*>.*?</\1>", strip_tag, src, flags=re.S)
+open(p, "w", encoding="utf-8").write(src)
+print("manifest stripped of tokwik components")
+PYEOF
 
 # Force app identity (cap sync does not rewrite these)
 sed -i 's/namespace "com[^"]*"/namespace "com.syrian020.jeux"/; s/applicationId "com[^"]*"/applicationId "com.syrian020.jeux"/' android/app/build.gradle
