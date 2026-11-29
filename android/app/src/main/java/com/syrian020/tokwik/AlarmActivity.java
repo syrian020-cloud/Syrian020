@@ -107,21 +107,21 @@ public class AlarmActivity extends Activity {
         rowLp.setMargins(0, 80, 0, 0);
         row.setLayoutParams(rowLp);
 
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(400, 140);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(380, 150);
         lp.setMargins(16, 0, 16, 0);
         stop.setLayoutParams(lp);
         row.addView(stop);
 
         Button snooze = new Button(this);
-        snooze.setText(lang.equals("ar") ? "😴 غفوة 5 دقائق" : lang.equals("fr") ? "😴 Répéter\n5 min" : "😴 Snooze\n5 min");
-        snooze.setTextSize(18);
+        snooze.setText(lang.equals("ar") ? "😴 غفوة 5 دقائق" : lang.equals("fr") ? "😴 Répéter 5 min" : "😴 Snooze 5 min");
+        snooze.setTextSize(16);
         snooze.setTextColor(Color.WHITE);
         snooze.setTypeface(Typeface.DEFAULT_BOLD);
         GradientDrawable bg2 = new GradientDrawable();
         bg2.setColor(Color.rgb(230, 145, 30));
         bg2.setCornerRadius(60);
         snooze.setBackground(bg2);
-        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(400, 140);
+        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(440, 150);
         lp2.setMargins(16, 0, 16, 0);
         snooze.setLayoutParams(lp2);
         row.addView(snooze);
