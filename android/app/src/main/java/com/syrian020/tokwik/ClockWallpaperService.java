@@ -141,13 +141,6 @@ public class ClockWallpaperService extends WallpaperService {
                 p.setStrokeWidth(7);
                 c.drawLine(cx - r * 0.55f, cy + r * 0.85f, cx - r * 0.75f, cy + r * 1.25f, p);
                 c.drawLine(cx + r * 0.55f, cy + r * 0.85f, cx + r * 0.75f, cy + r * 1.25f, p);
-                p.setStyle(Paint.Style.STROKE);
-                p.setColor(Color.rgb(170, 170, 170));
-                p.setStrokeWidth(4);
-                c.drawLine(cx, cy - r * 0.95f, cx, cy - r * 1.28f, p);
-                p.setStyle(Paint.Style.FILL);
-                p.setColor(Color.rgb(204, 204, 204));
-                c.drawOval(cx - r * 0.13f, cy - r * 1.39f, cx + r * 0.13f, cy - r * 1.25f, p);
             }
 
             // face
