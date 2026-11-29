@@ -62,11 +62,11 @@ public class ClockWallpaperService extends WallpaperService {
         public void onTouchEvent(MotionEvent event) {
             if (event.getAction() == MotionEvent.ACTION_UP && speakR > 0) {
                 float x = event.getX(), y = event.getY();
-                if (timeSpeakX >= 0 && Math.hypot(x - timeSpeakX, y - timeSpeakY) < speakR * 1.6) {
+                if (timeSpeakX >= 0 && Math.hypot(x - timeSpeakX, y - timeSpeakY) < speakR * 1.1) {
                     speakTime();
-                } else if (weatherSpeakX >= 0 && Math.hypot(x - weatherSpeakX, y - weatherSpeakY) < speakR * 1.6) {
+                } else if (weatherSpeakX >= 0 && Math.hypot(x - weatherSpeakX, y - weatherSpeakY) < speakR * 1.1) {
                     speakWeather();
-                } else if (dateSpeakX >= 0 && Math.hypot(x - dateSpeakX, y - dateSpeakY) < speakR * 1.6) {
+                } else if (dateSpeakX >= 0 && Math.hypot(x - dateSpeakX, y - dateSpeakY) < speakR * 1.1) {
                     speakDate();
                 }
             }
