@@ -53,8 +53,10 @@ public class AlarmScheduler {
         i.putExtra("label", label == null ? "" : label);
         i.putExtra("lang", lang == null ? "ar" : lang);
         PendingIntent pi = PendingIntent.getBroadcast(ctx, id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Intent show = new Intent(ctx, MainActivity.class);
+        PendingIntent showPi = PendingIntent.getActivity(ctx, 0, show, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
-        am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, showPi), pi);
     }
 
     public static void cancelAlarm(Context ctx, int id) {
@@ -82,8 +84,10 @@ public class AlarmScheduler {
                 i.putExtra("label", o.optString("label", ""));
                 i.putExtra("lang", o.optString("lang", "ar"));
                 PendingIntent pi = PendingIntent.getBroadcast(ctx, id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                Intent show = new Intent(ctx, MainActivity.class);
+                PendingIntent showPi = PendingIntent.getActivity(ctx, 0, show, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
                 AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
-                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+                am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, showPi), pi);
             } catch (Exception ignored) {}
         }
     }
