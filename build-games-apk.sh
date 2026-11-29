@@ -62,10 +62,21 @@ rm -rf "$PROJ_BAK"; mkdir -p "$PROJ_BAK"
 cp android/app/build.gradle "$PROJ_BAK/build.gradle" 2>/dev/null || true
 cp android/app/src/main/AndroidManifest.xml "$PROJ_BAK/AndroidManifest.xml" 2>/dev/null || true
 cp android/app/src/main/res/values/strings.xml "$PROJ_BAK/strings.xml" 2>/dev/null || true
+# cap sync rewrites assets/ with this app's web content; back it up too so the
+# shared tree is bit-for-bit what it was before (a direct gradle rebuild of
+# another app then reproduces that app, not a hybrid).
+if [ -d android/app/src/main/assets ]; then
+  cp -r android/app/src/main/assets "$PROJ_BAK/assets"
+  touch "$PROJ_BAK/had-assets"
+fi
 restore_proj() {
   [ -f "$PROJ_BAK/build.gradle" ] && cp "$PROJ_BAK/build.gradle" android/app/build.gradle
   [ -f "$PROJ_BAK/AndroidManifest.xml" ] && cp "$PROJ_BAK/AndroidManifest.xml" android/app/src/main/AndroidManifest.xml
   [ -f "$PROJ_BAK/strings.xml" ] && cp "$PROJ_BAK/strings.xml" android/app/src/main/res/values/strings.xml
+  rm -rf android/app/src/main/assets
+  if [ -f "$PROJ_BAK/had-assets" ]; then
+    cp -r "$PROJ_BAK/assets" android/app/src/main/assets
+  fi
   rm -rf "$PROJ_BAK"
 }
 trap 'restore_config; restore_tokwik; restore_proj' EXIT
