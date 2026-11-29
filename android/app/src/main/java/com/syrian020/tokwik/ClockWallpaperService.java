@@ -131,7 +131,31 @@ public class ClockWallpaperService extends WallpaperService {
             } else if (style == 2) { // 24h wall clock
                 ringC = "#141418"; faceC = "#f4f4f6"; tickC = "#333333"; numC = "#16161c";
                 hourC = "#111118"; minC = "#111118"; secC = "#c62828"; dotC = "#c62828"; is24 = true;
+            } else if (style == 3) {
+                ringC = "#4fc3f7"; faceC = "#194fc3f7"; tickC = "#4fc3f7"; numC = "#e1f5fe";
+                hourC = "#ffffff"; minC = "#4fc3f7"; secC = "#ff5252"; dotC = "#4fc3f7";
+            } else if (style == 4) {
+                ringC = "#69f0ae"; faceC = "#1969f0ae"; tickC = "#69f0ae"; numC = "#e8fff2";
+                hourC = "#ffffff"; minC = "#69f0ae"; secC = "#ffd166"; dotC = "#69f0ae";
+            } else if (style == 5) {
+                ringC = "#ff8a80"; faceC = "#19ff8a80"; tickC = "#ff8a80"; numC = "#ffeceb";
+                hourC = "#ffffff"; minC = "#ff8a80"; secC = "#ffd166"; dotC = "#ff8a80";
+            } else if (style == 6) {
+                ringC = "#ff5e8a"; faceC = "#24ff5e8a"; tickC = "#ff5e8a"; numC = "#ffe3ec";
+                hourC = "#ffffff"; minC = "#ff8fb0"; secC = "#ffd166"; dotC = "#ff5e8a";
+            } else if (style == 7) {
+                ringC = "#ef5350"; faceC = "#24ef5350"; tickC = "#ef5350"; numC = "#ffe8e8";
+                hourC = "#ffffff"; minC = "#ff8a80"; secC = "#ffff8d"; dotC = "#ef5350";
+            } else if (style == 8) {
+                ringC = "#ce93d8"; faceC = "#24ce93d8"; tickC = "#ce93d8"; numC = "#f8eafc";
+                hourC = "#ffffff"; minC = "#ce93d8"; secC = "#ffd166"; dotC = "#ce93d8";
             }
+            String shape = "circle";
+            if (style >= 3 && style <= 5) shape = "square";
+            else if (style >= 6 && style <= 8) shape = "heart";
+            float inR = shape.equals("circle") ? 1f : shape.equals("heart") ? 0.6f : 0.8f;
+            float numRX = shape.equals("heart") ? 1.3f : 1f;
+            float numRY = shape.equals("heart") ? 0.72f : 1f;
 
             // alarm decorations (bells, legs, hammer)
             if (style == 1) {
@@ -144,16 +168,15 @@ public class ClockWallpaperService extends WallpaperService {
             }
 
             // face
+            Path facePath = shapePath(shape, cx, cy, r);
             p.setStyle(Paint.Style.FILL);
             p.setColor(col(faceC));
-            c.drawCircle(cx, cy, r, p);
+            c.drawPath(facePath, p);
 
             // custom face image
             if (faceBitmap != null) {
                 c.save();
-                Path clip = new Path();
-                clip.addCircle(cx, cy, r, Path.Direction.CW);
-                c.clipPath(clip);
+                c.clipPath(shapePath(shape, cx, cy, r));
                 float sc = Math.max((r * 2f) / faceBitmap.getWidth(), (r * 2f) / faceBitmap.getHeight());
                 float dw = faceBitmap.getWidth() * sc, dh = faceBitmap.getHeight() * sc;
                 Paint bp = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -166,7 +189,7 @@ public class ClockWallpaperService extends WallpaperService {
             p.setStyle(Paint.Style.STROKE);
             p.setColor(col(ringC));
             p.setStrokeWidth(is24 ? r * 0.09f : 6);
-            c.drawCircle(cx, cy, r, p);
+            c.drawPath(shapePath(shape, cx, cy, r), p);
 
             // minute ticks for alarm/wall24
             if (style == 1 || style == 2) {
@@ -183,7 +206,7 @@ public class ClockWallpaperService extends WallpaperService {
             Paint num = new Paint(Paint.ANTI_ALIAS_FLAG);
             num.setTextAlign(Paint.Align.CENTER);
             num.setColor(col(numC));
-            num.setTextSize(r * 0.17f);
+            num.setTextSize(r * 0.17f * (shape.equals("heart") ? 0.82f : 1f));
             if (serif) num.setTypeface(Typeface.SERIF);
             else num.setTypeface(Typeface.DEFAULT_BOLD);
 
@@ -198,11 +221,11 @@ public class ClockWallpaperService extends WallpaperService {
                 p.setStyle(Paint.Style.STROKE);
                 p.setColor(col(tickC));
                 p.setStrokeWidth(i % 3 == 0 ? 6 : 3);
-                c.drawLine(cx + (float) (r * 0.84 * Math.cos(a)), cy + (float) (r * 0.84 * Math.sin(a)),
-                        cx + (float) (r * 0.94 * Math.cos(a)), cy + (float) (r * 0.94 * Math.sin(a)), p);
+                c.drawLine(cx + (float) (r * 0.80 * inR * numRX * Math.cos(a)), cy + (float) (r * 0.80 * inR * numRY * Math.sin(a)),
+                        cx + (float) (r * 0.92 * inR * numRX * Math.cos(a)), cy + (float) (r * 0.92 * inR * numRY * Math.sin(a)), p);
                 int n = i == 0 ? 12 : i;
-                float nx = cx + (float) (r * 0.68 * Math.cos(a));
-                float ny = cy + (float) (r * 0.68 * Math.sin(a)) + num.getTextSize() * 0.35f;
+                float nx = cx + (float) (r * 0.68 * inR * numRX * Math.cos(a));
+                float ny = cy + (float) (r * 0.68 * inR * numRY * Math.sin(a)) + num.getTextSize() * 0.35f;
                 if (faceBitmap != null) {
                     num.setColor(Color.WHITE);
                     num.setShadowLayer(r * 0.03f, 0, 0, Color.BLACK);
@@ -232,8 +255,8 @@ public class ClockWallpaperService extends WallpaperService {
             p.setStrokeCap(Paint.Cap.ROUND);
             if (faceBitmap != null) p.setShadowLayer(r * 0.04f, 0, 0, Color.BLACK);
             else p.clearShadowLayer();
-            float hx = cx + (float) (r * 0.48 * Math.cos(hAng)), hy = cy + (float) (r * 0.48 * Math.sin(hAng));
-            float mx = cx + (float) (r * 0.62 * Math.cos(mAng)), my = cy + (float) (r * 0.62 * Math.sin(mAng));
+            float hx = cx + (float) (r * 0.48 * inR * Math.cos(hAng)), hy = cy + (float) (r * 0.48 * inR * Math.sin(hAng));
+            float mx = cx + (float) (r * 0.62 * inR * Math.cos(mAng)), my = cy + (float) (r * 0.62 * inR * Math.sin(mAng));
             if (faceBitmap != null) {
                 p.setStrokeWidth(8);
                 p.setColor(Color.rgb(8, 8, 16));
@@ -255,7 +278,7 @@ public class ClockWallpaperService extends WallpaperService {
             }
             p.setStrokeWidth(2);
             p.setColor(col(secC));
-            c.drawLine(cx, cy, cx + (float) (r * 0.78 * Math.cos(sAng)), cy + (float) (r * 0.78 * Math.sin(sAng)), p);
+            c.drawLine(cx, cy, cx + (float) (r * 0.78 * inR * Math.cos(sAng)), cy + (float) (r * 0.78 * inR * Math.sin(sAng)), p);
             p.clearShadowLayer();
             p.setStyle(Paint.Style.FILL);
             p.setColor(col(dotC));
@@ -294,6 +317,24 @@ public class ClockWallpaperService extends WallpaperService {
             String date = String.format("%04d-%02d-%02d",
                     cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH));
             c.drawText(date + "  •  WiK", cx, cy + r * 1.80f, subPaint);
+        }
+
+        private Path shapePath(String shape, float cx, float cy, float r) {
+            Path path = new Path();
+            if (shape.equals("square")) {
+                float x = cx - r * 0.92f, y = cy - r * 0.92f, w = r * 1.84f, rr = r * 0.12f;
+                android.graphics.RectF rect = new android.graphics.RectF(x, y, x + w, y + w);
+                path.addRoundRect(rect, rr, rr, Path.Direction.CW);
+            } else if (shape.equals("heart")) {
+                float t = r * 1.28f;
+                path.moveTo(cx, cy + t * 0.75f);
+                path.cubicTo(cx - t * 1.35f, cy - t * 0.1f, cx - t * 0.62f, cy - t * 1.05f, cx, cy - t * 0.35f);
+                path.cubicTo(cx + t * 0.62f, cy - t * 1.05f, cx + t * 1.35f, cy - t * 0.1f, cx, cy + t * 0.75f);
+                path.close();
+            } else {
+                path.addCircle(cx, cy, r, Path.Direction.CW);
+            }
+            return path;
         }
 
         private void drawBell(Canvas c, float bx, float by, float br, float deg) {

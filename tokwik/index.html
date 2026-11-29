@@ -876,10 +876,10 @@ function drawAnalog(d) {
   const numRY = st.shape === 'heart' ? 0.72 : st.shape === 'oval' ? 0.72 : 1;
   for (let i = 0; i < 12; i++) {
     const a = Math.PI / 2 - i * Math.PI / 6;
-    const r1 = R * 0.84 * inR, r2 = R * 0.94 * inR;
+    const r1 = R * 0.80 * inR, r2 = R * 0.92 * inR;
     ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(a) * r1, cy - Math.sin(a) * r1);
-    ctx.lineTo(cx + Math.cos(a) * r2, cy - Math.sin(a) * r2);
+    ctx.moveTo(cx + Math.cos(a) * r1 * numRX, cy - Math.sin(a) * r1 * numRY);
+    ctx.lineTo(cx + Math.cos(a) * r2 * numRX, cy - Math.sin(a) * r2 * numRY);
     ctx.lineWidth = i % 3 === 0 ? 6 : 3; ctx.strokeStyle = st.tick; ctx.stroke();
     const num = i === 0 ? 12 : i;
     if (!st.noNum) {
