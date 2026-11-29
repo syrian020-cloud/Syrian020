@@ -787,7 +787,7 @@ public class ClockWallpaperService extends WallpaperService {
                 dp.setColor(Color.rgb(255, 224, 150));
                 c.drawText(btnTxt, cx, bcY + dp.getTextSize() * 0.36f, dp);
             }
-            if (false) { // NY countdown removed per user request
+            if (mon == 11 && dom == 31) {
                 long msLeft = 0;
                 try {
                     Calendar end = (Calendar) cal.clone();
