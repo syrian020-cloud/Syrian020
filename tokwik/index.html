@@ -131,6 +131,7 @@
       <button class="btn ghost" id="clockModeBtn" style="width:auto;margin-top:0;padding:7px 16px;font-size:13.5px" data-t="clockMode">🔄 عقارب / رقمي</button>
       <button class="btn ghost" id="clockStyleBtn" style="width:auto;margin-top:0;padding:7px 12px;font-size:15px" title="Styles">🎨</button>
       <button class="btn ghost" id="clockImgBtn" style="width:auto;margin-top:0;padding:7px 12px;font-size:15px" title="Photo">🖼️</button>
+      <button class="btn ghost" id="clockTickBtn" style="width:auto;margin-top:0;padding:7px 12px;font-size:15px" title="Ticks">🔊</button>
       <input type="file" id="clockImgInput" accept="image/*" style="display:none">
     </div>
     <div class="big-time" id="clockTime">--:--</div>
@@ -771,7 +772,9 @@ function tickSound() {
     tickCount++;
   } catch (e) {}
 }
+function ticksOn() { return localStorage.getItem('tokwik_ticks') !== '0'; }
 function startTicking() {
+  if (!ticksOn()) return;
   stopTicking();
   tickSound();
   const ms = 1000 - (Date.now() % 1000);
@@ -1664,6 +1667,15 @@ document.getElementById('clockStyleBtn').onclick = () => {
   updateClock();
   pushWallpaperStyle();
   toast('🎨 ' + ((cur + 1) % CLOCK_STYLES.length + 1) + '/' + CLOCK_STYLES.length);
+};
+const tickBtn = document.getElementById('clockTickBtn');
+function tickBtnIcon() { tickBtn.textContent = ticksOn() ? '🔊' : '🔇'; tickBtn.style.opacity = ticksOn() ? '1' : '0.55'; }
+tickBtnIcon();
+tickBtn.onclick = () => {
+  localStorage.setItem('tokwik_ticks', ticksOn() ? '0' : '1');
+  tickBtnIcon();
+  if (ticksOn()) startTicking(); else stopTicking();
+  toast(ticksOn() ? '🔊' : '🔇');
 };
 document.getElementById('clockImgBtn').onclick = () => {
   if (localStorage.getItem('tokwik_clockface')) {
