@@ -378,10 +378,13 @@ public class ClockWallpaperService extends WallpaperService {
             } else if (style == 8) {
                 ringC = "#ce93d8"; faceC = "#24ce93d8"; tickC = "#eadcf0"; numC = "#ffffff";
                 hourC = "#ffffff"; minC = "#ffffff"; secC = "#ffd166"; dotC = "#ce93d8";
+            } else if (style == 9) {
+                ringC = "#b693d8"; faceC = "#e018223c"; tickC = "#cdb8e8"; numC = "#ffffff";
+                hourC = "#ffffff"; minC = "#f2e4f7"; secC = "#ffd166"; dotC = "#b693d8";
             }
             String shape = "circle";
             if (style >= 3 && style <= 5) shape = "square";
-            else if (style >= 6 && style <= 8) shape = "heart";
+            else if (style >= 6 && style <= 9) shape = "heart";
             float inR = shape.equals("circle") ? 1f : shape.equals("heart") ? 0.6f : 0.8f;
             float numRX = 1f;
             float numRY = 1f;
