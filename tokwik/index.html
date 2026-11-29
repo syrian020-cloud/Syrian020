@@ -1681,9 +1681,10 @@ tickBtn.onclick = () => {
 };
 const awakeBtn = document.getElementById('clockAwakeBtn');
 let wakeLockObj = null;
-async function applyAwake(on) {
+async function applyAwake(on, withLock) {
   if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Wallpaper) {
     try { await Capacitor.Plugins.Wallpaper.keepScreenOn({ on }); } catch (e) {}
+    if (withLock) { try { await Capacitor.Plugins.Wallpaper.lockTask({ on }); } catch (e) {} }
   }
   try {
     if (on && navigator.wakeLock) wakeLockObj = await navigator.wakeLock.request('screen').catch(() => null);
@@ -1697,7 +1698,7 @@ if (awakeOn()) applyAwake(true);
 awakeBtn.onclick = () => {
   const on = !awakeOn();
   localStorage.setItem('tokwik_awake', on ? '1' : '0');
-  applyAwake(on);
+  applyAwake(on, true);
   awakeIcon();
   toast(on ? '🖥️ ✓' : '🖥️ ✕');
 };

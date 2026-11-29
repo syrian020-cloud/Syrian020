@@ -67,6 +67,18 @@ public class WallpaperPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void lockTask(PluginCall call) {
+        final boolean on = call.getBoolean("on", true);
+        getActivity().runOnUiThread(() -> {
+            try {
+                if (on) getActivity().startLockTask();
+                else getActivity().stopLockTask();
+            } catch (Exception ignored) {}
+            call.resolve();
+        });
+    }
+
+    @PluginMethod
     public void setLive(PluginCall call) {
         try {
             Intent intent = new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER);
