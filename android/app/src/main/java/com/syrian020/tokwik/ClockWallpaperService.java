@@ -685,7 +685,7 @@ public class ClockWallpaperService extends WallpaperService {
 
             textPaint.setTextSize(r * 0.28f);
             String dig = String.format("%02d:%02d:%02d", hh, mm, ss);
-            float digY = cy + r * 1.52f + r * 0.60f;
+            float digY = cy + r * 1.52f - r * 0.12f;
             {
                 // digital clock as a prominent gold button, matching the date pill
                 float dw = textPaint.measureText(dig) + r * 0.30f;
@@ -763,7 +763,7 @@ public class ClockWallpaperService extends WallpaperService {
             if (lang2.equals("ar")) dateLine = arD[dow] + " " + dom + " " + arM2[mon] + " " + yr + " • WiK";
             else if (lang2.equals("en")) dateLine = enD[dow] + ", " + enM2[mon] + " " + dom + ", " + yr + " • WiK";
             else dateLine = frD[dow] + " " + dom + " " + frM2[mon] + " " + yr + " • WiK";
-            float dateY = cy + r * 1.52f;
+            float dateY = cy + r * 1.52f + r * 0.55f;
             {
                 // prominent gold "today" button with the full date — touch speaks the date
                 Paint dp = new Paint(Paint.ANTI_ALIAS_FLAG);
