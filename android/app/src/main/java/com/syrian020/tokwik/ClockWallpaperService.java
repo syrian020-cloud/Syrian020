@@ -474,6 +474,18 @@ public class ClockWallpaperService extends WallpaperService {
             p.setColor(col(faceC));
             c.drawPath(facePath, p);
 
+            // custom face image
+            if (faceBitmap != null) {
+                c.save();
+                c.clipPath(shapePath(shape, cx, cy, r));
+                float sc = Math.max((r * 2f) / faceBitmap.getWidth(), (r * 2f) / faceBitmap.getHeight());
+                float dw = faceBitmap.getWidth() * sc, dh = faceBitmap.getHeight() * sc;
+                Paint bp = new Paint(Paint.ANTI_ALIAS_FLAG);
+                bp.setAlpha(217);
+                c.drawBitmap(faceBitmap, null, new android.graphics.RectF(cx - dw / 2, cy - dh / 2, cx + dw / 2, cy + dh / 2), bp);
+                c.restore();
+            }
+
             // syrian flag face
             if (style == 10) {
                 c.save();
@@ -494,17 +506,6 @@ public class ClockWallpaperService extends WallpaperService {
                 c.restore();
             }
 
-            // custom face image
-            if (faceBitmap != null) {
-                c.save();
-                c.clipPath(shapePath(shape, cx, cy, r));
-                float sc = Math.max((r * 2f) / faceBitmap.getWidth(), (r * 2f) / faceBitmap.getHeight());
-                float dw = faceBitmap.getWidth() * sc, dh = faceBitmap.getHeight() * sc;
-                Paint bp = new Paint(Paint.ANTI_ALIAS_FLAG);
-                bp.setAlpha(217);
-                c.drawBitmap(faceBitmap, null, new android.graphics.RectF(cx - dw / 2, cy - dh / 2, cx + dw / 2, cy + dh / 2), bp);
-                c.restore();
-            }
 
             // ring
             p.setStyle(Paint.Style.STROKE);
@@ -594,9 +595,10 @@ public class ClockWallpaperService extends WallpaperService {
                 p.setStrokeWidth(6);
                 c.drawLine(cx, cy, mx, my, p);
                 p.setStrokeWidth(5);
-                p.setColor(Color.rgb(245, 245, 245));
+                p.setColor(style == 10 ? Color.rgb(255, 209, 102) : Color.rgb(245, 245, 245));
                 c.drawLine(cx, cy, hx, hy, p);
                 p.setStrokeWidth(3.5f);
+                if (style == 10) p.setColor(Color.rgb(200, 16, 46));
                 c.drawLine(cx, cy, mx, my, p);
             } else {
                 p.setStrokeWidth(6);
@@ -607,7 +609,7 @@ public class ClockWallpaperService extends WallpaperService {
                 c.drawLine(cx, cy, mx, my, p);
             }
             p.setStrokeWidth(2);
-            p.setColor(col(secC));
+            p.setColor(style == 10 ? Color.rgb(255, 140, 0) : col(secC));
             c.drawLine(cx, cy, cx + (float) (r * 0.78 * inR * Math.cos(sAng)), cy + (float) (r * 0.78 * inR * Math.sin(sAng)), p);
             p.clearShadowLayer();
             p.setStyle(Paint.Style.FILL);
