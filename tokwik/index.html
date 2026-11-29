@@ -1139,6 +1139,11 @@ document.getElementById('autoSpeak').onchange = e => {
   if (e.target.checked) scheduleHourlyNotifs();
   else cancelHourlyNotifs();
 };
+try {
+  if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Wallpaper) {
+    Capacitor.Plugins.Wallpaper.hourly({ on: true }).catch(() => {});
+  }
+} catch (e) {}
 setInterval(() => {
   if (!document.getElementById('autoSpeak').checked) return;
   const d = nowInTz();

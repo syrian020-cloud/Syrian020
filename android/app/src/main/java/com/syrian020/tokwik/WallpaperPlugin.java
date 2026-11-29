@@ -13,6 +13,22 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 public class WallpaperPlugin extends Plugin {
 
     @PluginMethod
+    public void hourly(PluginCall call) {
+        boolean on = call.getBoolean("on", false);
+        getContext().getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE)
+                .edit().putString("autospeak", on ? "1" : "0").apply();
+        Intent i = new Intent(getContext(), HourlySpeakService.class);
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 26) getContext().startForegroundService(i);
+            else getContext().startService(i);
+        } catch (Exception e) {
+            call.reject("svc: " + e.getMessage());
+            return;
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
     public void setStyle(PluginCall call) {
         int style = call.getInt("style", 0);
         String face = call.getString("face", "");
