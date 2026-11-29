@@ -1338,6 +1338,19 @@ document.getElementById('langBtn').onclick = () => {
   if (typeof loadVoices === 'function') loadVoices();
   pushWallpaperStyle();
   pushWallpaperWeather();
+  if (state.geo && state.geo.lat) {
+    fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${state.geo.lat}&longitude=${state.geo.lon}&localityLanguage=${state.lang}`)
+      .then(r => r.json())
+      .then(jj => {
+        if (jj.city || jj.locality) state.geo.city = jj.city || jj.locality;
+        if (jj.countryName) state.geo.countryName = jj.countryName;
+        localStorage.setItem('tokwik_geo', JSON.stringify(state.geo));
+        updateClock();
+        pushWallpaperPlace();
+        pushWallpaperWeather();
+      })
+      .catch(() => {});
+  }
   toast(state.lang === 'ar' ? 'العربية' : state.lang === 'fr' ? 'Français' : 'English');
 };
 
