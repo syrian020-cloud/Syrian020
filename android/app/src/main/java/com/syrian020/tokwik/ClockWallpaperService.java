@@ -43,7 +43,7 @@ public class ClockWallpaperService extends WallpaperService {
         private String faceKey = "";
         private TextToSpeech tts = null;
         private boolean ttsReady = false;
-        private float timeSpeakX = -1, timeSpeakY = -1, weatherSpeakX = -1, weatherSpeakY = -1, speakR = 0;
+        private float timeSpeakX = -1, timeSpeakY = -1, weatherSpeakX = -1, weatherSpeakY = -1, dateSpeakX = -1, dateSpeakY = -1, speakR = 0;
 
         ClockEngine() {
             textPaint.setColor(Color.rgb(240, 230, 200));
@@ -66,6 +66,8 @@ public class ClockWallpaperService extends WallpaperService {
                     speakTime();
                 } else if (weatherSpeakX >= 0 && Math.hypot(x - weatherSpeakX, y - weatherSpeakY) < speakR * 1.6) {
                     speakWeather();
+                } else if (dateSpeakX >= 0 && Math.hypot(x - dateSpeakX, y - dateSpeakY) < speakR * 1.6) {
+                    speakDate();
                 }
             }
             super.onTouchEvent(event);
@@ -125,6 +127,20 @@ public class ClockWallpaperService extends WallpaperService {
                 }
             }
             speak(wtxt);
+        }
+
+        private void speakDate() {
+            Calendar cal = Calendar.getInstance();
+            int day = cal.get(Calendar.DAY_OF_MONTH), month = cal.get(Calendar.MONTH), year = cal.get(Calendar.YEAR);
+            String lang = getApplicationContext().getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE).getString("lang", "fr");
+            String[] arM = {"يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"};
+            String[] frM = {"janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"};
+            String[] enM = {"January","February","March","April","May","June","July","August","September","October","November","December"};
+            String txt;
+            if (lang.equals("ar")) txt = "اليوم " + day + " " + arM[month] + " " + year;
+            else if (lang.equals("en")) txt = "Today is " + enM[month] + " " + day + ", " + year;
+            else txt = "Nous sommes le " + day + " " + frM[month] + " " + year;
+            speak(txt);
         }
 
         @Override
@@ -413,7 +429,13 @@ public class ClockWallpaperService extends WallpaperService {
             }
             String date = String.format("%04d-%02d-%02d",
                     cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH));
-            c.drawText(date + "  •  WiK", cx, cy + r * 1.80f, subPaint);
+            String dateLine = date + "  •  WiK";
+            float dateY = cy + r * 1.80f;
+            c.drawText(dateLine, cx, dateY, subPaint);
+            float dateW = subPaint.measureText(dateLine);
+            dateSpeakX = cx + dateW / 2f + r * 0.28f;
+            dateSpeakY = dateY - r * 0.02f;
+            drawSyrianFlag(c, dateSpeakX, dateSpeakY - r * 0.05f, r * 0.12f);
         }
 
         private void drawSyrianFlag(Canvas c, float centerX, float centerY, float h) {
