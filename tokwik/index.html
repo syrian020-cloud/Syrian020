@@ -746,6 +746,7 @@ function initTtsSettings() {
 
 /* ================== i18n ================== */
 function applyLang() {
+  document.getElementById('langBtn').textContent = { ar: '\uD83C\uDDF8\uD83C\uDDFE', fr: '\uD83C\uDDEB\uD83C\uDDF7', en: '\uD83C\uDDFA\uD83C\uDDF8' }[state.lang] || '\uD83C\uDF10';
   document.documentElement.lang = state.lang;
   document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = tr(el.dataset.t); });
