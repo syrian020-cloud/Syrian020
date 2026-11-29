@@ -1708,6 +1708,7 @@ awakeBtn.onclick = async () => {
   localStorage.setItem('tokwik_awake', on ? '1' : '0');
   applyAwake(on, true);
   awakeIcon();
+  if (on) setTimeout(() => toast(state.lang === 'ar' ? 'اضغط «موافق» على نافذة النظام لتثبيت الشاشة' : state.lang === 'fr' ? 'Confirmez la fenêtre système pour épingler' : 'Confirm the system dialog to pin'), 600);
   toast(on ? '🖥️ ✓' : '🖥️ ✕');
 };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && awakeOn()) applyAwake(true); });
