@@ -264,7 +264,6 @@
     <button id="alarmSoundClose" style="position:absolute;top:10px;left:10px;background:none;border:none;color:#9ab;font-size:18px">✕</button>
     <h2 class="sec" data-t="alarmSound" style="margin-top:0">نغمة الرنين</h2>
     <button class="btn" id="pickRingtoneBtn" data-t="pickRingtone">🎵 اختيار نغمة من الهاتف</button>
-    <button class="btn" id="pickSongBtn" data-t="pickSong" style="background:linear-gradient(135deg,#7be0ff,#4aa8d8);color:#08222f">🎶 أغنية من ملفات الهاتف</button>
     <button class="btn ghost" id="defaultRingtoneBtn" data-t="defaultRingtone">↩️ نغمة النظام الافتراضية</button>
     <div class="rowflex" style="margin-top:14px;justify-content:center">
       <input type="checkbox" id="alarmVibrate" style="width:auto" checked>
@@ -386,7 +385,6 @@ const T = {
   clockMode:    { ar:'🔄 عقارب / رقمي', fr:'🔄 Aiguilles / digital', en:'🔄 Analog / digital' },
   alarmSound:   { ar:'نغمة الرنين', fr:'Sonnerie', en:'Ringtone' },
   pickRingtone: { ar:'🎵 اختيار نغمة من الهاتف', fr:'🎵 Choisir une sonnerie', en:'🎵 Pick ringtone from phone' },
-  pickSong:     { ar:'🎶 أغنية من ملفات الهاتف', fr:'🎶 Chanson des fichiers du téléphone', en:'🎶 Song from phone files' },
   defaultRingtone: { ar:'↩️ نغمة النظام الافتراضية', fr:'↩️ Sonnerie système', en:'↩️ System default sound' },
   vibrate:      { ar:'اهتزاز عند الرنين', fr:'Vibration', en:'Vibrate when ringing' },
   customSet:    { ar:'نغمة مخصصة مفعّلة', fr:'Sonnerie personnalisée', en:'Custom ringtone active' },
@@ -1499,6 +1497,21 @@ function nextOccurrence(hh, mm) {
 
 async function scheduleNative(a) {
   try {
+    const AW = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AlarmWake;
+    if (AW) {
+      const [hh2, mm2] = a.time.split(':').map(Number);
+      const d2 = new Date(); d2.setHours(hh2, mm2, 0, 0);
+      const wid = (a.id % 2000000000) + 1;
+      await AW.schedule({
+        id: wid, hour: hh2, minute: mm2,
+        days: (a.days && a.days.length ? a.days.join(',') : ''),
+        text: tr('alarmRings') + '. ' + timeWords(d2),
+        label: a.label || '', lang: state.lang
+      });
+      return;
+    }
+  } catch (e) { console.warn(e); }
+  try {
     const LN = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications;
     if (!LN) return;
     const perm = await LN.requestPermissions();
@@ -1524,6 +1537,10 @@ async function scheduleNative(a) {
   } catch (e) { console.warn(e); }
 }
 async function cancelNative(a) {
+  try {
+    const AW = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AlarmWake;
+    if (AW) await AW.cancel({ id: (a.id % 2000000000) + 1 });
+  } catch (e) {}
   try {
     const LN = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications;
     if (!LN) return;
@@ -2052,15 +2069,6 @@ document.getElementById('pickRingtoneBtn').onclick = async () => {
       const r = await Capacitor.Plugins.AlarmSound.pickRingtone();
       document.getElementById('ringtoneStatus').textContent = r.ringtone ? tr('customSet') : tr('defaultSet');
       toast('🎵 ✓');
-    }
-  } catch (e) { console.warn(e); }
-};
-document.getElementById('pickSongBtn').onclick = async () => {
-  try {
-    if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AlarmSound) {
-      const r = await Capacitor.Plugins.AlarmSound.pickAudioFile();
-      document.getElementById('ringtoneStatus').textContent = r.ringtone ? tr('customSet') : tr('defaultSet');
-      toast('🎶 ✓');
     }
   } catch (e) { console.warn(e); }
 };
