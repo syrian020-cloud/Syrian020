@@ -15,6 +15,10 @@ public class MainActivity extends BridgeActivity {
       if (com.getcapacitor.Plugin.class.isAssignableFrom(wcls)) {
         registerPlugin(wcls.asSubclass(com.getcapacitor.Plugin.class));
       }
+      Class<?> acls = Class.forName(getPackageName() + ".AlarmSoundPlugin");
+      if (com.getcapacitor.Plugin.class.isAssignableFrom(acls)) {
+        registerPlugin(acls.asSubclass(com.getcapacitor.Plugin.class));
+      }
     } catch (Exception ignored) {}
     super.onCreate(savedInstanceState);
   }
