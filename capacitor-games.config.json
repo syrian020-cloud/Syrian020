@@ -1,0 +1,12 @@
+{
+  "appId": "com.syrian020.jeux",
+  "appName": "Jeux de langue",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": false
+  }
+}

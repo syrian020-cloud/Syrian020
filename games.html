@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ألعاب اللغة — Jeux de langue</title>
+<link rel="manifest" href="manifest-games.json">
+<style>
+  :root {
+    --bg-primary: #0b0f1f;
+    --bg-secondary: rgba(255,255,255,0.06);
+    --bg-tertiary: rgba(255,255,255,0.1);
+    --text-primary: #f8f7ff;
+    --text-secondary: #a3a3c2;
+    --accent: #8b5cf6;
+    --accent-2: #f43f5e;
+    --accent-hover: #7c3aed;
+    --danger: #f43f5e;
+    --success: #22d3aa;
+    --gold: #fbbf24;
+    --border: rgba(255,255,255,0.09);
+    --radius: 24px;
+    --radius-sm: 16px;
+    --shadow: 0 24px 60px rgba(0,0,0,0.45);
+    --shadow-sm: 0 8px 22px rgba(0,0,0,0.22);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans Arabic", "Noto Sans", sans-serif;
+    background-color: var(--bg-primary);
+    background-image: radial-gradient(ellipse 85% 55% at 50% -25%, rgba(139,92,246,0.16), transparent 70%), radial-gradient(ellipse 60% 40% at 100% 0%, rgba(244,63,94,0.06), transparent 60%);
+    color: var(--text-primary);
+    min-height: 100vh;
+  }
+  .fr-text { direction: ltr; text-align: left; font-size: 1.15rem; line-height: 1.6; }
+  .ar-text { direction: rtl; text-align: right; color: var(--text-secondary); font-size: 0.95rem; }
+  .en-text { direction: ltr; text-align: left; color: var(--text-secondary); font-size: 0.85rem; opacity: 0.8; font-style: italic; }
+
+  header {
+    padding: 18px 16px 8px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  header h1 { font-size: 1.35rem; margin: 0; flex: 1; text-align: center; }
+  .back-btn {
+    background: var(--bg-secondary); border: 1px solid var(--border); color: var(--text-primary);
+    border-radius: 50%; width: 42px; height: 42px; font-size: 1.2rem; cursor: pointer; flex-shrink: 0;
+  }
+  .hidden { display: none !important; }
+
+  /* Level picker */
+  .level-row { display: flex; gap: 8px; justify-content: center; padding: 8px 16px 4px; }
+  .level-btn {
+    padding: 8px 22px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--bg-secondary); color: var(--text-secondary); font-size: 1rem; font-weight: 700; cursor: pointer;
+  }
+  .level-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+  /* Home grid */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; }
+  .card {
+    background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 14px; cursor: pointer; text-align: center; box-shadow: var(--shadow-sm);
+    transition: transform 0.12s ease, background 0.12s;
+  }
+  .card:active { transform: scale(0.96); background: var(--bg-tertiary); }
+  .card .emoji { font-size: 2rem; display: block; margin-bottom: 8px; }
+  .card .gname { font-weight: 700; font-size: 0.95rem; display: block; }
+  .card .gfr { color: var(--accent); font-size: 0.8rem; display: block; margin-top: 3px; direction: ltr; }
+
+  /* Game container */
+  #game-view { padding: 8px 16px 90px; }
+  .scorebar {
+    display: flex; justify-content: space-between; align-items: center; padding: 8px 4px 14px;
+    color: var(--gold); font-weight: 700; font-size: 1rem;
+  }
+  .panel {
+    background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow-sm);
+  }
+  .speak-btn {
+    background: var(--accent); color: white; border: none; border-radius: 50%;
+    width: 40px; height: 40px; font-size: 1.05rem; cursor: pointer; flex-shrink: 0;
+  }
+  .speak-btn:active { background: var(--accent-hover); }
+  .row { display: flex; align-items: flex-start; gap: 10px; }
+  .row .grow { flex: 1; }
+  .choice-btn {
+    display: block; width: 100%; text-align: left; direction: ltr;
+    background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    color: var(--text-primary); padding: 14px 16px; margin-bottom: 10px; font-size: 1.02rem; cursor: pointer;
+    font-family: inherit; line-height: 1.45;
+  }
+  .choice-btn:active { background: var(--bg-tertiary); }
+  .choice-btn .sub { display: block; font-size: 0.82rem; color: var(--text-secondary); margin-top: 4px; direction: rtl; text-align: right; }
+  .choice-btn.correct { border-color: var(--success); background: rgba(34,211,170,0.12); }
+  .choice-btn.wrong { border-color: var(--danger); background: rgba(244,63,94,0.12); }
+  .big-btn {
+    display: block; width: 100%; padding: 15px; border-radius: var(--radius-sm); border: none;
+    background: var(--accent); color: white; font-size: 1.1rem; font-weight: 700; cursor: pointer; margin-top: 8px;
+    font-family: inherit;
+  }
+  .big-btn:active { background: var(--accent-hover); }
+  .big-btn.secondary { background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border); }
+  .feedback { padding: 12px 14px; border-radius: var(--radius-sm); margin-bottom: 12px; font-size: 0.95rem; line-height: 1.5; }
+  .feedback.good { background: rgba(34,211,170,0.14); border: 1px solid var(--success); }
+  .feedback.bad { background: rgba(244,63,94,0.14); border: 1px solid var(--danger); }
+  .suspect-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .suspect-card {
+    background: var(--bg-secondary); border: 2px solid var(--border); border-radius: var(--radius-sm);
+    padding: 12px; cursor: pointer; font-size: 0.9rem;
+  }
+  .suspect-card .sname { font-weight: 800; font-size: 1.05rem; margin-bottom: 5px; direction: ltr; text-align: left; }
+  .suspect-card.correct { border-color: var(--success); background: rgba(34,211,170,0.14); }
+  .suspect-card.wrong { border-color: var(--danger); background: rgba(244,63,94,0.14); }
+  .sattr { direction: ltr; text-align: left; color: var(--text-secondary); line-height: 1.5; }
+  .num-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+  .num-btn {
+    background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    color: var(--text-primary); font-size: 1.3rem; font-weight: 700; padding: 16px; cursor: pointer; font-family: inherit;
+  }
+  .num-btn.correct { border-color: var(--success); background: rgba(34,211,170,0.14); }
+  .num-btn.wrong { border-color: var(--danger); background: rgba(244,63,94,0.14); }
+  .items-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .item-btn {
+    background: var(--bg-secondary); border: 2px solid var(--border); border-radius: var(--radius-sm);
+    color: var(--text-primary); padding: 12px; cursor: pointer; font-size: 0.98rem; font-family: inherit; line-height: 1.4;
+  }
+  .item-btn.selected { border-color: var(--accent); background: rgba(139,92,246,0.15); }
+  .item-btn.correct { border-color: var(--success); background: rgba(34,211,170,0.14); }
+  .item-btn.wrong { border-color: var(--danger); background: rgba(244,63,94,0.14); }
+  .item-btn .sub { display: block; color: var(--text-secondary); font-size: 0.8rem; }
+  /* Falling words */
+  #fall-area { position: relative; height: 55vh; min-height: 340px; overflow: hidden; border-radius: var(--radius); background: var(--bg-secondary); border: 1px solid var(--border); }
+  .fall-word {
+    position: absolute; padding: 8px 18px; border-radius: 999px; background: var(--accent);
+    color: white; font-weight: 700; font-size: 1.1rem; white-space: nowrap; direction: ltr;
+    box-shadow: 0 4px 18px rgba(139,92,246,0.45);
+  }
+  .fall-word.danger { background: var(--accent-2); }
+  #fall-ground { position: absolute; bottom: 0; left: 0; right: 0; height: 4px; background: var(--danger); opacity: 0.6; }
+  .lives { color: var(--danger); letter-spacing: 3px; }
+  .intro-text { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; padding: 0 6px 12px; text-align: center; }
+  footer {
+    position: fixed; bottom: 0; left: 0; right: 0; padding: 10px 16px 14px;
+    background: linear-gradient(transparent, var(--bg-primary) 40%); text-align: center; pointer-events: none;
+  }
+  footer .tip { color: var(--text-secondary); font-size: 0.78rem; }
+  .toggle-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .mini-btn {
+    padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); font-size: 0.82rem;
+    background: var(--bg-secondary); color: var(--text-secondary); cursor: pointer; font-family: inherit;
+  }
+  .mini-btn.active { background: var(--accent); color: white; }
+</style>
+</head>
+<body>
+
+<header>
+  <button class="back-btn hidden" id="back-btn" onclick="goHome()">→</button>
+  <h1 id="app-title">🎮 ألعاب اللغة الفرنسية</h1>
+  <span style="width:42px"></span>
+</header>
+
+<div class="level-row" id="level-row">
+  <button class="level-btn active" data-level="A1" onclick="setLevel('A1')">A1</button>
+  <button class="level-btn" data-level="A2" onclick="setLevel('A2')">A2</button>
+  <button class="level-btn" data-level="B1" onclick="setLevel('B1')">B1</button>
+</div>
+
+<div class="grid" id="home-grid"></div>
+<div id="game-view" class="hidden"></div>
+
+<footer><span class="tip">FR • AR • EN — اختر لعبة واستمتع 🇫🇷</span></footer>
+
+<script src="data/gamesdata.js"></script>
+<script src="games-content.js"></script>
+<script>
+/* ================= Core helpers ================= */
+const $ = s => document.querySelector(s);
+let LEVEL = 'A1';
+let cleanupFns = [];
+
+function cleanup() {
+  cleanupFns.forEach(fn => { try { fn(); } catch(e){} });
+  cleanupFns = [];
+  if (window.speechSynthesis) speechSynthesis.cancel();
+}
+function onCleanup(fn) { cleanupFns.push(fn); }
+
+function speak(text, rate) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'fr-FR';
+  u.rate = rate || 0.92;
+  speechSynthesis.speak(u);
+}
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function pick(arr, n) { return shuffle(arr).slice(0, n); }
+function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function tri(t, showEn) {
+  return `<div class="fr-text">${t.fr}</div><div class="ar-text">${t.ar}</div>` + (showEn ? `<div class="en-text">${t.en}</div>` : '');
+}
+
+function setLevel(lv) {
+  LEVEL = lv;
+  document.querySelectorAll('.level-btn').forEach(b => b.classList.toggle('active', b.dataset.level === lv));
+  try { localStorage.setItem('games-level', lv); } catch(e){}
+}
+try { const s = localStorage.getItem('games-level'); if (s) setLevel(s); } catch(e){}
+
+/* ================= Navigation ================= */
+const GAMES = [
+  { id: 'story',    emoji: '📖', ar: 'القصة المتفرعة',   fr: 'Histoire interactive' },
+  { id: 'detective',emoji: '🕵️', ar: 'التحقيق الجنائي',  fr: "L'enquête" },
+  { id: 'nego',     emoji: '🤝', ar: 'المفاوضات',         fr: 'La négociation' },
+  { id: 'inverse',  emoji: '🔄', ar: 'السؤال العكسي',     fr: 'Question inversée' },
+  { id: 'error',    emoji: '🔍', ar: 'الخطأ الدقيق',      fr: "L'erreur subtile" },
+  { id: 'market',   emoji: '💶', ar: 'السوق والأرقام',    fr: 'Le marché' },
+  { id: 'scene',    emoji: '🧠', ar: 'ذاكرة المشهد',      fr: 'Mémoire de scène' },
+  { id: 'fall',     emoji: '🎯', ar: 'إنقاذ الكلمات',     fr: 'Sauve les mots' }
+];
+const INTROS = {
+  story: 'اقرأ القصة واختر الرد الصحيح لتكمل — اختيار خاطئ يغيّر نهايتك!',
+  detective: 'اقرأ الأدلة بالفرنسية واكتشف من هو المذنب!',
+  nego: 'تفاوض في مواقف حقيقية من الحياة في فرنسا — اختر الرد الأفضل.',
+  inverse: 'نعطيك الجواب — هل تستطيع تخمين السؤال؟',
+  error: 'جملتان شبه متطابقتين — أيهما صحيحة؟ انتبه للفروق الدقيقة!',
+  market: 'استمع للأسعار بالفرنسية واختر الرقم الصحيح — تدرّب على الأرقام!',
+  scene: 'استمع لوصف مشهد، ثم تذكّر الأشياء التي ذُكرت فيه.',
+  fall: 'كلمات تسقط من الأعلى — اختر الترجمة الصحيحة قبل أن تصل للأسفل!'
+};
+const GAME_FNS = {};
+
+function renderHome() {
+  const grid = $('#home-grid');
+  grid.innerHTML = GAMES.map(g =>
+    `<div class="card" onclick="startGame('${g.id}')"><span class="emoji">${g.emoji}</span><span class="gname">${g.ar}</span><span class="gfr">${g.fr}</span></div>`
+  ).join('');
+}
+function startGame(id) {
+  cleanup();
+  $('#home-grid').classList.add('hidden');
+  $('#back-btn').classList.remove('hidden');
+  const gv = $('#game-view');
+  gv.classList.remove('hidden');
+  const g = GAMES.find(x => x.id === id);
+  $('#app-title').textContent = g.emoji + ' ' + g.ar;
+  gv.innerHTML = `<div class="intro-text">${INTROS[id]}</div><div id="game-root"></div>`;
+  GAME_FNS[id]($('#game-root'));
+  gv.scrollIntoView();
+}
+function goHome() {
+  cleanup();
+  $('#game-view').classList.add('hidden');
+  $('#home-grid').classList.remove('hidden');
+  $('#back-btn').classList.add('hidden');
+  $('#app-title').textContent = '🎮 ألعاب اللغة الفرنسية';
+}
+
+function scorebar() {
+  return `<div class="scorebar"><span id="g-score">⭐ 0</span><span id="g-extra"></span><span id="g-round"></span></div>`;
+}
+
+/* ================= 1. Branching story ================= */
+GAME_FNS.story = function(root) {
+  const story = GAMES_CONTENT.stories[LEVEL];
+  function showNode(id) {
+    const node = story.nodes[id];
+    if (!node) return;
+    if (node.end) {
+      root.innerHTML = scorebar() + `<div class="panel"><div class="row"><div class="grow">${tri(node, true)}</div>
+        <button class="speak-btn" onclick="speak(${JSON.stringify(node.fr).replace(/"/g,'&quot;')})">🔊</button></div></div>
+        <div class="feedback ${node.end==='win'?'good':'bad'}">${node.end==='win' ? '🏆 نجحت! أكملت القصة بنجاح' : '💥 انتهت القصة بشكل سيئ... حاول طريقاً آخر!'}</div>
+        <button class="big-btn" onclick="startGame('story')">🔄 العب مرة أخرى</button>
+        <button class="big-btn secondary" onclick="goHome()">🏠 القائمة</button>`;
+      if (node.end === 'win') speak(node.fr);
+      return;
+    }
+    root.innerHTML = `<div class="panel"><div class="row"><div class="grow">${tri(node, true)}</div>
+      <button class="speak-btn" id="spk">🔊</button></div></div>
+      <div style="font-weight:700;margin-bottom:8px">ماذا تقول؟ — Que dites-vous ?</div>
+      <div id="choices"></div>`;
+    $('#spk').onclick = () => speak(node.fr);
+    const ch = $('#choices');
+    shuffle(node.choices).forEach(c => {
+      const b = document.createElement('button');
+      b.className = 'choice-btn';
+      b.innerHTML = `${c.fr}<span class="sub">${c.ar}</span>`;
+      b.onclick = () => {
+        speak(c.fr);
+        document.querySelectorAll('.choice-btn').forEach(x => x.disabled = true);
+        b.classList.add(c.ok ? 'correct' : 'wrong');
+        setTimeout(() => showNode(c.next), 1300);
+      };
+      ch.appendChild(b);
+    });
+    speak(node.fr);
+  }
+  root.innerHTML = `<button class="big-btn" id="start-story">▶ ابدأ القصة — Commencer</button>`;
+  $('#start-story').onclick = () => showNode(story.start);
+};
+
+/* ================= 2. Detective ================= */
+GAME_FNS.detective = function(root) {
+  const D = GAMES_CONTENT.detective;
+  let score = 0, round = 0, totalRounds = 5;
+  function newCase() {
+    round++;
+    if (round > totalRounds) {
+      root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.1rem">🏁 انتهت التحقيقات!<br>نتيجتك: <b style="color:var(--gold)">${score} / ${totalRounds}</b></div>
+        <button class="big-btn" onclick="startGame('detective')">🔄 العب مجدداً</button>
+        <button class="big-btn secondary" onclick="goHome()">🏠 القائمة</button>`;
+      return;
+    }
+    const attrKeys = LEVEL === 'A1' ? ['hair','jacket'] : LEVEL === 'A2' ? ['hair','jacket','transport'] : ['hair','jacket','transport','object'];
+    const names = pick(D.names, 4);
+    const suspects = names.map(n => {
+      const s = { name: n };
+      attrKeys.forEach(k => { s[k] = rand(D.attrs[k].values); });
+      return s;
+    });
+    // ensure uniqueness-ish: culprit index random; make sure each innocent differs from culprit in >=1 attr
+    const ci = Math.floor(Math.random() * 4);
+    const culprit = suspects[ci];
+    suspects.forEach((s, i) => {
+      if (i === ci) return;
+      let guard = 0;
+      while (attrKeys.every(k => s[k].fr === culprit[k].fr) && guard++ < 20) {
+        const k = rand(attrKeys);
+        s[k] = rand(D.attrs[k].values.filter(v => v.fr !== culprit[k].fr));
+      }
+    });
+    const crime = rand(D.crimeScenes);
+    // clues: one per attr, all about the culprit
+    const clueTemplates = {
+      A1: k => `Le coupable a ${D.attrs[k].label.fr} ${culprit[k].fr}.`,
+      A2: k => `Un témoin a vu que le coupable avait ${D.attrs[k].label.fr} ${culprit[k].fr}.`,
+      B1: k => `Selon un témoin, la personne recherchée avait ${D.attrs[k].label.fr} ${culprit[k].fr}.`
+    };
+    // fix article phrasing per attr type
+    function clueText(k) {
+      if (k === 'hair') return LEVEL==='A1' ? `Le coupable a les cheveux ${culprit.hair.fr}.` : `Un témoin affirme que le coupable a les cheveux ${culprit.hair.fr}.`;
+      if (k === 'jacket') return LEVEL==='A1' ? `Le coupable porte une veste ${culprit.jacket.fr}.` : `Selon un témoin, le coupable portait une veste ${culprit.jacket.fr}.`;
+      if (k === 'transport') return `Le coupable est parti ${culprit.transport.fr}.`;
+      return `Le coupable avait ${culprit.object.fr} avec lui.`;
+    }
+    const clues = attrKeys.map(clueText);
+    root.innerHTML = scorebar() + `
+      <div class="panel"><div class="fr-text" style="font-weight:700">🚨 ${crime.fr}</div><div class="ar-text">${crime.ar}</div></div>
+      <div class="panel"><div style="font-weight:700;margin-bottom:8px">📋 الأدلة — Les indices :</div>
+        ${clues.map((c,i) => `<div class="row" style="margin-bottom:6px"><div class="grow fr-text" style="font-size:0.98rem">${i+1}. ${c}</div><button class="speak-btn" style="width:32px;height:32px;font-size:0.85rem" data-clue="${i}">🔊</button></div>`).join('')}
+      </div>
+      <div style="font-weight:700;margin-bottom:8px">من المذنب؟ — Qui est le coupable ?</div>
+      <div class="suspect-grid" id="sgrid"></div>`;
+    $('#g-score').textContent = '⭐ ' + score;
+    $('#g-round').textContent = `${round} / ${totalRounds}`;
+    root.querySelectorAll('[data-clue]').forEach(b => b.onclick = () => speak(clues[+b.dataset.clue]));
+    const grid = $('#sgrid');
+    suspects.forEach((s, i) => {
+      const card = document.createElement('div');
+      card.className = 'suspect-card';
+      card.innerHTML = `<div class="sname">👤 ${s.name}</div>` + attrKeys.map(k => {
+        let txt;
+        if (k === 'hair') txt = `cheveux ${s.hair.fr}`;
+        else if (k === 'jacket') txt = `veste ${s.jacket.fr}`;
+        else if (k === 'transport') txt = s.transport.fr;
+        else txt = s.object.fr;
+        return `<div class="sattr">• ${txt} <span style="opacity:0.7">(${s[k].ar})</span></div>`;
+      }).join('');
+      card.onclick = () => {
+        if (i === ci) {
+          card.classList.add('correct');
+          score++;
+          speak(`Bravo ! ${s.name} est le coupable !`);
+          setTimeout(newCase, 1600);
+        } else {
+          card.classList.add('wrong');
+          card.style.pointerEvents = 'none';
+          speak(`Non, ce n'est pas ${s.name}.`);
+        }
+        $('#g-score').textContent = '⭐ ' + score;
+      };
+      grid.appendChild(card);
+    });
+  }
+  newCase();
+};
+
+/* ================= 3. Negotiation ================= */
+GAME_FNS.nego = function(root) {
+  const scenarios = GAMES_CONTENT.negotiations[LEVEL];
+  const sc = rand(scenarios);
+  let step = 0, score = 0;
+  function render() {
+    if (step >= sc.steps.length) {
+      const perfect = score === sc.steps.length;
+      root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.05rem">
+        ${perfect ? '🏆 تفاوض مثالي!' : '✅ انتهى السيناريو'}<br>نتيجتك: <b style="color:var(--gold)">${score} / ${sc.steps.length}</b></div>
+        <button class="big-btn" onclick="startGame('nego')">🔄 سيناريو آخر</button>
+        <button class="big-btn secondary" onclick="goHome()">🏠 القائمة</button>`;
+      return;
+    }
+    const st = sc.steps[step];
+    root.innerHTML = scorebar() + `
+      <div class="panel" style="border-color:var(--accent)"><div class="fr-text" style="font-weight:700">🎯 ${sc.goal.fr}</div><div class="ar-text">${sc.goal.ar}</div></div>
+      <div class="panel"><div class="row"><div class="grow">${tri(st, true)}</div><button class="speak-btn" id="spk">🔊</button></div></div>
+      <div style="font-weight:700;margin-bottom:8px">ردّك — Votre réponse :</div>
+      <div id="opts"></div><div id="fb"></div>`;
+    $('#g-score').textContent = '⭐ ' + score;
+    $('#g-round').textContent = `${step+1} / ${sc.steps.length}`;
+    $('#spk').onclick = () => speak(st.fr);
+    speak(st.fr);
+    const opts = $('#opts');
+    shuffle(st.options).forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'choice-btn';
+      b.innerHTML = `${o.fr}<span class="sub">${o.ar}</span>`;
+      b.onclick = () => {
+        if (document.querySelector('.choice-btn.correct')) return;
+        speak(o.fr);
+        if (o.ok) {
+          b.classList.add('correct');
+          score++;
+          $('#g-score').textContent = '⭐ ' + score;
+          $('#fb').innerHTML = `<div class="feedback good">✅ رد ممتاز!</div>`;
+        } else {
+          b.classList.add('wrong');
+          const why = o.why ? `<div class="en-text" style="direction:rtl;font-style:normal">${o.why.ar}</div>` : '';
+          $('#fb').innerHTML = `<div class="feedback bad">❌ ليس الرد الأفضل. ${why}</div>`;
+          document.querySelectorAll('#opts .choice-btn').forEach(x => { if (x !== b) x.disabled = true; });
+          setTimeout(() => { step++; render(); }, 2400);
+          return;
+        }
+        setTimeout(() => { step++; render(); }, 1400);
+      };
+      opts.appendChild(b);
+    });
+  }
+  render();
+};
+
+/* ================= 4. Inverse questions ================= */
+GAME_FNS.inverse = function(root) {
+  const pairs = shuffle(GAMES_CONTENT.inverseQA[LEVEL]);
+  let idx = 0, score = 0, total = Math.min(8, pairs.length);
+  function round() {
+    if (idx >= total) {
+      root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.05rem">🏁 انتهت الجولات!<br>نتيجتك: <b style="color:var(--gold)">${score} / ${total}</b></div>
+        <button class="big-btn" onclick="startGame('inverse')">🔄 العب مجدداً</button>
+        <button class="big-btn secondary" onclick="goHome()">🏠 القائمة</button>`;
+      return;
+    }
+    const p = pairs[idx];
+    const others = shuffle(pairs.filter(x => x !== p)).slice(0, 2);
+    const options = shuffle([p, ...others]);
+    root.innerHTML = scorebar() + `
+      <div style="font-weight:700;margin-bottom:8px">الجواب — La réponse :</div>
+      <div class="panel"><div class="row"><div class="grow">${tri(p.a, true)}</div><button class="speak-btn" id="spk">🔊</button></div></div>
+      <div style="font-weight:700;margin-bottom:8px">ما كان السؤال؟ — Quelle était la question ?</div>
+      <div id="opts"></div>`;
+    $('#g-score').textContent = '⭐ ' + score;
+    $('#g-round').textContent = `${idx+1} / ${total}`;
+    $('#spk').onclick = () => speak(p.a.fr);
+    speak(p.a.fr);
+    const opts = $('#opts');
+    options.forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'choice-btn';
+      b.innerHTML = `${o.q.fr}<span class="sub">${o.q.ar}</span>`;
+      b.onclick = () => {
+        if (document.querySelector('.choice-btn.correct')) return;
+        const correct = o === p;
+        b.classList.add(correct ? 'correct' : 'wrong');
+        if (!correct) {
+          // show correct
+          [...opts.children].forEach((x, xi) => { if (options[xi] === p) x.classList.add('correct'); });
+        } else {
+          score++;
+          $('#g-score').textContent = '⭐ ' + score;
+        }
+        speak(o.q.fr);
+        document.querySelectorAll('#opts .choice-btn').forEach(x => x.disabled = true);
+        idx++;
+        setTimeout(round, correct ? 1200 : 2200);
+      };
+      opts.appendChild(b);
+    });
+  }
+  round();
+};
+
+/* ================= 5. Subtle error ================= */
+GAME_FNS.error = function(root) {
+  const SWAPS = [
+    ['et','est'], ['a','à'], ['ou','où'], ['ce','se'], ['son','sont'],
+    ['il','elle'], ['très','trop'], ['bon','bien'], ['un','une'], ['le','la'], ['sur','sous'], ['dans','sur']
+  ];
+  const sents = GAMES_DATA.sentences[LEVEL];
+  let score = 0, idx = 0, total = 8;
+  let pool = shuffle(sents);
+  function makeRound() {
+    // find a sentence with a swappable token
+    for (let tries = 0; tries < 80; tries++) {
+      if (!pool.length) pool = shuffle(sents);
+      const s = pool.pop();
+      const tokens = s.fr.split(/\s+/);
+      for (const [x, y] of shuffle(SWAPS)) {
+        const rx = new RegExp('^' + x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '[,.!?;:]?$', 'i');
+        const ti = tokens.findIndex(t => rx.test(t));
+        if (ti >= 0) {
+          const orig = tokens[ti];
+          const wrongTok = orig.replace(new RegExp('^' + x, 'i'), y);
+          const wrong = tokens.slice();
+          wrong[ti] = wrongTok;
+          return { s, correct: s.fr, wrong: wrong.join(' '), pair: [x, y] };
+        }
+      }
+    }
+    return null;
+  }
+  function round() {
+    if (idx >= total) {
+      root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.05rem">🏁 انتهت الجولات!<br>نتيجتك: <b style="color:var(--gold)">${score} / ${total}</b></div>
+        <button class="big-btn" onclick="startGame('error')">🔄 العب مجدداً</button>
+        <button class="big-btn secondary" onclick="goHome()">🏠 القائمة</button>`;
+      return;
+    }
+    const r = makeRound();
+    if (!r) { idx++; round(); return; }
+    const correctFirst = Math.random() < 0.5;
+    const variants = correctFirst ? [r.correct, r.wrong] : [r.wrong, r.correct];
+    root.innerHTML = scorebar() + `
+      <div style="font-weight:700;margin-bottom:8px">المعنى المطلوب — Le sens voulu :</div>
+      <div class="panel"><div class="ar-text" style="font-size:1.05rem">${r.s.ar}</div><div class="en-text">${r.s.en}</div></div>
+      <div style="font-weight:700;margin-bottom:8px">أي جملة صحيحة؟ — Quelle phrase est correcte ?</div>
+      <div id="opts"></div>`;
+    $('#g-score').textContent = '⭐ ' + score;
+    $('#g-round').textContent = `${idx+1} / ${total}`;
+    const opts = $('#opts');
+    variants.forEach((v, vi) => {
+      const isCorrect = (vi === 0) === correctFirst;
+      const b = document.createElement('button');
+      b.className = 'choice-btn';
+      b.style.fontSize = '1.1rem';
+      b.textContent = v;
+      b.onclick = () => {
+        if (document.querySelector('.choice-btn.correct')) return;
+        b.classList.add(isCorrect ? 'correct' : 'wrong');
+        if (!isCorrect) {
+          [...opts.children].forEach((x, xi) => { if ((xi === 0) === correctFirst) x.classList.add('correct'); });
+        } else {
+          score++;
+          $('#g-score').textContent = '⭐ ' + score;
+        }
+        speak(r.correct);
+        document.querySelectorAll('#opts .choice-btn').forEach(x => x.disabled = true);
+        idx++;
+        setTimeout(round, isCorrect ? 1300 : 2400);
+      };
+      opts.appendChild(b);
+    });
+  }
+  round();
+};
+
+/* ================= 6. Market / numbers ================= */
+function frNumber(n) {
+  const U = ['zéro','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize'];
+  const T = { 20:'vingt', 30:'trente', 40:'quarante', 50:'cinquante', 60:'soixante' };
+  if (n < 17) return U[n];
+  if (n < 20) return 'dix-' + U[n - 10];
+  function below100(x) {
+    if (x < 70) {
+      const t = Math.floor(x / 10) * 10, r = x % 10;
+      if (r === 0) return T[t];
+      if (r === 1) return T[t] + ' et un';
+      return T[t] + '-' + U[r];
+    }
+    if (x < 80) { // 70-79
+      const r = x - 60;
+      if (r === 11) return 'soixante et onze';
+      return 'soixante-' + frNumber(r);
+    }
+    if (x < 100) { // 80-99
+      const r = x - 80;
+      if (r === 0) return 'quatre-vingts';
+      return 'quatre-vingt-' + frNumber(r);
+    }
+  }
+  if (n < 100) return below100(n);
+  const h = Math.floor(n / 100), rest = n % 100;
+  let s = h === 1 ? 'cent' : U[h] + ' cent';
+  if (rest === 0) return h > 1 ? s + 's' : s;
+  return s + ' ' + below100(rest);
+}
+function priceText(euros) {
+  const e = Math.floor(euros), c = Math.round((euros - e) * 100);
+  if (c === 0) return frNumber(e) + (e === 1 ? ' euro' : ' euros');
+  return frNumber(e) + (e === 1 ? ' euro ' : ' euros ') + frNumber(c);
+}
+GAME_FNS.market = function(root) {
+  let score = 0, idx = 0, total = 8;
+  function genPrice() {
+    if (LEVEL === 'A1') return Math.floor(Math.random() * 20) + 1 + (Math.random() < 0.5 ? 0 : 0.5);
+    if (LEVEL === 'A2') return Math.floor(Math.random() * 60) + 1 + rand([0, 0.5, 0.9, 0.25]);
+    return Math.floor(Math.random() * 200) + 1 + rand([0, 0.3, 0.5, 0.75, 0.99]);
+  }
+  function fmt(p) { return p.toFixed(2).replace('.', ',') + ' €'; }
+  function round() {
+    if (idx >= total) {
+      root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.05rem">🏁 انتهى السوق!<br>نتيجتك: <b style="color:var(--gold)">${score} / ${total}</b></div>
+        <button class="big-btn" onclick="startGame('market')">🔄 العب مجدداً</button>
+        <button class="big-btn secondary" onclick="goHome()">🏠 القائمة</button>`;
+      return;
+    }
+    const price = genPrice();
+    const opts = new Set([price]);
+    let guard = 0;
+    while (opts.size < 4 && guard++ < 60) {
+      const delta = rand([-10, -5, -2, -1, -0.5, 0.5, 1, 2, 5, 10]);
+      const alt = Math.max(0.5, +(price + delta).toFixed(2));
+      opts.add(alt);
+    }
+    const options = shuffle([...opts]);
+    const intro = LEVEL === 'A1' ? 'استمع للسعر واختر الرقم الصحيح' : rand([
+      'استمع للسعر واختر الرقم الصحيح',
+      'البائع يقول السعر — كم يجب أن تدفع؟'
+    ]);
+    root.innerHTML = scorebar() + `
+      <div class="panel" style="text-align:center">
+        <div style="margin-bottom:10px">${intro}</div>
+        <button class="speak-btn" style="width:64px;height:64px;font-size:1.6rem" id="hear">🔊</button>
+        <div class="ar-text" style="margin-top:8px">« Combien ça coûte ? »</div>
+      </div>
+      <div class="num-grid" id="ngrid"></div>`;
+    $('#g-score').textContent = '⭐ ' + score;
+    $('#g-round').textContent = `${idx+1} / ${total}`;
+    const sayIt = () => speak("Ça fait " + priceText(price), 0.85);
+    $('#hear').onclick = sayIt;
+    setTimeout(sayIt, 300);
+    const grid = $('#ngrid');
+    options.forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'num-btn';
+      b.textContent = fmt(o);
+      b.onclick = () => {
+        if (document.querySelector('.num-btn.correct')) return;
+        const good = Math.abs(o - price) < 0.001;
+        b.classList.add(good ? 'correct' : 'wrong');
+        if (!good) {
+          [...grid.children].forEach((x, xi) => { if (Math.abs(options[xi] - price) < 0.001) x.classList.add('correct'); });
+        } else {
+          score++;
+          $('#g-score').textContent = '⭐ ' + score;
+        }
+        document.querySelectorAll('.num-btn').forEach(x => x.disabled = true);
+        idx++;
+        setTimeout(round, good ? 1100 : 2200);
+      };
+      grid.appendChild(b);
+    });
+  }
+  round();
+};
+
+/* ================= 7. Scene memory ================= */
+GAME_FNS.scene = function(root) {
+  const items = GAMES_CONTENT.sceneItems, places = GAMES_CONTENT.scenePlaces;
+  let score = 0, roundIdx = 0, total = 4;
+  function round() {
+    if (roundIdx >= total) {
+      root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.05rem">🏁 انتهت الجولات!<br>نتيجتك: <b style="color:var(--gold)">${score} / ${total}</b></div>
+        <button class="big-btn" onclick="startGame('scene')">🔄 العب مجدداً</button>
+        <button class="big-btn secondary" onclick="goHome()">🏠 القائمة</button>`;
+      return;
+    }
+    const nItems = LEVEL === 'A1' ? 3 : LEVEL === 'A2' ? 4 : 5;
+    const chosen = pick(items, nItems);
+    const placePool = pick(places, nItems);
+    const descParts = chosen.map((it, i) => {
+      const p = placePool[i];
+      return `Il y a ${it.fr} ${p.fr}.`;
+    });
+    const descFr = "Dans la pièce... " + descParts.join(' ');
+    const descAr = "في الغرفة... " + chosen.map((it, i) => `هناك ${it.ar} ${placePool[i].ar}`).join('، ');
+    const distractors = pick(items.filter(x => !chosen.includes(x)), Math.min(8 - nItems, items.length - nItems));
+    const grid = shuffle([...chosen, ...distractors]);
+    root.innerHTML = scorebar() + `
+      <div class="panel" style="text-align:center">
+        <div style="margin-bottom:8px">استمع للوصف جيداً — ثم اضغط «جاهز» وحدّد الأشياء المذكورة</div>
+        <button class="speak-btn" style="width:64px;height:64px;font-size:1.6rem" id="hear">🔊</button>
+        <div id="desc-text" class="hidden" style="margin-top:10px"><div class="fr-text">${descFr}</div><div class="ar-text">${descAr}</div></div>
+      </div>
+      <button class="big-btn" id="ready">✋ جاهز — اختبر ذاكرتي</button>
+      <div id="quiz" class="hidden" style="margin-top:12px">
+        <div style="font-weight:700;margin-bottom:8px">ما هي الأشياء المذكورة؟ (اختر ${nItems})</div>
+        <div class="items-grid" id="igrid"></div>
+        <button class="big-btn" id="check" style="margin-top:12px">تحقّق — Vérifier</button>
+      </div>`;
+    $('#g-score').textContent = '⭐ ' + score;
+    $('#g-round').textContent = `${roundIdx+1} / ${total}`;
+    const sayIt = () => speak(descFr, 0.82);
+    $('#hear').onclick = sayIt;
+    setTimeout(sayIt, 400);
+    $('#ready').onclick = () => {
+      $('#quiz').classList.remove('hidden');
+      $('#desc-text').classList.remove('hidden');
+      $('#ready').classList.add('hidden');
+    };
+    const igrid = $('#igrid');
+    const selected = new Set();
+    grid.forEach(it => {
+      const b = document.createElement('button');
+      b.className = 'item-btn';
+      b.innerHTML = `<span class="fr-text" style="font-size:1rem">${it.fr}</span><span class="sub">${it.ar}</span>`;
+      b.onclick = () => {
+        if (b.disabled) return;
+        if (selected.has(it)) { selected.delete(it); b.classList.remove('selected'); }
+        else { selected.add(it); b.classList.add('selected'); }
+      };
+      igrid.appendChild(b);
+    });
+    $('#check').onclick = () => {
+      let correctCount = 0;
+      [...igrid.children].forEach((b, i) => {
+        const it = grid[i];
+        b.disabled = true;
+        const inScene = chosen.includes(it);
+        const wasSelected = selected.has(it);
+        if (inScene && wasSelected) { b.classList.add('correct'); correctCount++; }
+        else if (inScene && !wasSelected) { b.classList.add('correct'); b.style.opacity = '0.55'; }
+        else if (!inScene && wasSelected) { b.classList.add('wrong'); }
+      });
+      const win = correctCount === nItems && [...selected].every(x => chosen.includes(x));
+      if (win) { score++; $('#g-score').textContent = '⭐ ' + score; }
+      $('#check').remove();
+      const fb = document.createElement('div');
+      fb.className = 'feedback ' + (win ? 'good' : 'bad');
+      fb.style.marginTop = '12px';
+      fb.innerHTML = win ? '✅ ذاكرة ممتازة! كل الأشياء صحيحة' : `❌ وجدت ${correctCount} من ${nItems}. الحقيقي: ${chosen.map(x => x.ar).join('، ')}`;
+      $('#quiz').appendChild(fb);
+      roundIdx++;
+      const nb = document.createElement('button');
+      nb.className = 'big-btn';
+      nb.textContent = '⬅ الجولة التالية';
+      nb.onclick = round;
+      $('#quiz').appendChild(nb);
+    };
+  }
+  round();
+};
+
+/* ================= 8. Falling words ================= */
+GAME_FNS.fall = function(root) {
+  const words = GAMES_DATA.vocab[LEVEL];
+  let score = 0, lives = 3, running = true, current = null, animId = null, spawnTimer = null;
+  root.innerHTML = scorebar() + `
+    <div id="fall-area"><div id="fall-ground"></div></div>
+    <div class="num-grid" style="grid-template-columns:1fr 1fr 1fr;margin-top:10px" id="answers"></div>`;
+  const area = $('#fall-area'), ans = $('#answers');
+  function setLives() { $('#g-extra').innerHTML = '<span class="lives">' + '❤'.repeat(lives) + '</span>'; }
+  function endGame() {
+    running = false;
+    cancelAnimationFrame(animId);
+    clearTimeout(spawnTimer);
+    root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.1rem">🏁 انتهت اللعبة!<br>أنقذت <b style="color:var(--gold)">${score}</b> كلمة!</div>
+      <button class="big-btn" onclick="startGame('fall')">🔄 العب مجدداً</button>
+      <button class="big-btn secondary" onclick="goHome()">🏠 القائمة</button>`;
+    $('#g-score').textContent = '⭐ ' + score;
+  }
+  onCleanup(() => { running = false; cancelAnimationFrame(animId); clearTimeout(spawnTimer); });
+  function spawn() {
+    if (!running) return;
+    if (current) { current.missed = true; }
+    const word = rand(words);
+    const distract = pick(words.filter(w => w.fr !== word.fr), 2);
+    const options = shuffle([word, ...distract]);
+    const el = document.createElement('div');
+    el.className = 'fall-word';
+    el.textContent = word.fr;
+    const maxX = Math.max(0, area.clientWidth - 160);
+    el.style.left = (20 + Math.random() * maxX * 0.7) + 'px';
+    el.style.top = '-40px';
+    area.appendChild(el);
+    speak(word.fr, 1.0);
+    current = { word, el, y: -40, speed: 0.55 + score * 0.045 + (LEVEL === 'A1' ? 0 : LEVEL === 'A2' ? 0.2 : 0.4) };
+    ans.innerHTML = '';
+    options.forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'num-btn';
+      b.style.fontSize = '0.95rem';
+      b.style.padding = '12px 6px';
+      b.textContent = o.ar.length > 22 ? o.ar.slice(0, 22) + '…' : o.ar;
+      b.onclick = () => {
+        if (!current) return;
+        if (o.fr === current.word.fr) {
+          score++;
+          $('#g-score').textContent = '⭐ ' + score;
+          current.el.remove();
+          current = null;
+          ans.innerHTML = '';
+        } else {
+          b.classList.add('wrong');
+          b.disabled = true;
+          lives--;
+          setLives();
+          if (lives <= 0) endGame();
+        }
+      };
+      ans.appendChild(b);
+    });
+  }
+  function tick() {
+    if (!running) return;
+    if (current) {
+      current.y += current.speed;
+      current.el.style.top = current.y + 'px';
+      const bottom = area.clientHeight - 50;
+      if (current.y > bottom - 30) current.el.classList.add('danger');
+      if (current.y >= bottom) {
+        current.el.remove();
+        if (!current.missed) {
+          lives--;
+          setLives();
+          if (lives <= 0) { endGame(); return; }
+        }
+        current = null;
+        ans.innerHTML = '';
+        spawnTimer = setTimeout(spawn, 600);
+      }
+    } else if (!spawnTimer) {
+      spawnTimer = setTimeout(spawn, 300);
+    }
+    animId = requestAnimationFrame(tick);
+  }
+  setLives();
+  $('#g-score').textContent = '⭐ 0';
+  spawn();
+  tick();
+};
+
+renderHome();
+</script>
+</body>
+</html>
