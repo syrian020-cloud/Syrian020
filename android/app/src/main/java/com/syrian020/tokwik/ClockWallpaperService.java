@@ -580,6 +580,27 @@ public class ClockWallpaperService extends WallpaperService {
             else dateLine = frD[dow] + " " + dom + " " + frM2[mon] + " " + yr + " • WiK";
             float dateY = cy + r * 1.52f;
             c.drawText(dateLine, cx, dateY, subPaint);
+            if (mon == 11 && dom == 31) {
+                long msLeft = 0;
+                try {
+                    Calendar end = (Calendar) cal.clone();
+                    end.set(Calendar.HOUR_OF_DAY, 23); end.set(Calendar.MINUTE, 59); end.set(Calendar.SECOND, 59);
+                    msLeft = Math.max(0, end.getTimeInMillis() - cal.getTimeInMillis());
+                } catch (Exception ignored) {}
+                long sec = msLeft / 1000;
+                long hhL = sec / 3600, mmL = (sec % 3600) / 60, ssL = sec % 60;
+                int nyr = yr + 1;
+                String cd;
+                if (lang2.equals("ar")) cd = (hhL > 0 ? hhL + " ساعة و" : "") + mmL + " دقيقة و" + ssL + " ثانية حتى " + nyr + " 🎆";
+                else if (lang2.equals("en")) cd = hhL + " hours " + mmL + " minutes " + ssL + " seconds until " + nyr + " 🎆";
+                else cd = hhL + " heures " + mmL + " minutes " + ssL + " secondes jusqu'en " + nyr + " 🎆";
+                Paint cdP = new Paint(Paint.ANTI_ALIAS_FLAG);
+                cdP.setColor(Color.rgb(255, 209, 102));
+                cdP.setTextSize(r * 0.15f);
+                cdP.setTextAlign(Paint.Align.CENTER);
+                cdP.setFakeBoldText(true);
+                c.drawText(cd, cx, digY + r * 0.32f, cdP);
+            }
             float dateW = subPaint.measureText(dateLine);
             dateSpeakX = cx + dateW / 2f + r * 0.28f;
             dateSpeakY = dateY - r * 0.02f;
