@@ -585,6 +585,10 @@ public class ClockWallpaperService extends WallpaperService {
             textPaint.setTextSize(r * 0.28f);
             String dig = String.format("%02d:%02d:%02d", hh, mm, ss);
             float digY = cy + r * 1.52f + r * 0.34f;
+            {
+                float dw = textPaint.measureText(dig) + r * 0.30f;
+                cardBehind(c, cx, digY - r * 0.10f, dw, r * 0.42f);
+            }
             c.drawText(dig, cx, digY, textPaint);
 
             // syrian flag icon next to time (touch to speak)
@@ -599,6 +603,8 @@ public class ClockWallpaperService extends WallpaperService {
             subPaint.setTextSize(r * 0.12f);
             float py = cy - r * 1.45f;
             if (!place.isEmpty()) {
+                float pw = subPaint.measureText(place);
+                cardBehind(c, cx, py - r * 0.045f, pw + r * 0.22f, r * 0.20f);
                 c.drawText(place, cx, py, subPaint);
             }
             weatherSpeakX = -1;
@@ -616,6 +622,7 @@ public class ClockWallpaperService extends WallpaperService {
                 float iconW = wiconBmp != null ? iconSz + gap : 0;
                 float total = iconW + txtW + gap + flagW;
                 float xcur = cx - total / 2f;
+                cardBehind(c, cx, wy - r * 0.06f, total + r * 0.24f, r * 0.30f);
                 if (wiconBmp != null) {
                     c.drawBitmap(wiconBmp, null,
                             new android.graphics.RectF(xcur, wy - iconSz * 0.85f, xcur + iconSz, wy + iconSz * 0.15f), wp);
@@ -644,6 +651,10 @@ public class ClockWallpaperService extends WallpaperService {
             else if (lang2.equals("en")) dateLine = enD[dow] + ", " + enM2[mon] + " " + dom + ", " + yr + " • WiK";
             else dateLine = frD[dow] + " " + dom + " " + frM2[mon] + " " + yr + " • WiK";
             float dateY = cy + r * 1.52f;
+            {
+                float dw2 = subPaint.measureText(dateLine);
+                cardBehind(c, cx, dateY - r * 0.045f, dw2 + r * 0.22f, r * 0.20f);
+            }
             c.drawText(dateLine, cx, dateY, subPaint);
             if (mon == 11 && dom == 31) {
                 long msLeft = 0;
@@ -672,6 +683,19 @@ public class ClockWallpaperService extends WallpaperService {
             drawLangFlag(c, dateSpeakX, dateSpeakY - r * 0.05f, r * 0.12f);
             drawNextEvent(c, cx, h * 0.045f, r, cal, lang2);
             if (nyFest()) drawNyFx(c, w, h);
+        }
+
+        private void cardBehind(Canvas c, float cx, float centerY, float width, float height) {
+            android.graphics.RectF rf = new android.graphics.RectF(cx - width / 2f, centerY - height / 2f, cx + width / 2f, centerY + height / 2f);
+            Paint fp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            fp.setColor(Color.argb(96, 16, 30, 54));
+            fp.setStyle(Paint.Style.FILL);
+            c.drawRoundRect(rf, height * 0.42f, height * 0.42f, fp);
+            Paint sp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            sp.setColor(Color.argb(70, 255, 255, 255));
+            sp.setStyle(Paint.Style.STROKE);
+            sp.setStrokeWidth(1.8f);
+            c.drawRoundRect(rf, height * 0.42f, height * 0.42f, sp);
         }
 
         private void drawNextEvent(Canvas c, float cx, float topY, float r, Calendar cal, String lang) {
