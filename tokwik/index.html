@@ -228,6 +228,11 @@
       <h2 class="sec" data-t="speechSettings" style="margin:0">🔊 إعدادات النطق</h2>
       <button class="btn ghost" id="ttsClose" style="width:auto;margin-top:0;padding:5px 12px">✕</button>
     </div>
+    <label class="lbl" data-t="engine">المحرك</label>
+    <select id="ttsEngine">
+      <option value="edge" data-t2="edgeEngine">Edge — أصوات عصبية</option>
+      <option value="device" data-t2="deviceEngine">صوت الجهاز</option>
+    </select>
     <label class="lbl" data-t="voice">الصوت</label>
     <select id="ttsVoice"></select>
     <label class="lbl"><span data-t="speed">السرعة</span>: <span id="ttsRateVal">1.0</span></label>
@@ -310,6 +315,9 @@ const T = {
   alarmRings:   { ar:'⏰ المنبه يرن الآن!', fr:'⏰ L\u2019alarme sonne !', en:'⏰ Alarm ringing!' },
   speechSettings: { ar:'🔊 إعدادات النطق', fr:'🔊 Réglages vocaux', en:'🔊 Speech settings' },
   voice:        { ar:'الصوت', fr:'Voix', en:'Voice' },
+  engine:       { ar:'المحرك', fr:'Moteur', en:'Engine' },
+  edgeEngine:   { ar:'Edge — أصوات عصبية', fr:'Edge — voix neuronales', en:'Edge — neural voices' },
+  deviceEngine: { ar:'صوت الجهاز', fr:'Voix du téléphone', en:'Device voice' },
   speed:        { ar:'السرعة', fr:'Vitesse', en:'Speed' },
   pitch:        { ar:'طبقة الصوت', fr:'Hauteur', en:'Pitch' },
   testVoice:    { ar:'🗣️ تجربة الصوت', fr:'🗣️ Tester la voix', en:'🗣️ Test voice' },
@@ -708,6 +716,7 @@ function loadVoices() {
   sel.onchange = () => {
     vm[state.lang] = sel.value;
     localStorage.setItem('tokwik_edgevoices', JSON.stringify(vm));
+    pushVoiceSettings();
     speak(timeWords(nowInTz()));
   };
 }
@@ -721,6 +730,15 @@ function initTtsSettings() {
   rate.oninput = () => { localStorage.setItem('tokwik_ttsrate', rate.value); document.getElementById('ttsRateVal').textContent = parseFloat(rate.value).toFixed(1); };
   pitch.oninput = () => { localStorage.setItem('tokwik_ttspitch', pitch.value); document.getElementById('ttsPitchVal').textContent = parseFloat(pitch.value).toFixed(1); };
   document.getElementById('ttsTestBtn').onclick = () => speak(timeWords(nowInTz()));
+  const eng = document.getElementById('ttsEngine');
+  if (eng) {
+    eng.value = localStorage.getItem('tokwik_useedge') === '0' ? 'device' : 'edge';
+    eng.onchange = () => {
+      localStorage.setItem('tokwik_useedge', eng.value === 'device' ? '0' : '1');
+      pushVoiceSettings();
+      speak(timeWords(nowInTz()));
+    };
+  }
   loadVoices();
 }
 
@@ -729,6 +747,7 @@ function applyLang() {
   document.documentElement.lang = state.lang;
   document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = tr(el.dataset.t); });
+  document.querySelectorAll('[data-t2]').forEach(el => { el.textContent = tr(el.dataset.t2); });
   renderAlarms();
   renderCountryGrid();
   updateClock();
@@ -1355,6 +1374,18 @@ function pushWallpaperStyle() {
   } catch (e) {}
 }
 
+function pushVoiceSettings() {
+  if (!(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Wallpaper)) return;
+  try {
+    const useEdge = localStorage.getItem('tokwik_useedge') !== '0';
+    Capacitor.Plugins.Wallpaper.setVoice({
+      useEdge,
+      voiceAr: edgeVoiceFor('ar'),
+      voiceFr: edgeVoiceFor('fr'),
+      voiceEn: edgeVoiceFor('en')
+    }).catch(() => {});
+  } catch (e) {}
+}
 function pushWallpaperPlace() {
   try {
     if (!(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Wallpaper)) return;
@@ -1552,6 +1583,7 @@ if (localStorage.getItem('tokwik_country')) setTimeout(autoSpeakDay, 2500);
 if (localStorage.getItem('tokwik_autospeak') === '1') setTimeout(scheduleHourlyNotifs, 4000);
 setTimeout(pushWallpaperPlace, 2500);
 setTimeout(pushWallpaperStyle, 2600);
+setTimeout(pushVoiceSettings, 2700);
 /* ================== holidays + calendar ================== */
 const HN = { ar:'رأس السنة الميلادية', fr:'Nouvel An', en:"New Year's Day" };
 const HL = { ar:'عيد العمال', fr:'Fête du travail', en:'Labour Day' };

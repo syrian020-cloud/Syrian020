@@ -25,6 +25,20 @@ public class WallpaperPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void setVoice(PluginCall call) {
+        boolean useEdge = call.getBoolean("useEdge", true);
+        String va = call.getString("voiceAr", "");
+        String vf = call.getString("voiceFr", "");
+        String ve = call.getString("voiceEn", "");
+        getContext().getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE)
+                .edit()
+                .putString("useedge", useEdge ? "1" : "0")
+                .putString("ev_ar", va).putString("ev_fr", vf).putString("ev_en", ve)
+                .apply();
+        call.resolve();
+    }
+
+    @PluginMethod
     public void setWeather(PluginCall call) {
         String txt = call.getString("txt", "");
         String icon = call.getString("icon", "");

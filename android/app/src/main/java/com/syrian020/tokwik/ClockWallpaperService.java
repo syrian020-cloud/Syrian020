@@ -80,9 +80,27 @@ public class ClockWallpaperService extends WallpaperService {
             tts.setLanguage(loc);
         }
 
+        private void speak(String txt) {
+            SharedPreferences prefs = getApplicationContext()
+                    .getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE);
+            boolean useEdge = !"0".equals(prefs.getString("useedge", "1"));
+            String lang = prefs.getString("lang", "fr");
+            if (useEdge) {
+                String voice = prefs.getString("ev_" + lang, "");
+                if (voice.isEmpty()) voice = lang.equals("ar") ? "ar-SY-AmanyNeural" : lang.equals("en") ? "en-US-JennyNeural" : "fr-FR-DeniseNeural";
+                EdgeSynth.speak(getApplicationContext(), txt, voice, ok -> {
+                    if (!ok && tts != null && ttsReady) {
+                        ttsLang();
+                        tts.speak(txt, TextToSpeech.QUEUE_FLUSH, null, "wik_fb");
+                    }
+                });
+            } else if (tts != null && ttsReady) {
+                ttsLang();
+                tts.speak(txt, TextToSpeech.QUEUE_FLUSH, null, "wik_sys");
+            }
+        }
+
         private void speakTime() {
-            if (tts == null || !ttsReady) return;
-            ttsLang();
             Calendar cal = Calendar.getInstance();
             int hh = cal.get(Calendar.HOUR_OF_DAY), mm = cal.get(Calendar.MINUTE);
             String lang = getApplicationContext().getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE).getString("lang", "fr");
@@ -90,17 +108,20 @@ public class ClockWallpaperService extends WallpaperService {
             if (lang.equals("ar")) txt = "الساعة الآن " + hh + " و " + mm + " دقيقة";
             else if (lang.equals("en")) txt = "It is " + hh + " " + mm;
             else txt = "Il est " + hh + " heures " + mm;
-            tts.speak(txt, TextToSpeech.QUEUE_FLUSH, null, "wik_time");
+            speak(txt);
         }
 
         private void speakWeather() {
-            if (tts == null || !ttsReady) return;
-            String wtxt = getApplicationContext()
-                    .getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE)
-                    .getString("weather", "");
+            SharedPreferences prefs = getApplicationContext()
+                    .getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE);
+            String wtxt = prefs.getString("weather", "");
             if (wtxt.isEmpty()) return;
-            ttsLang();
-            tts.speak(wtxt, TextToSpeech.QUEUE_FLUSH, null, "wik_weather");
+            String place = prefs.getString("place", "");
+            if (!place.isEmpty()) {
+                String city = place.split(",")[0].trim();
+                wtxt = city + ". " + wtxt;
+            }
+            speak(wtxt);
         }
 
         @Override
