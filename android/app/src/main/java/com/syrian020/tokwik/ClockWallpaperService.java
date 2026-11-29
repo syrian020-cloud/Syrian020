@@ -235,31 +235,31 @@ public class ClockWallpaperService extends WallpaperService {
             float hx = cx + (float) (r * 0.48 * Math.cos(hAng)), hy = cy + (float) (r * 0.48 * Math.sin(hAng));
             float mx = cx + (float) (r * 0.62 * Math.cos(mAng)), my = cy + (float) (r * 0.62 * Math.sin(mAng));
             if (faceBitmap != null) {
-                p.setStrokeWidth(14);
+                p.setStrokeWidth(8);
                 p.setColor(Color.rgb(8, 8, 16));
-                c.drawLine(cx, cy, hx, hy, p);
-                p.setStrokeWidth(10);
-                c.drawLine(cx, cy, mx, my, p);
-                p.setStrokeWidth(9);
-                p.setColor(Color.rgb(245, 245, 245));
                 c.drawLine(cx, cy, hx, hy, p);
                 p.setStrokeWidth(6);
                 c.drawLine(cx, cy, mx, my, p);
+                p.setStrokeWidth(5);
+                p.setColor(Color.rgb(245, 245, 245));
+                c.drawLine(cx, cy, hx, hy, p);
+                p.setStrokeWidth(3.5f);
+                c.drawLine(cx, cy, mx, my, p);
             } else {
-                p.setStrokeWidth(11);
+                p.setStrokeWidth(6);
                 p.setColor(col(hourC));
                 c.drawLine(cx, cy, hx, hy, p);
-                p.setStrokeWidth(8);
+                p.setStrokeWidth(4);
                 p.setColor(col(minC));
                 c.drawLine(cx, cy, mx, my, p);
             }
-            p.setStrokeWidth(3);
+            p.setStrokeWidth(2);
             p.setColor(col(secC));
             c.drawLine(cx, cy, cx + (float) (r * 0.78 * Math.cos(sAng)), cy + (float) (r * 0.78 * Math.sin(sAng)), p);
             p.clearShadowLayer();
             p.setStyle(Paint.Style.FILL);
             p.setColor(col(dotC));
-            c.drawCircle(cx, cy, r * 0.045f, p);
+            c.drawCircle(cx, cy, r * 0.032f, p);
 
             textPaint.setTextSize(r * 0.28f);
             String dig = String.format("%02d:%02d:%02d", hh, mm, ss);
