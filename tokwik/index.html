@@ -1695,8 +1695,16 @@ function awakeIcon() { awakeBtn.style.opacity = awakeOn() ? '1' : '0.55'; awakeB
 function awakeOn() { return localStorage.getItem('tokwik_awake') === '1'; }
 awakeIcon();
 if (awakeOn()) applyAwake(true);
-awakeBtn.onclick = () => {
+awakeBtn.onclick = async () => {
   const on = !awakeOn();
+  if (!on && window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Wallpaper) {
+    try {
+      await Capacitor.Plugins.Wallpaper.authenticate();
+    } catch (e) {
+      toast('🔒');
+      return;
+    }
+  }
   localStorage.setItem('tokwik_awake', on ? '1' : '0');
   applyAwake(on, true);
   awakeIcon();

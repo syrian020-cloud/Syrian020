@@ -67,6 +67,34 @@ public class WallpaperPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void authenticate(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            try {
+                androidx.biometric.BiometricPrompt prompt = new androidx.biometric.BiometricPrompt(getActivity(),
+                        androidx.core.content.ContextCompat.getMainExecutor(getContext()),
+                        new androidx.biometric.BiometricPrompt.AuthenticationCallback() {
+                            @Override public void onAuthenticationSucceeded(androidx.biometric.BiometricPrompt.AuthenticationResult result) {
+                                call.resolve();
+                            }
+                            @Override public void onAuthenticationError(int code, CharSequence err) {
+                                call.reject("auth: " + err);
+                            }
+                            @Override public void onAuthenticationFailed() {}
+                        });
+                androidx.biometric.BiometricPrompt.PromptInfo info = new androidx.biometric.BiometricPrompt.PromptInfo.Builder()
+                        .setTitle("WiK")
+                        .setSubtitle("Unlock display clock")
+                        .setAllowedAuthenticators(androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
+                                | androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+                        .build();
+                prompt.authenticate(info);
+            } catch (Exception e) {
+                call.reject("bio: " + e.getMessage());
+            }
+        });
+    }
+
+    @PluginMethod
     public void lockTask(PluginCall call) {
         final boolean on = call.getBoolean("on", true);
         getActivity().runOnUiThread(() -> {
