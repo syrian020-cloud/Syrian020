@@ -1354,12 +1354,12 @@ function pushWallpaperWeather() {
         cv3.width = cv3.height = 96;
         cv3.getContext('2d').drawImage(im, 0, 0, 96, 96);
         const png = cv3.toDataURL('image/png').split(',')[1] || '';
-        Capacitor.Plugins.Wallpaper.setWeather({ txt, icon: png });
+        Capacitor.Plugins.Wallpaper.setWeather({ txt, icon: png, spk: weatherWords() });
       } catch (e) {
-        Capacitor.Plugins.Wallpaper.setWeather({ txt, icon: '' });
+        Capacitor.Plugins.Wallpaper.setWeather({ txt, icon: '', spk: weatherWords() });
       }
     };
-    im.onerror = () => { try { Capacitor.Plugins.Wallpaper.setWeather({ txt, icon: '' }); } catch (e) {} };
+    im.onerror = () => { try { Capacitor.Plugins.Wallpaper.setWeather({ txt, icon: '', spk: weatherWords() }); } catch (e) {} };
     im.src = 'wx/' + iconName + '.svg';
   } catch (e) {}
 }

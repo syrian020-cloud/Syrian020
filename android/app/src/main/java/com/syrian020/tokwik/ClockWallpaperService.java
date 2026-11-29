@@ -114,12 +114,15 @@ public class ClockWallpaperService extends WallpaperService {
         private void speakWeather() {
             SharedPreferences prefs = getApplicationContext()
                     .getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE);
-            String wtxt = prefs.getString("weather", "");
-            if (wtxt.isEmpty()) return;
-            String place = prefs.getString("place", "");
-            if (!place.isEmpty()) {
-                String city = place.split(",")[0].trim();
-                wtxt = city + ". " + wtxt;
+            String wtxt = prefs.getString("wspk", "");
+            if (wtxt.isEmpty()) {
+                wtxt = prefs.getString("weather", "");
+                if (wtxt.isEmpty()) return;
+                String place = prefs.getString("place", "");
+                if (!place.isEmpty()) {
+                    String city = place.split(",")[0].trim();
+                    wtxt = city + ". " + wtxt;
+                }
             }
             speak(wtxt);
         }
@@ -390,20 +393,23 @@ public class ClockWallpaperService extends WallpaperService {
                 wp.setTypeface(Typeface.DEFAULT_BOLD);
                 float wy = py + r * 0.24f;
                 float iconSz = r * 0.20f;
-                float txOff = 0;
-                if (wiconBmp != null) txOff = iconSz * 0.6f;
-                c.drawText(weatherTxt, cx + txOff, wy, wp);
-                float wtxtW2 = wp.measureText(weatherTxt);
-                weatherSpeakX = cx + txOff + wtxtW2 / 2f + r * 0.25f;
+                float txtW = wp.measureText(weatherTxt);
+                float flagW = r * 0.12f * 1.6f;
+                float gap = r * 0.08f;
+                float iconW = wiconBmp != null ? iconSz + gap : 0;
+                float total = iconW + txtW + gap + flagW;
+                float xcur = cx - total / 2f;
+                if (wiconBmp != null) {
+                    c.drawBitmap(wiconBmp, null,
+                            new android.graphics.RectF(xcur, wy - iconSz * 0.85f, xcur + iconSz, wy + iconSz * 0.15f), wp);
+                    xcur += iconW;
+                }
+                Paint wpl = new Paint(wp);
+                wpl.setTextAlign(Paint.Align.LEFT);
+                c.drawText(weatherTxt, xcur, wy, wpl);
+                weatherSpeakX = xcur + txtW + gap + flagW / 2f;
                 weatherSpeakY = wy - r * 0.02f;
                 drawSyrianFlag(c, weatherSpeakX, weatherSpeakY - r * 0.05f, r * 0.12f);
-                if (wiconBmp != null) {
-                    float txtW = wp.measureText(weatherTxt);
-                    float leftEdge = cx + txOff - txtW / 2f;
-                    float ix = leftEdge - iconSz - r * 0.05f;
-                    c.drawBitmap(wiconBmp, null,
-                            new android.graphics.RectF(ix, wy - iconSz * 0.85f, ix + iconSz, wy + iconSz * 0.15f), wp);
-                }
             }
             String date = String.format("%04d-%02d-%02d",
                     cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH));

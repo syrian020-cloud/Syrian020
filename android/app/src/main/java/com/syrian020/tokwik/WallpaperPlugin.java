@@ -42,8 +42,9 @@ public class WallpaperPlugin extends Plugin {
     public void setWeather(PluginCall call) {
         String txt = call.getString("txt", "");
         String icon = call.getString("icon", "");
+        String spk = call.getString("spk", "");
         getContext().getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE)
-                .edit().putString("weather", txt).putString("wicon", icon).apply();
+                .edit().putString("weather", txt).putString("wicon", icon).putString("wspk", spk).apply();
         call.resolve();
     }
 
