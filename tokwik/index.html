@@ -225,6 +225,7 @@
         <option value="15">15 ⏱️</option>
         <option value="30" selected>30 ⏱️</option>
         <option value="60">60 ⏱️</option>
+        <option value="1440">24h ⏱️</option>
       </select>
       <button class="btn" id="addApptBtn" style="width:auto;margin-top:0;padding:12px 18px" data-t="addAppt">إضافة موعد</button>
     </div>
@@ -359,6 +360,7 @@ const T = {
   addAppt:      { ar:'إضافة موعد', fr:'Ajouter RDV', en:'Add appointment' },
   fabAlarm:     { ar:'تنبيه جديد', fr:'Nouvelle alarme', en:'New alarm' },
   fabAppt:      { ar:'موعد جديد', fr:'Nouveau RDV', en:'New appointment' },
+  apptName:     { ar:'🩺 اسم الموعد', fr:'🩺 Nom du RDV', en:'🩺 Appointment name' },
   apptHint:     { ar:'موعد', fr:'RDV', en:'Appointment' },
   apptRings:    { ar:'📅 حان موعدك الآن!', fr:'📅 C\u2019est l\u2019heure de votre rendez-vous !', en:'📅 Your appointment is now!' },
   remind0:      { ar:'بالوقت تماماً', fr:'À l\u2019heure exacte', en:'At exact time' },
@@ -807,6 +809,7 @@ function applyLang() {
   document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = tr(el.dataset.t); });
   document.querySelectorAll('[data-t2]').forEach(el => { el.textContent = tr(el.dataset.t2); });
+  document.querySelectorAll('[data-t2-ph]').forEach(el => { el.placeholder = tr(el.dataset.t2Ph); });
   renderAlarms();
   renderCountryGrid();
   updateClock();
