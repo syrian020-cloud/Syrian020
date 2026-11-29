@@ -19,6 +19,14 @@ import okio.ByteString;
 
 public class EdgeSynth {
     public interface Callback { void onDone(boolean ok); }
+    private static MediaPlayer current = null;
+    public static synchronized boolean isPlaying() {
+        try { return current != null && current.isPlaying(); } catch (Exception e) { return false; }
+    }
+    public static synchronized void stop() {
+        try { if (current != null) { current.stop(); current.release(); } } catch (Exception ignored) {}
+        current = null;
+    }
 
     static String hex32() {
         StringBuilder s = new StringBuilder();
@@ -100,12 +108,14 @@ public class EdgeSynth {
                             FileOutputStream fos = new FileOutputStream(f);
                             fos.write(mp3);
                             fos.close();
+                            stop();
                             MediaPlayer mp = new MediaPlayer();
                             mp.setDataSource(f.getAbsolutePath());
-                            mp.setOnCompletionListener(m -> { m.release(); f.delete(); cb.onDone(true); });
-                            mp.setOnErrorListener((m, what, extra) -> { m.release(); f.delete(); cb.onDone(false); return true; });
+                            mp.setOnCompletionListener(m -> { synchronized (EdgeSynth.class) { if (current == m) current = null; } m.release(); f.delete(); cb.onDone(true); });
+                            mp.setOnErrorListener((m, what, extra) -> { synchronized (EdgeSynth.class) { if (current == m) current = null; } m.release(); f.delete(); cb.onDone(false); return true; });
                             mp.prepare();
                             mp.start();
+                            synchronized (EdgeSynth.class) { current = mp; }
                         } catch (Exception e) {
                             cb.onDone(false);
                         }

@@ -82,7 +82,28 @@ public class ClockWallpaperService extends WallpaperService {
             tts.setLanguage(loc);
         }
 
-        private void speak(String txt) {
+        private boolean isSpeaking() {
+            if (EdgeSynth.isPlaying()) return true;
+            try { return tts != null && tts.isSpeaking(); } catch (Exception e) { return false; }
+        }
+
+        private void stopSpeaking() {
+            EdgeSynth.stop();
+            try { if (tts != null) tts.stop(); } catch (Exception ignored) {}
+        }
+
+        private void speak(String txt) { speak(txt, ""); }
+        private String speakingTag = "";
+        private void speak(String txt, String tag) {
+            if (isSpeaking()) {
+                boolean same = tag.equals(speakingTag);
+                stopSpeaking();
+                speakingTag = "";
+                if (same) return;
+            } else {
+                stopSpeaking();
+            }
+            speakingTag = tag;
             SharedPreferences prefs = getApplicationContext()
                     .getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE);
             boolean useEdge = !"0".equals(prefs.getString("useedge", "1"));
@@ -110,7 +131,7 @@ public class ClockWallpaperService extends WallpaperService {
             if (lang.equals("ar")) txt = "الساعة الآن " + hh + " و " + mm + " دقيقة";
             else if (lang.equals("en")) txt = "It is " + hh + " " + mm;
             else txt = "Il est " + hh + " heures " + mm;
-            speak(txt);
+            speak(txt, "time");
         }
 
         private void speakWeather() {
@@ -126,7 +147,7 @@ public class ClockWallpaperService extends WallpaperService {
                     wtxt = city + ". " + wtxt;
                 }
             }
-            speak(wtxt);
+            speak(wtxt, "weather");
         }
 
         private void speakDate() {
@@ -140,7 +161,7 @@ public class ClockWallpaperService extends WallpaperService {
             if (lang.equals("ar")) txt = "اليوم " + day + " " + arM[month] + " " + year;
             else if (lang.equals("en")) txt = "Today is " + enM[month] + " " + day + ", " + year;
             else txt = "Nous sommes le " + day + " " + frM[month] + " " + year;
-            speak(txt);
+            speak(txt, "date");
         }
 
         @Override
