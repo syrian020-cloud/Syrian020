@@ -670,17 +670,16 @@ public class ClockWallpaperService extends WallpaperService {
             dateSpeakX = cx + dateW / 2f + r * 0.28f;
             dateSpeakY = dateY - r * 0.02f;
             drawLangFlag(c, dateSpeakX, dateSpeakY - r * 0.05f, r * 0.12f);
-            drawNextEvent(c, cx, cy + r * 1.30f, r, cal, lang2);
+            drawNextEvent(c, cx, h * 0.045f, r, cal, lang2);
             if (nyFest()) drawNyFx(c, w, h);
         }
 
-        private void drawNextEvent(Canvas c, float cx, float dateY, float r, Calendar cal, String lang) {
+        private void drawNextEvent(Canvas c, float cx, float topY, float r, Calendar cal, String lang) {
             try {
                 android.content.SharedPreferences sp2 = getApplicationContext().getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE);
                 long nowMs = cal.getTimeInMillis();
-                long bestMs = Long.MAX_VALUE;
-                String bestLabel = null;
-                boolean isAppt = false;
+                java.util.ArrayList<long[]> times = new java.util.ArrayList<>();
+                java.util.ArrayList<String> labels = new java.util.ArrayList<>();
                 org.json.JSONArray arr = new org.json.JSONArray(sp2.getString("appts", "[]"));
                 for (int i = 0; i < arr.length(); i++) {
                     org.json.JSONObject a = arr.getJSONObject(i);
@@ -691,56 +690,73 @@ public class ClockWallpaperService extends WallpaperService {
                         at.set(Integer.parseInt(dp[0]), Integer.parseInt(dp[1]) - 1, Integer.parseInt(dp[2]),
                                 Integer.parseInt(tp[0]), Integer.parseInt(tp[1]), 0);
                         long t = at.getTimeInMillis();
-                        if (t > nowMs && t < bestMs) {
-                            bestMs = t;
-                            isAppt = true;
+                        if (t > nowMs) {
                             String lb = a.optString("label", "");
-                            bestLabel = (lb.isEmpty() ? "" : lb + " — ") + a.getString("date").substring(5).replace('-', '/') + " " + a.getString("time");
+                            times.add(new long[]{t});
+                            labels.add((lb.isEmpty() ? "" : lb + "  ") + a.getString("date").substring(5).replace('-', '/') + " " + a.getString("time"));
                         }
                     } catch (Exception ignored) {}
                 }
-                org.json.JSONArray al = new org.json.JSONArray(sp2.getString("alarms", "[]"));
-                for (int i = 0; i < al.length(); i++) {
-                    try {
-                        String tm = al.getJSONObject(i).getString("time");
-                        String[] tp = tm.split(":");
-                        Calendar at = Calendar.getInstance();
-                        at.set(Calendar.HOUR_OF_DAY, Integer.parseInt(tp[0]));
-                        at.set(Calendar.MINUTE, Integer.parseInt(tp[1]));
-                        at.set(Calendar.SECOND, 0);
-                        if (at.getTimeInMillis() <= nowMs) at.add(Calendar.DAY_OF_YEAR, 1);
-                        long t = at.getTimeInMillis();
-                        if (t < bestMs) {
-                            bestMs = t;
-                            isAppt = false;
-                            bestLabel = tm;
-                        }
-                    } catch (Exception ignored) {}
+                // sort by time ascending
+                java.util.ArrayList<Integer> order = new java.util.ArrayList<>();
+                for (int i = 0; i < times.size(); i++) order.add(i);
+                java.util.Collections.sort(order, (x, y) -> Long.compare(times.get(x)[0], times.get(y)[0]));
+                int count = Math.min(3, order.size());
+                if (count == 0) return;
+
+                int[][] cardCols = {
+                        {Color.rgb(123, 224, 255), Color.argb(38, 123, 224, 255)},
+                        {Color.rgb(182, 147, 216), Color.argb(38, 182, 147, 216)},
+                        {Color.rgb(126, 224, 160), Color.argb(38, 126, 224, 160)},
+                };
+                Paint txt = new Paint(Paint.ANTI_ALIAS_FLAG);
+                txt.setTextSize(r * 0.115f);
+                txt.setTextAlign(Paint.Align.CENTER);
+                txt.setFakeBoldText(true);
+                float rowH = r * 0.30f;
+                float gap = r * 0.075f;
+                float y = topY;
+                for (int k = 0; k < count; k++) {
+                    int idx = order.get(k);
+                    long t = times.get(idx)[0];
+                    long mins = Math.max(0, (t - nowMs) / 60000);
+                    long days = mins / 1440, hours = (mins % 1440) / 60, mm = mins % 60;
+                    String rem;
+                    if (lang.equals("ar")) {
+                        if (days > 0) rem = "بعد " + days + (days == 1 ? " يوم" : " أيام") + (hours > 0 ? " و" + hours + " سا" : "");
+                        else if (hours > 0) rem = "بعد " + hours + " سا" + (mm > 0 ? " و" + mm + " د" : "");
+                        else rem = "بعد " + Math.max(1, mm) + " د";
+                    } else if (lang.equals("en")) {
+                        if (days > 0) rem = "in " + days + "d" + (hours > 0 ? " " + hours + "h" : "");
+                        else if (hours > 0) rem = "in " + hours + "h" + (mm > 0 ? " " + mm + "min" : "");
+                        else rem = "in " + Math.max(1, mm) + " min";
+                    } else {
+                        if (days > 0) rem = "dans " + days + "j" + (hours > 0 ? " " + hours + "h" : "");
+                        else if (hours > 0) rem = "dans " + hours + "h" + (mm > 0 ? " " + mm + "min" : "");
+                        else rem = "dans " + Math.max(1, mm) + " min";
+                    }
+                    String line = "\uD83D\uDCC5 " + labels.get(idx) + "  •  " + rem;
+                    int edge = cardCols[k % 3][0];
+                    int fill = cardCols[k % 3][1];
+                    float tw = txt.measureText(line);
+                    float padX = r * 0.22f;
+                    float cardW = tw + padX * 2;
+                    float left = cx - cardW / 2f, right = cx + cardW / 2f;
+                    float top = y, bottom = y + rowH;
+                    Paint fillP = new Paint(Paint.ANTI_ALIAS_FLAG);
+                    fillP.setColor(fill);
+                    fillP.setStyle(Paint.Style.FILL);
+                    android.graphics.RectF rf = new android.graphics.RectF(left, top, right, bottom);
+                    c.drawRoundRect(rf, r * 0.14f, r * 0.14f, fillP);
+                    Paint edgeP = new Paint(Paint.ANTI_ALIAS_FLAG);
+                    edgeP.setColor(edge);
+                    edgeP.setStyle(Paint.Style.STROKE);
+                    edgeP.setStrokeWidth(2.4f);
+                    c.drawRoundRect(rf, r * 0.14f, r * 0.14f, edgeP);
+                    txt.setColor(edge);
+                    c.drawText(line, cx, top + rowH * 0.66f, txt);
+                    y = bottom + gap;
                 }
-                if (bestMs == Long.MAX_VALUE) return;
-                long mins = Math.max(0, (bestMs - nowMs) / 60000);
-                long days = mins / 1440, hours = (mins % 1440) / 60, mm = mins % 60;
-                String rem;
-                if (lang.equals("ar")) {
-                    if (days > 0) rem = "بعد " + days + (days == 1 ? " يوم" : " أيام") + (hours > 0 ? " و" + hours + " ساعة" : "");
-                    else if (hours > 0) rem = "بعد " + hours + " ساعة" + (mm > 0 ? " و" + mm + " دقيقة" : "");
-                    else rem = "بعد " + Math.max(1, mm) + " دقيقة";
-                } else if (lang.equals("en")) {
-                    if (days > 0) rem = "in " + days + "d" + (hours > 0 ? " " + hours + "h" : "");
-                    else if (hours > 0) rem = "in " + hours + "h" + (mm > 0 ? " " + mm + "min" : "");
-                    else rem = "in " + Math.max(1, mm) + " min";
-                } else {
-                    if (days > 0) rem = "dans " + days + "j" + (hours > 0 ? " " + hours + "h" : "");
-                    else if (hours > 0) rem = "dans " + hours + "h" + (mm > 0 ? " " + mm + "min" : "");
-                    else rem = "dans " + Math.max(1, mm) + " min";
-                }
-                String line = (isAppt ? "\uD83D\uDCC5 " : "\u23F0 ") + bestLabel + "  •  " + rem;
-                Paint ep = new Paint(Paint.ANTI_ALIAS_FLAG);
-                ep.setColor(isAppt ? Color.rgb(123, 224, 255) : Color.rgb(255, 209, 102));
-                ep.setTextSize(r * 0.13f);
-                ep.setTextAlign(Paint.Align.CENTER);
-                ep.setFakeBoldText(true);
-                c.drawText(line, cx, dateY, ep);
             } catch (Exception ignored) {}
         }
 
