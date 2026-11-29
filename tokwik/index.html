@@ -1397,12 +1397,13 @@ document.getElementById('speakWeatherBtn').onclick = () => {
 };
 
 /* ================== alarms ================== */
-function saveAlarms() { localStorage.setItem('tokwik_alarms', JSON.stringify(state.alarms)); }
+function saveAlarms() { localStorage.setItem('tokwik_alarms', JSON.stringify(state.alarms)); syncEventsToNative(); }
+function syncEventsToNative() { try { Capacitor.Plugins.Wallpaper.setAppts({ json: JSON.stringify((state.appts || []).filter(a => a.on)), alarms: JSON.stringify((state.alarms || []).filter(a => a.on)) }).catch(() => {}); } catch (e) {} }
 function saveAppts() {
   localStorage.setItem('tokwik_appts', JSON.stringify(state.appts));
   try {
     if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Wallpaper) {
-      Capacitor.Plugins.Wallpaper.setAppts({ json: JSON.stringify((state.appts || []).filter(a => a.on)) }).catch(() => {});
+      Capacitor.Plugins.Wallpaper.setAppts({ json: JSON.stringify((state.appts || []).filter(a => a.on)), alarms: JSON.stringify((state.alarms || []).filter(a => a.on)) }).catch(() => {});
     }
   } catch (e) {}
 }

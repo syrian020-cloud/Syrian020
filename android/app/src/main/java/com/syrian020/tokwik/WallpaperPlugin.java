@@ -15,8 +15,9 @@ public class WallpaperPlugin extends Plugin {
     @PluginMethod
     public void setAppts(PluginCall call) {
         String json = call.getString("json", "[]");
+        String alarms = call.getString("alarms", "[]");
         getContext().getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE)
-                .edit().putString("appts", json).apply();
+                .edit().putString("appts", json).putString("alarms", alarms).apply();
         call.resolve();
     }
 

@@ -670,7 +670,78 @@ public class ClockWallpaperService extends WallpaperService {
             dateSpeakX = cx + dateW / 2f + r * 0.28f;
             dateSpeakY = dateY - r * 0.02f;
             drawLangFlag(c, dateSpeakX, dateSpeakY - r * 0.05f, r * 0.12f);
+            drawNextEvent(c, cx, dateY, r, cal, lang2);
             if (nyFest()) drawNyFx(c, w, h);
+        }
+
+        private void drawNextEvent(Canvas c, float cx, float dateY, float r, Calendar cal, String lang) {
+            try {
+                android.content.SharedPreferences sp2 = getApplicationContext().getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE);
+                long nowMs = cal.getTimeInMillis();
+                long bestMs = Long.MAX_VALUE;
+                String bestLabel = null;
+                boolean isAppt = false;
+                org.json.JSONArray arr = new org.json.JSONArray(sp2.getString("appts", "[]"));
+                for (int i = 0; i < arr.length(); i++) {
+                    org.json.JSONObject a = arr.getJSONObject(i);
+                    try {
+                        String[] dp = a.getString("date").split("-");
+                        String[] tp = a.getString("time").split(":");
+                        Calendar at = Calendar.getInstance();
+                        at.set(Integer.parseInt(dp[0]), Integer.parseInt(dp[1]) - 1, Integer.parseInt(dp[2]),
+                                Integer.parseInt(tp[0]), Integer.parseInt(tp[1]), 0);
+                        long t = at.getTimeInMillis();
+                        if (t > nowMs && t < bestMs) {
+                            bestMs = t;
+                            isAppt = true;
+                            String lb = a.optString("label", "");
+                            bestLabel = (lb.isEmpty() ? "" : lb + " — ") + a.getString("date").substring(5).replace('-', '/') + " " + a.getString("time");
+                        }
+                    } catch (Exception ignored) {}
+                }
+                org.json.JSONArray al = new org.json.JSONArray(sp2.getString("alarms", "[]"));
+                for (int i = 0; i < al.length(); i++) {
+                    try {
+                        String tm = al.getJSONObject(i).getString("time");
+                        String[] tp = tm.split(":");
+                        Calendar at = Calendar.getInstance();
+                        at.set(Calendar.HOUR_OF_DAY, Integer.parseInt(tp[0]));
+                        at.set(Calendar.MINUTE, Integer.parseInt(tp[1]));
+                        at.set(Calendar.SECOND, 0);
+                        if (at.getTimeInMillis() <= nowMs) at.add(Calendar.DAY_OF_YEAR, 1);
+                        long t = at.getTimeInMillis();
+                        if (t < bestMs) {
+                            bestMs = t;
+                            isAppt = false;
+                            bestLabel = tm;
+                        }
+                    } catch (Exception ignored) {}
+                }
+                if (bestMs == Long.MAX_VALUE) return;
+                long mins = Math.max(0, (bestMs - nowMs) / 60000);
+                long days = mins / 1440, hours = (mins % 1440) / 60, mm = mins % 60;
+                String rem;
+                if (lang.equals("ar")) {
+                    if (days > 0) rem = "بعد " + days + (days == 1 ? " يوم" : " أيام") + (hours > 0 ? " و" + hours + " ساعة" : "");
+                    else if (hours > 0) rem = "بعد " + hours + " ساعة" + (mm > 0 ? " و" + mm + " دقيقة" : "");
+                    else rem = "بعد " + Math.max(1, mm) + " دقيقة";
+                } else if (lang.equals("en")) {
+                    if (days > 0) rem = "in " + days + "d" + (hours > 0 ? " " + hours + "h" : "");
+                    else if (hours > 0) rem = "in " + hours + "h" + (mm > 0 ? " " + mm + "min" : "");
+                    else rem = "in " + Math.max(1, mm) + " min";
+                } else {
+                    if (days > 0) rem = "dans " + days + "j" + (hours > 0 ? " " + hours + "h" : "");
+                    else if (hours > 0) rem = "dans " + hours + "h" + (mm > 0 ? " " + mm + "min" : "");
+                    else rem = "dans " + Math.max(1, mm) + " min";
+                }
+                String line = (isAppt ? "\uD83D\uDCC5 " : "\u23F0 ") + bestLabel + "  •  " + rem;
+                Paint ep = new Paint(Paint.ANTI_ALIAS_FLAG);
+                ep.setColor(isAppt ? Color.rgb(123, 224, 255) : Color.rgb(255, 209, 102));
+                ep.setTextSize(r * 0.13f);
+                ep.setTextAlign(Paint.Align.CENTER);
+                ep.setFakeBoldText(true);
+                c.drawText(line, cx, dateY + r * 0.24f, ep);
+            } catch (Exception ignored) {}
         }
 
         private void drawLangFlag(Canvas c, float centerX, float centerY, float h) {
