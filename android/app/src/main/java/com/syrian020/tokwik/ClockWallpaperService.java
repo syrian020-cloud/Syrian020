@@ -404,7 +404,7 @@ public class ClockWallpaperService extends WallpaperService {
 
             textPaint.setTextSize(r * 0.28f);
             String dig = String.format("%02d:%02d:%02d", hh, mm, ss);
-            float digY = cy + r * 1.55f;
+            float digY = cy + r * 1.52f + r * 0.34f;
             c.drawText(dig, cx, digY, textPaint);
 
             // syrian flag icon next to time (touch to speak)
@@ -448,10 +448,22 @@ public class ClockWallpaperService extends WallpaperService {
                 weatherSpeakY = wy - r * 0.02f;
                 drawSyrianFlag(c, weatherSpeakX, weatherSpeakY - r * 0.05f, r * 0.12f);
             }
-            String date = String.format("%04d-%02d-%02d",
-                    cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH));
-            String dateLine = date + "  •  WiK";
-            float dateY = cy + r * 1.80f;
+            String[] arD = {"الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"};
+            String[] frD = {"dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"};
+            String[] enD = {"Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"};
+            String[] arM2 = {"يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"};
+            String[] frM2 = {"janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"};
+            String[] enM2 = {"January","February","March","April","May","June","July","August","September","October","November","December"};
+            int dow = cal.get(Calendar.DAY_OF_WEEK) - 1;
+            int mon = cal.get(Calendar.MONTH);
+            int dom = cal.get(Calendar.DAY_OF_MONTH);
+            int yr = cal.get(Calendar.YEAR);
+            String lang2 = getApplicationContext().getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE).getString("lang", "fr");
+            String dateLine;
+            if (lang2.equals("ar")) dateLine = arD[dow] + " " + dom + " " + arM2[mon] + " " + yr + " • WiK";
+            else if (lang2.equals("en")) dateLine = enD[dow] + ", " + enM2[mon] + " " + dom + ", " + yr + " • WiK";
+            else dateLine = frD[dow] + " " + dom + " " + frM2[mon] + " " + yr + " • WiK";
+            float dateY = cy + r * 1.52f;
             c.drawText(dateLine, cx, dateY, subPaint);
             float dateW = subPaint.measureText(dateLine);
             dateSpeakX = cx + dateW / 2f + r * 0.28f;
