@@ -1599,6 +1599,22 @@ if (localStorage.getItem('tokwik_autospeak') === '1') setTimeout(scheduleHourlyN
 setTimeout(pushWallpaperPlace, 2500);
 setTimeout(pushWallpaperStyle, 2600);
 setTimeout(pushVoiceSettings, 2700);
+setTimeout(() => {
+  try {
+    if (!state.geo || !state.geo.lat) return;
+    fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${state.geo.lat}&longitude=${state.geo.lon}&localityLanguage=${state.lang}`)
+      .then(r => r.json())
+      .then(jj => {
+        if (jj.city || jj.locality) state.geo.city = jj.city || jj.locality;
+        if (jj.countryName) state.geo.countryName = jj.countryName;
+        localStorage.setItem('tokwik_geo', JSON.stringify(state.geo));
+        updateClock();
+        pushWallpaperPlace();
+        pushWallpaperWeather();
+      })
+      .catch(() => {});
+  } catch (e) {}
+}, 2800);
 /* ================== holidays + calendar ================== */
 const HN = { ar:'رأس السنة الميلادية', fr:'Nouvel An', en:"New Year's Day" };
 const HL = { ar:'عيد العمال', fr:'Fête du travail', en:'Labour Day' };
