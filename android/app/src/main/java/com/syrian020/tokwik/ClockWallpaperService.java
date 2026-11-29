@@ -687,8 +687,20 @@ public class ClockWallpaperService extends WallpaperService {
             String dig = String.format("%02d:%02d:%02d", hh, mm, ss);
             float digY = cy + r * 1.52f + r * 0.34f;
             {
-                float dw = textPaint.measureText(dig) + r * 0.30f;
-                cardBehind(c, cx, digY - r * 0.10f, dw, r * 0.42f);
+                // digital clock as a prominent gold button, matching the date pill
+                float dw = textPaint.measureText(dig) + r * 0.55f;
+                float dh = r * 0.52f;
+                float dcY = digY - r * 0.10f;
+                android.graphics.RectF drf = new android.graphics.RectF(cx - dw / 2f, dcY - dh / 2f, cx + dw / 2f, dcY + dh / 2f);
+                Paint df = new Paint(Paint.ANTI_ALIAS_FLAG);
+                df.setStyle(Paint.Style.FILL);
+                df.setColor(Color.argb(72, 255, 209, 102));
+                c.drawRoundRect(drf, dh / 2f, dh / 2f, df);
+                Paint ds = new Paint(Paint.ANTI_ALIAS_FLAG);
+                ds.setStyle(Paint.Style.STROKE);
+                ds.setStrokeWidth(3.5f);
+                ds.setColor(Color.rgb(255, 209, 102));
+                c.drawRoundRect(drf, dh / 2f, dh / 2f, ds);
             }
             c.drawText(dig, cx, digY, textPaint);
 
