@@ -184,13 +184,36 @@ let cleanupFns = [];
 function cleanup() {
   cleanupFns.forEach(fn => { try { fn(); } catch(e){} });
   cleanupFns = [];
-  if (window.speechSynthesis) speechSynthesis.cancel();
+  stopSpeechAudio();
 }
 function onCleanup(fn) { cleanupFns.push(fn); }
 
+/* Native Capacitor TextToSpeech in the APK (speechSynthesis is unreliable in Android WebView),
+   Web Speech API fallback in the browser. */
+function nativeTTS() {
+  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) return window.Capacitor.Plugins.TextToSpeech;
+  if (window.Capacitor && window.Capacitor.registerPlugin) {
+    window.Capacitor.Plugins = window.Capacitor.Plugins || {};
+    try {
+      window.Capacitor.Plugins.TextToSpeech = window.Capacitor.registerPlugin('TextToSpeech');
+      return window.Capacitor.Plugins.TextToSpeech;
+    } catch(e) { return null; }
+  }
+  return null;
+}
+function stopSpeechAudio() {
+  const tts = nativeTTS();
+  if (tts) { try { tts.stop(); } catch(e){} }
+  if (window.speechSynthesis) speechSynthesis.cancel();
+}
 function speak(text, rate) {
+  stopSpeechAudio();
+  const tts = nativeTTS();
+  if (tts) {
+    tts.speak({ text: text, lang: 'fr-FR', rate: rate || 0.92, queueStrategy: 1 }).catch(function(){});
+    return;
+  }
   if (!window.speechSynthesis) return;
-  speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'fr-FR';
   u.rate = rate || 0.92;
@@ -579,6 +602,8 @@ function frNumber(n) {
   if (n < 17) return U[n];
   if (n < 20) return 'dix-' + U[n - 10];
   function below100(x) {
+    if (x < 17) return U[x];
+    if (x < 20) return 'dix-' + U[x - 10];
     if (x < 70) {
       const t = Math.floor(x / 10) * 10, r = x % 10;
       if (r === 0) return T[t];
@@ -835,10 +860,10 @@ GAME_FNS.fall = function(root) {
         }
         current = null;
         ans.innerHTML = '';
-        spawnTimer = setTimeout(spawn, 600);
+        spawnTimer = setTimeout(() => { spawnTimer = null; spawn(); }, 600);
       }
     } else if (!spawnTimer) {
-      spawnTimer = setTimeout(spawn, 300);
+      spawnTimer = setTimeout(() => { spawnTimer = null; spawn(); }, 300);
     }
     animId = requestAnimationFrame(tick);
   }
