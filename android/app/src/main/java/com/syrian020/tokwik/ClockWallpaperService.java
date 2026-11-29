@@ -576,6 +576,28 @@ public class ClockWallpaperService extends WallpaperService {
         }
 
         private void drawLangFlag(Canvas c, float centerX, float centerY, float h) {
+            c.save();
+            Path hp = heartClipPath(centerX, centerY, h * 1.35f);
+            c.clipPath(hp);
+            drawLangFlagBody(c, centerX, centerY, h);
+            c.restore();
+            Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+            stroke.setStyle(Paint.Style.STROKE);
+            stroke.setStrokeWidth(2f);
+            stroke.setColor(Color.argb(160, 255, 255, 255));
+            c.drawPath(hp, stroke);
+        }
+
+        private Path heartClipPath(float cx, float cy, float t) {
+            Path path = new Path();
+            path.moveTo(cx, cy + t * 0.72f);
+            path.cubicTo(cx - t * 1.3f, cy - t * 0.1f, cx - t * 0.6f, cy - t * 1.0f, cx, cy - t * 0.34f);
+            path.cubicTo(cx + t * 0.6f, cy - t * 1.0f, cx + t * 1.3f, cy - t * 0.1f, cx, cy + t * 0.72f);
+            path.close();
+            return path;
+        }
+
+        private void drawLangFlagBody(Canvas c, float centerX, float centerY, float h) {
             String lg = getApplicationContext().getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE).getString("lang", "fr");
             if ("ar".equals(lg)) { drawSyrianFlag(c, centerX, centerY, h); return; }
             float w = h * 1.6f;
@@ -607,11 +629,6 @@ public class ClockWallpaperService extends WallpaperService {
                     }
                 }
             }
-            Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
-            stroke.setStyle(Paint.Style.STROKE);
-            stroke.setStrokeWidth(1.5f);
-            stroke.setColor(Color.argb(120, 255, 255, 255));
-            c.drawRect(left, top, left + w, top + h, stroke);
         }
 
         private void drawSyrianFlag(Canvas c, float centerX, float centerY, float h) {
