@@ -763,7 +763,7 @@ public class ClockWallpaperService extends WallpaperService {
             if (lang2.equals("ar")) dateLine = arD[dow] + " " + dom + " " + arM2[mon] + " " + yr + " • WiK";
             else if (lang2.equals("en")) dateLine = enD[dow] + ", " + enM2[mon] + " " + dom + ", " + yr + " • WiK";
             else dateLine = frD[dow] + " " + dom + " " + frM2[mon] + " " + yr + " • WiK";
-            float dateY = cy + r * 1.52f + r * 0.55f;
+            float dateY = cy + r * 1.52f + r * 0.31f;
             {
                 // prominent gold "today" button with the full date — touch speaks the date
                 Paint dp = new Paint(Paint.ANTI_ALIAS_FLAG);
