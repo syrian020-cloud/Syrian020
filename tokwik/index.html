@@ -820,11 +820,6 @@ function drawAnalog(d) {
     ctx.strokeStyle = '#888'; ctx.lineWidth = 7; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(cx - R * 0.55, cy + R * 0.85); ctx.lineTo(cx - R * 0.75, cy + R * 1.25); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(cx + R * 0.55, cy + R * 0.85); ctx.lineTo(cx + R * 0.75, cy + R * 1.25); ctx.stroke();
-    // hammer knob top center
-    ctx.strokeStyle = '#aaa'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(cx, cy - R * 0.95); ctx.lineTo(cx, cy - R * 1.28); ctx.stroke();
-    ctx.fillStyle = '#ccc';
-    ctx.beginPath(); ctx.ellipse(cx, cy - R * 1.32, R * 0.13, R * 0.07, 0, 0, Math.PI * 2); ctx.fill();
   }
   ctx.save();
   shapePath(ctx, st.shape, cx, cy, R);
