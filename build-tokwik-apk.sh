@@ -41,7 +41,6 @@ import re
 p='android/app/src/main/res/values/strings.xml'
 s=open(p).read()
 s=re.sub(r"<string name=\"app_name\">[^<]*</string>","<string name=\"app_name\">WiK</string>",s); s=re.sub(r"<string name=\"title_activity_main\">[^<]*</string>","<string name=\"title_activity_main\">WiK</string>",s)
-s=re.sub(r'<string name="title_activity_main">[^<]*</string>','<string name="title_activity_main">tokwik</string>',s)
 s=re.sub(r'com\.syrian020\.(convip|pickling|piclib)','com.syrian020.tokwik',s)
 open(p,'w').write(s)
 PYEOF
