@@ -134,7 +134,7 @@
       <input type="file" id="clockImgInput" accept="image/*" style="display:none">
     </div>
     <div class="big-time" id="clockTime">--:--</div>
-    <canvas id="analogClock" width="340" height="340" style="display:none;margin:0 auto;max-width:92vw"></canvas>
+    <canvas id="analogClock" width="340" height="340" style="display:none;margin:0 auto;width:min(340px,92vw);height:auto"></canvas>
     <div class="big-date" id="clockDate"></div>
     <div class="muted" id="clockCountry" style="margin-top:6px"></div>
     <button class="btn" id="speakTimeBtn">🗣️ <span data-t="speakTime">انطق الساعة</span></button>
@@ -853,6 +853,8 @@ let clockFaceImg = null;
 
 function drawAnalog(d) {
   const cv = document.getElementById('analogClock');
+  const wantS = Math.round(340 * (window.devicePixelRatio || 1) * 1.5);
+  if (cv.width !== wantS) { cv.width = wantS; cv.height = wantS; }
   const ctx = cv.getContext('2d');
   const S = cv.width;
   let cx = S / 2, cy = S / 2, R = S / 2 - 12;
