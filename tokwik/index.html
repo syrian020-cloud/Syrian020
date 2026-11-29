@@ -910,10 +910,12 @@ const CLOCK_STYLES = [
   { shape:'heart',   ring:'#ce93d8', face:'rgba(206,147,216,0.14)', tick:'#eadcf0', num:'#ffffff', hour:'#ffffff', min:'#ffffff', sec:'#ffd166', dot:'#ce93d8' },
   { shape:'heart',   ring:'#b693d8', face:'rgba(24,34,60,0.88)',    tick:'#cdb8e8', num:'#ffffff', hour:'#ffffff', min:'#f2e4f7', sec:'#ffd166', dot:'#b693d8' },
   { shape:'syria',   ring:'#0a7a3d', face:'#ffffff', tick:'#111111', num:'#ffffff', hour:'#ffffff', min:'#ffffff', sec:'#c8102e', dot:'#c8102e' },
+  { shape:'france',  ring:'#0055A4', face:'#ffffff', tick:'#111111', num:'#ffffff', hour:'#ffffff', min:'#ffffff', sec:'#EF4135', dot:'#EF4135' },
+  { shape:'usa',     ring:'#3C3B6E', face:'#ffffff', tick:'#111111', num:'#ffffff', hour:'#ffffff', min:'#ffffff', sec:'#B22234', dot:'#B22234' },
 ];
 function shapePath(ctx, shape, cx, cy, R) {
   ctx.beginPath();
-  if (shape === 'circle' || shape === 'alarm' || shape === 'wall24' || shape === 'syria') {
+  if (shape === 'circle' || shape === 'alarm' || shape === 'wall24' || shape === 'syria' || shape === 'france' || shape === 'usa') {
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
   } else if (shape === 'square') {
     ctx.rect(cx - R * 0.92, cy - R * 0.92, R * 1.84, R * 1.84);
@@ -1018,6 +1020,28 @@ function drawAnalog(d) {
     star(cx, cy, R * 0.19);
     star(cx + R * 0.44, cy, R * 0.19);
   }
+  if (st.shape === 'france') {
+    ctx.clip();
+    const bw = (R * 2) / 3;
+    ctx.fillStyle = '#0055A4'; ctx.fillRect(cx - R, cy - R, bw, R * 2);
+    ctx.fillStyle = '#c9c9c9'; ctx.fillRect(cx - R + bw, cy - R, bw, R * 2);
+    ctx.fillStyle = '#EF4135'; ctx.fillRect(cx - R + bw * 2, cy - R, bw, R * 2);
+  }
+  if (st.shape === 'usa') {
+    ctx.clip();
+    const sh = (R * 2) / 7;
+    for (let si = 0; si < 7; si++) {
+      ctx.fillStyle = si % 2 === 0 ? '#B22234' : '#c9c9c9';
+      ctx.fillRect(cx - R, cy - R + si * sh, R * 2, sh);
+    }
+    const cw = R * 1.0, chh = sh * 4;
+    ctx.fillStyle = '#3C3B6E'; ctx.fillRect(cx - R, cy - R, cw, chh);
+    ctx.fillStyle = '#ffffff';
+    for (let ry = 0; ry < 3; ry++) for (let rx = 0; rx < 4; rx++) {
+      const sx2 = cx - R + cw * (0.18 + rx * 0.22), sy2 = cy - R + chh * (0.22 + ry * 0.28);
+      ctx.beginPath(); ctx.arc(sx2, sy2, R * 0.028, 0, Math.PI * 2); ctx.fill();
+    }
+  }
   ctx.restore();
   shapePath(ctx, st.shape, cx, cy, R);
   ctx.lineWidth = st.shape === 'wall24' ? R * 0.09 : 5; ctx.strokeStyle = st.ring; ctx.stroke();
@@ -1030,7 +1054,7 @@ function drawAnalog(d) {
       ctx.lineWidth = 1.5; ctx.strokeStyle = '#444'; ctx.stroke();
     }
   }
-  if (st.shape === 'syria') {
+  if (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa') {
     for (let i = 0; i < 60; i++) {
       const a = Math.PI / 2 - i * Math.PI / 30;
       if (i % 5 === 0) continue;
@@ -1040,7 +1064,7 @@ function drawAnalog(d) {
       ctx.lineWidth = 2.2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
     }
   }
-  const inR = (st.shape === 'circle' || st.shape === 'alarm' || st.shape === 'wall24' || st.shape === 'syria') ? 1 : st.shape === 'heart' ? 0.6 : st.shape === 'star' ? 0.72 : st.shape === 'triangle' ? 0.6 : st.shape === 'diamond' ? 0.7 : 0.8;
+  const inR = (st.shape === 'circle' || st.shape === 'alarm' || st.shape === 'wall24' || st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa') ? 1 : st.shape === 'heart' ? 0.6 : st.shape === 'star' ? 0.72 : st.shape === 'triangle' ? 0.6 : st.shape === 'diamond' ? 0.7 : 0.8;
     const numRX = st.shape === 'oval' ? 1.25 : 1;
   const numRY = st.shape === 'oval' ? 0.72 : 1;
   if (st.shape === 'heart') cy += R * 0.08;
@@ -1050,7 +1074,7 @@ function drawAnalog(d) {
     ctx.beginPath();
     ctx.moveTo(cx + Math.cos(a) * r1 * numRX, cy - Math.sin(a) * r1 * numRY);
     ctx.lineTo(cx + Math.cos(a) * r2 * numRX, cy - Math.sin(a) * r2 * numRY);
-    if (st.shape === 'syria') {
+    if (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa') {
       ctx.lineWidth = i % 3 === 0 ? 9 : 6; ctx.strokeStyle = '#ffffff'; ctx.stroke();
       ctx.lineWidth = i % 3 === 0 ? 5 : 2.6; ctx.strokeStyle = '#111111'; ctx.stroke();
     } else {
@@ -1066,7 +1090,7 @@ function drawAnalog(d) {
         ctx.lineWidth = R * 0.04; ctx.strokeStyle = 'rgba(10,10,20,0.85)'; ctx.lineJoin = 'round';
         ctx.strokeText(label, txx, tyy);
       }
-      ctx.fillStyle = (clockFaceImg || st.shape === 'syria') ? '#ffffff' : st.num;
+      ctx.fillStyle = (clockFaceImg || (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa')) ? '#ffffff' : st.num;
       ctx.fillText(label, txx, tyy);
       if (st.shape === 'wall24') {
         ctx.fillStyle = '#a01828';
@@ -1081,12 +1105,12 @@ function drawAnalog(d) {
   ctx.lineCap = 'round';
   if (clockFaceImg) { ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = R * 0.04; }
   ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ah) * R * 0.48 * inR, cy - Math.sin(ah) * R * 0.48 * inR);
-  ctx.lineWidth = st.shape === 'syria' ? R * 0.048 : 8; ctx.strokeStyle = (clockFaceImg || st.shape === 'syria') ? 'rgba(8,8,16,0.95)' : st.hour; if (clockFaceImg || st.shape === 'syria') { ctx.shadowBlur = 0; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ah) * R * 0.48 * inR, cy - Math.sin(ah) * R * 0.48 * inR); ctx.stroke(); ctx.lineWidth = st.shape === 'syria' ? R * 0.036 : 5; ctx.strokeStyle = '#f5f5f5'; } ctx.stroke();
+  ctx.lineWidth = (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa') ? R * 0.048 : 8; ctx.strokeStyle = (clockFaceImg || (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa')) ? 'rgba(8,8,16,0.95)' : st.hour; if (clockFaceImg || (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa')) { ctx.shadowBlur = 0; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ah) * R * 0.48 * inR, cy - Math.sin(ah) * R * 0.48 * inR); ctx.stroke(); ctx.lineWidth = (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa') ? R * 0.036 : 5; ctx.strokeStyle = '#f5f5f5'; } ctx.stroke();
   ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(am) * R * 0.62 * inR, cy - Math.sin(am) * R * 0.62 * inR);
-  ctx.lineWidth = st.shape === 'syria' ? R * 0.036 : 6; ctx.strokeStyle = (clockFaceImg || st.shape === 'syria') ? 'rgba(8,8,16,0.95)' : st.min; if (clockFaceImg || st.shape === 'syria') { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(am) * R * 0.62 * inR, cy - Math.sin(am) * R * 0.62 * inR); ctx.stroke(); ctx.lineWidth = st.shape === 'syria' ? R * 0.026 : 3.5; ctx.strokeStyle = '#f5f5f5'; } ctx.stroke();
+  ctx.lineWidth = (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa') ? R * 0.036 : 6; ctx.strokeStyle = (clockFaceImg || (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa')) ? 'rgba(8,8,16,0.95)' : st.min; if (clockFaceImg || (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa')) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(am) * R * 0.62 * inR, cy - Math.sin(am) * R * 0.62 * inR); ctx.stroke(); ctx.lineWidth = (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa') ? R * 0.026 : 3.5; ctx.strokeStyle = '#f5f5f5'; } ctx.stroke();
   ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(as) * R * 0.78 * inR, cy - Math.sin(as) * R * 0.78 * inR);
-  ctx.lineWidth = st.shape === 'syria' ? 3 : 2; ctx.strokeStyle = st.shape === 'syria' ? '#ffd166' : st.sec; ctx.stroke();
-  ctx.beginPath(); ctx.arc(cx, cy, st.shape === 'syria' ? 11 : 8, 0, Math.PI * 2); ctx.fillStyle = st.shape === 'syria' ? '#ffd166' : clockFaceImg ? '#111' : st.dot; ctx.fill();
+  ctx.lineWidth = (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa') ? 3 : 2; ctx.strokeStyle = (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa') ? '#ffd166' : st.sec; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa') ? 11 : 8, 0, Math.PI * 2); ctx.fillStyle = (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa') ? '#ffd166' : clockFaceImg ? '#111' : st.dot; ctx.fill();
   if (clockFaceImg) { ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fillStyle = '#f5f5f5'; ctx.fill(); }
   ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
 }
