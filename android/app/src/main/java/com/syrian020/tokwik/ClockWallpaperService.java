@@ -714,7 +714,7 @@ public class ClockWallpaperService extends WallpaperService {
 
 
             subPaint.setTextSize(r * 0.12f);
-            float py = cy - r * 1.45f;
+            float py = cy - r * 1.32f;
             if (!place.isEmpty()) {
                 float pw = subPaint.measureText(place);
                 cardBehind(c, cx, py - r * 0.045f, pw + r * 0.22f, r * 0.20f);
