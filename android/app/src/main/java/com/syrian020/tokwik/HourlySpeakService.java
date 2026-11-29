@@ -40,6 +40,7 @@ public class HourlySpeakService extends Service {
                     lastHour = hh;
                     speakHour(hh);
                 }
+                checkAppts();
             } catch (Exception ignored) {}
             handler.postDelayed(this, 15000);
         }
@@ -54,6 +55,61 @@ public class HourlySpeakService extends Service {
         if (hh == 0) return "Il est minuit";
         if (hh == 12) return "Il est midi";
         return "Il est " + FRN[h12] + " heures";
+    }
+
+    private final java.util.Set<String> spokenAppts = new java.util.HashSet<>();
+
+    private void checkAppts() {
+        try {
+            SharedPreferences prefs = getApplicationContext().getSharedPreferences("wik_wallpaper", MODE_PRIVATE);
+            String json = prefs.getString("appts", "[]");
+            org.json.JSONArray arr = new org.json.JSONArray(json);
+            long now = System.currentTimeMillis();
+            String lang = prefs.getString("lang", "fr");
+            for (int i = 0; i < arr.length(); i++) {
+                org.json.JSONObject a = arr.getJSONObject(i);
+                String key = a.getString("date") + "T" + a.getString("time");
+                if (spokenAppts.contains(key)) continue;
+                String[] dp = a.getString("date").split("-");
+                String[] tp = a.getString("time").split(":");
+                Calendar at = Calendar.getInstance();
+                at.set(Integer.parseInt(dp[0]), Integer.parseInt(dp[1]) - 1, Integer.parseInt(dp[2]),
+                        Integer.parseInt(tp[0]), Integer.parseInt(tp[1]), 0);
+                long atMs = at.getTimeInMillis() - a.optInt("remind", 0) * 60000L;
+                if (now >= atMs && now - atMs < 5 * 60000L) {
+                    spokenAppts.add(key);
+                    String label = a.optString("label", "");
+                    String txt;
+                    int rem = a.optInt("remind", 0);
+                    if (lang.equals("ar")) {
+                        txt = "تذكير بموعد" + (label.isEmpty() ? "" : ": " + label) + (rem > 0 ? " بعد " + rem + " دقيقة" : " الآن");
+                    } else if (lang.equals("en")) {
+                        txt = "Appointment reminder" + (label.isEmpty() ? "" : ": " + label) + (rem > 0 ? " in " + rem + " minutes" : " now");
+                    } else {
+                        txt = "Rappel de rendez-vous" + (label.isEmpty() ? "" : " : " + label) + (rem > 0 ? " dans " + rem + " minutes" : " maintenant");
+                    }
+                    speakAny(txt, lang);
+                }
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void speakAny(String txt, String lang) {
+        SharedPreferences prefs = getApplicationContext().getSharedPreferences("wik_wallpaper", MODE_PRIVATE);
+        boolean useEdge = !"0".equals(prefs.getString("useedge", "1"));
+        if (useEdge) {
+            String voice = prefs.getString("ev_" + lang, "");
+            if (voice.isEmpty()) voice = lang.equals("ar") ? "ar-SY-AmanyNeural" : lang.equals("en") ? "en-US-JennyNeural" : "fr-FR-DeniseNeural";
+            EdgeSynth.speak(getApplicationContext(), txt, voice, ok -> {
+                if (!ok && tts != null && ttsReady) {
+                    setTtsLang(lang);
+                    tts.speak(txt, TextToSpeech.QUEUE_FLUSH, null, "wik_appt");
+                }
+            });
+        } else if (tts != null && ttsReady) {
+            setTtsLang(lang);
+            tts.speak(txt, TextToSpeech.QUEUE_FLUSH, null, "wik_appt");
+        }
     }
 
     private void speakHour(int hh) {

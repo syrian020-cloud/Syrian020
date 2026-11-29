@@ -13,6 +13,14 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 public class WallpaperPlugin extends Plugin {
 
     @PluginMethod
+    public void setAppts(PluginCall call) {
+        String json = call.getString("json", "[]");
+        getContext().getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE)
+                .edit().putString("appts", json).apply();
+        call.resolve();
+    }
+
+    @PluginMethod
     public void hourly(PluginCall call) {
         boolean on = call.getBoolean("on", false);
         getContext().getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE)

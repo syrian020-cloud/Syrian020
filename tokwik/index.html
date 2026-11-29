@@ -202,6 +202,12 @@
     </div>
     <div class="rowflex" style="margin-top:8px">
       <input type="text" id="apptLabel" placeholder="🩺 ✂️ 📋" style="flex:1;margin-top:0">
+      <select id="apptRemind" style="width:auto;margin-top:0;padding:10px 8px;border-radius:10px;background:rgba(255,255,255,0.07);color:#eaf4ff;border:1px solid rgba(255,255,255,0.15)">
+        <option value="0" data-t2="remind0">بالوقت تماماً</option>
+        <option value="15" data-t2="remind15">قبل 15 دقيقة</option>
+        <option value="30" data-t2="remind30" selected>قبل 30 دقيقة</option>
+        <option value="60" data-t2="remind60">قبل ساعة</option>
+      </select>
       <button class="btn" id="addApptBtn" style="width:auto;margin-top:0;padding:12px 18px" data-t="addAppt">إضافة موعد</button>
     </div>
   </div>
@@ -334,6 +340,10 @@ const T = {
   addAppt:      { ar:'إضافة موعد', fr:'Ajouter RDV', en:'Add appointment' },
   apptHint:     { ar:'موعد', fr:'RDV', en:'Appointment' },
   apptRings:    { ar:'📅 حان موعدك الآن!', fr:'📅 C\u2019est l\u2019heure de votre rendez-vous !', en:'📅 Your appointment is now!' },
+  remind0:      { ar:'بالوقت تماماً', fr:'À l\u2019heure exacte', en:'At exact time' },
+  remind15:     { ar:'قبل 15 دقيقة', fr:'15 min avant', en:'15 min before' },
+  remind30:     { ar:'قبل 30 دقيقة', fr:'30 min avant', en:'30 min before' },
+  remind60:     { ar:'قبل ساعة', fr:'1 h avant', en:'1 hour before' },
   chooseCountry:{ ar:'اختر بلد الإقامة', fr:'Choisissez votre pays', en:'Choose your country' },
   countryHint:  { ar:'تُضبط الساعة والطقس واللغة حسب البلد', fr:'L\u2019heure, la météo et la langue suivent le pays', en:'Clock, weather and language follow the country' },
   noAlarms:     { ar:'لا توجد منبهات — أضف واحداً بالأعلى', fr:'Aucune alarme — ajoutez-en une ci-dessus', en:'No alarms — add one above' },
@@ -1364,7 +1374,14 @@ document.getElementById('speakWeatherBtn').onclick = () => {
 
 /* ================== alarms ================== */
 function saveAlarms() { localStorage.setItem('tokwik_alarms', JSON.stringify(state.alarms)); }
-function saveAppts() { localStorage.setItem('tokwik_appts', JSON.stringify(state.appts)); }
+function saveAppts() {
+  localStorage.setItem('tokwik_appts', JSON.stringify(state.appts));
+  try {
+    if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Wallpaper) {
+      Capacitor.Plugins.Wallpaper.setAppts({ json: JSON.stringify((state.appts || []).filter(a => a.on)) }).catch(() => {});
+    }
+  } catch (e) {}
+}
 
 function nextOccurrence(hh, mm) {
   const d = nowInTz();
@@ -1420,12 +1437,13 @@ async function scheduleAppt(a) {
     const [hh, mm] = a.time.split(':').map(Number);
     const [yy, mo, dd] = a.date.split('-').map(Number);
     const at = new Date(yy, mo - 1, dd, hh, mm, 0);
+    at.setMinutes(at.getMinutes() - (a.remind || 0));
     if (at <= new Date()) return;
     await LN.schedule({
       notifications: [{
         id: a.id,
         title: '📅 WiK — ' + (a.label || tr('apptHint')),
-        body: tr('apptRings') + (a.label ? ' — ' + a.label : ''),
+        body: tr('apptRings') + (a.label ? ' — ' + a.label : '') + (a.remind ? ' (' + a.remind + ' min)' : ''),
         schedule: { at, allowWhileIdle: true },
         channelId: 'wik_alarm',
         sound: 'alarm.wav',
@@ -1525,7 +1543,7 @@ document.getElementById('addApptBtn').onclick = async () => {
   const tv = document.getElementById('apptTime').value;
   if (!dv || !tv) { toast('📅 ⏰'); return; }
   const lb = (document.getElementById('apptLabel').value || '').trim();
-  const a = { id: Math.floor(Math.random() * 2000000000), date: dv, time: tv, label: lb, on: true };
+  const a = { id: Math.floor(Math.random() * 2000000000), date: dv, time: tv, label: lb, remind: +document.getElementById('apptRemind').value || 0, on: true };
   state.appts.push(a);
   saveAppts();
   await scheduleAppt(a);
