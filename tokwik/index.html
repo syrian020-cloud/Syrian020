@@ -201,12 +201,14 @@
       <input type="time" id="apptTime" style="flex:1;margin-top:0">
     </div>
     <div class="rowflex" style="margin-top:8px">
-      <input type="text" id="apptLabel" placeholder="🩺 ✂️ 📋" style="flex:1;margin-top:0">
-      <select id="apptRemind" style="width:auto;margin-top:0;padding:10px 8px;border-radius:10px;background:rgba(255,255,255,0.07);color:#eaf4ff;border:1px solid rgba(255,255,255,0.15)">
-        <option value="0" data-t2="remind0">بالوقت تماماً</option>
-        <option value="15" data-t2="remind15">قبل 15 دقيقة</option>
-        <option value="30" data-t2="remind30" selected>قبل 30 دقيقة</option>
-        <option value="60" data-t2="remind60">قبل ساعة</option>
+      <input type="text" id="apptLabel" placeholder="🩺 اسم الموعد" data-t2-ph="apptName" style="flex:1;margin-top:0;min-width:0">
+    </div>
+    <div class="rowflex" style="margin-top:8px">
+      <select id="apptRemind" style="flex:1;margin-top:0;padding:11px 8px;border-radius:10px;background:rgba(255,255,255,0.07);color:#eaf4ff;border:1px solid rgba(255,255,255,0.15)">
+        <option value="0">⏱️</option>
+        <option value="15">15 ⏱️</option>
+        <option value="30" selected>30 ⏱️</option>
+        <option value="60">60 ⏱️</option>
       </select>
       <button class="btn" id="addApptBtn" style="width:auto;margin-top:0;padding:12px 18px" data-t="addAppt">إضافة موعد</button>
     </div>
