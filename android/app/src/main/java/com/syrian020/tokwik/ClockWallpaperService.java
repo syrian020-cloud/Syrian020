@@ -806,7 +806,10 @@ public class ClockWallpaperService extends WallpaperService {
                 cdP.setTextSize(r * 0.13f);
                 cdP.setTextAlign(Paint.Align.CENTER);
                 cdP.setFakeBoldText(true);
-                c.drawText(cd, cx, h * 0.115f, cdP);
+                float tw = cdP.measureText(cd);
+                float maxW = w * 0.94f;
+                if (tw > maxW) cdP.setTextSize(cdP.getTextSize() * maxW / tw);
+                c.drawText(cd, cx, h * 0.148f, cdP);
             }
             float dateW = subPaint.measureText(dateLine);
             dateSpeakX = cx + dateW / 2f + r * 0.32f;
