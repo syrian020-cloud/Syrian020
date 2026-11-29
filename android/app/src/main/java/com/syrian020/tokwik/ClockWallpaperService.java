@@ -688,7 +688,7 @@ public class ClockWallpaperService extends WallpaperService {
             float digY = cy + r * 1.52f + r * 0.60f;
             {
                 // digital clock as a prominent gold button, matching the date pill
-                float dw = textPaint.measureText(dig) + r * 0.55f;
+                float dw = textPaint.measureText(dig) + r * 0.30f;
                 float dh = r * 0.52f;
                 float dcY = digY - r * 0.10f;
                 android.graphics.RectF drf = new android.graphics.RectF(cx - dw / 2f, dcY - dh / 2f, cx + dw / 2f, dcY + dh / 2f);
@@ -707,7 +707,7 @@ public class ClockWallpaperService extends WallpaperService {
             // syrian flag icon next to time (touch to speak)
             speakR = r * 0.16f;
             float digW = textPaint.measureText(dig);
-            timeSpeakX = cx + digW / 2f + r * 0.48f;
+            timeSpeakX = cx + digW / 2f + r * 0.34f;
             timeSpeakY = digY;
             drawLangFlag(c, timeSpeakX, timeSpeakY - r * 0.06f, r * 0.105f);
 
@@ -771,7 +771,7 @@ public class ClockWallpaperService extends WallpaperService {
                 dp.setTextSize(r * 0.145f);
                 dp.setTypeface(Typeface.DEFAULT_BOLD);
                 String btnTxt = "📅 " + dateLine.replace(" • WiK", "");
-                float bw2 = dp.measureText(btnTxt) + r * 0.5f;
+                float bw2 = dp.measureText(btnTxt) + r * 0.28f;
                 float bh2 = r * 0.34f;
                 float bcY = dateY - r * 0.055f;
                 android.graphics.RectF brf = new android.graphics.RectF(cx - bw2 / 2f, bcY - bh2 / 2f, cx + bw2 / 2f, bcY + bh2 / 2f);
@@ -809,7 +809,7 @@ public class ClockWallpaperService extends WallpaperService {
                 c.drawText(cd, cx, digY + r * 0.32f, cdP);
             }
             float dateW = subPaint.measureText(dateLine);
-            dateSpeakX = cx + dateW / 2f + r * 0.46f;
+            dateSpeakX = cx + dateW / 2f + r * 0.32f;
             dateSpeakY = dateY - r * 0.02f;
             drawLangFlag(c, dateSpeakX, dateSpeakY - r * 0.05f, r * 0.10f);
             drawNextEvent(c, cx, h * 0.045f, r, cal, lang2);
