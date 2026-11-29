@@ -660,8 +660,19 @@ public class ClockWallpaperService extends WallpaperService {
             c.drawLine(cx, cy, cx + (float) (r * 0.78 * inR * Math.cos(sAng)), cy + (float) (r * 0.78 * inR * Math.sin(sAng)), p);
             p.clearShadowLayer();
             p.setStyle(Paint.Style.FILL);
-            p.setColor(col(dotC));
-            c.drawCircle(cx, cy, r * 0.032f, p);
+            if (style >= 10 && style <= 12) {
+                p.setShadowLayer(6, 0, 2, Color.argb(140, 0, 0, 0));
+                p.setColor(Color.rgb(26, 26, 26));
+                c.drawCircle(cx, cy, r * 0.052f, p);
+                p.clearShadowLayer();
+                p.setColor(Color.rgb(255, 209, 102));
+                c.drawCircle(cx, cy, r * 0.042f, p);
+                p.setColor(Color.rgb(255, 243, 196));
+                c.drawCircle(cx - r * 0.012f, cy - r * 0.012f, r * 0.016f, p);
+            } else {
+                p.setColor(col(dotC));
+                c.drawCircle(cx, cy, r * 0.032f, p);
+            }
 
             textPaint.setTextSize(r * 0.28f);
             String dig = String.format("%02d:%02d:%02d", hh, mm, ss);
