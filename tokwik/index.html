@@ -2155,6 +2155,14 @@ function renderCal() {
     cell.className = 'cal-day';
     if (calY === now.getFullYear() && calM === now.getMonth() && d === now.getDate()) cell.classList.add('today');
     if (holOn(mmdd(calM, d))) cell.classList.add('hol');
+    const dk = calY + '-' + String(calM + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    const dayAppts = (state.appts || []).filter(a => a.on && a.date === dk);
+    if (dayAppts.length) {
+      cell.style.border = '1.5px solid rgba(123,224,255,0.85)';
+      cell.style.borderRadius = '9px';
+      cell.style.background = 'rgba(123,224,255,0.13)';
+      cell.title = dayAppts.map(a => (a.label || '') + ' ' + a.time).join(', ');
+    }
     cell.textContent = d;
     cell.onclick = () => speakDay(calY, calM, d);
     grid.appendChild(cell);
@@ -2174,6 +2182,16 @@ function renderCal() {
     el.textContent = '🎉 ' + parseInt(h[0].slice(3), 10) + ' — ' + h[1][state.lang];
     list.appendChild(el);
   });
+  const mk = calY + '-' + String(calM + 1).padStart(2, '0');
+  (state.appts || []).filter(a => a.on && a.date && a.date.startsWith(mk))
+    .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
+    .forEach(a => {
+      const el = document.createElement('div');
+      el.className = 'cal-hitem';
+      el.style.color = '#7be0ff';
+      el.textContent = '📅 ' + parseInt(a.date.slice(8), 10) + '/' + parseInt(a.date.slice(5, 7), 10) + ' ' + a.time + (a.label ? ' — ' + a.label : '');
+      list.appendChild(el);
+    });
 }
 document.getElementById('calPrev').onclick = () => { calM--; if (calM < 0) { calM = 11; calY--; } renderCal(); };
 document.getElementById('calNext').onclick = () => { calM++; if (calM > 11) { calM = 0; calY++; } renderCal(); };
