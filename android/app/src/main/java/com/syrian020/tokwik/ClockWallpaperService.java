@@ -495,14 +495,14 @@ public class ClockWallpaperService extends WallpaperService {
                 fp2.setStyle(Paint.Style.FILL);
                 fp2.setColor(Color.rgb(10, 122, 61));
                 c.drawRect(cx - r, ftop, cx + r, ftop + bh, fp2);
-                fp2.setColor(Color.WHITE);
+                fp2.setColor(Color.rgb(201, 201, 201));
                 c.drawRect(cx - r, ftop + bh, cx + r, ftop + bh * 2, fp2);
                 fp2.setColor(Color.rgb(16, 16, 16));
                 c.drawRect(cx - r, ftop + bh * 2, cx + r, ftop + bh * 3, fp2);
                 fp2.setColor(Color.rgb(200, 16, 46));
-                drawStar(c, cx - r * 0.35f, cy, r * 0.12f, fp2);
-                drawStar(c, cx, cy, r * 0.12f, fp2);
-                drawStar(c, cx + r * 0.35f, cy, r * 0.12f, fp2);
+                drawStar(c, cx - r * 0.44f, cy, r * 0.19f, fp2);
+                drawStar(c, cx, cy, r * 0.19f, fp2);
+                drawStar(c, cx + r * 0.44f, cy, r * 0.19f, fp2);
                 c.restore();
             }
 
@@ -514,9 +514,9 @@ public class ClockWallpaperService extends WallpaperService {
             c.drawPath(shapePath(shape, cx, cy, r), p);
 
             // minute ticks for alarm/wall24
-            if (style == 1 || style == 2) {
-                p.setStrokeWidth(1.5f);
-                p.setColor(Color.rgb(68, 68, 68));
+            if (style == 1 || style == 2 || style == 10) {
+                p.setStrokeWidth(style == 10 ? 2.2f : 1.5f);
+                p.setColor(style == 10 ? Color.WHITE : Color.rgb(68, 68, 68));
                 for (int i = 0; i < 60; i++) {
                     double a = Math.toRadians(i * 6 - 90);
                     c.drawLine(cx + (float) (r * 0.90 * Math.cos(a)), cy + (float) (r * 0.90 * Math.sin(a)),
@@ -557,9 +557,14 @@ public class ClockWallpaperService extends WallpaperService {
                 int n = i == 0 ? 12 : i;
                 float nx = cx + (float) (r * 0.68 * inR * numRX * Math.cos(a));
                 float ny = cy + (float) (r * 0.68 * inR * numRY * Math.sin(a)) + num.getTextSize() * 0.35f;
-                if (faceBitmap != null || style == 10) {
+                if (faceBitmap != null) {
                     num.setColor(Color.WHITE);
                     num.setShadowLayer(r * 0.03f, 0, 0, Color.BLACK);
+                }
+                if (style == 10) {
+                    num.setColor(Color.WHITE);
+                    num.clearShadowLayer();
+                } else if (faceBitmap != null) {
                 } else {
                     num.setColor(col(numC));
                     num.clearShadowLayer();
@@ -595,10 +600,9 @@ public class ClockWallpaperService extends WallpaperService {
                 p.setStrokeWidth(style == 10 ? 12 : 6);
                 c.drawLine(cx, cy, mx, my, p);
                 p.setStrokeWidth(style == 10 ? 9 : 5);
-                p.setColor(style == 10 ? Color.rgb(255, 209, 102) : Color.rgb(245, 245, 245));
+                p.setColor(Color.rgb(245, 245, 245));
                 c.drawLine(cx, cy, hx, hy, p);
                 p.setStrokeWidth(style == 10 ? 7 : 3.5f);
-                if (style == 10) p.setColor(Color.rgb(200, 16, 46));
                 c.drawLine(cx, cy, mx, my, p);
             } else {
                 p.setStrokeWidth(6);
@@ -609,7 +613,7 @@ public class ClockWallpaperService extends WallpaperService {
                 c.drawLine(cx, cy, mx, my, p);
             }
             p.setStrokeWidth(2);
-            p.setColor(style == 10 ? Color.rgb(255, 140, 0) : col(secC));
+            p.setColor(style == 10 ? Color.rgb(255, 209, 102) : col(secC));
             c.drawLine(cx, cy, cx + (float) (r * 0.78 * inR * Math.cos(sAng)), cy + (float) (r * 0.78 * inR * Math.sin(sAng)), p);
             p.clearShadowLayer();
             p.setStyle(Paint.Style.FILL);
