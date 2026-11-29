@@ -259,14 +259,14 @@ public class ClockWallpaperService extends WallpaperService {
                 ringC = "#ff8a80"; faceC = "#19ff8a80"; tickC = "#ff8a80"; numC = "#ffeceb";
                 hourC = "#ffffff"; minC = "#ff8a80"; secC = "#ffd166"; dotC = "#ff8a80";
             } else if (style == 6) {
-                ringC = "#ff5e8a"; faceC = "#24ff5e8a"; tickC = "#ff5e8a"; numC = "#ffe3ec";
-                hourC = "#ffffff"; minC = "#ff8fb0"; secC = "#ffd166"; dotC = "#ff5e8a";
+                ringC = "#ff5e8a"; faceC = "#24ff5e8a"; tickC = "#f2d7e0"; numC = "#ffffff";
+                hourC = "#ffffff"; minC = "#ffffff"; secC = "#ffd166"; dotC = "#ff5e8a";
             } else if (style == 7) {
-                ringC = "#ef5350"; faceC = "#24ef5350"; tickC = "#ef5350"; numC = "#ffe8e8";
-                hourC = "#ffffff"; minC = "#ff8a80"; secC = "#ffff8d"; dotC = "#ef5350";
+                ringC = "#ef5350"; faceC = "#24ef5350"; tickC = "#f2d7d7"; numC = "#ffffff";
+                hourC = "#ffffff"; minC = "#ffffff"; secC = "#ffd166"; dotC = "#ef5350";
             } else if (style == 8) {
-                ringC = "#ce93d8"; faceC = "#24ce93d8"; tickC = "#ce93d8"; numC = "#f8eafc";
-                hourC = "#ffffff"; minC = "#ce93d8"; secC = "#ffd166"; dotC = "#ce93d8";
+                ringC = "#ce93d8"; faceC = "#24ce93d8"; tickC = "#eadcf0"; numC = "#ffffff";
+                hourC = "#ffffff"; minC = "#ffffff"; secC = "#ffd166"; dotC = "#ce93d8";
             }
             String shape = "circle";
             if (style >= 3 && style <= 5) shape = "square";
