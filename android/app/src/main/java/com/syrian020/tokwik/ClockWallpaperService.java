@@ -44,6 +44,53 @@ public class ClockWallpaperService extends WallpaperService {
         private TextToSpeech tts = null;
         private boolean ttsReady = false;
         private float timeSpeakX = -1, timeSpeakY = -1, weatherSpeakX = -1, weatherSpeakY = -1, dateSpeakX = -1, dateSpeakY = -1, speakR = 0;
+        private float[][] snow = null;
+        private final java.util.List<float[]> sparks = new java.util.ArrayList<>();
+        private final java.util.Random nyRand = new java.util.Random();
+        private String nySpokenKey = "";
+        private boolean nyFest() {
+            Calendar c = Calendar.getInstance();
+            int m = c.get(Calendar.MONTH), d = c.get(Calendar.DAY_OF_MONTH);
+            return (m == 11 && d == 31) || (m == 0 && d == 1);
+        }
+        private void drawNyFx(Canvas c, int w, int h) {
+            if (snow == null) {
+                snow = new float[70][4];
+                for (int i = 0; i < snow.length; i++) {
+                    snow[i][0] = nyRand.nextFloat() * w;
+                    snow[i][1] = nyRand.nextFloat() * h;
+                    snow[i][2] = 2f + nyRand.nextFloat() * 5f;
+                    snow[i][3] = 1.5f + nyRand.nextFloat() * 3.5f;
+                }
+            }
+            Paint fp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            fp.setStyle(Paint.Style.FILL);
+            for (float[] f : snow) {
+                f[1] += f[3];
+                f[0] += (nyRand.nextFloat() - 0.5f) * 1.6f;
+                if (f[1] > h + 8) { f[1] = -8; f[0] = nyRand.nextFloat() * w; }
+                fp.setColor(Color.argb(120 + (int)(f[2] * 18), 255, 255, 255));
+                c.drawCircle(f[0], f[1], f[2] * 0.55f, fp);
+            }
+            if (nyRand.nextInt(14) == 0 && sparks.size() < 90) {
+                float fx = nyRand.nextFloat() * w, fy = nyRand.nextFloat() * h * 0.45f + 40;
+                int[] cols = {Color.rgb(255,209,102), Color.rgb(255,110,156), Color.rgb(123,224,255), Color.rgb(182,255,158)};
+                int col = cols[nyRand.nextInt(cols.length)];
+                for (int i = 0; i < 22; i++) {
+                    double a = nyRand.nextFloat() * Math.PI * 2;
+                    double sp = 3 + nyRand.nextFloat() * 7;
+                    sparks.add(new float[]{fx, fy, (float)(Math.cos(a)*sp), (float)(Math.sin(a)*sp), 12 + nyRand.nextFloat() * 10, col});
+                }
+            }
+            for (int i = sparks.size() - 1; i >= 0; i--) {
+                float[] sp2 = sparks.get(i);
+                sp2[0] += sp2[2]; sp2[1] += sp2[3]; sp2[3] += 0.09f; sp2[4] -= 1f;
+                if (sp2[4] <= 0) { sparks.remove(i); continue; }
+                fp.setColor((int) sp2[5]);
+                fp.setAlpha((int) Math.min(255, sp2[4] * 16));
+                c.drawCircle(sp2[0], sp2[1], 3.4f, fp);
+            }
+        }
 
         ClockEngine() {
             textPaint.setColor(Color.rgb(240, 230, 200));
@@ -234,13 +281,16 @@ public class ClockWallpaperService extends WallpaperService {
                 String n2 = arTimeDaily(hh, mm);
                 boolean differs = mm == 15 || mm == 30 || mm > 30;
                 txt = differs && !n1.equals(n2) ? n1 + ". " + n2 : n1;
+                if (cal.get(Calendar.MONTH) == 0 && cal.get(Calendar.DAY_OF_MONTH) == 1) txt += " كل عام وأنتم بخير!";
             } else if (lang.equals("en")) {
                 String n1 = "It's " + enNum(h12) + (mm != 0 ? " " + (mm < 10 ? "oh " + enNum(mm) : enNum(mm)) : " o'clock") + (hh < 12 ? " AM" : " PM");
                 String n2 = enTimeDaily(hh, mm);
                 txt = n1 + ". " + n2;
+                if (cal.get(Calendar.MONTH) == 0 && cal.get(Calendar.DAY_OF_MONTH) == 1) txt += " Happy New Year!";
             } else {
                 String n1 = frTimeFormal(hh, mm), n2 = frTimeDaily(hh, mm);
                 txt = n1.equals(n2) ? n1 : n1 + ". " + n2;
+                if (cal.get(Calendar.MONTH) == 0 && cal.get(Calendar.DAY_OF_MONTH) == 1) txt += " Bonne année !";
             }
             speak(txt, "time");
         }
@@ -305,9 +355,24 @@ public class ClockWallpaperService extends WallpaperService {
                     holder.unlockCanvasAndPost(canvas);
                 }
             }
+            if (nyFest()) {
+                Calendar nyc = Calendar.getInstance();
+                if (nyc.get(Calendar.MONTH) == 0 && nyc.get(Calendar.DAY_OF_MONTH) == 1
+                        && nyc.get(Calendar.HOUR_OF_DAY) == 0 && nyc.get(Calendar.MINUTE) == 0) {
+                    String key = String.valueOf(nyc.get(Calendar.YEAR));
+                    if (!nySpokenKey.equals(key)) {
+                        nySpokenKey = key;
+                        String lg3 = getApplicationContext().getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE).getString("lang", "fr");
+                        String wish = lg3.equals("ar") ? "منتصف الليل. كل عام وأنتم بخير " + nyc.get(Calendar.YEAR) + "!"
+                                : lg3.equals("en") ? "It's midnight. Happy New Year " + nyc.get(Calendar.YEAR) + "!"
+                                : "Il est minuit. Bonne année " + nyc.get(Calendar.YEAR) + " !";
+                        speak(wish, "ny");
+                    }
+                }
+            }
             handler.removeCallbacks(drawRunnable);
             if (visible) {
-                handler.postDelayed(drawRunnable, 1000);
+                handler.postDelayed(drawRunnable, nyFest() ? 200 : 1000);
             }
         }
 
@@ -605,6 +670,7 @@ public class ClockWallpaperService extends WallpaperService {
             dateSpeakX = cx + dateW / 2f + r * 0.28f;
             dateSpeakY = dateY - r * 0.02f;
             drawLangFlag(c, dateSpeakX, dateSpeakY - r * 0.05f, r * 0.12f);
+            if (nyFest()) drawNyFx(c, w, h);
         }
 
         private void drawLangFlag(Canvas c, float centerX, float centerY, float h) {
