@@ -670,7 +670,7 @@ public class ClockWallpaperService extends WallpaperService {
             dateSpeakX = cx + dateW / 2f + r * 0.28f;
             dateSpeakY = dateY - r * 0.02f;
             drawLangFlag(c, dateSpeakX, dateSpeakY - r * 0.05f, r * 0.12f);
-            drawNextEvent(c, cx, digY, r, cal, lang2);
+            drawNextEvent(c, cx, cy + r * 1.30f, r, cal, lang2);
             if (nyFest()) drawNyFx(c, w, h);
         }
 
@@ -740,7 +740,7 @@ public class ClockWallpaperService extends WallpaperService {
                 ep.setTextSize(r * 0.13f);
                 ep.setTextAlign(Paint.Align.CENTER);
                 ep.setFakeBoldText(true);
-                c.drawText(line, cx, dateY + r * 0.62f, ep);
+                c.drawText(line, cx, dateY, ep);
             } catch (Exception ignored) {}
         }
 
