@@ -123,14 +123,117 @@ public class ClockWallpaperService extends WallpaperService {
             }
         }
 
+        private static final String[] FRN = {"zéro","une","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize","dix-sept","dix-huit","dix-neuf"};
+        private static final String[] FRT = {"","","vingt","trente","quarante","cinquante","soixante"};
+        private static String frNum(int n) {
+            if (n < 20) return FRN[n];
+            int t = n / 10, u = n % 10;
+            if (t == 7 || t == 9) return (t == 7 ? "soixante" : "quatre-vingt") + "-" + FRN[10 + u];
+            String r = FRT[t];
+            if (u == 1 && t != 8) r += "-et-une";
+            else if (u == 0) { if (t == 8) r += "s"; }
+            else r += "-" + FRN[u];
+            return r;
+        }
+        private static String frHeure(int h) { return h == 1 ? "une heure" : h == 0 ? "zéro heure" : frNum(h) + " heures"; }
+        private static String frTimeFormal(int h, int m) {
+            String r = "Il est " + frHeure(h);
+            if (m != 0) r += " " + frNum(m);
+            return r;
+        }
+        private static String frTimeDaily(int h, int m) {
+            if (m == 0) {
+                if (h == 12) return "Il est midi";
+                if (h == 0) return "Il est minuit";
+                int h12 = h % 12 == 0 ? 12 : h % 12;
+                String r = "Il est " + frHeure(h12);
+                if (h == 13) return "Il est une heure de l\u2019après-midi";
+                if (h >= 17) return r + " du soir";
+                if (h > 12) return r + " de l\u2019après-midi";
+                return r + " du matin";
+            }
+            String suf = h >= 17 ? " du soir" : h >= 13 ? " de l\u2019après-midi" : " du matin";
+            if (m <= 30) {
+                int h12 = h % 12 == 0 ? 12 : h % 12;
+                String r = "Il est " + frHeure(h12);
+                if (m == 15) r += " et quart";
+                else if (m == 30) r += " et demie";
+                else r += " " + frNum(m);
+                return r + suf;
+            }
+            int nx = (h + 1) % 24, nn = nx % 12 == 0 ? 12 : nx % 12;
+            int d = 60 - m;
+            String part = d == 15 ? "le quart" : frNum(d);
+            if (nx == 0) return "Il est minuit moins " + part;
+            if (nx == 12) return "Il est midi moins " + part;
+            return "Il est " + frHeure(nn) + " moins " + part + suf;
+        }
+        private static final String[] ARN = {"صفر","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة","عشرة","أحد عشر","اثنا عشر","ثلاثة عشر","أربعة عشر","خمسة عشر","ستة عشر","سبعة عشر","ثمانية عشر","تسعة عشر"};
+        private static final String[] ART = {"","","عشرون","ثلاثون","أربعون","خمسون"};
+        private static String arNum(int n) {
+            if (n < 20) return ARN[n];
+            int t = n / 10, u = n % 10;
+            return u != 0 ? ARN[u] + " و" + ART[t] : ART[t];
+        }
+        private static final String[] ARO = {"","الواحدة","الثانية","الثالثة","الرابعة","الخامسة","السادسة","السابعة","الثامنة","التاسعة","العاشرة","الحادية عشرة","الثانية عشرة"};
+        private static final String[] ARNF = {"صفر","واحدة","اثنتان","ثلاث","أربع","خمس","ست","سبع","ثمان","تسع","عشر","إحدى عشرة","اثنتا عشرة","ثلاث عشرة","أربع عشرة","خمس عشرة","ست عشرة","سبع عشرة","ثمان عشرة","تسع عشرة"};
+        private static String arMin(int n) {
+            if (n < 20) return ARNF[n];
+            int t = n / 10, u = n % 10;
+            return u != 0 ? ARNF[u] + " و" + ART[t] : ART[t];
+        }
+        private static String arTimeDaily(int h, int m) {
+            int h12 = h % 12 == 0 ? 12 : h % 12;
+            String sfx = h < 12 ? "صباحاً" : "مساءً";
+            if (m == 0) return "الساعة " + ARO[h12] + " تماماً " + sfx;
+            if (m == 15) return "الساعة " + ARO[h12] + " والربع " + sfx;
+            if (m == 30) return "الساعة " + ARO[h12] + " والنصف " + sfx;
+            if (m > 30) {
+                int nh12 = (h + 1) % 24 % 12 == 0 ? 12 : (h + 1) % 24 % 12;
+                String sfx2 = (h + 1) % 24 < 12 ? "صباحاً" : "مساءً";
+                int rm = 60 - m;
+                String rmTxt = rm == 1 ? "دقيقة واحدة" : rm == 2 ? "دقيقتين" : arMin(rm) + " دقيقة";
+                return "الساعة " + ARO[nh12] + (m == 45 ? " إلا ربعاً" : " إلا " + rmTxt) + " " + sfx2;
+            }
+            return "الساعة " + ARO[h12] + " و" + arMin(m) + " دقيقة " + sfx;
+        }
+        private static final String[] ENN = {"zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"};
+        private static final String[] ENT = {"","","twenty","thirty","forty","fifty"};
+        private static String enNum(int n) {
+            if (n < 20) return ENN[n];
+            int t = n / 10, u = n % 10;
+            return u != 0 ? ENT[t] + "-" + ENN[u] : ENT[t];
+        }
+        private static String enTimeDaily(int h, int m) {
+            int h12 = h % 12 == 0 ? 12 : h % 12;
+            int nh12 = (h + 1) % 24 % 12 == 0 ? 12 : (h + 1) % 24 % 12;
+            java.util.function.IntFunction<String> w = n -> n < 20 ? ENN[n] : enNum(n);
+            java.util.function.IntFunction<String> ampm = x -> x < 12 ? " in the morning" : x < 17 ? " in the afternoon" : " in the evening";
+            if (m == 0) return "It's " + w.apply(h12) + " o'clock" + ampm.apply(h);
+            if (m == 15) return "It's a quarter past " + w.apply(h12) + ampm.apply(h);
+            if (m == 30) return "It's half past " + w.apply(h12) + ampm.apply(h);
+            if (m > 30) return "It's " + (m == 45 ? "a quarter" : enNum(60 - m)) + " to " + w.apply(nh12) + ampm.apply((h + 1) % 24);
+            return "It's " + w.apply(h12) + " " + enNum(m) + ampm.apply(h);
+        }
+
         private void speakTime() {
             Calendar cal = Calendar.getInstance();
             int hh = cal.get(Calendar.HOUR_OF_DAY), mm = cal.get(Calendar.MINUTE);
+            int h12 = hh % 12 == 0 ? 12 : hh % 12;
             String lang = getApplicationContext().getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE).getString("lang", "fr");
             String txt;
-            if (lang.equals("ar")) txt = "الساعة الآن " + hh + " و " + mm + " دقيقة";
-            else if (lang.equals("en")) txt = "It is " + hh + " " + mm;
-            else txt = "Il est " + hh + " heures " + mm;
+            if (lang.equals("ar")) {
+                String n1 = "الساعة الآن " + arNum(h12) + (mm != 0 ? " و" + arNum(mm) + " دقيقة" : " تماماً") + (hh < 12 ? " صباحاً" : " مساءً");
+                String n2 = arTimeDaily(hh, mm);
+                txt = n1.equals(n2) ? n1 : n1 + ". أي " + n2;
+            } else if (lang.equals("en")) {
+                String n1 = "It's " + enNum(h12) + (mm != 0 ? " " + (mm < 10 ? "oh " + enNum(mm) : enNum(mm)) : " o'clock") + (hh < 12 ? " AM" : " PM");
+                String n2 = enTimeDaily(hh, mm);
+                txt = n1 + ". Or " + n2;
+            } else {
+                String n1 = frTimeFormal(hh, mm), n2 = frTimeDaily(hh, mm);
+                txt = n1.equals(n2) ? n1 : n1 + ". C'est-à-dire " + n2;
+            }
             speak(txt, "time");
         }
 

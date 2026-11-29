@@ -953,16 +953,71 @@ function updateClock() {
 setInterval(updateClock, 1000);
 setInterval(() => { if (document.getElementById('view-alarms').classList.contains('on')) renderAlarms(); }, 30000);
 
+/* ===== sa3a time-reading data (internal) ===== */
+const FRN=['zéro','une','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'];
+const FRT=['','','vingt','trente','quarante','cinquante','soixante'];
+function frNum(n){if(n<20)return FRN[n];const t=Math.floor(n/10),u=n%10;
+ if(t===7||t===9)return (t===7?'soixante':'quatre-vingt')+'-'+FRN[10+u];
+ let s=FRT[t];if(u===1&&t!==8)s+='-et-une';else if(u===0)s+= t===8?'s':'';else s+='-'+FRN[u];return s}
+function frHeure(h){return h===1?'une heure':h===0?'zéro heure':frNum(h)+' heures'}
+function frTimeFormal(h,m){let s='Il est '+frHeure(h);if(m)s+=' '+frNum(m);return s}
+function frTimeDaily(h,m){
+ if(m===0){if(h===12)return 'Il est midi';if(h===0)return 'Il est minuit';
+  const h12=h%12||12;let s='Il est '+frHeure(h12);
+  if(h===13)return 'Il est une heure de l\u2019après-midi';
+  if(h>=17)return s+' du soir';
+  if(h>12)return s+' de l\u2019après-midi';
+  return s+' du matin'}
+ const suf=h>=17?' du soir':h>=13?' de l\u2019après-midi':' du matin';
+ if(m<=30){const h12=h%12||12;let s='Il est '+frHeure(h12);
+  if(m===15)s+=' et quart';else if(m===30)s+=' et demie';else s+=' '+frNum(m);
+  return s+suf}
+ const nx=(h+1)%24,nn=nx%12||12;const d=60-m;
+ if(nx===0)return 'Il est minuit moins '+(d===15?'le quart':frNum(d));
+ if(nx===12)return 'Il est midi moins '+(d===15?'le quart':frNum(d));
+ return 'Il est '+frHeure(nn)+' moins '+(d===15?'le quart':frNum(d))+suf}
+const ARN=['صفر','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر'];
+const ART=['','','عشرون','ثلاثون','أربعون','خمسون'];
+function arNum(n){if(n<20)return ARN[n];const t=Math.floor(n/10),u=n%10;return u?ARN[u]+' و'+ART[t]:ART[t]}
+const ARO=['','الواحدة','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة','الحادية عشرة','الثانية عشرة'];
+const ARNF=['صفر','واحدة','اثنتان','ثلاث','أربع','خمس','ست','سبع','ثمان','تسع','عشر','إحدى عشرة','اثنتا عشرة','ثلاث عشرة','أربع عشرة','خمس عشرة','ست عشرة','سبع عشرة','ثمان عشرة','تسع عشرة'];
+function arMin(n){if(n<20)return ARNF[n];const t=Math.floor(n/10),u=n%10;return u?ARNF[u]+' و'+ART[t]:ART[t]}
+function arTimeDaily(h,m){
+ const h12=h%12||12,sfx=h<12?'صباحاً':'مساءً';
+ if(!m)return 'الساعة '+ARO[h12]+' تماماً '+sfx;
+ if(m===15)return 'الساعة '+ARO[h12]+' والربع '+sfx;
+ if(m===30)return 'الساعة '+ARO[h12]+' والنصف '+sfx;
+ if(m>30){const nh12=(h+1)%24%12||12,sfx2=(h+1)%24<12?'صباحاً':'مساءً';
+  const rm=60-m,rmTxt=rm===1?'دقيقة واحدة':rm===2?'دقيقتين':arMin(rm)+' دقيقة';
+  return 'الساعة '+ARO[nh12]+(m===45?' إلا ربعاً':' إلا '+rmTxt)+' '+sfx2}
+ return 'الساعة '+ARO[h12]+' و'+arMin(m)+' دقيقة '+sfx}
+const ENN=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const ENT=['','','twenty','thirty','forty','fifty'];
+function enNum(n){if(n<20)return ENN[n];const t=Math.floor(n/10),u=n%10;return u?ENT[t]+'-'+ENN[u]:ENT[t]}
+function enTimeDaily(h,m){
+ const w=n=>n<20?ENN[n]:enNum(n),ampm=x=>x<12?' in the morning':x<17?' in the afternoon':' in the evening';
+ const h12=h%12||12,nh12=(h+1)%24%12||12;
+ if(!m)return "It's "+w(h12)+" o'clock"+ampm(h);
+ if(m===15)return "It's a quarter past "+w(h12)+ampm(h);
+ if(m===30)return "It's half past "+w(h12)+ampm(h);
+ if(m>30)return "It's "+(m===45?'a quarter':enNum(60-m))+" to "+w(nh12)+ampm((h+1)%24);
+ return "It's "+w(h12)+' '+enNum(m)+ampm(h)}
+/* ===== end sa3a data ===== */
+
 function timeWords(d) {
-  const h = d.getHours(), m = d.getMinutes();
+  const h = d.getHours(), m = d.getMinutes(), h12 = h % 12 || 12;
   if (state.lang === 'ar') {
-    const mm = m === 0 ? 'تماماً' : m < 10 ? `و${m} دقائق` : m === 15 ? 'والربع' : m === 30 ? 'والنصف' : `و${m} دقيقة`;
-    const part = h < 12 ? 'صباحاً' : h < 18 ? 'مساءً' : 'ليلاً';
-    return `الساعة الآن ${h % 12 === 0 ? 12 : h % 12} ${mm} ${part}`;
+    const n1 = 'الساعة الآن ' + arNum(h12) + (m ? ' و' + arNum(m) + ' دقيقة' : ' تماماً') + (h < 12 ? ' صباحاً' : ' مساءً');
+    const n2 = arTimeDaily(h, m);
+    return n2 && n2 !== n1 ? n1 + '. أي ' + n2 : n1;
   }
-  if (state.lang === 'fr') return `Il est ${h} heures${m ? ' ' + m : ''}`;
-  const h12 = h % 12 === 0 ? 12 : h % 12;
-  return `The time is ${h12}${m ? ':' + String(m).padStart(2, '0') : ' o\u2019clock'} ${h < 12 ? 'AM' : 'PM'}`;
+  if (state.lang === 'fr') {
+    const n1 = frTimeFormal(h, m), n2 = frTimeDaily(h, m);
+    return n1 === n2 ? n1 : n1 + '. C\u2019est-à-dire ' + n2;
+  }
+  const n1 = "It's " + enNum(h12) + (m ? ' ' + (m < 10 ? 'oh ' + enNum(m) : enNum(m)) : " o'clock") + (h < 12 ? ' AM' : ' PM');
+  const n2 = enTimeDaily(h, m);
+  return n2 ? n1 + '. Or ' + n2 : n1;
 }
 
 let lastHourSpoken = -1;
@@ -1142,18 +1197,34 @@ async function loadForecast() {
 function weatherWords() {
   const w = state.weather, c = country();
   if (!w || !c) return '';
-  const wc = WTEXT[w.code] || WTEXT[0];
+  const wc = (WTEXT[w.code] || WTEXT[0])[state.lang] || '';
+  const wcl = wc.charAt(0).toLowerCase() + wc.slice(1);
   const t = Math.round(w.temp), feels = Math.round(w.feels);
   const wind = Math.round(w.wind), hum = w.hum;
   const hi = Math.round(w.hi), lo = Math.round(w.lo);
-  const city = state.geo ? state.geo.city : (c.city[state.lang] || c.city.en);
+  const city = state.geo ? state.geo.city.split('،')[0].split(',')[0] : (c.city[state.lang] || c.city.en);
   if (state.lang === 'ar') {
-    return `الطقس في ${city}: ${wc.ar}. درجة الحرارة ${t} درجة، والإحساس بها ${feels}. العظمى اليوم ${hi} والصغرى ${lo}. سرعة الرياح ${wind} كيلومتراً في الساعة، والرطوبة ${hum} بالمئة.`;
+    let x = 'درجة الحرارة ' + t + ' درجة في ' + city + '. السماء ' + wc + '. ';
+    x += 'الحرارة المحسوسة ' + feels + ' درجة. نسبة الرطوبة ' + hum + ' بالمئة، والرياح ' + wind + ' كيلومتراً في الساعة. ';
+    x += 'درجات الحرارة بتتراوح بين ' + lo + ' و' + hi + ' درجة.';
+    if (t <= 2) x += ' الجو بارد، حضّر تياب دافية.';
+    else if (t >= 30) x += ' الجو حرّ، انتبه تشرب مي كفاية.';
+    return x;
   }
   if (state.lang === 'fr') {
-    return `Météo à ${city}: ${wc.fr}. Il fait ${t} degrés, ressenti ${feels}. Maximum ${hi}, minimum ${lo}. Vent ${wind} kilomètres par heure, humidité ${hum} pour cent.`;
+    let x = 'Il fait ' + t + ' degrés à ' + city + '. Le ciel est ' + wcl + '. ';
+    x += 'On a un ressenti de ' + feels + ' degrés. Le taux d\u2019humidité est à ' + hum + ' %, avec un vent à ' + wind + ' kilomètres-heure. ';
+    x += 'Les températures varient entre ' + lo + ' et ' + hi + ' degrés.';
+    if (t <= 2) x += ' Il fait froid, prévoyez des vêtements chauds.';
+    else if (t >= 30) x += ' Il fait chaud, pensez à bien vous hydrater.';
+    return x;
   }
-  return `Weather in ${city}: ${wc.en}. Temperature is ${t} degrees, feels like ${feels}. High of ${hi}, low of ${lo}. Wind ${wind} kilometers per hour, humidity ${hum} percent.`;
+  let x = "It's " + t + ' degrees in ' + city + '. The sky is ' + wcl + '. ';
+  x += 'It feels like ' + feels + ' degrees. The humidity level is ' + hum + '%, with wind at ' + wind + ' kilometers per hour. ';
+  x += 'Temperatures range between ' + lo + ' and ' + hi + ' degrees.';
+  if (t <= 2) x += " It's cold, bring warm clothing.";
+  else if (t >= 30) x += " It's hot, remember to stay hydrated.";
+  return x;
 }
 
 document.getElementById('speakWeatherBtn').onclick = () => {
