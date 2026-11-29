@@ -941,8 +941,9 @@ function drawAnalog(d) {
     }
   }
   const inR = (st.shape === 'circle' || st.shape === 'alarm' || st.shape === 'wall24') ? 1 : st.shape === 'heart' ? 0.6 : st.shape === 'star' ? 0.72 : st.shape === 'triangle' ? 0.6 : st.shape === 'diamond' ? 0.7 : 0.8;
-  const numRX = st.shape === 'heart' ? 1.3 : st.shape === 'oval' ? 1.25 : st.shape === 'star' ? 1.05 : 1;
-  const numRY = st.shape === 'heart' ? 0.72 : st.shape === 'oval' ? 0.72 : 1;
+    const numRX = st.shape === 'oval' ? 1.25 : 1;
+  const numRY = st.shape === 'oval' ? 0.72 : 1;
+  if (st.shape === 'heart') cy += R * 0.08;
   for (let i = 0; i < 12; i++) {
     const a = Math.PI / 2 - i * Math.PI / 6;
     const r1 = R * 0.80 * inR, r2 = R * 0.92 * inR;

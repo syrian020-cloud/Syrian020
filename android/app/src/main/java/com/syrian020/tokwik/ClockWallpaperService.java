@@ -375,8 +375,9 @@ public class ClockWallpaperService extends WallpaperService {
             if (style >= 3 && style <= 5) shape = "square";
             else if (style >= 6 && style <= 8) shape = "heart";
             float inR = shape.equals("circle") ? 1f : shape.equals("heart") ? 0.6f : 0.8f;
-            float numRX = shape.equals("heart") ? 1.3f : 1f;
-            float numRY = shape.equals("heart") ? 0.72f : 1f;
+            float numRX = 1f;
+            float numRY = 1f;
+            if (shape.equals("heart")) cy += r * 0.08f;
 
             // alarm decorations (bells, legs, hammer)
             if (style == 1) {
