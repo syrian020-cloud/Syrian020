@@ -131,6 +131,13 @@
 </style>
 </head>
 <body>
+<canvas id="nyFx"></canvas>
+<button id="nyFxClose" title="close">✕</button>
+<button id="fabAdd" title="+">+</button>
+<div id="fabMenu">
+  <button id="fabAlarm">⏰ <span data-t="fabAlarm">تنبيه جديد</span></button>
+  <button id="fabAppt">📅 <span data-t="fabAppt">موعد جديد</span></button>
+</div>
 <header>
   <div class="logo">⏰ WiK</div>
   <div class="spacer"></div>
@@ -2285,12 +2292,5 @@ function confirmBox(onYes) {
 }
 
 </script>
-<canvas id="nyFx"></canvas>
-<button id="nyFxClose" title="close">✕</button>
-<button id="fabAdd" title="+">+</button>
-<div id="fabMenu">
-  <button id="fabAlarm">⏰ <span data-t="fabAlarm">تنبيه جديد</span></button>
-  <button id="fabAppt">📅 <span data-t="fabAppt">موعد جديد</span></button>
-</div>
 </body>
 </html>
