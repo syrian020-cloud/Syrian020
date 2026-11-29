@@ -1495,6 +1495,20 @@ function nextOccurrence(hh, mm) {
   return at;
 }
 
+async function ensureAlarmPerms() {
+  try {
+    const AW = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AlarmWake;
+    if (!AW || !AW.check) return;
+    const st = await AW.check();
+    if (!st.exact) {
+      toast(state.lang === 'ar' ? '⚠️ فعّل «المنبهات والتذكيرات» حتى يرن والشاشة مطفأة' : state.lang === 'fr' ? '⚠️ Autorisez « Alarmes et rappels »' : '⚠️ Allow "Alarms & reminders" permission');
+      setTimeout(() => { try { AW.openExactSettings(); } catch (e) {} }, 1200);
+    } else if (!st.battery) {
+      toast(state.lang === 'ar' ? '⚠️ اختر «السماح» حتى لا يقيّد النظام المنبه' : state.lang === 'fr' ? '⚠️ Choisissez « Autoriser »' : '⚠️ Choose "Allow" so the alarm is not restricted');
+      setTimeout(() => { try { AW.openBatterySettings(); } catch (e) {} }, 1200);
+    }
+  } catch (e) {}
+}
 async function scheduleNative(a) {
   try {
     const AW = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AlarmWake;
@@ -1651,6 +1665,7 @@ function renderAlarms() {
       a.on = cb.checked;
       saveAlarms();
       if (a.on) { await scheduleNative(a); toast(tr('alarmSet') + ' — ' + remainingText(a.time)); }
+      if (a.on) ensureAlarmPerms();
       else cancelNative(a);
     };
   });

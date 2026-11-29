@@ -125,18 +125,26 @@ public class AlarmActivity extends Activity {
             player.start();
         } catch (Exception ignored) {}
 
-        // speak the precomposed phrase in the right locale
-        tts = new TextToSpeech(this, st -> {
-            if (st == TextToSpeech.SUCCESS) {
-                Locale loc = lang.equals("ar") ? new Locale("ar") : lang.equals("fr") ? Locale.FRENCH : Locale.ENGLISH;
-                tts.setLanguage(loc);
-                handler.postDelayed(() -> {
-                    if (!stopped && text != null && !text.isEmpty()) {
-                        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "wik_ring");
-                    }
-                }, 1200);
-            }
-        });
+        // speak the precomposed phrase — strip emoji/symbols, Edge neural voice with TTS fallback
+        final String spoken = text == null ? "" : text.replaceAll("[^\\p{L}\\p{N}\\p{P}\\p{Z}]", "").replaceAll("\\s+", " ").trim();
+        tts = new TextToSpeech(this, st -> {});
+        handler.postDelayed(() -> {
+            if (stopped || spoken.isEmpty()) return;
+            String voice = lang.equals("ar") ? "ar-SY-AmanyNeural" : lang.equals("en") ? "en-US-JennyNeural" : "fr-FR-DeniseNeural";
+            try {
+                String pv = getSharedPreferences("wik_wallpaper", Context.MODE_PRIVATE).getString("ev_" + lang, "");
+                if (!pv.isEmpty()) voice = pv;
+            } catch (Exception ignored) {}
+            EdgeSynth.speak(getApplicationContext(), spoken, voice, ok -> {
+                if (!ok && !stopped && tts != null) {
+                    try {
+                        Locale loc = lang.equals("ar") ? new Locale("ar") : lang.equals("fr") ? Locale.FRENCH : Locale.ENGLISH;
+                        tts.setLanguage(loc);
+                        tts.speak(spoken, TextToSpeech.QUEUE_FLUSH, null, "wik_ring");
+                    } catch (Exception ignored) {}
+                }
+            });
+        }, 1000);
 
         stop.setOnClickListener(v -> stopAndFinish(id));
 
