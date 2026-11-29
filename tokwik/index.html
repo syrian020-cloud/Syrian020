@@ -1041,15 +1041,17 @@ function arNum(n){if(n<20)return ARN[n];const t=Math.floor(n/10),u=n%10;return u
 const ARO=['','الواحدة','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة','الحادية عشرة','الثانية عشرة'];
 const ARNF=['صفر','واحدة','اثنتان','ثلاث','أربع','خمس','ست','سبع','ثمان','تسع','عشر','إحدى عشرة','اثنتا عشرة','ثلاث عشرة','أربع عشرة','خمس عشرة','ست عشرة','سبع عشرة','ثمان عشرة','تسع عشرة'];
 function arMin(n){if(n<20)return ARNF[n];const t=Math.floor(n/10),u=n%10;return u?ARNF[u]+' و'+ART[t]:ART[t]}
+function arMinPh(m){if(m===1)return 'دقيقة واحدة';if(m===2)return 'دقيقتين';if(m>=3&&m<=10)return arMin(m)+' دقائق';return arMin(m)+' دقيقة'}
+function arSfx(h) { return h < 12 ? 'صباحاً' : h < 14 ? 'ظهراً' : 'مساءً'; }
 function arTimeDaily(h,m){
- const h12=h%12||12,sfx=h<12?'صباحاً':'مساءً';
+ const h12=h%12||12,sfx=arSfx(h);
  if(!m)return 'الساعة '+ARO[h12]+' تماماً '+sfx;
  if(m===15)return 'الساعة '+ARO[h12]+' والربع '+sfx;
  if(m===30)return 'الساعة '+ARO[h12]+' والنصف '+sfx;
- if(m>30){const nh12=(h+1)%24%12||12,sfx2=(h+1)%24<12?'صباحاً':'مساءً';
+ if(m>30){const nh12=(h+1)%24%12||12,sfx2=arSfx((h+1)%24);
   const rm=60-m,rmTxt=rm===1?'دقيقة واحدة':rm===2?'دقيقتين':arMin(rm)+' دقيقة';
   return 'الساعة '+ARO[nh12]+(m===45?' إلا ربعاً':' إلا '+rmTxt)+' '+sfx2}
- return 'الساعة '+ARO[h12]+' و'+arMin(m)+' دقيقة '+sfx}
+ return 'الساعة '+ARO[h12]+' و'+arMinPh(m)+' '+sfx}
 const ENN=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
 const ENT=['','','twenty','thirty','forty','fifty'];
 function enNum(n){if(n<20)return ENN[n];const t=Math.floor(n/10),u=n%10;return u?ENT[t]+'-'+ENN[u]:ENT[t]}
@@ -1066,9 +1068,10 @@ function enTimeDaily(h,m){
 function timeWords(d) {
   const h = d.getHours(), m = d.getMinutes(), h12 = h % 12 || 12;
   if (state.lang === 'ar') {
-    const n1 = 'الساعة الآن ' + arNum(h12) + (m ? ' و' + arNum(m) + ' دقيقة' : ' تماماً') + (h < 12 ? ' صباحاً' : ' مساءً');
+    const n1 = 'الساعة الآن ' + ARO[h12] + (m ? ' و' + arMinPh(m) : ' تماماً') + ' ' + arSfx(h);
     const n2 = arTimeDaily(h, m);
-    return n2 && n2 !== n1 ? n1 + '. ' + n2 : n1;
+    const differs = m === 15 || m === 30 || m > 30;
+    return differs && n2 && n2 !== n1 ? n1 + '. ' + n2 : n1;
   }
   if (state.lang === 'fr') {
     const n1 = frTimeFormal(h, m), n2 = frTimeDaily(h, m);

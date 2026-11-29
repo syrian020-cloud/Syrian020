@@ -177,25 +177,32 @@ public class ClockWallpaperService extends WallpaperService {
         }
         private static final String[] ARO = {"","الواحدة","الثانية","الثالثة","الرابعة","الخامسة","السادسة","السابعة","الثامنة","التاسعة","العاشرة","الحادية عشرة","الثانية عشرة"};
         private static final String[] ARNF = {"صفر","واحدة","اثنتان","ثلاث","أربع","خمس","ست","سبع","ثمان","تسع","عشر","إحدى عشرة","اثنتا عشرة","ثلاث عشرة","أربع عشرة","خمس عشرة","ست عشرة","سبع عشرة","ثمان عشرة","تسع عشرة"};
+        private static String arMinPh(int m) {
+            if (m == 1) return "دقيقة واحدة";
+            if (m == 2) return "دقيقتين";
+            if (m >= 3 && m <= 10) return arMin(m) + " دقائق";
+            return arMin(m) + " دقيقة";
+        }
         private static String arMin(int n) {
             if (n < 20) return ARNF[n];
             int t = n / 10, u = n % 10;
             return u != 0 ? ARNF[u] + " و" + ART[t] : ART[t];
         }
+        private static String arSfx(int h) { return h < 12 ? "صباحاً" : h < 14 ? "ظهراً" : "مساءً"; }
         private static String arTimeDaily(int h, int m) {
             int h12 = h % 12 == 0 ? 12 : h % 12;
-            String sfx = h < 12 ? "صباحاً" : "مساءً";
+            String sfx = arSfx(h);
             if (m == 0) return "الساعة " + ARO[h12] + " تماماً " + sfx;
             if (m == 15) return "الساعة " + ARO[h12] + " والربع " + sfx;
             if (m == 30) return "الساعة " + ARO[h12] + " والنصف " + sfx;
             if (m > 30) {
                 int nh12 = (h + 1) % 24 % 12 == 0 ? 12 : (h + 1) % 24 % 12;
-                String sfx2 = (h + 1) % 24 < 12 ? "صباحاً" : "مساءً";
+                String sfx2 = arSfx((h + 1) % 24);
                 int rm = 60 - m;
                 String rmTxt = rm == 1 ? "دقيقة واحدة" : rm == 2 ? "دقيقتين" : arMin(rm) + " دقيقة";
                 return "الساعة " + ARO[nh12] + (m == 45 ? " إلا ربعاً" : " إلا " + rmTxt) + " " + sfx2;
             }
-            return "الساعة " + ARO[h12] + " و" + arMin(m) + " دقيقة " + sfx;
+            return "الساعة " + ARO[h12] + " و" + arMinPh(m) + " " + sfx;
         }
         private static final String[] ENN = {"zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"};
         private static final String[] ENT = {"","","twenty","thirty","forty","fifty"};
@@ -223,9 +230,10 @@ public class ClockWallpaperService extends WallpaperService {
             String lang = getApplicationContext().getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE).getString("lang", "fr");
             String txt;
             if (lang.equals("ar")) {
-                String n1 = "الساعة الآن " + arNum(h12) + (mm != 0 ? " و" + arNum(mm) + " دقيقة" : " تماماً") + (hh < 12 ? " صباحاً" : " مساءً");
+                String n1 = "الساعة الآن " + ARO[h12] + (mm != 0 ? " و" + arMinPh(mm) : " تماماً") + " " + arSfx(hh);
                 String n2 = arTimeDaily(hh, mm);
-                txt = n1.equals(n2) ? n1 : n1 + ". " + n2;
+                boolean differs = mm == 15 || mm == 30 || mm > 30;
+                txt = differs && !n1.equals(n2) ? n1 + ". " + n2 : n1;
             } else if (lang.equals("en")) {
                 String n1 = "It's " + enNum(h12) + (mm != 0 ? " " + (mm < 10 ? "oh " + enNum(mm) : enNum(mm)) : " o'clock") + (hh < 12 ? " AM" : " PM");
                 String n2 = enTimeDaily(hh, mm);
