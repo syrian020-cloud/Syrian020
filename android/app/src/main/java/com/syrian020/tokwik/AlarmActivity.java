@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.KeyguardManager;
 import android.app.NotificationManager;
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -28,8 +29,6 @@ import java.util.Date;
 import java.util.Locale;
 
 public class AlarmActivity extends Activity {
-    private MediaPlayer player;
-    private TextToSpeech tts;
     private final Handler handler = new Handler();
     private PowerManager.WakeLock wl;
     private boolean stopped = false;
@@ -109,43 +108,6 @@ public class AlarmActivity extends Activity {
 
         setContentView(root);
 
-        // ringtone loop
-        try {
-            String custom = getSharedPreferences("wik_alarm_sound", Context.MODE_PRIVATE).getString("ringtone", null);
-            Uri uri = custom != null ? Uri.parse(custom) : RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
-            if (uri == null) uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
-            player = new MediaPlayer();
-            player.setDataSource(this, uri);
-            player.setAudioAttributes(new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build());
-            player.setLooping(true);
-            player.prepare();
-            player.start();
-        } catch (Exception ignored) {}
-
-        // speak the precomposed phrase — strip emoji/symbols, Edge neural voice with TTS fallback
-        final String spoken = text == null ? "" : text.replaceAll("[^\\p{L}\\p{N}\\p{P}\\p{Z}]", "").replaceAll("\\s+", " ").trim();
-        tts = new TextToSpeech(this, st -> {});
-        handler.postDelayed(() -> {
-            if (stopped || spoken.isEmpty()) return;
-            String voice = lang.equals("ar") ? "ar-SY-AmanyNeural" : lang.equals("en") ? "en-US-JennyNeural" : "fr-FR-DeniseNeural";
-            try {
-                String pv = getSharedPreferences("wik_wallpaper", Context.MODE_PRIVATE).getString("ev_" + lang, "");
-                if (!pv.isEmpty()) voice = pv;
-            } catch (Exception ignored) {}
-            EdgeSynth.speak(getApplicationContext(), spoken, voice, ok -> {
-                if (!ok && !stopped && tts != null) {
-                    try {
-                        Locale loc = lang.equals("ar") ? new Locale("ar") : lang.equals("fr") ? Locale.FRENCH : Locale.ENGLISH;
-                        tts.setLanguage(loc);
-                        tts.speak(spoken, TextToSpeech.QUEUE_FLUSH, null, "wik_ring");
-                    } catch (Exception ignored) {}
-                }
-            });
-        }, 1000);
-
         stop.setOnClickListener(v -> stopAndFinish(id));
 
         // auto stop after 3 minutes
@@ -154,8 +116,11 @@ public class AlarmActivity extends Activity {
 
     private void stopAndFinish(int id) {
         stopped = true;
-        try { if (player != null) { player.stop(); player.release(); player = null; } } catch (Exception ignored) {}
-        try { if (tts != null) { tts.stop(); tts.shutdown(); tts = null; } } catch (Exception ignored) {}
+        try {
+            Intent svc = new Intent(this, AlarmRingService.class);
+            svc.setAction(AlarmRingService.ACTION_STOP);
+            startService(svc);
+        } catch (Exception ignored) {}
         try { if (wl != null && wl.isHeld()) wl.release(); } catch (Exception ignored) {}
         try {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);

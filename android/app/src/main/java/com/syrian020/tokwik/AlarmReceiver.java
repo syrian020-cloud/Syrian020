@@ -26,7 +26,22 @@ public class AlarmReceiver extends BroadcastReceiver {
             AlarmScheduler.scheduleAlarm(ctx, id, hour, minute, days, text, label, lang);
         } catch (Exception ignored) {}
 
-        // full-screen intent notification -> wakes screen over lockscreen
+        // hand ringing to the foreground service (plays sound even if activity can't open)
+        try {
+            Intent svc = new Intent(ctx, AlarmRingService.class);
+            svc.setAction(AlarmRingService.ACTION_RING);
+            svc.putExtra("id", id);
+            svc.putExtra("hour", hour);
+            svc.putExtra("minute", minute);
+            svc.putExtra("text", text);
+            svc.putExtra("label", label);
+            svc.putExtra("lang", lang);
+            if (android.os.Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(svc);
+            else ctx.startService(svc);
+            return;
+        } catch (Exception ignored) {}
+
+        // fallback: full-screen intent notification -> wakes screen over lockscreen
         try {
             NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
             String chId = "wik_alarm_fs";
