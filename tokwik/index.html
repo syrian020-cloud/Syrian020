@@ -132,6 +132,7 @@
       <button class="btn ghost" id="clockStyleBtn" style="width:auto;margin-top:0;padding:7px 12px;font-size:15px" title="Styles">🎨</button>
       <button class="btn ghost" id="clockImgBtn" style="width:auto;margin-top:0;padding:7px 12px;font-size:15px" title="Photo">🖼️</button>
       <button class="btn ghost" id="clockTickBtn" style="width:auto;margin-top:0;padding:7px 12px;font-size:15px" title="Ticks">🔊</button>
+      <button class="btn ghost" id="clockAwakeBtn" style="width:auto;margin-top:0;padding:7px 12px;font-size:15px" title="Display">🖥️</button>
       <input type="file" id="clockImgInput" accept="image/*" style="display:none">
     </div>
     <div class="big-time" id="clockTime">--:--</div>
@@ -1678,6 +1679,29 @@ tickBtn.onclick = () => {
   if (ticksOn()) startTicking(); else stopTicking();
   toast(ticksOn() ? '🔊' : '🔇');
 };
+const awakeBtn = document.getElementById('clockAwakeBtn');
+let wakeLockObj = null;
+async function applyAwake(on) {
+  if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Wallpaper) {
+    try { await Capacitor.Plugins.Wallpaper.keepScreenOn({ on }); } catch (e) {}
+  }
+  try {
+    if (on && navigator.wakeLock) wakeLockObj = await navigator.wakeLock.request('screen').catch(() => null);
+    if (!on && wakeLockObj) { wakeLockObj.release().catch(() => {}); wakeLockObj = null; }
+  } catch (e) {}
+}
+function awakeIcon() { awakeBtn.style.opacity = awakeOn() ? '1' : '0.55'; awakeBtn.style.outline = awakeOn() ? '2px solid #ffd166' : 'none'; awakeBtn.style.borderRadius = '10px'; }
+function awakeOn() { return localStorage.getItem('tokwik_awake') === '1'; }
+awakeIcon();
+if (awakeOn()) applyAwake(true);
+awakeBtn.onclick = () => {
+  const on = !awakeOn();
+  localStorage.setItem('tokwik_awake', on ? '1' : '0');
+  applyAwake(on);
+  awakeIcon();
+  toast(on ? '🖥️ ✓' : '🖥️ ✕');
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden && awakeOn()) applyAwake(true); });
 document.getElementById('clockImgBtn').onclick = () => {
   if (localStorage.getItem('tokwik_clockface')) {
     if (confirm(state.lang === 'ar' ? 'موافق = اختيار صورة جديدة / إلغاء = إزالة الصورة' : state.lang === 'fr' ? 'OK = nouvelle image / Annuler = supprimer' : 'OK = pick new image / Cancel = remove image')) {

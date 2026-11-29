@@ -57,6 +57,16 @@ public class WallpaperPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void keepScreenOn(PluginCall call) {
+        final boolean on = call.getBoolean("on", true);
+        getActivity().runOnUiThread(() -> {
+            if (on) getActivity().getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            else getActivity().getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            call.resolve();
+        });
+    }
+
+    @PluginMethod
     public void setLive(PluginCall call) {
         try {
             Intent intent = new Intent(WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER);
