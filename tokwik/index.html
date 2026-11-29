@@ -112,6 +112,10 @@
   }
   .country-grid button:active { background: #ffd166; color: #0a1e35; }
   .rowflex { display: flex; gap: 8px; align-items: center; }
+
+.contactbtn{position:absolute;top:56px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.08);font-size:19px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;text-decoration:none;z-index:5}
+#waBtn{inset-inline-start:14px}
+#mailBtn{inset-inline-end:14px}
 </style>
 </head>
 <body>
@@ -126,7 +130,9 @@
 </header>
 
 <div class="view on" id="view-clock">
-  <div class="card center">
+  <div class="card center" style="position:relative">
+    <a class="contactbtn" id="waBtn" href="https://wa.me/33775813643" target="_blank" rel="noopener" title="WhatsApp">💬</a>
+    <a class="contactbtn" id="mailBtn" href="mailto:Syrian020@gmail.com" title="Gmail">✉️</a>
     <div class="rowflex" style="justify-content:center;margin-bottom:8px">
       <button class="btn ghost" id="clockModeBtn" style="width:auto;margin-top:0;padding:7px 16px;font-size:13.5px" data-t="clockMode">🔄 عقارب / رقمي</button>
       <button class="btn ghost" id="clockStyleBtn" style="width:auto;margin-top:0;padding:7px 12px;font-size:15px" title="Styles">🎨</button>
