@@ -740,7 +740,7 @@ public class ClockWallpaperService extends WallpaperService {
                 ep.setTextSize(r * 0.13f);
                 ep.setTextAlign(Paint.Align.CENTER);
                 ep.setFakeBoldText(true);
-                c.drawText(line, cx, dateY + r * 0.33f, ep);
+                c.drawText(line, cx, dateY + r * 0.62f, ep);
             } catch (Exception ignored) {}
         }
 
