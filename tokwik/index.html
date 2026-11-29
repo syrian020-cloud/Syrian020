@@ -1596,13 +1596,16 @@ async function gpsDetect() {
     async function tryGps() {
       if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Geolocation) {
         try {
-          const pos = await Capacitor.Plugins.Geolocation.getCurrentPosition({ enableHighAccuracy: false, timeout: 8000 });
-          return pos.coords;
+          await Capacitor.Plugins.Geolocation.requestPermissions();
         } catch (e) {}
         try {
-          const pos = await Capacitor.Plugins.Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 8000 });
+          const pos = await Capacitor.Plugins.Geolocation.getCurrentPosition({ enableHighAccuracy: false, timeout: 10000 });
           return pos.coords;
-        } catch (e) {}
+        } catch (e) { window._gpsErr = (e && e.message) || String(e); }
+        try {
+          const pos = await Capacitor.Plugins.Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 10000 });
+          return pos.coords;
+        } catch (e) { window._gpsErr = (e && e.message) || String(e); }
       }
       try {
         const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { timeout: 8000 }));
@@ -1612,12 +1615,16 @@ async function gpsDetect() {
     }
     let coords = await tryGps();
     if (!coords) {
-      try {
-        const ip = await (await fetch('https://ipapi.co/json/')).json();
-        if (ip && ip.latitude) coords = { latitude: ip.latitude, longitude: ip.longitude };
-      } catch (e) {}
+      for (const url of ['https://ipapi.co/json/', 'http://ip-api.com/json/']) {
+        try {
+          const ip = await (await fetch(url)).json();
+          const la = ip.latitude !== undefined ? ip.latitude : ip.lat;
+          const lo = ip.longitude !== undefined ? ip.longitude : ip.lon;
+          if (la) { coords = { latitude: la, longitude: lo }; break; }
+        } catch (e) {}
+      }
     }
-    if (!coords) throw new Error('no location');
+    if (!coords) throw new Error(window._gpsErr || 'no location');
     lat = coords.latitude; lon = coords.longitude;
     let city = '', countryName = '';
     try {
@@ -1649,7 +1656,7 @@ async function gpsDetect() {
     if (curV !== 'calendar') { calY = null; calM = null; }
     renderCountryGrid();
   } catch (e) {
-    toast(tr('locErr'));
+    toast(tr('locErr') + ' — ' + (e && e.message ? e.message : '') + ' ⚠️');
   }
 }
 document.getElementById('gpsIconBtn').onclick = gpsDetect;
