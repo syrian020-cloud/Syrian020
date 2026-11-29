@@ -753,10 +753,28 @@ public class ClockWallpaperService extends WallpaperService {
             else dateLine = frD[dow] + " " + dom + " " + frM2[mon] + " " + yr + " • WiK";
             float dateY = cy + r * 1.52f;
             {
-                float dw2 = subPaint.measureText(dateLine);
-                cardBehind(c, cx, dateY - r * 0.045f, dw2 + r * 0.22f, r * 0.20f);
+                // prominent gold "today" button with the full date — touch speaks the date
+                Paint dp = new Paint(Paint.ANTI_ALIAS_FLAG);
+                dp.setTextAlign(Paint.Align.CENTER);
+                dp.setTextSize(r * 0.145f);
+                dp.setTypeface(Typeface.DEFAULT_BOLD);
+                String btnTxt = "📅 " + dateLine.replace(" • WiK", "");
+                float bw2 = dp.measureText(btnTxt) + r * 0.5f;
+                float bh2 = r * 0.34f;
+                float bcY = dateY - r * 0.055f;
+                android.graphics.RectF brf = new android.graphics.RectF(cx - bw2 / 2f, bcY - bh2 / 2f, cx + bw2 / 2f, bcY + bh2 / 2f);
+                Paint bf = new Paint(Paint.ANTI_ALIAS_FLAG);
+                bf.setStyle(Paint.Style.FILL);
+                bf.setColor(Color.argb(72, 255, 209, 102));
+                c.drawRoundRect(brf, bh2 / 2f, bh2 / 2f, bf);
+                Paint bs = new Paint(Paint.ANTI_ALIAS_FLAG);
+                bs.setStyle(Paint.Style.STROKE);
+                bs.setStrokeWidth(3.5f);
+                bs.setColor(Color.rgb(255, 209, 102));
+                c.drawRoundRect(brf, bh2 / 2f, bh2 / 2f, bs);
+                dp.setColor(Color.rgb(255, 224, 150));
+                c.drawText(btnTxt, cx, bcY + dp.getTextSize() * 0.36f, dp);
             }
-            c.drawText(dateLine, cx, dateY, subPaint);
             if (mon == 11 && dom == 31) {
                 long msLeft = 0;
                 try {
