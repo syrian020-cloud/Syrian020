@@ -837,6 +837,14 @@ public class ClockWallpaperService extends WallpaperService {
             if (nyFest()) drawNyFx(c, w, h);
         }
 
+        private Bitmap apptIconBmp;
+        private Bitmap apptIcon() {
+            if (apptIconBmp == null) {
+                try { apptIconBmp = BitmapFactory.decodeResource(getResources(), R.drawable.appt_cal); } catch (Exception ignored) {}
+            }
+            return apptIconBmp;
+        }
+
         private void cardBehind(Canvas c, float cx, float centerY, float width, float height) {
             android.graphics.RectF rf = new android.graphics.RectF(cx - width / 2f, centerY - height / 2f, cx + width / 2f, centerY + height / 2f);
             Paint fp = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -911,12 +919,14 @@ public class ClockWallpaperService extends WallpaperService {
                         else if (hours > 0) rem = "dans " + hours + "h" + (mm > 0 ? " " + mm + "min" : "");
                         else rem = "dans " + Math.max(1, mm) + " min";
                     }
-                    String line = "\uD83D\uDCC5 " + labels.get(idx) + "  •  " + rem;
+                    String line = labels.get(idx) + "  •  " + rem;
                     int edge = cardCols[k % 3][0];
                     int fill = cardCols[k % 3][1];
                     float tw = txt.measureText(line);
                     float padX = r * 0.22f;
-                    float cardW = tw + padX * 2;
+                    float iconSz = rowH * 0.64f;
+                    float iconGap = r * 0.09f;
+                    float cardW = tw + iconSz + iconGap + padX * 2;
                     float left = cx - cardW / 2f, right = cx + cardW / 2f;
                     float top = y, bottom = y + rowH;
                     Paint fillP = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -930,7 +940,16 @@ public class ClockWallpaperService extends WallpaperService {
                     edgeP.setStrokeWidth(2.4f);
                     c.drawRoundRect(rf, r * 0.14f, r * 0.14f, edgeP);
                     txt.setColor(edge);
-                    c.drawText(line, cx, top + rowH * 0.66f, txt);
+                    Bitmap aic = apptIcon();
+                    boolean rtl = lang.equals("ar");
+                    float iconX = rtl ? right - padX - iconSz : left + padX;
+                    if (aic != null) {
+                        Paint bp = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+                        float iy = top + (rowH - iconSz) / 2f;
+                        c.drawBitmap(aic, null, new android.graphics.RectF(iconX, iy, iconX + iconSz, iy + iconSz), bp);
+                    }
+                    float shift = (iconSz + iconGap) / 2f;
+                    c.drawText(line, cx + (rtl ? -shift : shift), top + rowH * 0.66f, txt);
                     y = bottom + gap;
                 }
             } catch (Exception ignored) {}
