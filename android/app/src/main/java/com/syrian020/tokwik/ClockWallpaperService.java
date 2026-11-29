@@ -685,7 +685,7 @@ public class ClockWallpaperService extends WallpaperService {
 
             textPaint.setTextSize(r * 0.28f);
             String dig = String.format("%02d:%02d:%02d", hh, mm, ss);
-            float digY = cy + r * 1.52f + r * 0.34f;
+            float digY = cy + r * 1.52f + r * 0.60f;
             {
                 // digital clock as a prominent gold button, matching the date pill
                 float dw = textPaint.measureText(dig) + r * 0.55f;
@@ -707,9 +707,9 @@ public class ClockWallpaperService extends WallpaperService {
             // syrian flag icon next to time (touch to speak)
             speakR = r * 0.16f;
             float digW = textPaint.measureText(dig);
-            timeSpeakX = cx + digW / 2f + r * 0.28f;
+            timeSpeakX = cx + digW / 2f + r * 0.48f;
             timeSpeakY = digY;
-            drawLangFlag(c, timeSpeakX, timeSpeakY - r * 0.06f, r * 0.14f);
+            drawLangFlag(c, timeSpeakX, timeSpeakY - r * 0.06f, r * 0.105f);
 
 
 
@@ -809,9 +809,9 @@ public class ClockWallpaperService extends WallpaperService {
                 c.drawText(cd, cx, digY + r * 0.32f, cdP);
             }
             float dateW = subPaint.measureText(dateLine);
-            dateSpeakX = cx + dateW / 2f + r * 0.28f;
+            dateSpeakX = cx + dateW / 2f + r * 0.46f;
             dateSpeakY = dateY - r * 0.02f;
-            drawLangFlag(c, dateSpeakX, dateSpeakY - r * 0.05f, r * 0.12f);
+            drawLangFlag(c, dateSpeakX, dateSpeakY - r * 0.05f, r * 0.10f);
             drawNextEvent(c, cx, h * 0.045f, r, cal, lang2);
             if (nyFest()) drawNyFx(c, w, h);
         }
