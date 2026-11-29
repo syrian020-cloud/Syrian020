@@ -225,14 +225,14 @@ public class ClockWallpaperService extends WallpaperService {
             if (lang.equals("ar")) {
                 String n1 = "الساعة الآن " + arNum(h12) + (mm != 0 ? " و" + arNum(mm) + " دقيقة" : " تماماً") + (hh < 12 ? " صباحاً" : " مساءً");
                 String n2 = arTimeDaily(hh, mm);
-                txt = n1.equals(n2) ? n1 : n1 + ". أي " + n2;
+                txt = n1.equals(n2) ? n1 : n1 + ". " + n2;
             } else if (lang.equals("en")) {
                 String n1 = "It's " + enNum(h12) + (mm != 0 ? " " + (mm < 10 ? "oh " + enNum(mm) : enNum(mm)) : " o'clock") + (hh < 12 ? " AM" : " PM");
                 String n2 = enTimeDaily(hh, mm);
-                txt = n1 + ". Or " + n2;
+                txt = n1 + ". " + n2;
             } else {
                 String n1 = frTimeFormal(hh, mm), n2 = frTimeDaily(hh, mm);
-                txt = n1.equals(n2) ? n1 : n1 + ". C'est-à-dire " + n2;
+                txt = n1.equals(n2) ? n1 : n1 + ". " + n2;
             }
             speak(txt, "time");
         }

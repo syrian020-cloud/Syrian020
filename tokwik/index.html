@@ -1009,11 +1009,11 @@ function timeWords(d) {
   if (state.lang === 'ar') {
     const n1 = 'الساعة الآن ' + arNum(h12) + (m ? ' و' + arNum(m) + ' دقيقة' : ' تماماً') + (h < 12 ? ' صباحاً' : ' مساءً');
     const n2 = arTimeDaily(h, m);
-    return n2 && n2 !== n1 ? n1 + '. أي ' + n2 : n1;
+    return n2 && n2 !== n1 ? n1 + '. ' + n2 : n1;
   }
   if (state.lang === 'fr') {
     const n1 = frTimeFormal(h, m), n2 = frTimeDaily(h, m);
-    return n1 === n2 ? n1 : n1 + '. C\u2019est-à-dire ' + n2;
+    return n1 === n2 ? n1 : n1 + '. ' + n2;
   }
   const n1 = "It's " + enNum(h12) + (m ? ' ' + (m < 10 ? 'oh ' + enNum(m) : enNum(m)) : " o'clock") + (h < 12 ? ' AM' : ' PM');
   const n2 = enTimeDaily(h, m);
