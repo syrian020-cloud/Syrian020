@@ -753,11 +753,51 @@ function applyLang() {
   updateClock();
 }
 
+/* ================== clock ticking ================== */
+let tickCtx = null, tickTimer = null, tickCount = 0;
+function tickSound() {
+  try {
+    if (!tickCtx) tickCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (tickCtx.state === 'suspended') tickCtx.resume();
+    const t0 = tickCtx.currentTime;
+    const o = tickCtx.createOscillator(), g = tickCtx.createGain();
+    o.type = 'square';
+    o.frequency.value = tickCount % 2 ? 1100 : 850;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.05, t0 + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.045);
+    o.connect(g); g.connect(tickCtx.destination);
+    o.start(t0); o.stop(t0 + 0.05);
+    tickCount++;
+  } catch (e) {}
+}
+function startTicking() {
+  stopTicking();
+  tickSound();
+  const ms = 1000 - (Date.now() % 1000);
+  setTimeout(() => {
+    if (tickTimer) {
+      tickSound();
+      tickTimer = setInterval(tickSound, 1000);
+    }
+  }, ms);
+  tickTimer = 1;
+}
+function stopTicking() {
+  if (tickTimer && tickTimer !== 1) clearInterval(tickTimer);
+  tickTimer = null;
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopTicking();
+  else { const cur = document.querySelector('nav button.on'); if (cur && cur.dataset.v === 'clock') startTicking(); }
+});
+
 /* ================== navigation ================== */
 function show(v) {
   if (v === 'calendar') setTimeout(renderCal, 50);
   document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'view-' + v));
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if (v === 'clock') startTicking(); else stopTicking();
   if (v === 'weather') loadWeather();
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.v));
