@@ -116,6 +116,12 @@
 .contactbtn{position:absolute;top:120px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.08);font-size:19px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;text-decoration:none;z-index:5}
 #waBtn{inset-inline-start:14px}
 #mailBtn{inset-inline-end:14px}
+
+#nyCountdown{display:none;margin:8px auto 0;padding:8px 14px;border-radius:12px;background:linear-gradient(90deg,rgba(255,209,102,0.18),rgba(255,110,180,0.18));border:1px solid rgba(255,209,102,0.45);font-size:14.5px;font-weight:600;color:#ffe9b0;text-align:center;max-width:340px}
+#nyCountdown.big{font-size:34px;padding:14px;color:#fff;animation:nybig 1s infinite}
+@keyframes nybig{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+#nyFx{position:fixed;inset:0;pointer-events:none;z-index:60}
+#nyFxClose{position:fixed;top:64px;inset-inline-end:12px;z-index:61;display:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,0.3);background:rgba(20,28,48,0.85);color:#fff;font-size:15px;padding:0}
 </style>
 </head>
 <body>
@@ -144,6 +150,7 @@
     <div class="big-time" id="clockTime">--:--</div>
     <canvas id="analogClock" width="340" height="340" style="display:none;margin:0 auto;width:100%;max-width:290px;aspect-ratio:1/1;height:auto"></canvas>
     <div class="big-date" id="clockDate"></div>
+    <div id="nyCountdown"></div>
     <div class="muted" id="clockCountry" style="margin-top:6px"></div>
     <button class="btn" id="speakTimeBtn">🗣️ <span data-t="speakTime">انطق الساعة</span></button>
     <div class="rowflex" style="margin-top:12px;justify-content:center">
@@ -1979,6 +1986,126 @@ function autoSpeakDay() {
 state.alarms.filter(a => a.on).forEach(a => scheduleNative(a));
 
 /* notification tap brings app forward — nothing extra needed */
+
+/* ================== new year festive ================== */
+function nyIsEve() { const d = nowInTz(); return d.getMonth() === 11 && d.getDate() === 31; }
+function nyIsDay() { const d = nowInTz(); return d.getMonth() === 0 && d.getDate() === 1; }
+function nyTxt() {
+  return {
+    before: { ar:'متبقّي X على سنة Y 🎆', fr:'Plus que X avant Y 🎆', en:'Only X until Y 🎆' },
+    wish:   { ar:'كل عام وأنتم بخير Y!', fr:'Bonne année Y !', en:'Happy New Year Y!' },
+    mid:    { ar:'منتصف الليل. كل عام وأنتم بخير Y!', fr:'Il est minuit. Bonne année Y !', en:"It's midnight. Happy New Year Y!" }
+  };
+}
+function nyCountdownTick() {
+  const el = document.getElementById('nyCountdown');
+  if (!el) return;
+  if (!nyIsEve()) { el.style.display = 'none'; return; }
+  const d = nowInTz();
+  const end = new Date(d); end.setHours(24, 0, 0, 0);
+  const diff = Math.max(0, Math.floor((end - d) / 1000));
+  const year = d.getFullYear() + 1;
+  el.style.display = 'block';
+  if (diff <= 10 && diff > 0) {
+    el.textContent = diff;
+    el.classList.add('big');
+    if (el._last !== diff) { el._last = diff; try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) {} }
+  } else {
+    el.classList.remove('big');
+    const hh = Math.floor(diff / 3600), mm = Math.floor((diff % 3600) / 60), ss = diff % 60;
+    const parts = state.lang === 'fr' ? (hh ? hh + ' h ' : '') + mm + ' min ' + ss + ' s'
+      : state.lang === 'ar' ? (hh ? hh + ' ساعة و' : '') + mm + ' دقيقة و' + ss + ' ثانية'
+      : (hh ? hh + 'h ' : '') + mm + 'm ' + ss + 's';
+    el.textContent = nyTxt().before[state.lang].replace('X', parts).replace('Y', year);
+  }
+}
+setInterval(nyCountdownTick, 1000);
+setTimeout(nyCountdownTick, 1500);
+
+/* snow + fireworks overlay on Dec 31 / Jan 1 */
+const nyCv = document.getElementById('nyFx');
+const nyClose = document.getElementById('nyFxClose');
+let nyOn = false, nyParts = [];
+function nyActive() {
+  return (nyIsEve() || nyIsDay()) && localStorage.getItem('tokwik_nyfx') !== '0';
+}
+function nyStart() {
+  if (nyOn || !nyActive()) return;
+  nyOn = true;
+  nyClose.style.display = 'block';
+  const ctx = nyCv.getContext('2d');
+  function size() { nyCv.width = innerWidth; nyCv.height = innerHeight; }
+  size();
+  window.addEventListener('resize', size);
+  nyParts = [];
+  for (let i = 0; i < 90; i++) nyParts.push({ t:'s', x:Math.random()*nyCv.width, y:Math.random()*nyCv.height, r:1+Math.random()*2.4, v:0.4+Math.random()*1.1, sw:Math.random()*2-1 });
+  const fwCols = ['#ffd166','#ff6e9c','#7be0ff','#b6ff9e'];
+  let fwTimer = 0;
+  (function loop() {
+    if (!nyOn) { ctx.clearRect(0,0,nyCv.width,nyCv.height); return; }
+    ctx.clearRect(0, 0, nyCv.width, nyCv.height);
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    for (const p of nyParts) {
+      if (p.t === 's') {
+        p.y += p.v; p.x += p.sw * 0.4;
+        if (p.y > nyCv.height) { p.y = -4; p.x = Math.random() * nyCv.width; }
+        ctx.globalAlpha = 0.5 + p.r / 4;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    fwTimer++;
+    if (fwTimer % 90 === 0) {
+      const fx = Math.random() * nyCv.width, fy = Math.random() * nyCv.height * 0.45 + 40;
+      const col = fwCols[Math.floor(Math.random() * fwCols.length)];
+      for (let i = 0; i < 26; i++) {
+        const a = Math.random() * Math.PI * 2, sp = 1.5 + Math.random() * 3;
+        nyParts.push({ t:'f', x:fx, y:fy, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:40+Math.random()*20, col });
+      }
+    }
+    for (let i = nyParts.length - 1; i >= 0; i--) {
+      const p = nyParts[i];
+      if (p.t !== 'f') continue;
+      p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.life--;
+      if (p.life <= 0) { nyParts.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.min(1, p.life / 40);
+      ctx.fillStyle = p.col;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 2.1, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(loop);
+  })();
+}
+nyClose.onclick = () => {
+  localStorage.setItem('tokwik_nyfx', '0');
+  nyOn = false; nyClose.style.display = 'none';
+};
+if (nyActive()) setTimeout(nyStart, 2000);
+
+/* midnight speech + jan 1 wish suffix */
+let nySpoken = '';
+setInterval(() => {
+  const d = nowInTz();
+  if (d.getMonth() === 0 && d.getDate() === 1 && d.getHours() === 0 && d.getMinutes() === 0) {
+    const key = d.getFullYear() + '-ny';
+    if (nySpoken !== key) {
+      nySpoken = key;
+      speak(nyTxt().mid[state.lang].replace('Y', d.getFullYear()));
+    }
+  }
+}, 20000);
+const _origTimeWords = timeWords;
+timeWords = function (d) {
+  let t = _origTimeWords(d);
+  if (nyIsDay()) {
+    const w = { ar:' كل عام وأنتم بخير!', fr:' Bonne année !', en:' Happy New Year!' }[state.lang];
+    if (!t.includes(w.trim())) t += w;
+  }
+  return t;
+};
+
 </script>
+<canvas id="nyFx"></canvas>
+<button id="nyFxClose" title="close">✕</button>
 </body>
 </html>
