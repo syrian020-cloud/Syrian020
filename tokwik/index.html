@@ -1336,6 +1336,8 @@ document.getElementById('langBtn').onclick = () => {
   localStorage.setItem('tokwik_langset', '1');
   applyLang();
   if (typeof loadVoices === 'function') loadVoices();
+  pushWallpaperStyle();
+  pushWallpaperWeather();
   toast(state.lang === 'ar' ? 'العربية' : state.lang === 'fr' ? 'Français' : 'English');
 };
 
