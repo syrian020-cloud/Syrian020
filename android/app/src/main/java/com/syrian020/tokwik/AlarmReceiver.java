@@ -21,10 +21,12 @@ public class AlarmReceiver extends BroadcastReceiver {
         String label = intent.getStringExtra("label");
         String lang = intent.getStringExtra("lang");
 
-        // reschedule next occurrence (self-repeating chain)
-        try {
-            AlarmScheduler.scheduleAlarm(ctx, id, hour, minute, days, text, label, lang);
-        } catch (Exception ignored) {}
+        // reschedule next occurrence (self-repeating chain) — skip for snooze one-shots
+        if (!intent.getBooleanExtra("oneshot", false)) {
+            try {
+                AlarmScheduler.scheduleAlarm(ctx, id, hour, minute, days, text, label, lang);
+            } catch (Exception ignored) {}
+        }
 
         // hand ringing to the foreground service (plays sound even if activity can't open)
         try {

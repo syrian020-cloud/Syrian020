@@ -100,11 +100,53 @@ public class AlarmActivity extends Activity {
         bg.setColor(Color.rgb(200, 40, 60));
         bg.setCornerRadius(60);
         stop.setBackground(bg);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(0, 80, 0, 0);
-        lp.width = 480; lp.height = 140;
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        rowLp.setMargins(0, 80, 0, 0);
+        row.setLayoutParams(rowLp);
+
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(400, 140);
+        lp.setMargins(16, 0, 16, 0);
         stop.setLayoutParams(lp);
-        root.addView(stop);
+        row.addView(stop);
+
+        Button snooze = new Button(this);
+        snooze.setText(lang.equals("ar") ? "😴 غفوة 5 دقائق" : lang.equals("fr") ? "😴 Répéter\n5 min" : "😴 Snooze\n5 min");
+        snooze.setTextSize(18);
+        snooze.setTextColor(Color.WHITE);
+        snooze.setTypeface(Typeface.DEFAULT_BOLD);
+        GradientDrawable bg2 = new GradientDrawable();
+        bg2.setColor(Color.rgb(230, 145, 30));
+        bg2.setCornerRadius(60);
+        snooze.setBackground(bg2);
+        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(400, 140);
+        lp2.setMargins(16, 0, 16, 0);
+        snooze.setLayoutParams(lp2);
+        row.addView(snooze);
+
+        root.addView(row);
+
+        snooze.setOnClickListener(v -> {
+            try {
+                Intent svc = new Intent(this, AlarmRingService.class);
+                svc.setAction(AlarmRingService.ACTION_SNOOZE);
+                svc.putExtra("id", id);
+                svc.putExtra("text", getIntent().getStringExtra("text"));
+                svc.putExtra("label", label);
+                svc.putExtra("lang", lang);
+                startService(svc);
+            } catch (Exception ignored) {}
+            stopped = true;
+            try { if (wl != null && wl.isHeld()) wl.release(); } catch (Exception ignored) {}
+            try {
+                NotificationManager nm2 = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                nm2.cancel(id);
+                nm2.cancel(900000 + (id % 100000));
+            } catch (Exception ignored) {}
+            finish();
+        });
 
         setContentView(root);
 

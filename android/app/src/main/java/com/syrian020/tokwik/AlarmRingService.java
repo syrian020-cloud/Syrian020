@@ -31,6 +31,7 @@ public class AlarmRingService extends Service {
 
     static final String ACTION_RING = "com.syrian020.tokwik.RING";
     static final String ACTION_STOP = "com.syrian020.tokwik.STOP_RING";
+    static final String ACTION_SNOOZE = "com.syrian020.tokwik.SNOOZE_RING";
     static final String CHANNEL = "wik_alarm_ring";
 
     private MediaPlayer mp;
@@ -46,6 +47,17 @@ public class AlarmRingService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent == null || ACTION_STOP.equals(intent.getAction())) {
+            shutdown();
+            return START_NOT_STICKY;
+        }
+        if (ACTION_SNOOZE.equals(intent.getAction())) {
+            try {
+                AlarmScheduler.snooze(this,
+                        intent.getIntExtra("id", 1), 5,
+                        intent.getStringExtra("text"),
+                        intent.getStringExtra("label"),
+                        intent.getStringExtra("lang"));
+            } catch (Exception ignored) {}
             shutdown();
             return START_NOT_STICKY;
         }
@@ -96,6 +108,15 @@ public class AlarmRingService extends Service {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         String stopLabel = lang.equals("ar") ? "⏹ إيقاف" : lang.equals("fr") ? "⏹ Arrêter" : "⏹ Stop";
+        String snoozeLabel = lang.equals("ar") ? "😴 غفوة 5 دقائق" : lang.equals("fr") ? "😴 Répéter 5 min" : "😴 Snooze 5 min";
+        Intent snz = new Intent(this, AlarmRingService.class);
+        snz.setAction(ACTION_SNOOZE);
+        snz.putExtra("id", id);
+        snz.putExtra("text", text);
+        snz.putExtra("label", label);
+        snz.putExtra("lang", lang);
+        PendingIntent snoozePi = PendingIntent.getService(this, id + 700000, snz,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL) : new Notification.Builder(this);
         b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
          .setContentTitle(label.isEmpty() ? "⏰ WiK" : "⏰ " + label)
@@ -105,7 +126,8 @@ public class AlarmRingService extends Service {
          .setVisibility(Notification.VISIBILITY_PUBLIC)
          .setFullScreenIntent(fullScreen, true)
          .setContentIntent(fullScreen)
-         .addAction(0, stopLabel, stopPi);
+         .addAction(0, stopLabel, stopPi)
+         .addAction(0, snoozeLabel, snoozePi);
         if (Build.VERSION.SDK_INT < 26) b.setPriority(Notification.PRIORITY_MAX);
 
         int nid = 900000 + (id % 100000);
