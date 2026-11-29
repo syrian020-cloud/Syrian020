@@ -1637,6 +1637,32 @@ function checkAlarms(d) {
     ringingKey = nowHHMM + d.getDate();
     ringAlarm();
   }
+  try {
+    const key2 = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    (state.appts || []).forEach(a => {
+      if (!a.on) return;
+      const exactHit = a.date === key2 && a.time === nowHHMM;
+      let preHit = false;
+      if (!exactHit && a.remind > 0) {
+        const [yy, mo, dd] = a.date.split('-').map(Number);
+        const [hh, mm] = a.time.split(':').map(Number);
+        const pre = new Date(yy, mo - 1, dd, hh, mm, 0);
+        pre.setMinutes(pre.getMinutes() - a.remind);
+        preHit = pre.getFullYear() === d.getFullYear() && pre.getMonth() === d.getMonth() && pre.getDate() === d.getDate()
+          && pre.getHours() === d.getHours() && pre.getMinutes() === d.getMinutes();
+      }
+      if ((exactHit || preHit) && ringingKey !== 'appt' + a.id + (exactHit ? 'x' : 'p')) {
+        ringingKey = 'appt' + a.id + (exactHit ? 'x' : 'p');
+        ringAppt(a, exactHit);
+      }
+    });
+  } catch (e) {}
+}
+function ringAppt(a, isExact) {
+  toast('📅 ' + (a.label || ''));
+  const when = isExact ? '' : ' — ' + remPh(a.remind || 0);
+  speak((state.lang === 'ar' ? 'تذكير بموعد' : state.lang === 'fr' ? 'Rappel de rendez-vous' : 'Appointment reminder') + (a.label ? ': ' + a.label : '') + when);
+  try { navigator.vibrate && navigator.vibrate([400, 200, 400, 200, 400]); } catch (e) {}
 }
 function ringAlarm() {
   toast(tr('alarmRings'));
