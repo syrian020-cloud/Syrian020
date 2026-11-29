@@ -787,6 +787,11 @@ function stopTicking() {
   if (tickTimer && tickTimer !== 1) clearInterval(tickTimer);
   tickTimer = null;
 }
+document.addEventListener('pointerdown', function tickBoot() {
+  document.removeEventListener('pointerdown', tickBoot);
+  const cur = document.querySelector('nav button.on');
+  if ((!cur || cur.dataset.v === 'clock') && !document.hidden) startTicking();
+}, { once: false });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) stopTicking();
   else { const cur = document.querySelector('nav button.on'); if (cur && cur.dataset.v === 'clock') startTicking(); }
