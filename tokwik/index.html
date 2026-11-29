@@ -815,6 +815,7 @@ function applyLang() {
   renderAlarms();
   renderCountryGrid();
   updateClock();
+  try { if (state.weather) loadWeather(); } catch (e) {}
 }
 
 /* ================== clock ticking ================== */
