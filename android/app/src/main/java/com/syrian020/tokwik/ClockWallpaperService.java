@@ -803,10 +803,10 @@ public class ClockWallpaperService extends WallpaperService {
                 else cd = hhL + " heures " + mmL + " minutes " + ssL + " secondes jusqu'en " + nyr + " 🎆";
                 Paint cdP = new Paint(Paint.ANTI_ALIAS_FLAG);
                 cdP.setColor(Color.rgb(255, 209, 102));
-                cdP.setTextSize(r * 0.15f);
+                cdP.setTextSize(r * 0.13f);
                 cdP.setTextAlign(Paint.Align.CENTER);
                 cdP.setFakeBoldText(true);
-                c.drawText(cd, cx, h * 0.075f, cdP);
+                c.drawText(cd, cx, h * 0.115f, cdP);
             }
             float dateW = subPaint.measureText(dateLine);
             dateSpeakX = cx + dateW / 2f + r * 0.32f;
