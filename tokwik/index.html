@@ -1149,6 +1149,12 @@ async function loadWeather() {
         hi: +j.weather[0].maxtempC, lo: +j.weather[0].mintempC,
         sunrise: (j.weather[0].astronomy && j.weather[0].astronomy[0] || {}).sunrise || '',
         sunset: (j.weather[0].astronomy && j.weather[0].astronomy[0] || {}).sunset || '',
+        rain: Math.max.apply(null, (j.weather[0].hourly || []).map(h => +h.chanceofrain || 0).concat([0])),
+        wdir: +cur.winddirDegree || 0,
+        uv: +(cur.UVIndex || cur.uvIndex || 0),
+        thi: j.weather[1] ? +j.weather[1].maxtempC : null,
+        tlo: j.weather[1] ? +j.weather[1].mintempC : null,
+        tcode: j.weather[1] ? (WCODE[(j.weather[1].hourly[4] || j.weather[1].hourly[0]).weatherCode] || 0) : null,
         _c: c.id, _at: Date.now()
       };
     } catch (e) {
@@ -1247,37 +1253,74 @@ async function loadForecast() {
   }
 }
 
+function arDeg(n) {
+  const a = Math.abs(n);
+  if (a === 1) return n < 0 ? 'درجة واحدة تحت الصفر' : 'درجة واحدة';
+  if (a === 2) return n < 0 ? 'درجتين تحت الصفر' : 'درجتين';
+  if (a >= 3 && a <= 10) return n + ' درجات';
+  return n + ' درجة';
+}
 function weatherWords() {
   const w = state.weather, c = country();
   if (!w || !c) return '';
-  const wc = (WTEXT[w.code] || WTEXT[0])[state.lang] || '';
-  const wcl = wc.charAt(0).toLowerCase() + wc.slice(1);
-  const t = Math.round(w.temp), feels = Math.round(w.feels);
-  const wind = Math.round(w.wind), hum = w.hum;
+  const lg = state.lang;
+  const city = state.geo ? state.geo.city.split('،')[0].split(',')[0] : (c.city[lg] || c.city.en);
+  const code = w.code, temp = Math.round(w.temp), feels = Math.round(w.feels);
+  const rain = w.rain || 0, wind = Math.round(w.wind), hum = w.hum;
   const hi = Math.round(w.hi), lo = Math.round(w.lo);
-  const city = state.geo ? state.geo.city.split('،')[0].split(',')[0] : (c.city[state.lang] || c.city.en);
-  if (state.lang === 'ar') {
-    let x = 'درجة الحرارة ' + t + ' درجة في ' + city + '. السماء ' + wc + '. ';
-    x += 'الحرارة المحسوسة ' + feels + ' درجة. نسبة الرطوبة ' + hum + ' بالمئة، والرياح ' + wind + ' كيلومتراً في الساعة. ';
-    x += 'درجات الحرارة بتتراوح بين ' + lo + ' و' + hi + ' درجة.';
-    if (t <= 2) x += ' الجو بارد، حضّر تياب دافية.';
-    else if (t >= 30) x += ' الجو حرّ، انتبه تشرب مي كفاية.';
-    return x;
+  const isSnow = [71,73,75,77,85,86].includes(code);
+  const isRain = [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(code) || rain >= 50;
+  const cond = (() => {
+    if (code <= 1) return { fr:'le ciel est dégagé et il fait soleil', ar:'السماء صافية والجو مشمس', en:"the sky is clear and it's sunny" };
+    if (code === 2) return { fr:'il y a quelques nuages', ar:'في كم غيمة بالسما', en:'there are a few clouds' };
+    if (code === 3) return { fr:'le ciel est couvert', ar:'السماء غائمة', en:'the sky is overcast' };
+    if (code === 45 || code === 48) return { fr:'il y a du brouillard', ar:'في ضباب', en:"it's foggy" };
+    if (isSnow) return { fr:'il neige', ar:'عم تثلج', en:"it's snowing" };
+    if (code >= 95) return { fr:'il y a un orage', ar:'في عاصفة رعدية', en:"there's a thunderstorm" };
+    if (code >= 66 && code <= 67) return { fr:'il y a de la pluie verglaçante', ar:'في مطر متجمد', en:"there's freezing rain" };
+    return { fr:'il pleut', ar:'عم تمطر', en:"it's raining" };
+  })();
+  const tempFeel = (() => {
+    if (temp >= 30) return { fr:'Il fait chaud.', ar:'الجو حار.', en:"It's hot." };
+    if (temp <= 0) return { fr:'Il fait très froid.', ar:'الجو بارد كتير.', en:"It's very cold." };
+    if (temp <= 5) return { fr:'Il fait froid.', ar:'الجو بارد.', en:"It's cold." };
+    if (temp <= 10) return { fr:'Il fait frais.', ar:'الجو مائل للبرودة.', en:"It's cool." };
+    if (temp >= 18 && temp < 24) return { fr:'Il fait doux.', ar:'الجو معتدل.', en:"It's mild." };
+    return null;
+  })();
+  const hr = nowInTz().getHours();
+  const greet = lg === 'fr' ? (hr < 18 ? 'Bonjour' : 'Bonsoir') : lg === 'ar' ? (hr < 12 ? 'صباح الخير' : hr < 18 ? 'طاب نهارك' : 'مساء الخير') : (hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening');
+  const DIRS = { fr:['nord','nord-est','est','sud-est','sud','sud-ouest','ouest','nord-ouest'], ar:['الشمال','الشمال الشرقي','الشرق','الجنوب الشرقي','الجنوب','الجنوب الغربي','الغرب','الشمال الغربي'], en:['north','northeast','east','southeast','south','southwest','west','northwest'] };
+  const dir = w.wdir == null ? null : DIRS[lg][Math.round(w.wdir / 45) % 8];
+  const windPh = wind >= 50 ? { fr:'Il y a de fortes rafales de vent.', ar:'في هبّات رياح قوية.', en:'There are strong wind gusts.' }
+    : wind >= 30 ? { fr:'Le vent est fort.', ar:'الرياح قوية.', en:'The wind is strong.' }
+    : wind >= 15 ? { fr:'Le vent est modéré.', ar:'الرياح معتدلة.', en:'The wind is moderate.' }
+    : { fr:'Le vent est faible.', ar:'الرياح خفيفة.', en:'The wind is light.' };
+  const humPh = hum >= 80 ? { fr:"L'air est très humide.", ar:'الجو رطب كتير.', en:'The air is very humid.' }
+    : hum <= 30 ? { fr:"L'air est sec aujourd'hui.", ar:'الجو جاف اليوم.', en:'The air is dry today.' } : null;
+  const uvPh = (w.uv || 0) >= 6 ? { fr:"L'indice UV est élevé. Pensez à mettre de la crème solaire.", ar:'مؤشر الأشعة فوق البنفسجية مرتفع، لا تنسى الواقي الشمسي.', en:'The UV index is high. Remember to apply sunscreen.' } : null;
+  const tips = [];
+  if (code >= 95) tips.push({ fr:"Restez à l'abri et suivez les consignes de sécurité.", ar:'ضلّ بمكان آمن واتبع تعليمات السلامة.', en:'Stay sheltered and follow safety instructions.' });
+  if (isRain) tips.push({ fr:'Pensez à prendre votre parapluie avant de sortir.', ar:'لا تنسى تاخذ المظلة قبل ما تطلع.', en:'Remember to take your umbrella before going out.' });
+  if (code === 45 || code === 48) tips.push({ fr:'Soyez prudents sur les routes à cause du brouillard.', ar:'خليك حذر على الطرقات بسبب الضباب.', en:'Be careful on the roads because of the fog.' });
+  if (isSnow) tips.push({ fr:'Attention au risque de verglas.', ar:'انتبه، في خطر جليد على الطرقات.', en:'Beware of icy road conditions.' });
+  if (temp >= 28) tips.push({ fr:'Pensez à bien vous hydrater.', ar:'انتبه تشرب مي كفاية.', en:'Remember to stay hydrated.' });
+  if (feels <= 5) tips.push({ fr:'Prévoyez des vêtements chauds.', ar:'حضّر تياب دافية.', en:'Bring warm clothing.' });
+  if (wind >= 50) tips.push({ fr:'Faites attention aux fortes rafales de vent.', ar:'انتبه من هبّات الرياح القوية.', en:'Watch out for strong gusts of wind.' });
+  const tipsTxt = tips.map(x => x[lg]).join(' ') + (tips.length ? ' ' : '');
+  const warnO = code >= 95 ? { fr:"Attention ! Un orage est attendu dans votre région. ", ar:'انتبه! متوقعة عاصفة رعدية بمنطقتك. ', en:'Warning! A thunderstorm is expected in your area. ' }
+    : (code === 65 || code === 82) ? { fr:'Attention, de fortes pluies sont prévues. ', ar:'انتبه، متوقعة أمطار غزيرة. ', en:'Be careful, heavy rain is expected. ' } : null;
+  const warn = warnO ? warnO[lg] : '';
+  let tmr = '';
+  if (w.thi != null) {
+    const tn = ((WTEXT[w.tcode] || WTEXT[0])[lg] || '').toLowerCase();
+    tmr = lg === 'fr' ? ('Demain, ' + tn + ', avec une maximale de ' + Math.round(w.thi) + ' degrés et une minimale de ' + Math.round(w.tlo) + ' degrés.')
+      : lg === 'ar' ? ('بكرا ' + tn + '، والحرارة العظمى ' + arDeg(Math.round(w.thi)) + ' والصغرى ' + arDeg(Math.round(w.tlo)) + '.')
+      : ('Tomorrow, ' + tn + ', with a high of ' + Math.round(w.thi) + ' degrees and a low of ' + Math.round(w.tlo) + ' degrees.');
   }
-  if (state.lang === 'fr') {
-    let x = 'Il fait ' + t + ' degrés à ' + city + '. Le ciel est ' + wcl + '. ';
-    x += 'On a un ressenti de ' + feels + ' degrés. Le taux d\u2019humidité est à ' + hum + ' %, avec un vent à ' + wind + ' kilomètres-heure. ';
-    x += 'Les températures varient entre ' + lo + ' et ' + hi + ' degrés.';
-    if (t <= 2) x += ' Il fait froid, prévoyez des vêtements chauds.';
-    else if (t >= 30) x += ' Il fait chaud, pensez à bien vous hydrater.';
-    return x;
-  }
-  let x = "It's " + t + ' degrees in ' + city + '. The sky is ' + wcl + '. ';
-  x += 'It feels like ' + feels + ' degrees. The humidity level is ' + hum + '%, with wind at ' + wind + ' kilometers per hour. ';
-  x += 'Temperatures range between ' + lo + ' and ' + hi + ' degrees.';
-  if (t <= 2) x += " It's cold, bring warm clothing.";
-  else if (t >= 30) x += " It's hot, remember to stay hydrated.";
-  return x;
+  if (lg === 'ar') return warn + greet + '! اليوم في ' + city + ' ' + cond.ar + '. درجة الحرارة الحالية ' + arDeg(temp) + '، والمحسوسة ' + arDeg(feels) + '. ' + (tempFeel ? tempFeel.ar + ' ' : '') + 'احتمال المطر ' + rain + ' بالمئة. سرعة الرياح ' + wind + ' كيلومتراً بالساعة' + (dir ? ' جاية من ' + dir : '') + '. ' + windPh.ar + ' نسبة الرطوبة ' + hum + ' بالمئة. ' + (humPh ? humPh.ar + ' ' : '') + (uvPh ? uvPh.ar + ' ' : '') + 'الحرارة العظمى ' + arDeg(hi) + ' والصغرى ' + arDeg(lo) + '. ' + tipsTxt + tmr + ' نهارك سعيد!';
+  if (lg === 'fr') return warn + greet + " ! Aujourd'hui à " + city + ', ' + cond.fr + '. La température actuelle est de ' + temp + ' degrés. Le ressenti est de ' + feels + ' degrés. ' + (tempFeel ? tempFeel.fr + ' ' : '') + 'Le risque de pluie est de ' + rain + ' %. Le vent souffle à ' + wind + ' kilomètres par heure' + (dir ? ' en venant du ' + dir : '') + '. ' + windPh.fr + " Le taux d'humidité est de " + hum + ' %. ' + (humPh ? humPh.fr + ' ' : '') + (uvPh ? uvPh.fr + ' ' : '') + 'La température maximale sera de ' + hi + ' degrés et la minimale de ' + lo + ' degrés. ' + tipsTxt + tmr + ' Bonne journée !';
+  return warn + greet + '! Today in ' + city + ', ' + cond.en + '. The current temperature is ' + temp + ' degrees. It feels like ' + feels + ' degrees. ' + (tempFeel ? tempFeel.en + ' ' : '') + 'The chance of rain is ' + rain + '%. The wind is blowing at ' + wind + ' kilometers per hour' + (dir ? ' from the ' + dir : '') + '. ' + windPh.en + ' The humidity level is ' + hum + '%. ' + (humPh ? humPh.en + ' ' : '') + (uvPh ? uvPh.en + ' ' : '') + 'The high will be ' + hi + ' degrees and the low will be ' + lo + ' degrees. ' + tipsTxt + tmr + ' Have a nice day!';
 }
 
 document.getElementById('speakWeatherBtn').onclick = () => {
