@@ -802,14 +802,28 @@ public class ClockWallpaperService extends WallpaperService {
                 else if (lang2.equals("en")) cd = hhL + " hours " + mmL + " minutes " + ssL + " seconds until " + nyr + " 🎆";
                 else cd = hhL + " heures " + mmL + " minutes " + ssL + " secondes jusqu'en " + nyr + " 🎆";
                 Paint cdP = new Paint(Paint.ANTI_ALIAS_FLAG);
-                cdP.setColor(Color.rgb(255, 209, 102));
-                cdP.setTextSize(r * 0.13f);
+                cdP.setTextSize(r * 0.115f);
                 cdP.setTextAlign(Paint.Align.CENTER);
-                cdP.setFakeBoldText(true);
+                cdP.setTypeface(Typeface.DEFAULT_BOLD);
+                float maxW = w * 0.88f;
                 float tw = cdP.measureText(cd);
-                float maxW = w * 0.94f;
                 if (tw > maxW) cdP.setTextSize(cdP.getTextSize() * maxW / tw);
-                c.drawText(cd, cx, h * 0.148f, cdP);
+                // gold pill card just above the city card
+                float cbw = cdP.measureText(cd) + r * 0.30f;
+                float cbh = r * 0.30f;
+                float cbcY = py - r * 0.34f;
+                android.graphics.RectF cbr = new android.graphics.RectF(cx - cbw / 2f, cbcY - cbh / 2f, cx + cbw / 2f, cbcY + cbh / 2f);
+                Paint cbf = new Paint(Paint.ANTI_ALIAS_FLAG);
+                cbf.setStyle(Paint.Style.FILL);
+                cbf.setColor(Color.argb(72, 255, 209, 102));
+                c.drawRoundRect(cbr, cbh / 2f, cbh / 2f, cbf);
+                Paint cbs = new Paint(Paint.ANTI_ALIAS_FLAG);
+                cbs.setStyle(Paint.Style.STROKE);
+                cbs.setStrokeWidth(3.5f);
+                cbs.setColor(Color.rgb(255, 209, 102));
+                c.drawRoundRect(cbr, cbh / 2f, cbh / 2f, cbs);
+                cdP.setColor(Color.rgb(255, 224, 150));
+                c.drawText(cd, cx, cbcY + cdP.getTextSize() * 0.36f, cdP);
             }
             float dateW = subPaint.measureText(dateLine);
             dateSpeakX = cx + dateW / 2f + r * 0.32f;
