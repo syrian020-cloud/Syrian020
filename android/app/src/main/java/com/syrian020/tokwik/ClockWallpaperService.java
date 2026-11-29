@@ -318,10 +318,14 @@ public class ClockWallpaperService extends WallpaperService {
             String[] arM = {"يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"};
             String[] frM = {"janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"};
             String[] enM = {"January","February","March","April","May","June","July","August","September","October","November","December"};
+            String[] arD2 = {"الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"};
+            String[] frD2 = {"dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"};
+            String[] enD2 = {"Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"};
+            int dow2 = cal.get(Calendar.DAY_OF_WEEK) - 1;
             String txt;
-            if (lang.equals("ar")) txt = "اليوم " + day + " " + arM[month] + " " + year;
-            else if (lang.equals("en")) txt = "Today is " + enM[month] + " " + day + ", " + year;
-            else txt = "Nous sommes le " + day + " " + frM[month] + " " + year;
+            if (lang.equals("ar")) txt = "اليوم " + arD2[dow2] + " " + day + " " + arM[month] + " " + year;
+            else if (lang.equals("en")) txt = "Today is " + enD2[dow2] + ", " + enM[month] + " " + day + ", " + year;
+            else txt = "Nous sommes le " + frD2[dow2] + " " + day + " " + frM[month] + " " + year;
             speak(txt, "date");
         }
 
