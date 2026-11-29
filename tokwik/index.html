@@ -193,8 +193,16 @@
     <h2 class="sec" data-t="alarms">المنبهات</h2>
     <div class="rowflex">
       <input type="time" id="alarmTime" style="flex:1;margin-top:0">
-      <button class="btn" id="addAlarmBtn" style="width:auto;margin-top:0;padding:12px 18px" data-t="add">إضافة</button>
+      <button class="btn" id="addAlarmBtn" style="width:auto;margin-top:0;padding:12px 18px" data-t="add">إضافة تنبيه</button>
       <button class="btn ghost" id="alarmSoundBtn" style="width:auto;margin-top:0;padding:12px 14px" title="Sound">🔔</button>
+    </div>
+    <div class="rowflex" style="margin-top:10px">
+      <input type="date" id="apptDate" style="flex:1;margin-top:0">
+      <input type="time" id="apptTime" style="flex:1;margin-top:0">
+    </div>
+    <div class="rowflex" style="margin-top:8px">
+      <input type="text" id="apptLabel" placeholder="🩺 ✂️ 📋" style="flex:1;margin-top:0">
+      <button class="btn" id="addApptBtn" style="width:auto;margin-top:0;padding:12px 18px" data-t="addAppt">إضافة موعد</button>
     </div>
   </div>
   <div id="alarmList"></div>
@@ -322,7 +330,10 @@ const T = {
   wind:         { ar:'الرياح', fr:'Vent', en:'Wind' },
   humidity:     { ar:'الرطوبة', fr:'Humidité', en:'Humidity' },
   highLow:      { ar:'العظمى/الصغرى', fr:'Max/Min', en:'High/Low' },
-  add:          { ar:'إضافة', fr:'Ajouter', en:'Add' },
+  add:          { ar:'إضافة تنبيه', fr:'Ajouter alarme', en:'Add alarm' },
+  addAppt:      { ar:'إضافة موعد', fr:'Ajouter RDV', en:'Add appointment' },
+  apptHint:     { ar:'موعد', fr:'RDV', en:'Appointment' },
+  apptRings:    { ar:'📅 حان موعدك الآن!', fr:'📅 C\u2019est l\u2019heure de votre rendez-vous !', en:'📅 Your appointment is now!' },
   chooseCountry:{ ar:'اختر بلد الإقامة', fr:'Choisissez votre pays', en:'Choose your country' },
   countryHint:  { ar:'تُضبط الساعة والطقس واللغة حسب البلد', fr:'L\u2019heure, la météo et la langue suivent le pays', en:'Clock, weather and language follow the country' },
   noAlarms:     { ar:'لا توجد منبهات — أضف واحداً بالأعلى', fr:'Aucune alarme — ajoutez-en une ci-dessus', en:'No alarms — add one above' },
@@ -397,6 +408,7 @@ const state = {
   lang: localStorage.getItem('tokwik_lang') || 'ar',
   country: localStorage.getItem('tokwik_country') || null,
   alarms: JSON.parse(localStorage.getItem('tokwik_alarms') || '[]'),
+  appts: JSON.parse(localStorage.getItem('tokwik_appts') || '[]'),
   weather: null,
 };
 
@@ -1352,6 +1364,7 @@ document.getElementById('speakWeatherBtn').onclick = () => {
 
 /* ================== alarms ================== */
 function saveAlarms() { localStorage.setItem('tokwik_alarms', JSON.stringify(state.alarms)); }
+function saveAppts() { localStorage.setItem('tokwik_appts', JSON.stringify(state.appts)); }
 
 function nextOccurrence(hh, mm) {
   const d = nowInTz();
@@ -1398,19 +1411,63 @@ function remainingText(timeStr) {
   return `${tr('ringsIn')} ${hh_}${m} ${tr('minute')}`;
 }
 
+async function scheduleAppt(a) {
+  try {
+    const LN = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications;
+    if (!LN) return;
+    const perm = await LN.requestPermissions();
+    if (perm.display !== 'granted') return;
+    const [hh, mm] = a.time.split(':').map(Number);
+    const [yy, mo, dd] = a.date.split('-').map(Number);
+    const at = new Date(yy, mo - 1, dd, hh, mm, 0);
+    if (at <= new Date()) return;
+    await LN.schedule({
+      notifications: [{
+        id: a.id,
+        title: '📅 WiK — ' + (a.label || tr('apptHint')),
+        body: tr('apptRings') + (a.label ? ' — ' + a.label : ''),
+        schedule: { at, allowWhileIdle: true },
+        channelId: 'wik_alarm',
+        sound: 'alarm.wav',
+        smallIcon: 'ic_stat_notify',
+      }]
+    });
+  } catch (e) { console.warn(e); }
+}
+function cancelAppt(a) { cancelNative(a); }
+function apptRemainingText(a) {
+  const [hh, mm] = a.time.split(':').map(Number);
+  const [yy, mo, dd] = a.date.split('-').map(Number);
+  const at = new Date(yy, mo - 1, dd, hh, mm, 0);
+  const diff = at - new Date();
+  if (diff <= 0) return '✓';
+  const mins = Math.round(diff / 60000);
+  if (mins < 60) return mins + ' ' + tr('minute');
+  const h = Math.floor(mins / 60);
+  if (h < 24) return h + ' ' + tr('hour') + ' ' + (mins % 60) + ' ' + tr('minute');
+  const days = Math.floor(h / 24);
+  return (state.lang === 'ar' ? days + ' يوم' : state.lang === 'fr' ? days + ' j' : days + 'd') + ' ' + (h % 24) + ' ' + tr('hour');
+}
 function renderAlarms() {
   const list = document.getElementById('alarmList');
-  if (!state.alarms.length) {
+  if (!state.alarms.length && !(state.appts || []).filter(a => a.on).length) {
     list.innerHTML = `<div class="muted center" style="padding:20px">${tr('noAlarms')}</div>`;
     return;
   }
+  const apptRows = (state.appts || []).filter(a => a.on).sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time)).map(a => `
+    <div class="alarm-item">
+      <div class="tm">📅 ${a.date.slice(5).split('-').reverse().join('/')} ${a.time}</div>
+      <div class="sp"><div class="muted" style="font-size:12px">${(a.label ? a.label + ' — ' : '') + apptRemainingText(a)}</div></div>
+      <span style="width:44px"></span>
+      <button class="del" data-delappt="${a.id}">🗑️</button>
+    </div>`).join('');
   list.innerHTML = state.alarms.map(a => `
     <div class="alarm-item">
       <div class="tm">${a.time}</div>
       <div class="sp"><div class="muted" style="font-size:12px">${a.on ? remainingText(a.time) : ''}</div></div>
       <label class="switch"><input type="checkbox" data-id="${a.id}" ${a.on ? 'checked' : ''}><span class="tr"></span></label>
       <button class="del" data-del="${a.id}">🗑️</button>
-    </div>`).join('');
+    </div>`).join('') + apptRows;
   list.querySelectorAll('input[type=checkbox]').forEach(cb => {
     cb.onchange = async () => {
       const a = state.alarms.find(x => x.id === +cb.dataset.id);
@@ -1422,6 +1479,16 @@ function renderAlarms() {
   });
   list.querySelectorAll('[data-del]').forEach(btn => {
     btn.onclick = () => confirmDelete(+btn.dataset.del);
+  });
+  list.querySelectorAll('[data-delappt]').forEach(btn => {
+    btn.onclick = async () => {
+      const id = +btn.dataset.delappt;
+      const a = state.appts.find(x => x.id === id);
+      if (a) { a.on = false; await cancelAppt(a); }
+      state.appts = state.appts.filter(x => x.id !== id);
+      saveAppts();
+      renderAlarms();
+    };
   });
 }
 
@@ -1453,6 +1520,31 @@ document.getElementById('addAlarmBtn').onclick = async () => {
   const v = document.getElementById('alarmTime').value;
   if (!v) return;
   const a = { id: Math.floor(Math.random() * 2000000000), time: v, on: true };
+document.getElementById('addApptBtn').onclick = async () => {
+  const dv = document.getElementById('apptDate').value;
+  const tv = document.getElementById('apptTime').value;
+  if (!dv || !tv) { toast('📅 ⏰'); return; }
+  const lb = (document.getElementById('apptLabel').value || '').trim();
+  const a = { id: Math.floor(Math.random() * 2000000000), date: dv, time: tv, label: lb, on: true };
+  state.appts.push(a);
+  saveAppts();
+  await scheduleAppt(a);
+  renderAlarms();
+  toast('📅 ✓ — ' + apptRemainingText(a));
+  document.getElementById('apptLabel').value = '';
+};
+try {
+  if (state.appts && state.appts.length) {
+    state.appts = state.appts.filter(a => {
+      const [hh, mm] = a.time.split(':').map(Number);
+      const [yy, mo, dd] = a.date.split('-').map(Number);
+      return a.on && new Date(yy, mo - 1, dd, hh, mm, 0) > new Date();
+    });
+    saveAppts();
+    state.appts.filter(a => a.on).forEach(a => scheduleAppt(a));
+  }
+} catch (e) {}
+
   state.alarms.push(a);
   state.alarms.sort((x, y) => x.time.localeCompare(y.time));
   saveAlarms();
