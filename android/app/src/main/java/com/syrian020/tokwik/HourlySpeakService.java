@@ -75,18 +75,39 @@ public class HourlySpeakService extends Service {
                 Calendar at = Calendar.getInstance();
                 at.set(Integer.parseInt(dp[0]), Integer.parseInt(dp[1]) - 1, Integer.parseInt(dp[2]),
                         Integer.parseInt(tp[0]), Integer.parseInt(tp[1]), 0);
-                long atMs = at.getTimeInMillis() - a.optInt("remind", 0) * 60000L;
-                if (now >= atMs && now - atMs < 5 * 60000L) {
-                    spokenAppts.add(key);
+                int rem = a.optInt("remind", 0);
+                long exactMs = at.getTimeInMillis();
+                long preMs = exactMs - rem * 60000L;
+                boolean hitPre = rem > 0 && now >= preMs && now - preMs < 5 * 60000L && !spokenAppts.contains(key + "_pre");
+                boolean hitExact = now >= exactMs && now - exactMs < 5 * 60000L && !spokenAppts.contains(key + "_exact");
+                if (hitPre || hitExact) {
                     String label = a.optString("label", "");
-                    String txt;
-                    int rem = a.optInt("remind", 0);
-                    if (lang.equals("ar")) {
-                        txt = "تذكير بموعد" + (label.isEmpty() ? "" : ": " + label) + (rem > 0 ? " بعد " + rem + " دقيقة" : " الآن");
-                    } else if (lang.equals("en")) {
-                        txt = "Appointment reminder" + (label.isEmpty() ? "" : ": " + label) + (rem > 0 ? " in " + rem + " minutes" : " now");
+                    String when;
+                    if (hitExact) {
+                        spokenAppts.add(key + "_exact");
+                        when = lang.equals("ar") ? " الآن" : lang.equals("en") ? " now" : " maintenant";
                     } else {
-                        txt = "Rappel de rendez-vous" + (label.isEmpty() ? "" : " : " + label) + (rem > 0 ? " dans " + rem + " minutes" : " maintenant");
+                        spokenAppts.add(key + "_pre");
+                        String dur;
+                        if (rem >= 60 && rem % 60 == 0) {
+                            int h = rem / 60;
+                            dur = lang.equals("ar") ? " بعد " + (h == 24 ? "24 ساعة" : h + " ساعة")
+                                    : lang.equals("en") ? " in " + h + (h > 1 ? " hours" : " hour")
+                                    : " dans " + h + (h > 1 ? " heures" : " heure");
+                        } else {
+                            dur = lang.equals("ar") ? " بعد " + rem + " دقيقة"
+                                    : lang.equals("en") ? " in " + rem + " minutes"
+                                    : " dans " + rem + " minutes";
+                        }
+                        when = dur;
+                    }
+                    String txt;
+                    if (lang.equals("ar")) {
+                        txt = "تذكير بموعد" + (label.isEmpty() ? "" : ": " + label) + when;
+                    } else if (lang.equals("en")) {
+                        txt = "Appointment reminder" + (label.isEmpty() ? "" : ": " + label) + when;
+                    } else {
+                        txt = "Rappel de rendez-vous" + (label.isEmpty() ? "" : " : " + label) + when;
                     }
                     speakAny(txt, lang);
                 }
