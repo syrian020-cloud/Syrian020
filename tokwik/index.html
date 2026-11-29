@@ -1561,6 +1561,14 @@ document.getElementById('addAlarmBtn').onclick = async () => {
   const v = document.getElementById('alarmTime').value;
   if (!v) return;
   const a = { id: Math.floor(Math.random() * 2000000000), time: v, on: true };
+  state.alarms.push(a);
+  state.alarms.sort((x, y) => x.time.localeCompare(y.time));
+  saveAlarms();
+  await scheduleNative(a);
+  renderAlarms();
+  toast(tr('alarmSet') + ' — ' + remainingText(a.time));
+};
+
 document.getElementById('addApptBtn').onclick = async () => {
   const dv = document.getElementById('apptDate').value;
   const tv = document.getElementById('apptTime').value;
@@ -1574,6 +1582,7 @@ document.getElementById('addApptBtn').onclick = async () => {
   toast('📅 ✓ — ' + apptRemainingText(a));
   document.getElementById('apptLabel').value = '';
 };
+
 try {
   if (state.appts && state.appts.length) {
     state.appts = state.appts.filter(a => {
@@ -1585,14 +1594,6 @@ try {
     state.appts.filter(a => a.on).forEach(a => scheduleAppt(a));
   }
 } catch (e) {}
-
-  state.alarms.push(a);
-  state.alarms.sort((x, y) => x.time.localeCompare(y.time));
-  saveAlarms();
-  await scheduleNative(a);
-  renderAlarms();
-  toast(tr('alarmSet') + ' — ' + remainingText(a.time));
-};
 
 /* in-app ringing when app is open */
 let ringingKey = null;
