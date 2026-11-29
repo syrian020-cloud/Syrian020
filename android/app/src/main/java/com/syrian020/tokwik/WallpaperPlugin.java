@@ -16,8 +16,11 @@ public class WallpaperPlugin extends Plugin {
     public void setStyle(PluginCall call) {
         int style = call.getInt("style", 0);
         String face = call.getString("face", "");
-        getContext().getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE)
-                .edit().putInt("style", style).putString("face", face).apply();
+        String lang = call.getString("lang", "");
+        android.content.SharedPreferences.Editor ed = getContext().getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE)
+                .edit().putInt("style", style).putString("face", face);
+        if (!lang.isEmpty()) ed.putString("lang", lang);
+        ed.apply();
         call.resolve();
     }
 

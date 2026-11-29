@@ -1351,7 +1351,7 @@ function pushWallpaperStyle() {
     const style = parseInt(localStorage.getItem('tokwik_clockstyle') || '0');
     let face = localStorage.getItem('tokwik_clockface') || '';
     if (face.startsWith('data:')) face = face.split(',')[1] || '';
-    Capacitor.Plugins.Wallpaper.setStyle({ style, face });
+    Capacitor.Plugins.Wallpaper.setStyle({ style, face, lang: state.lang });
   } catch (e) {}
 }
 

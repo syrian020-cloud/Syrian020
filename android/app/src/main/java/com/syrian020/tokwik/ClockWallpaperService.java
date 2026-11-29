@@ -11,6 +11,9 @@ import android.graphics.Typeface;
 import android.os.Handler;
 import android.os.Looper;
 import android.service.wallpaper.WallpaperService;
+import android.speech.tts.TextToSpeech;
+import android.view.MotionEvent;
+import java.util.Locale;
 import android.util.Base64;
 import android.view.SurfaceHolder;
 
@@ -38,12 +41,66 @@ public class ClockWallpaperService extends WallpaperService {
         private final Paint subPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private Bitmap faceBitmap = null;
         private String faceKey = "";
+        private TextToSpeech tts = null;
+        private boolean ttsReady = false;
+        private float timeSpeakX = -1, timeSpeakY = -1, weatherSpeakX = -1, weatherSpeakY = -1, speakR = 0;
 
         ClockEngine() {
             textPaint.setColor(Color.rgb(240, 230, 200));
             textPaint.setTextAlign(Paint.Align.CENTER);
             subPaint.setColor(Color.rgb(150, 170, 190));
             subPaint.setTextAlign(Paint.Align.CENTER);
+            setTouchEventsEnabled(true);
+            try {
+                tts = new TextToSpeech(getApplicationContext(), status -> {
+                    ttsReady = status == TextToSpeech.SUCCESS;
+                });
+            } catch (Exception ignored) {}
+        }
+
+        @Override
+        public void onTouchEvent(MotionEvent event) {
+            if (event.getAction() == MotionEvent.ACTION_UP && speakR > 0) {
+                float x = event.getX(), y = event.getY();
+                if (timeSpeakX >= 0 && Math.hypot(x - timeSpeakX, y - timeSpeakY) < speakR * 1.6) {
+                    speakTime();
+                } else if (weatherSpeakX >= 0 && Math.hypot(x - weatherSpeakX, y - weatherSpeakY) < speakR * 1.6) {
+                    speakWeather();
+                }
+            }
+            super.onTouchEvent(event);
+        }
+
+        private void ttsLang() {
+            if (tts == null || !ttsReady) return;
+            String lang = getApplicationContext()
+                    .getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE)
+                    .getString("lang", "fr");
+            Locale loc = lang.equals("ar") ? new Locale("ar") : lang.equals("en") ? Locale.ENGLISH : Locale.FRENCH;
+            tts.setLanguage(loc);
+        }
+
+        private void speakTime() {
+            if (tts == null || !ttsReady) return;
+            ttsLang();
+            Calendar cal = Calendar.getInstance();
+            int hh = cal.get(Calendar.HOUR_OF_DAY), mm = cal.get(Calendar.MINUTE);
+            String lang = getApplicationContext().getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE).getString("lang", "fr");
+            String txt;
+            if (lang.equals("ar")) txt = "الساعة الآن " + hh + " و " + mm + " دقيقة";
+            else if (lang.equals("en")) txt = "It is " + hh + " " + mm;
+            else txt = "Il est " + hh + " heures " + mm;
+            tts.speak(txt, TextToSpeech.QUEUE_FLUSH, null, "wik_time");
+        }
+
+        private void speakWeather() {
+            if (tts == null || !ttsReady) return;
+            String wtxt = getApplicationContext()
+                    .getSharedPreferences("wik_wallpaper", android.content.Context.MODE_PRIVATE)
+                    .getString("weather", "");
+            if (wtxt.isEmpty()) return;
+            ttsLang();
+            tts.speak(wtxt, TextToSpeech.QUEUE_FLUSH, null, "wik_weather");
         }
 
         @Override
@@ -286,7 +343,18 @@ public class ClockWallpaperService extends WallpaperService {
 
             textPaint.setTextSize(r * 0.28f);
             String dig = String.format("%02d:%02d:%02d", hh, mm, ss);
-            c.drawText(dig, cx, cy + r * 1.55f, textPaint);
+            float digY = cy + r * 1.55f;
+            c.drawText(dig, cx, digY, textPaint);
+
+            // speaker icon next to time
+            Paint spk = new Paint(Paint.ANTI_ALIAS_FLAG);
+            spk.setTextAlign(Paint.Align.CENTER);
+            spk.setTextSize(r * 0.16f);
+            speakR = r * 0.16f;
+            float digW = textPaint.measureText(dig);
+            timeSpeakX = cx + digW / 2f + r * 0.28f;
+            timeSpeakY = digY;
+            c.drawText("\uD83D\uDD0A", timeSpeakX, timeSpeakY + spk.getTextSize() * 0.1f, spk);
 
 
 
@@ -295,6 +363,7 @@ public class ClockWallpaperService extends WallpaperService {
             if (!place.isEmpty()) {
                 c.drawText(place, cx, py, subPaint);
             }
+            weatherSpeakX = -1;
             if (!weatherTxt.isEmpty()) {
                 Paint wp = new Paint(Paint.ANTI_ALIAS_FLAG);
                 wp.setColor(Color.rgb(255, 209, 102));
@@ -306,6 +375,13 @@ public class ClockWallpaperService extends WallpaperService {
                 float txOff = 0;
                 if (wiconBmp != null) txOff = iconSz * 0.6f;
                 c.drawText(weatherTxt, cx + txOff, wy, wp);
+                float wtxtW2 = wp.measureText(weatherTxt);
+                weatherSpeakX = cx + txOff + wtxtW2 / 2f + r * 0.25f;
+                weatherSpeakY = wy - r * 0.02f;
+                Paint spk2 = new Paint(Paint.ANTI_ALIAS_FLAG);
+                spk2.setTextAlign(Paint.Align.CENTER);
+                spk2.setTextSize(r * 0.14f);
+                c.drawText("\uD83D\uDD0A", weatherSpeakX, weatherSpeakY, spk2);
                 if (wiconBmp != null) {
                     float txtW = wp.measureText(weatherTxt);
                     float leftEdge = cx + txOff - txtW / 2f;
