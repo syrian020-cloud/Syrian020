@@ -112,10 +112,6 @@
   }
   .country-grid button:active { background: #ffd166; color: #0a1e35; }
   .rowflex { display: flex; gap: 8px; align-items: center; }
-
-#voiceBubble{position:fixed;bottom:84px;inset-inline-end:16px;z-index:99;width:54px;height:54px;border-radius:50%;border:1px solid rgba(255,209,102,0.4);background:rgba(20,28,48,0.92);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(0,0,0,0.45);cursor:pointer;padding:0;opacity:0.75;transition:opacity .2s}
-#voiceBubble.on{opacity:1;background:rgba(160,30,40,0.92);border-color:#ff6b6b;animation:vpulse 1.4s infinite}
-@keyframes vpulse{0%{box-shadow:0 0 0 0 rgba(255,80,80,0.5)}70%{box-shadow:0 0 0 16px rgba(255,80,80,0)}100%{box-shadow:0 0 0 0 rgba(255,80,80,0)}}
 </style>
 </head>
 <body>
@@ -255,7 +251,6 @@
   <button data-v="alarms"><span class="ic">⏰</span><span data-t="alarms">المنبهات</span></button>
   <button data-v="calendar"><span class="ic">📅</span><span data-t="calendar">الشهور</span></button>
 </nav>
-<button id="voiceBubble" title="Voice assistant">🎤</button>
 
 <div id="toast"></div>
 
@@ -1923,74 +1918,6 @@ function autoSpeakDay() {
 state.alarms.filter(a => a.on).forEach(a => scheduleNative(a));
 
 /* notification tap brings app forward — nothing extra needed */
-
-/* ================== voice assistant ================== */
-function recLang() { return { ar:'ar-SY', fr:'fr-FR', en:'en-US' }[state.lang] || 'ar-SY'; }
-const vbubble = document.getElementById('voiceBubble');
-let voiceOn = localStorage.getItem('tokwik_voice') === '1';
-function paintVoice() { vbubble.classList.toggle('on', voiceOn); }
-paintVoice();
-
-const VKW = {
-  time:    { ar:['ساعة','ساعه','الوقت','الساعة'], fr:['heure'], en:['time','clock','hour'] },
-  weather: { ar:['طقس','الجو','حرارة','درجة','درجه'], fr:['météo','meteo','température','temperature','temps'], en:['weather','temperature','forecast'] },
-  date:    { ar:['تاريخ','اليوم','يوم'], fr:['date','jour','aujourd','sommes'], en:['date','today','day'] }
-};
-function voiceMatch(text) {
-  const t = text.toLowerCase();
-  const isAr = /[\u0600-\u06FF]/.test(text);
-  const order = isAr ? ['ar','fr','en'] : ['fr','en','ar'];
-  for (const kind of ['time','weather','date']) {
-    for (const lg of order) {
-      if (VKW[kind][lg].some(k => t.includes(k))) return { kind, lang: lg };
-    }
-  }
-  return null;
-}
-async function answerAs(lang, gen) {
-  const keep = state.lang;
-  state.lang = lang;
-  try {
-    const txt = gen();
-    if (txt) await speak(txt);
-  } catch (e) {} finally { state.lang = keep; }
-}
-async function handleVoiceQuery(text) {
-  const m = voiceMatch(text);
-  if (!m) return;
-  const n = nowInTz();
-  if (m.kind === 'time') await answerAs(m.lang, () => timeWords(n));
-  else if (m.kind === 'weather') await answerAs(m.lang, () => state.weather ? weatherWords() : ({ ar:'لا توجد بيانات طقس بعد', fr:'Pas encore de données météo', en:'No weather data yet' }[m.lang]));
-  else if (m.kind === 'date') await answerAs(m.lang, () => daySpeech(n.getFullYear(), n.getMonth(), n.getDate()));
-  await new Promise(r => setTimeout(r, 1400));
-}
-async function voiceLoop() {
-  while (voiceOn) {
-    if (!window.Capacitor || !Capacitor.Plugins || !Capacitor.Plugins.Voice) break;
-    try {
-      const r = await Capacitor.Plugins.Voice.listen({ lang: recLang() });
-      const txt = (r && r.text || '').trim();
-      if (txt && voiceOn) await handleVoiceQuery(txt);
-      else await new Promise(r2 => setTimeout(r2, 350));
-    } catch (e) {
-      await new Promise(r2 => setTimeout(r2, 900));
-    }
-  }
-  paintVoice();
-}
-vbubble.onclick = () => {
-  voiceOn = !voiceOn;
-  localStorage.setItem('tokwik_voice', voiceOn ? '1' : '0');
-  paintVoice();
-  if (voiceOn) {
-    toast({ ar:'🎤 الاستماع مفعّل — اسأل عن الساعة أو الطقس أو التاريخ', fr:'🎤 Écoute activée — demandez l\u2019heure, la météo ou la date', en:'🎤 Listening — ask about the time, weather or date' }[state.lang]);
-    voiceLoop();
-  } else {
-    try { Capacitor.Plugins.Voice.stop(); } catch (e) {}
-  }
-};
-if (voiceOn) setTimeout(() => { if (voiceOn) voiceLoop(); }, 2500);
-
 </script>
 </body>
 </html>

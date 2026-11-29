@@ -19,10 +19,6 @@ public class MainActivity extends BridgeActivity {
       if (com.getcapacitor.Plugin.class.isAssignableFrom(acls)) {
         registerPlugin(acls.asSubclass(com.getcapacitor.Plugin.class));
       }
-      Class<?> vcls = Class.forName(getPackageName() + ".VoicePlugin");
-      if (com.getcapacitor.Plugin.class.isAssignableFrom(vcls)) {
-        registerPlugin(vcls.asSubclass(com.getcapacitor.Plugin.class));
-      }
     } catch (Exception ignored) {}
     super.onCreate(savedInstanceState);
   }
