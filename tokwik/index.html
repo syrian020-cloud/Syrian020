@@ -71,6 +71,8 @@
   .wbox { flex: 1; min-width: 90px; background: rgba(255,255,255,0.05); border-radius: 12px; padding: 10px; text-align: center; }
   .wbox .v { font-size: 17px; font-weight: 700; color: #ffd166; }
   .wbox .k { font-size: 11.5px; color: #9db8cc; margin-top: 2px; }
+.alarm-item.appt { border-color: rgba(123,224,255,0.5); background: rgba(123,224,255,0.07); }
+  .alarm-item.appt .tm { color: #7be0ff; }
   .alarm-item {
     display: flex; align-items: center; gap: 12px;
     background: rgba(255,255,255,0.05); border: 1px solid #2a4d6e;
@@ -1475,7 +1477,7 @@ function renderAlarms() {
     return;
   }
   const apptRows = (state.appts || []).filter(a => a.on).sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time)).map(a => `
-    <div class="alarm-item">
+    <div class="alarm-item appt">
       <div class="tm">📅 ${a.date.slice(5).split('-').reverse().join('/')} ${a.time}</div>
       <div class="sp"><div class="muted" style="font-size:12px">${(a.label ? a.label + ' — ' : '') + apptRemainingText(a)}</div></div>
       <span style="width:44px"></span>
