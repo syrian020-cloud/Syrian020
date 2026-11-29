@@ -594,15 +594,15 @@ public class ClockWallpaperService extends WallpaperService {
             float hx = cx + (float) (r * 0.48 * inR * Math.cos(hAng)), hy = cy + (float) (r * 0.48 * inR * Math.sin(hAng));
             float mx = cx + (float) (r * 0.62 * inR * Math.cos(mAng)), my = cy + (float) (r * 0.62 * inR * Math.sin(mAng));
             if (faceBitmap != null || style == 10) {
-                p.setStrokeWidth(style == 10 ? 15 : 8);
+                p.setStrokeWidth(style == 10 ? r * 0.048f : 8);
                 p.setColor(Color.rgb(8, 8, 16));
                 c.drawLine(cx, cy, hx, hy, p);
-                p.setStrokeWidth(style == 10 ? 12 : 6);
+                p.setStrokeWidth(style == 10 ? 9 : 6);
                 c.drawLine(cx, cy, mx, my, p);
-                p.setStrokeWidth(style == 10 ? 9 : 5);
+                p.setStrokeWidth(style == 10 ? r * 0.036f : 5);
                 p.setColor(Color.rgb(245, 245, 245));
                 c.drawLine(cx, cy, hx, hy, p);
-                p.setStrokeWidth(style == 10 ? 7 : 3.5f);
+                p.setStrokeWidth(style == 10 ? r * 0.026f : 3.5f);
                 c.drawLine(cx, cy, mx, my, p);
             } else {
                 p.setStrokeWidth(6);
