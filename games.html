@@ -84,7 +84,8 @@
   }
   .speak-btn:active { background: var(--accent-hover); }
   .loop-btn { background: #6b5ce7; }
-  .loop-btn.looping { background: var(--gold); animation: looppulse 1.1s infinite; }
+  .loop-btn.looping { background: var(--gold) !important; animation: looppulse 1.1s infinite; }
+  .loop-inline { vertical-align: middle; }
   @keyframes looppulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.14); } }
   .row { display: flex; align-items: flex-start; gap: 10px; }
   .row .grow { flex: 1; }
@@ -219,6 +220,19 @@ document.addEventListener('click', e => {
   const lb = e.target.closest('.loop-btn');
   if (!lb) return;
   e.stopPropagation();
+  e.preventDefault();
+  const host = lb.closest('.choice-btn, .item-btn');
+  if (host) {
+    const frEl = host.querySelector('.fr-text');
+    let txt = frEl ? frEl.textContent.trim() : '';
+    if (!txt) {
+      for (const node of host.childNodes) {
+        if (node.nodeType === 3 && node.textContent.trim()) { txt = node.textContent.trim(); break; }
+      }
+    }
+    if (txt) speak(txt) , toggleLoop(lb, txt);
+    return;
+  }
   const row = lb.closest('.row');
   const fr = row && row.querySelector('.fr-text');
   let sib = lb.previousElementSibling;
@@ -232,6 +246,18 @@ new MutationObserver(muts => {
     const btns = [];
     if (n.matches && n.matches('.speak-btn')) btns.push(n);
     n.querySelectorAll('.speak-btn').forEach(b => btns.push(b));
+    const hosts = [];
+    if (n.matches && n.matches('.choice-btn, .item-btn')) hosts.push(n);
+    n.querySelectorAll('.choice-btn, .item-btn').forEach(b => hosts.push(b));
+    hosts.forEach(b => {
+      if (b.dataset.loopdone) return;
+      b.dataset.loopdone = '1';
+      const lb = document.createElement('span');
+      lb.className = 'loop-btn loop-inline';
+      lb.textContent = '🔁';
+      lb.style.cssText = 'margin-inline-start:8px;font-size:0.85rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#6b5ce7;flex:none;';
+      b.appendChild(lb);
+    });
     btns.forEach(b => {
       if (b.dataset.loopdone || b.classList.contains('loop-btn')) return;
       b.dataset.loopdone = '1';
