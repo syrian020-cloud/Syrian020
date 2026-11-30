@@ -168,6 +168,8 @@
   <button class="level-btn" data-level="B1" onclick="setLevel('B1')">B1</button>
 </div>
 
+<div id="stats-bar" style="text-align:center;padding:6px 16px 0;color:var(--text-secondary);font-size:0.85rem"></div>
+
 <div class="grid" id="home-grid"></div>
 <div id="game-view" class="hidden"></div>
 
@@ -238,6 +240,22 @@ function tri(t, showEn) {
   return `<div class="fr-text">${t.fr}</div><div class="ar-text">${t.ar}</div>` + (showEn ? `<div class="en-text">${t.en}</div>` : '');
 }
 
+function getXP() { try { return +localStorage.getItem('games-xp') || 0; } catch(e) { return 0; } }
+function addXP() {
+  const x = getXP() + 1;
+  try { localStorage.setItem('games-xp', x); } catch(e){}
+  return x;
+}
+function libCounts() {
+  const d = window.GAMES_DATA || { vocab: {}, sentences: {} };
+  let v = 0, s = 0;
+  ['A1','A2','B1'].forEach(lv => {
+    v += (d.vocab[lv] || []).length;
+    s += (d.sentences[lv] || []).length;
+  });
+  return { v, s, total: v + s };
+}
+
 function setLevel(lv) {
   LEVEL = lv;
   document.querySelectorAll('.level-btn').forEach(b => b.classList.toggle('active', b.dataset.level === lv));
@@ -269,6 +287,9 @@ const INTROS = {
 const GAME_FNS = {};
 
 function renderHome() {
+  const c = libCounts();
+  const sb = $('#stats-bar');
+  if (sb) sb.innerHTML = `📚 المكتبة: <b style="color:var(--text-primary)">${c.total}</b> كلمة وعبارة (${c.v} كلمة + ${c.s} عبارة) &nbsp;•&nbsp; 🏆 إجاباتك الصحيحة: <b style="color:var(--gold)">${getXP()}</b>`;
   const grid = $('#home-grid');
   grid.innerHTML = GAMES.map(g =>
     `<div class="card" onclick="startGame('${g.id}')"><span class="emoji">${g.emoji}</span><span class="gname">${g.ar}</span><span class="gfr">${g.fr}</span></div>`
@@ -287,6 +308,7 @@ function startGame(id) {
   gv.scrollIntoView();
 }
 function goHome() {
+  renderHome();
   cleanup();
   $('#game-view').classList.add('hidden');
   $('#home-grid').classList.remove('hidden');
@@ -407,7 +429,7 @@ GAME_FNS.detective = function(root) {
       card.onclick = () => {
         if (i === ci) {
           card.classList.add('correct');
-          score++;
+          score++; addXP();
           speak(`Bravo ! ${s.name} est le coupable !`);
           setTimeout(newCase, 1600);
         } else {
@@ -457,7 +479,7 @@ GAME_FNS.nego = function(root) {
         speak(o.fr);
         if (o.ok) {
           b.classList.add('correct');
-          score++;
+          score++; addXP();
           $('#g-score').textContent = '⭐ ' + score;
           $('#fb').innerHTML = `<div class="feedback good">✅ رد ممتاز!</div>`;
         } else {
@@ -512,7 +534,7 @@ GAME_FNS.inverse = function(root) {
           // show correct
           [...opts.children].forEach((x, xi) => { if (options[xi] === p) x.classList.add('correct'); });
         } else {
-          score++;
+          score++; addXP();
           $('#g-score').textContent = '⭐ ' + score;
         }
         speak(o.q.fr);
@@ -586,7 +608,7 @@ GAME_FNS.error = function(root) {
         if (!isCorrect) {
           [...opts.children].forEach((x, xi) => { if ((xi === 0) === correctFirst) x.classList.add('correct'); });
         } else {
-          score++;
+          score++; addXP();
           $('#g-score').textContent = '⭐ ' + score;
         }
         speak(r.correct);
@@ -689,7 +711,7 @@ GAME_FNS.market = function(root) {
         if (!good) {
           [...grid.children].forEach((x, xi) => { if (Math.abs(options[xi] - price) < 0.001) x.classList.add('correct'); });
         } else {
-          score++;
+          score++; addXP();
           $('#g-score').textContent = '⭐ ' + score;
         }
         document.querySelectorAll('.num-btn').forEach(x => x.disabled = true);
@@ -771,7 +793,7 @@ GAME_FNS.scene = function(root) {
         else if (!inScene && wasSelected) { b.classList.add('wrong'); }
       });
       const win = correctCount === nItems && [...selected].every(x => chosen.includes(x));
-      if (win) { score++; $('#g-score').textContent = '⭐ ' + score; }
+      if (win) { score++; addXP(); $('#g-score').textContent = '⭐ ' + score; }
       $('#check').remove();
       const fb = document.createElement('div');
       fb.className = 'feedback ' + (win ? 'good' : 'bad');
@@ -833,7 +855,7 @@ GAME_FNS.fall = function(root) {
       b.onclick = () => {
         if (!current) return;
         if (o.fr === current.word.fr) {
-          score++;
+          score++; addXP();
           $('#g-score').textContent = '⭐ ' + score;
           current.el.remove();
           current = null;
