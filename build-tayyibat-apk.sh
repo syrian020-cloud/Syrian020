@@ -45,7 +45,7 @@ sed -i 's|<string name="app_name">[^<]*</string>|<string name="app_name">Tayyiba
 # Ensure MainActivity lives in the code package
 mkdir -p android/app/src/main/java/com/syrian020/tayyibat
 printf 'package com.syrian020.tayyibat;\n\nimport com.getcapacitor.BridgeActivity;\n\npublic class MainActivity extends BridgeActivity {}\n' > android/app/src/main/java/com/syrian020/tayyibat/MainActivity.java
-find android/app/src/main/java -name "MainActivity.java" ! -path "*syrian020/tayyibat*" -delete
+find android/app/src/main/java -type f ! -path "*syrian020/tayyibat*" -delete
 
 # Sync the PWA icon into the Android mipmap launcher icons
 ICON_SRC="$ROOT/icon-tayyibat-512.png"

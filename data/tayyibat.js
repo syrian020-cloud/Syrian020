@@ -28,7 +28,7 @@ allowed: [
   {ar:'كوارع ولحمة رأس وممبار وعكاوي', fr:'Pieds, tête, intestins et queues', en:'Trotters, head meat, intestines and oxtails'},
   {ar:'كابوريا', fr:'Crabe', en:'Crab'},
   {ar:'أسماك بحرية طبيعية (غير مزروعة)', fr:'Poissons sauvages de mer (non d\'élevage)', en:'Wild sea fish (not farmed)'},
-  {ar:'حمام وسمان (مشوي فقط)', fr:'Pigeon et caille (grillés uniquement)', en:'Pigeon and quail (grilled only)'},
+  {ar:'حمام وسمان (مشوي أو محشي أرز/فريك)', fr:'Pigeon et caille (grillés ou farcis au riz/freekeh)', en:'Pigeon and quail (grilled or stuffed with rice/freekeh)'},
   {ar:'لحم أرانب', fr:'Lapin', en:'Rabbit meat'}
  ]},
  {cat:'fruit', icon:'🍎', items:[
@@ -40,7 +40,6 @@ allowed: [
   {ar:'تين شوكي (عصير)', fr:'Figue de barbarie (jus)', en:'Prickly pear (juice)'},
   {ar:'جوافة بدون بذر', fr:'Goyave sans graines', en:'Guava without seeds'},
   {ar:'عصير قصب', fr:'Jus de canne à sucre', en:'Sugarcane juice'},
-  {ar:'عصائر معلبة', fr:'Jus en conserve', en:'Canned juices'},
   {ar:'كاكا بدون قشر', fr:'Kaki sans peau', en:'Persimmon without skin'},
   {ar:'موز وعنب وتمر وتين', fr:'Bananes, raisins, dattes et figues', en:'Bananas, grapes, dates and figs'}
  ]},
@@ -64,10 +63,12 @@ allowed: [
  ]}
 ],
 exceptions: [
+ {ar:'فلفل أخضر مطهي (في المحشي) — أقل الخضار ضرراً', fr:'Poivron vert cuit (farcis) — le moins nocif des légumes', en:'Cooked green pepper (in mahshi) — least harmful vegetable', deg:1},
  {ar:'كوسة', fr:'Courgette', en:'Zucchini', deg:2},
  {ar:'بامية', fr:'Gombo', en:'Okra', deg:3},
+ {ar:'فاصوليا خضراء (مرة بالشهر كحد أقصى)', fr:'Haricots verts (max 1×/mois)', en:'Green beans (max once a month)', deg:3},
  {ar:'باذنجان', fr:'Aubergine', en:'Eggplant', deg:4},
- {ar:'ملوخية', fr:'Molokhia', en:'Molokhia', deg:5}
+ {ar:'ملوخية (مرة بالشهر كحد أقصى)', fr:'Molokhia (max 1×/mois)', en:'Molokhia (max once a month)', deg:5}
 ],
 forbidden: [
  {cat:'bakery', icon:'🍞', items:[
@@ -112,6 +113,7 @@ forbidden: [
  ]},
  {cat:'drink', icon:'🥤', items:[
   {ar:'مياه غازية بجميع أنواعها', fr:'Boissons gazeuses de toutes sortes', en:'Soft drinks of all kinds'},
+  {ar:'عصائر معلبة', fr:'Jus en conserve/brique', en:'Canned/boxed juices'},
   {ar:'أدوية الحموضة جميعها', fr:'Tous les antiacides', en:'All antacid medications'},
   {ar:'قهوة مع مبيضات', fr:'Café avec crèmes/caféineur', en:'Coffee with creamers'}
  ]}
@@ -127,7 +129,9 @@ rules: [
  {ar:'المخللات باعتدال — الزيتون ومخلل الليمون مسموحان بكميات معقولة.', fr:'Pickles avec modération — olives et citron confit permis en quantités raisonnables.', en:'Pickles in moderation — olives and pickled lemon allowed in reasonable amounts.'},
  {ar:'البسبوسة من المحلات — لا تصنعها في البيت (يُضاف عادة بيض ولبن في الوصفة المنزلية).', fr:'Basboussa du magasin — ne pas la faire à la maison (œufs et lait dans la recette maison).', en:'Basbousa from shops — don\'t make it at home (eggs and milk in homemade recipes).'},
  {ar:'لا أدوية حموضة — توقف الحموضة يأتي بتطبيق النظام لا بالأدوية.', fr:'Pas d\'antiacides — l\'acidité disparaît en suivant le système, pas avec des médicaments.', en:'No antacids — acidity stops by following the system, not with medications.'},
- {ar:'اشرب الماء حين تعطش فقط — لا داعي لإجبار نفسك على كميات محددة يومياً.', fr:'Bois de l\'eau seulement quand tu as soif — pas besoin de te forcer à des quantités fixes.', en:'Drink water only when thirsty — no need to force fixed daily amounts.'}
+ {ar:'اشرب الماء حين تعطش فقط — لا داعي لإجبار نفسك على كميات محددة يومياً.', fr:'Bois de l\'eau seulement quand tu as soif — pas besoin de te forcer à des quantités fixes.', en:'Drink water only when thirsty — no need to force fixed daily amounts.'},
+ {ar:'الملوخية والفاصوليا الخضراء — إذا اشتهيتها فمرة واحدة بالشهر كحد أقصى.', fr:'Molokhia et haricots verts — si tu en as envie, une fois par mois maximum.', en:'Molokhia and green beans — if you crave them, once a month maximum.'},
+ {ar:'الفلفل الأخضر النيء ممنوع — لكنه مسموح مطهياً في المحشي (أقل الخضار المطهية ضرراً)، أما فلفل الألوان فممنوع نيئاً ومطهياً.', fr:'Poivron vert cru interdit — mais permis cuit dans les farcis; les poivrons de couleur sont interdits crus et cuits.', en:'Raw green pepper forbidden — but allowed cooked in mahshi; bell peppers forbidden raw and cooked.'}
 ],
 meals: {
  breakfast: [
