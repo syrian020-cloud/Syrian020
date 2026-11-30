@@ -464,6 +464,7 @@ try { const c = localStorage.getItem('games-cat'); if (c) CAT = c; } catch(e){}
 
 /* ================= Navigation ================= */
 const GAMES = [
+  { id: 'lessons',  emoji: '📁', ar: 'الدروس',            fr: 'Leçons', en: 'Lessons' },
   { id: 'story',    emoji: '📖', ar: 'القصة المتفرعة',   fr: 'Histoire interactive', en: 'Branching story' },
   { id: 'detective',emoji: '🕵️', ar: 'التحقيق الجنائي',  fr: "L'enquête", en: 'The investigation' },
   { id: 'nego',     emoji: '🤝', ar: 'المفاوضات',         fr: 'La négociation', en: 'Negotiation' },
@@ -471,8 +472,7 @@ const GAMES = [
   { id: 'error',    emoji: '🔍', ar: 'الخطأ الدقيق',      fr: "L'erreur subtile", en: 'Subtle error' },
   { id: 'market',   emoji: '💶', ar: 'السوق والأرقام',    fr: 'Le marché', en: 'The market' },
   { id: 'scene',    emoji: '🧠', ar: 'ذاكرة المشهد',      fr: 'Mémoire de scène', en: 'Scene memory' },
-  { id: 'fall',     emoji: '🎯', ar: 'إنقاذ الكلمات',     fr: 'Sauve les mots', en: 'Save the words' },
-  { id: 'lessons',  emoji: '📁', ar: 'الدروس',            fr: 'Leçons', en: 'Lessons' }
+  { id: 'fall',     emoji: '🎯', ar: 'إنقاذ الكلمات',     fr: 'Sauve les mots', en: 'Save the words' }
 ];
 const INTROS = {
   lessons:  { ar: 'مجلدات الدروس: اختر مجلداً وراجع كلماته وجمله مع النطق — مستواك الحالي.', fr: 'Dossiers de leçons : choisissez un dossier et révisez son contenu avec la prononciation.', en: 'Lesson folders: pick a folder and review its content with audio.' },
