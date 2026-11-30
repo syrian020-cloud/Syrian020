@@ -361,7 +361,7 @@ function renderHome() {
     `<div class="card" onclick="startGame('${g.id}')"><span class="emoji">${g.emoji}</span><span class="gname">${UILANG === 'ar' ? g.ar : (UILANG === 'en' ? (g.en || g.fr) : g.fr)}</span><span class="gfr">${UILANG === 'fr' ? g.ar : g.fr}</span></div>`
   ).join('');
 }
-function startGame(id) {
+function startGame(id, arg) {
   window._currentGame = id;
   cleanup();
   $('#home-grid').classList.add('hidden');
@@ -371,7 +371,7 @@ function startGame(id) {
   const g = GAMES.find(x => x.id === id);
   $('#app-title').textContent = g.emoji + ' ' + (UILANG === 'ar' ? g.ar : (UILANG === 'en' ? (g.en || g.fr) : g.fr));
   gv.innerHTML = `<div class="intro-text">${INTROS[id][UILANG] || INTROS[id].ar}</div><div id="game-root"></div>`;
-  GAME_FNS[id]($('#game-root'));
+  GAME_FNS[id]($('#game-root'), arg);
   gv.scrollIntoView();
 }
 function goHome() {
@@ -388,8 +388,10 @@ function scorebar() {
 }
 
 /* ================= 1. Branching story ================= */
-GAME_FNS.story = function(root) {
-  const story = rand(GAMES_CONTENT.stories[LEVEL]);
+GAME_FNS.story = function(root, storyIdx) {
+  const arr = GAMES_CONTENT.stories[LEVEL];
+  const idx = typeof storyIdx === 'number' ? storyIdx % arr.length : Math.floor(Math.random() * arr.length);
+  const story = arr[idx];
   function showNode(id) {
     const node = story.nodes[id];
     if (!node) return;
@@ -397,7 +399,7 @@ GAME_FNS.story = function(root) {
       root.innerHTML = scorebar() + `<div class="panel"><div class="row"><div class="grow">${tri(node, true)}</div>
         <button class="speak-btn" onclick="speak(${JSON.stringify(node.fr).replace(/"/g,'&quot;')})">🔊</button></div></div>
         <div class="feedback ${node.end==='win'?'good':'bad'}">${node.end==='win' ? T('storyWin') : T('storyLose')}</div>
-        <button class="big-btn" onclick="startGame('story')">${T('replay')}</button>
+        <button class="big-btn" onclick="startGame('story', ${idx})">${T('replay')}</button>
         <button class="big-btn secondary" onclick="goHome()">${T('home')}</button>`;
       if (node.end === 'win') speak(node.fr);
       return;
