@@ -463,8 +463,7 @@ function catFilter(arr) {
   if (!arr) return arr;
   const tagged = arr.filter(e => e && typeof e === 'object' && e.cat);
   if (!tagged.length || CAT === 'all') return arr;
-  const pool = arr.filter(e => e && typeof e === 'object' && e.cat === CAT);
-  return pool.length >= 8 ? pool : arr;
+  return arr.filter(e => e && typeof e === 'object' && e.cat === CAT);
 }
 function vocabPool() { return catFilter(GAMES_DATA.vocab[LEVEL]); }
 function sentPool() { return catFilter(GAMES_DATA.sentences[LEVEL]); }
@@ -924,6 +923,7 @@ GAME_FNS.error = function(root) {
     ['il','elle'], ['très','trop'], ['un','une'], ['le','la'], ['sur','sous']
   ];
   const sents = sentPool();
+  if (!sents.length) { noCatContent(root); return; }
   let score = 0, idx = 0, total = Math.min(8, sents.length);
   let pool = shuffle(sents);
   function makeRound() {
@@ -1183,6 +1183,7 @@ GAME_FNS.scene = function(root) {
 /* ================= 8. Falling words ================= */
 GAME_FNS.fall = function(root) {
   const words = vocabPool();
+  if (!words.length) { noCatContent(root); return; }
   let score = 0, lives = 3, running = true, current = null, animId = null, spawnTimer = null;
   root.innerHTML = scorebar() + `
     <div id="fall-area"><div id="fall-ground"></div></div>
