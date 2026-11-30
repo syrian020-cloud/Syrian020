@@ -134,6 +134,10 @@
   .item-btn.correct { border-color: var(--success); background: rgba(34,211,170,0.14); }
   .item-btn.wrong { border-color: var(--danger); background: rgba(244,63,94,0.14); }
   .item-btn .sub { display: block; color: var(--text-secondary); font-size: 0.8rem; }
+  .sit-card { background: var(--panel); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
+  .sit-card .sit-head { display: flex; align-items: center; gap: 8px; padding: 7px 12px; font-weight: 700; font-size: 0.92rem;
+    background: linear-gradient(90deg, rgba(139,92,246,0.28), rgba(251,191,36,0.12)); border-bottom: 1px solid rgba(255,255,255,0.07); }
+  .sit-card .sit-body { padding: 9px 12px; }
   /* Falling words */
   #fall-area { position: relative; height: 55vh; min-height: 340px; overflow: hidden; border-radius: var(--radius); background: var(--bg-secondary); border: 1px solid var(--border); }
   .fall-word {
@@ -566,6 +570,45 @@ GAME_FNS.lessons = function(root) {
       fl.appendChild(card);
     });
   }
+  const TOPICS = [
+    [/\bAPL\b|\blogement\b|\bloyer\b|propriétaire|\bchambre\b|\bstudio\b/i, '🏠', { ar: 'مساعدة السكن', fr: 'Aide au logement', en: 'Housing benefit' }],
+    [/\bRSA\b|revenu de solidarité|contrat d'engagement|revenus?\b|salaires?\b|bulletins? de salaire|chiffre d'affaires|abattement/i, '💶', { ar: 'دخل التضامن والعمل', fr: 'RSA et revenus', en: 'RSA and income' }],
+    [/prime d'activité/i, '⭐', { ar: 'علاوة النشاط', fr: "Prime d'activité", en: 'Activity bonus' }],
+    [/trimestr|déclar|forfait logement|actualisation/i, '📝', { ar: 'التصريح', fr: 'Déclaration', en: 'Declaration' }],
+    [/rendez-vous|guichet|file d'attente|\bticket\b|\bconseiller\b|\bconseillère\b|\baccueil\b/i, '🗓️', { ar: 'الموعد والاستقبال', fr: 'Rendez-vous et accueil', en: 'Appointment and reception' }],
+    [/\bbanque\b|\bRIB\b|virement|versement|paiement|\bpayé|\bpayer\b|mensualisation|carte bancaire/i, '🏦', { ar: 'الدفع والحساب البنكي', fr: 'Paiement et compte', en: 'Payment and account' }],
+    [/pension alimentaire|\bpension\b|\bdivorce\b|séparé|\bex-conjoint|\bex-mari|résidence alternée|garde partagée|belle-mère/i, '⚖️', { ar: 'النفقة والانفصال', fr: 'Pension et séparation', en: 'Child support and separation' }],
+    [/crèche|\bnounou\b|garde d.enfant|Pajemploi|assistante maternelle|libre choix|congé parental|mode de garde/i, '🧒', { ar: 'رعاية الأطفال', fr: "Garde d'enfants", en: 'Childcare' }],
+    [/trop-perçu|dettes?\b|rembours|échéancier|\bsaisie\b|recouvrement|huissier|prescription|remise gracieuse/i, '💳', { ar: 'الديون والاسترداد', fr: 'Dettes et remboursement', en: 'Debt and recovery' }],
+    [/\brecours\b|contest|tribunal|commission|\bdécision\b|rejet|refus|\bradiation\b|motivé/i, '📜', { ar: 'الطعن والقرارات', fr: 'Recours et décisions', en: 'Appeals and decisions' }],
+    [/contrôleur|\bvisite\b|\bcontrôle\b|\bmensonge\b|\benquête\b/i, '🔍', { ar: 'المراقبة', fr: 'Contrôle', en: 'Inspection' }],
+    [/séjour|récépissé|préfecture|réfugié|\basile\b|étrangers?\b|immigration/i, '🛂', { ar: 'الإقامة', fr: 'Titre de séjour', en: 'Residence permit' }],
+    [/handicap|\bAEEH\b|\bAAH\b|invalide/i, '♿', { ar: 'الإعاقة', fr: 'Handicap', en: 'Disability' }],
+    [/\bemploi\b|travaille|\btravail\b|employeur|\bformation\b|chômage|auto-entrepreneur|\bmétier\b|\bjob\b/i, '💼', { ar: 'العمل', fr: 'Travail', en: 'Work' }],
+    [/impôt|imposition|\btaxes?\b|crédit d.impôt/i, '🧾', { ar: 'الضرائب', fr: 'Impôts', en: 'Taxes' }],
+    [/rentrée scolaire|scolarité|collège|école|fournitures|étudiant|\bbourse\b/i, '🎒', { ar: 'المدرسة', fr: 'École', en: 'School' }],
+    [/courrier|\blettre\b|\bSMS\b|notification|recommandé/i, '✉️', { ar: 'المراسلات', fr: 'Courrier', en: 'Correspondence' }],
+    [/déménag|adresse|département|domicile|colocat|hébergé/i, '📦', { ar: 'السكن والانتقال', fr: 'Déménagement', en: 'Moving' }],
+    [/mot de passe|compte en ligne|\bsite\b|application|\binternet\b|simulateur/i, '📱', { ar: 'الحساب الإلكتروني', fr: 'Compte en ligne', en: 'Online account' }],
+    [/quotient|calcul|montant|droits?\b|simulation|composition du foyer/i, '🧮', { ar: 'الحساب والحقوق', fr: 'Calcul des droits', en: 'Rights calculation' }],
+    [/naissance|\bbébé\b|grossesse|enceinte|allocations familiales|\benfants?\b|\bfille\b|\bfils\b|parent isolé|majoration/i, '👶', { ar: 'العائلة والأطفال', fr: 'Famille et enfants', en: 'Family and children' }],
+    [/\bCAF\b|allocataire|\bdossier\b|\bpapiers?\b|documents?|formulaire|justificatif/i, '🏛️', { ar: 'ملف الكاف', fr: 'Dossier CAF', en: 'CAF file' }]
+  ];
+  function topicFor(fr, cat) {
+    for (const [rx, emoji, t] of TOPICS) {
+      if (rx.test(fr)) return { emoji, t };
+    }
+    const fallback = cat === 'caf' ? { ar: 'موقف في الكاف', fr: 'Situation à la CAF', en: 'CAF situation' }
+      : cat === 'ft' ? { ar: 'موقف في فرانس ترافاي', fr: 'Situation à France Travail', en: 'France Travail situation' }
+      : { ar: 'موقف يومي', fr: 'Situation quotidienne', en: 'Everyday situation' };
+    return { emoji: '💬', t: fallback };
+  }
+  function sitCard(e, cat) {
+    const tp = topicFor(e.fr, cat);
+    const title = tp.t[UILANG] || tp.t.ar;
+    return `<div class="sit-card"><div class="sit-head">${tp.emoji} ${title}</div><div class="sit-body"><div class="row"><div class="grow"><div class="fr-text" style="font-size:1rem">${e.fr}</div><div class="ar-text">${e.ar}</div><div class="en-text">${e.en || ''}</div></div>
+      <button class="speak-btn" style="width:36px;height:36px;font-size:0.95rem" onclick="speak(${JSON.stringify(e.fr).replace(/"/g, '&quot;')})">🔊</button></div></div></div>`;
+  }
   function rowItem(e) {
     return `<div class="row" style="margin-bottom:8px"><div class="grow"><div class="fr-text" style="font-size:1rem">${e.fr}</div><div class="ar-text">${e.ar}</div><div class="en-text">${e.en || ''}</div></div>
       <button class="speak-btn" style="width:36px;height:36px;font-size:0.95rem" onclick="speak(${JSON.stringify(e.fr).replace(/"/g, '&quot;')})">🔊</button></div>`;
@@ -579,7 +622,7 @@ GAME_FNS.lessons = function(root) {
       <button class="big-btn" id="playcat" style="margin-bottom:12px">${T('playCat')}</button>
       <div style="font-weight:700;font-size:1.1rem;margin-bottom:10px">📁 ${T(key)} — ${LEVEL}</div>
       <div class="panel" style="margin-bottom:14px"><div style="font-weight:700;margin-bottom:8px">${T('vocabSec')} (${vocab.length})</div>${vocab.map(rowItem).join('')}</div>
-      <div class="panel"><div style="font-weight:700;margin-bottom:8px">${T('sentSec')} (${sents.length})</div>${sents.map(rowItem).join('')}</div>`;
+      <div style="margin-top:14px"><div style="font-weight:700;margin-bottom:8px">${T('sentSec')} (${sents.length})</div>${sents.map(e => sitCard(e, cat)).join('')}</div>`;
     $('#bk').onclick = showFolders;
     $('#playcat').onclick = () => { setCat(cat); goHome(); };
     root.scrollIntoView();
