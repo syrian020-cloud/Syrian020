@@ -1000,7 +1000,12 @@ GAME_FNS.fall = function(root) {
     if (!running) return;
     if (current) { current.missed = true; }
     const word = rand(words);
-    const distract = pick(words.filter(w => w.fr !== word.fr), 2);
+    const seen = new Set([word.ar]);
+    const distract = [];
+    for (const w of shuffle(words)) {
+      if (w.fr !== word.fr && !seen.has(w.ar)) { distract.push(w); seen.add(w.ar); }
+      if (distract.length === 2) break;
+    }
     const options = shuffle([word, ...distract]);
     const el = document.createElement('div');
     el.className = 'fall-word';

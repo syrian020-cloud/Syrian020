@@ -345,7 +345,7 @@ A2: [
         en: "'OK, I'll help you. I need your income for the last three months. Did you work?'",
         options: [
           { fr: "Oui, j'ai fait quelques heures en octobre. Voici mes fiches de paie.", ar: "نعم، عملت بعض الساعات في أكتوبر. هذه قسائم راتبي.", en: "Yes, I worked some hours in October. Here are my payslips.", ok: true, why: { fr: "Déclarer tous les revenus évite le trop-perçu", ar: "التصريح بكل المداخيل يجنّبك المبالغ الزائدة", en: "Declaring all income avoids overpayments" } },
-          { fr: "Non, rien du tout.", ar: "لا، لا شيء إطلاقاً.", en: "No, nothing at all.", ok: false, why: { fr: "Mentir sur les ressources peut créer un trop-perçu et des sanctions", ar: "الكذب عن الموارد قد يسبب استرداد مبالغ وعقوبات", en: "Lying about income can cause clawbacks and sanctions" } },
+          { fr: "J'ai travaillé un peu, mais ce n'est pas la peine de le déclarer.", ar: "عملت قليلاً، لكن لا داعي للتصريح عنه.", en: "I worked a little, but there's no need to declare it.", ok: false, why: { fr: "Tout revenu doit être déclaré, même les petits boulots", ar: "كل دخل يجب التصريح عنه حتى الأعمال الصغيرة", en: "All income must be declared, even small jobs" } },
           { fr: "Je ne sais pas, je ne compte pas.", ar: "لا أعرف، لا أحسب.", en: "I don't know, I don't count.", ok: false, why: { fr: "Vous devez suivre vos revenus", ar: "يجب أن تتابع مداخيلك", en: "You must track your income" } }
         ]
       },
@@ -494,7 +494,7 @@ B1: [
 inverseQA: {
 A1: [
     { q: { fr: "Combien d'enfants est-ce que tu as ?", ar: "كم طفلاً عندك؟", en: "How many children do you have?" }, a: { fr: "J'ai deux enfants.", ar: "عندي طفلان.", en: "I have two children." } },
-    { q: { fr: "Où est-ce que tu vas cet après-midi ?", ar: "إلى أين تذهب بعد الظهر؟", en: "Where are you going this afternoon?" }, a: { fr: "Je vais à la CAF.", ar: "أنا ذاهب إلى الكاف.", en: "I am going to the CAF." } },
+    { q: { fr: "Quand est-ce que tu vas à la CAF ?", ar: "متى تذهب إلى الكاف؟", en: "When are you going to the CAF?" }, a: { fr: "J'y vais cet après-midi.", ar: "أذهب إليه بعد الظهر.", en: "I am going there this afternoon." } },
     { q: { fr: "Où est-ce que tu vas ?", ar: "إلى أين تذهب؟", en: "Where are you going?" }, a: { fr: "Je vais à France Travail.", ar: "أنا ذاهب إلى فرانس ترافاي.", en: "I am going to France Travail." } },
     { q: { fr: "À quelle heure est ton rendez-vous ?", ar: "في أي ساعة موعدك؟", en: "What time is your appointment?" }, a: { fr: "J'ai un rendez-vous à dix heures.", ar: "عندي موعد في العاشرة.", en: "I have an appointment at ten." } },
   { q: { fr: "Où est la gare ?", ar: "أين محطة القطار؟", en: "Where is the train station?" }, a: { fr: "La gare est à côté de la poste.", ar: "محطة القطار بجانب البريد.", en: "The station is next to the post office." } },
