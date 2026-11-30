@@ -197,8 +197,10 @@ function onCleanup(fn) { cleanupFns.push(fn); }
 /* ---- loop pronunciation: repeat a sentence until tapped again ---- */
 let loopTimer = null, loopBtn = null;
 function stopLoop() {
+  const wasLooping = !!loopBtn;
   if (loopTimer) { clearTimeout(loopTimer); loopTimer = null; }
   if (loopBtn) { loopBtn.classList.remove('looping'); loopBtn = null; }
+  if (wasLooping) stopSpeechAudio();
 }
 function toggleLoop(btn, txt) {
   if (!txt) return;
@@ -219,7 +221,10 @@ document.addEventListener('click', e => {
   e.stopPropagation();
   const row = lb.closest('.row');
   const fr = row && row.querySelector('.fr-text');
-  toggleLoop(lb, fr ? fr.textContent.trim() : (window._lastSpeak || ''));
+  let sib = lb.previousElementSibling;
+  if (!sib || !sib.classList || !sib.classList.contains('speak-btn')) sib = null;
+  const tagged = sib && sib.dataset ? sib.dataset.txt : '';
+  toggleLoop(lb, tagged || (fr ? fr.textContent.trim() : (window._lastSpeak || '')));
 }, true);
 new MutationObserver(muts => {
   muts.forEach(m => m.addedNodes.forEach(n => {
@@ -228,9 +233,10 @@ new MutationObserver(muts => {
     if (n.matches && n.matches('.speak-btn')) btns.push(n);
     n.querySelectorAll('.speak-btn').forEach(b => btns.push(b));
     btns.forEach(b => {
-      if (b.dataset.loopdone) return;
+      if (b.dataset.loopdone || b.classList.contains('loop-btn')) return;
       b.dataset.loopdone = '1';
       const lb = document.createElement('button');
+      lb.dataset.loopdone = '1';
       lb.className = 'speak-btn loop-btn';
       lb.title = 'loop';
       lb.textContent = '🔁';
@@ -827,7 +833,9 @@ GAME_FNS.market = function(root) {
       <div class="num-grid" id="ngrid"></div>`;
     $('#g-score').textContent = '⭐ ' + score;
     $('#g-round').textContent = `${idx+1} / ${total}`;
-    const sayIt = () => speak("Ça fait " + priceText(price), 0.85);
+    const roundText = "Ça fait " + priceText(price);
+    $('#hear').dataset.txt = roundText;
+    const sayIt = () => speak(roundText, 0.85);
     $('#hear').onclick = sayIt;
     setTimeout(sayIt, 300);
     const grid = $('#ngrid');
@@ -891,6 +899,7 @@ GAME_FNS.scene = function(root) {
       </div>`;
     $('#g-score').textContent = '⭐ ' + score;
     $('#g-round').textContent = `${roundIdx+1} / ${total}`;
+    $('#hear').dataset.txt = descFr;
     const sayIt = () => speak(descFr, 0.82);
     $('#hear').onclick = sayIt;
     setTimeout(sayIt, 400);
