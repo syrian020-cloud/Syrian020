@@ -508,9 +508,11 @@ GAME_FNS.detective = function(root) {
       }).join('');
       card.onclick = () => {
         if (i === ci) {
+          if (document.querySelector('.suspect-card.correct')) return;
           card.classList.add('correct');
           score++; addXP();
           speak(`Bravo ! ${s.name} est le coupable !`);
+          document.querySelectorAll('.suspect-card').forEach(x => x.style.pointerEvents = 'none');
           showNextBtn(root, newCase);
         } else {
           card.classList.add('wrong');
