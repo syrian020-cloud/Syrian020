@@ -351,6 +351,7 @@ const UI = {
   playCat:    { ar: '🎮 العب بهذا القسم فقط', fr: '🎮 Jouer avec cette catégorie', en: '🎮 Play with this category only' },
   playAll:    { ar: '📚 العب بكل المحتوى', fr: '📚 Jouer avec tout le contenu', en: '📚 Play with all content' },
   filterOn:   { ar: '🎯 الألعاب الآن على قسم: ', fr: '🎯 Jeux filtrés sur : ', en: '🎯 Games filtered on: ' },
+  exitConfirm:{ ar: 'هل تريد الخروج من التطبيق؟', fr: 'Voulez-vous quitter l\'application ?', en: 'Do you want to exit the app?' },
   home:       { ar: '🏠 القائمة', fr: '🏠 Menu', en: '🏠 Menu' },
   startStory: { ar: '▶ ابدأ القصة', fr: '▶ Commencer', en: '▶ Start the story' },
   whatYouSay: { ar: 'ماذا تقول؟ — Que dites-vous ?', fr: 'Que dites-vous ?', en: 'What do you say?' },
@@ -498,6 +499,7 @@ function renderHome() {
 }
 function startGame(id, arg) {
   window._currentGame = id;
+  window._customBack = null;
   cleanup();
   $('#home-grid').classList.add('hidden');
   $('#back-btn').classList.remove('hidden');
@@ -533,6 +535,11 @@ function showNextBtn(parent, fn) {
 
 /* ================= 0. Lessons browser ================= */
 GAME_FNS.lessons = function(root) {
+  let inFolder = false;
+  window._customBack = () => {
+    if (inFolder) { showFolders(); return true; }
+    return false;
+  };
   const CATS = [
     { id: 'ft',  emoji: '💼' },
     { id: 'caf', emoji: '👨‍👧' },
@@ -544,6 +551,7 @@ GAME_FNS.lessons = function(root) {
     return { v, s };
   }
   function showFolders() {
+    inFolder = false;
     const filterNote = CAT !== 'all' ? `<div class="panel" style="border-color:var(--gold);margin-bottom:10px;font-size:0.9rem">${T('filterOn')}<b>${T(CAT === 'ft' ? 'catFt' : CAT === 'caf' ? 'catCaf' : 'catVie')}</b></div>` : '';
     root.innerHTML = `<div style="font-weight:700;margin-bottom:10px">${T('folders')} — ${LEVEL}</div>${filterNote}<div id="flist"></div>
       <button class="big-btn" id="playall" style="margin-top:14px">${T('playAll')}</button>`;
@@ -566,6 +574,7 @@ GAME_FNS.lessons = function(root) {
       <button class="speak-btn" style="width:36px;height:36px;font-size:0.95rem" onclick="speak(${JSON.stringify(e.fr).replace(/"/g, '&quot;')})">🔊</button></div>`;
   }
   function showFolder(cat, key) {
+    inFolder = true;
     const vocab = (GAMES_DATA.vocab[LEVEL] || []).filter(e => e && e.cat === cat);
     const sents = (GAMES_DATA.sentences[LEVEL] || []).filter(e => e && e.cat === cat);
     root.innerHTML = `
@@ -1177,6 +1186,22 @@ $('#app-title').textContent = T('appTitle');
 document.querySelector('footer .tip').textContent = T('footerTip');
 setCat(CAT);
 renderHome();
+
+/* Android hardware back button: step back inside the app, confirm before exit */
+(function() {
+  try {
+    const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    if (!capApp || !capApp.addListener) return;
+    capApp.addListener('backButton', () => {
+      if (typeof window._customBack === 'function' && window._customBack()) return;
+      const inGame = document.getElementById('home-grid').classList.contains('hidden');
+      if (inGame) { goHome(); return; }
+      if (confirm(T('exitConfirm'))) {
+        if (capApp.exitApp) capApp.exitApp();
+      }
+    });
+  } catch(e) {}
+})();
 </script>
 </body>
 </html>
