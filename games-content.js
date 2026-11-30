@@ -76,7 +76,68 @@ A1: [{
   }
 }
 ],
-A2: [{
+A2: [
+{
+  title: { fr: "Le courrier de la CAF", ar: "رسالة الكاف", en: "The CAF letter" },
+  start: 'n1',
+  nodes: {
+    n1: {
+      fr: "Vous recevez un courrier de la CAF : « Votre dossier est incomplet. Votre APL est suspendue. Il manque votre déclaration trimestrielle de ressources. » Qu'est-ce que vous faites ?",
+      ar: "تصلك رسالة من الكاف: «ملفك ناقص. مساعدة السكن موقوفة. ينقصك التصريح الفصلي بالموارد». ماذا تفعل؟",
+      en: "You receive a letter from the CAF: 'Your file is incomplete. Your housing benefit is suspended. Your quarterly income declaration is missing.' What do you do?",
+      choices: [
+        { fr: "Je me connecte tout de suite à mon compte CAF pour faire la déclaration.", ar: "أسجل الدخول فوراً إلى حسابي في الكاف للقيام بالتصريح.", en: "I log in to my CAF account right away to do the declaration.", next: 'n2', ok: true },
+        { fr: "Je jette le courrier, ce n'est pas important.", ar: "أرمي الرسالة، هذا غير مهم.", en: "I throw the letter away; it's not important.", next: 'lose1', ok: false }
+      ]
+    },
+    n2: {
+      fr: "Sur le site, vous ne vous rappelez plus votre mot de passe. Vous avez aussi oublié votre numéro d'allocataire.",
+      ar: "على الموقع، لا تتذكر كلمة المرور. نسيت أيضاً رقم المستفيد الخاص بك.",
+      en: "On the website, you can't remember your password. You also forgot your beneficiary number.",
+      choices: [
+        { fr: "J'appelle le numéro de la CAF pour réinitialiser mon mot de passe.", ar: "أتصل برقم الكاف لإعادة تعيين كلمة المرور.", en: "I call the CAF number to reset my password.", next: 'n3', ok: true },
+        { fr: "J'abandonne, c'est trop compliqué.", ar: "أستسلم، هذا معقد جداً.", en: "I give up; it's too complicated.", next: 'lose2', ok: false }
+      ]
+    },
+    n3: {
+      fr: "La conseillère au téléphone est gentille : « Pas de problème. Je vous envoie un nouveau mot de passe par SMS. Après votre déclaration en ligne, vos droits repartiront automatiquement. »",
+      ar: "المستشارة على الهاتف لطيفة: «لا مشكلة. سأرسل لك كلمة مرور جديدة برسالة نصية. بعد تصريحك عبر الإنترنت، ستعود حقوقك تلقائياً».",
+      en: "The advisor on the phone is kind: 'No problem. I'll send you a new password by SMS. After your online declaration, your entitlements will resume automatically.'",
+      choices: [
+        { fr: "Merci beaucoup. Je fais la déclaration ce soir même, c'est promis.", ar: "شكراً جزيلاً. سأقوم بالتصريح الليلة نفسها، هذا وعد.", en: "Thank you very much. I'll do the declaration tonight itself, that's a promise.", next: 'win', ok: true },
+        { fr: "Est-ce que vous pouvez le faire à ma place ?", ar: "هل يمكنك فعله بدلاً عني؟", en: "Can you do it for me?", next: 'n4', ok: false }
+      ]
+    },
+    n4: {
+      fr: "« Non, c'est personnel et confidentiel. Mais je peux vous guider pas à pas. Est-ce que vous êtes devant votre ordinateur ? »",
+      ar: "«لا، هذا شخصي وسري. لكن يمكنني إرشادك خطوة بخطوة. هل أنت أمام حاسوبك؟»",
+      en: "'No, it's personal and confidential. But I can guide you step by step. Are you in front of your computer?'",
+      choices: [
+        { fr: "Oui, je suis prêt. Allez-y, je vous écoute.", ar: "نعم، أنا جاهز. تفضلي، أنا أستمع.", en: "Yes, I'm ready. Go ahead, I'm listening.", next: 'win', ok: true },
+        { fr: "Non, je rappellerai dans six mois.", ar: "لا، سأعيد الاتصال بعد ستة أشهر.", en: "No, I'll call back in six months.", next: 'lose2', ok: false }
+      ]
+    },
+    win: {
+      fr: "Le soir même, vous faites votre déclaration en dix minutes. Trois jours plus tard, votre APL repart ! Bravo, vous savez maintenant gérer votre compte CAF en ligne.",
+      ar: "في الليلة نفسها، تقوم بالتصريح في عشر دقائق. بعد ثلاثة أيام، تعود مساعدة سكنك! برافو، صرت تعرف الآن إدارة حسابك في الكاف عبر الإنترنت.",
+      en: "That same evening, you do your declaration in ten minutes. Three days later, your housing benefit resumes! Well done, you now know how to manage your CAF account online.",
+      end: 'win', choices: []
+    },
+    lose1: {
+      fr: "Deux mois plus tard, vous n'avez toujours pas reçu votre APL et votre propriétaire se fâche. Le courrier était important ! Essayez encore !",
+      ar: "بعد شهرين، ما زلت لم تستلم مساعدة سكنك ومالك الشقة غاضب. كانت الرسالة مهمة! حاول مرة أخرى!",
+      en: "Two months later, you still haven't received your housing benefit and your landlord is angry. The letter was important! Try again!",
+      end: 'lose', choices: []
+    },
+    lose2: {
+      fr: "Vous attendez trop longtemps. Votre dossier est clôturé et vous devez refaire toute la demande depuis le début... Essayez encore !",
+      ar: "انتظرت طويلاً. أُغلق ملفك وعليك إعادة كامل الطلب من البداية... حاول مرة أخرى!",
+      en: "You waited too long. Your file is closed and you have to redo the whole application from the beginning... Try again!",
+      end: 'lose', choices: []
+    }
+  }
+},
+{
   title: { fr: "Le rendez-vous à France Travail", ar: "الموعد في فرانس ترافاي", en: "The France Travail appointment" },
   start: 'n1',
   nodes: {
