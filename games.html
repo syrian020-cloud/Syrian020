@@ -441,7 +441,7 @@ function setCat(c) {
   document.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === c));
   try { localStorage.setItem('games-cat', c); } catch(e){}
   applyCatLabels();
-  const catGames = ['fall', 'error'];
+  const catGames = ['fall', 'error', 'story', 'nego', 'inverse', 'market', 'scene'];
   if (changed && catGames.includes(window._currentGame) && document.getElementById('home-grid').classList.contains('hidden')) {
     startGame(window._currentGame);
   }
@@ -459,6 +459,18 @@ function catFilter(arr) {
 }
 function vocabPool() { return catFilter(GAMES_DATA.vocab[LEVEL]); }
 function sentPool() { return catFilter(GAMES_DATA.sentences[LEVEL]); }
+
+// Classify authored content (stories, negotiations, inverse QA) into categories
+function contentCat(txt) {
+  if (/CAF|allocat|APL|RSA|prime d'activité|trop-perçu|naissance|guichet de la CAF|courrier de la CAF|Pajemploi|prestation/i.test(txt)) return 'caf';
+  if (/France Travail|Pôle emploi|conseiller France|actualisation|inscription.*travail/i.test(txt)) return 'ft';
+  return 'vie';
+}
+function contentFilter(arr, txtGetter) {
+  if (CAT === 'all') return arr;
+  const m = arr.filter(x => contentCat(txtGetter(x)) === CAT);
+  return m.length ? m : arr;
+}
 try { const c = localStorage.getItem('games-cat'); if (c) CAT = c; } catch(e){}
 
 /* ================= Navigation ================= */
@@ -632,7 +644,7 @@ GAME_FNS.lessons = function(root) {
 
 /* ================= 1. Branching story ================= */
 GAME_FNS.story = function(root, storyIdx) {
-  const arr = GAMES_CONTENT.stories[LEVEL];
+  const arr = contentFilter(GAMES_CONTENT.stories[LEVEL], s => s.title.fr);
   const idx = typeof storyIdx === 'number' ? storyIdx % arr.length : Math.floor(Math.random() * arr.length);
   const story = arr[idx];
   function showNode(id) {
@@ -762,7 +774,7 @@ GAME_FNS.detective = function(root) {
 
 /* ================= 3. Negotiation ================= */
 GAME_FNS.nego = function(root) {
-  const scenarios = GAMES_CONTENT.negotiations[LEVEL];
+  const scenarios = contentFilter(GAMES_CONTENT.negotiations[LEVEL], s => s.title.fr + ' ' + (s.goal && s.goal.fr || ''));
   const sc = rand(scenarios);
   let step = 0, score = 0;
   function render() {
@@ -815,7 +827,7 @@ GAME_FNS.nego = function(root) {
 
 /* ================= 4. Inverse questions ================= */
 GAME_FNS.inverse = function(root) {
-  const pairs = shuffle(GAMES_CONTENT.inverseQA[LEVEL]);
+  const pairs = shuffle(contentFilter(GAMES_CONTENT.inverseQA[LEVEL], p => (p.q && p.q.fr || '') + ' ' + (p.a && p.a.fr || '') + ' ' + (p.fr || '')));
   let idx = 0, score = 0, total = Math.min(8, pairs.length);
   function round() {
     if (idx >= total) {
