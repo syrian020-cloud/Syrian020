@@ -564,10 +564,13 @@ GAME_FNS.lessons = function(root) {
     { id: 'caf', emoji: '👨‍👧' },
     { id: 'vie', emoji: '🏠' }
   ];
-  function countFor(cat) {
-    const v = (GAMES_DATA.vocab[LEVEL] || []).filter(e => e && e.cat === cat).length;
-    const s = (GAMES_DATA.sentences[LEVEL] || []).filter(e => e && e.cat === cat).length;
+  function countFor(cat, lvl) {
+    const v = (GAMES_DATA.vocab[lvl] || []).filter(e => e && e.cat === cat).length;
+    const s = (GAMES_DATA.sentences[lvl] || []).filter(e => e && e.cat === cat).length;
     return { v, s };
+  }
+  function countAllLevels(cat) {
+    return ['A1','A2','B1'].map(lv => ({ lv, ...countFor(cat, lv) }));
   }
   function showFolders() {
     inFolder = false;
@@ -577,13 +580,13 @@ GAME_FNS.lessons = function(root) {
     $('#playall').onclick = () => { setCat('all'); goHome(); };
     const fl = $('#flist');
     CATS.forEach(c => {
-      const n = countFor(c.id);
       const key = c.id === 'ft' ? 'catFt' : c.id === 'caf' ? 'catCaf' : 'catVie';
+      const rows = countAllLevels(c.id);
+      const detail = rows.map(r => `<div style="display:flex;justify-content:space-between;gap:10px;font-size:0.8rem;color:${r.lv === LEVEL ? 'var(--gold)' : 'var(--text-secondary)'};${r.lv === LEVEL ? 'font-weight:700' : ''}"><span>${r.lv}</span><span>${r.v}${T('wordUnit')} • ${r.s}${T('phraseUnit')}</span></div>`).join('');
       const card = document.createElement('div');
       card.className = 'panel';
       card.style.cssText = 'cursor:pointer;margin-bottom:10px;display:flex;align-items:center;gap:12px';
-      card.innerHTML = `<span style="font-size:2rem">📁</span><div class="grow"><div style="font-weight:700;font-size:1.05rem">${c.emoji} ${T(key)}</div>
-        <div style="color:var(--text-secondary);font-size:0.85rem">${n.v}${T('wordUnit')} • ${n.s}${T('phraseUnit')}</div></div><span style="font-size:1.3rem;color:var(--text-secondary)">‹</span>`;
+      card.innerHTML = `<span style="font-size:2rem">📁</span><div class="grow"><div style="font-weight:700;font-size:1.05rem">${c.emoji} ${T(key)}</div>${detail}</div><span style="font-size:1.3rem;color:var(--text-secondary)">‹</span>`;
       card.onclick = () => showFolder(c.id, key);
       fl.appendChild(card);
     });
