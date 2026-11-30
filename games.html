@@ -350,6 +350,7 @@ const UI = {
   catCaf:     { ar: 'الكاف CAF', fr: 'La CAF', en: 'CAF' },
   folders:    { ar: '📁 المجلدات', fr: '📁 Dossiers', en: '📁 Folders' },
   vocabSec:   { ar: '🔤 المفردات', fr: '🔤 Vocabulaire', en: '🔤 Vocabulary' },
+  totalLbl:   { ar: 'المجموع', fr: 'Total', en: 'Total' },
   noCatContent: { ar: 'لا يوجد محتوى في هذا القسم لهذا المستوى بعد', fr: 'Pas encore de contenu dans cette catégorie à ce niveau', en: 'No content in this category at this level yet' },
   playAllCat: { ar: '📚 العب بكل المحتوى', fr: '📚 Jouer avec tout le contenu', en: '📚 Play with all content' },
   sentSec:    { ar: '💬 الجمل والمواقف', fr: '💬 Phrases et situations', en: '💬 Sentences and situations' },
@@ -582,7 +583,8 @@ GAME_FNS.lessons = function(root) {
     CATS.forEach(c => {
       const key = c.id === 'ft' ? 'catFt' : c.id === 'caf' ? 'catCaf' : 'catVie';
       const rows = countAllLevels(c.id);
-      const detail = rows.map(r => `<div style="display:flex;justify-content:space-between;gap:10px;font-size:0.8rem;color:${r.lv === LEVEL ? 'var(--gold)' : 'var(--text-secondary)'};${r.lv === LEVEL ? 'font-weight:700' : ''}"><span>${r.lv}</span><span>${r.v}${T('wordUnit')} • ${r.s}${T('phraseUnit')}</span></div>`).join('');
+      const total = rows.reduce((a, r) => a + r.v + r.s, 0);
+      const detail = rows.map(r => `<div style="display:flex;justify-content:space-between;gap:10px;font-size:0.8rem;color:${r.lv === LEVEL ? 'var(--gold)' : 'var(--text-secondary)'};${r.lv === LEVEL ? 'font-weight:700' : ''}"><span>${r.lv}</span><span>${r.v + r.s}</span></div>`).join('') + `<div style="display:flex;justify-content:space-between;gap:10px;font-size:0.82rem;border-top:1px solid rgba(255,255,255,0.1);margin-top:3px;padding-top:3px;font-weight:700"><span>${T('totalLbl')}</span><span>${total}</span></div>`;
       const card = document.createElement('div');
       card.className = 'panel';
       card.style.cssText = 'cursor:pointer;margin-bottom:10px;display:flex;align-items:center;gap:12px';
