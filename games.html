@@ -159,7 +159,7 @@
 <header>
   <button class="back-btn hidden" id="back-btn" onclick="goHome()">→</button>
   <h1 id="app-title">🎮 ألعاب اللغة الفرنسية</h1>
-  <span style="width:42px"></span>
+  <button class="back-btn" style="font-size:0.95rem" onclick="cycleUILang()" title="🌐">🌐</button>
 </header>
 
 <div class="level-row" id="level-row">
@@ -240,6 +240,72 @@ function tri(t, showEn) {
   return `<div class="fr-text">${t.fr}</div><div class="ar-text">${t.ar}</div>` + (showEn ? `<div class="en-text">${t.en}</div>` : '');
 }
 
+/* ---------- UI language ---------- */
+let UILANG = 'ar';
+try { UILANG = localStorage.getItem('games-uilang') || 'ar'; } catch(e){}
+const UI = {
+  appTitle:   { ar: '🎮 ألعاب اللغة الفرنسية', fr: '🎮 Jeux de langue française', en: '🎮 French Language Games' },
+  footerTip:  { ar: 'FR • AR • EN — اختر لعبة واستمتع 🇫🇷', fr: 'FR • AR • EN — choisissez un jeu et amusez-vous 🇫🇷', en: 'FR • AR • EN — pick a game and have fun 🇫🇷' },
+  libStats:   { ar: '📚 المكتبة: ', fr: '📚 Bibliothèque : ', en: '📚 Library: ' },
+  wordsPhrases:{ ar: ' كلمة وعبارة', fr: ' mots et phrases', en: ' words and phrases' },
+  wordUnit:   { ar: ' كلمة', fr: ' mots', en: ' words' },
+  phraseUnit: { ar: ' عبارة', fr: ' phrases', en: ' phrases' },
+  xpLabel:    { ar: '🏆 إجاباتك الصحيحة: ', fr: '🏆 Bonnes réponses : ', en: '🏆 Correct answers: ' },
+  yourScore:  { ar: 'نتيجتك:', fr: 'Votre score :', en: 'Your score:' },
+  playAgain:  { ar: '🔄 العب مجدداً', fr: '🔄 Rejouer', en: '🔄 Play again' },
+  replay:     { ar: '🔄 العب مرة أخرى', fr: '🔄 Rejouer', en: '🔄 Play again' },
+  home:       { ar: '🏠 القائمة', fr: '🏠 Menu', en: '🏠 Menu' },
+  startStory: { ar: '▶ ابدأ القصة', fr: '▶ Commencer', en: '▶ Start the story' },
+  whatYouSay: { ar: 'ماذا تقول؟ — Que dites-vous ?', fr: 'Que dites-vous ?', en: 'What do you say?' },
+  storyWin:   { ar: '🏆 نجحت! أكملت القصة بنجاح', fr: '🏆 Bravo ! Vous avez terminé l\'histoire', en: '🏆 You did it! Story completed' },
+  storyLose:  { ar: '💥 انتهت القصة بشكل سيئ... حاول طريقاً آخر!', fr: '💥 Mauvaise fin... essayez un autre chemin !', en: '💥 Bad ending... try another path!' },
+  casesOver:  { ar: '🏁 انتهت التحقيقات!', fr: '🏁 Enquêtes terminées !', en: '🏁 Investigations over!' },
+  clues:      { ar: '📋 الأدلة — Les indices :', fr: '📋 Les indices :', en: '📋 The clues:' },
+  whoGuilty:  { ar: 'من المذنب؟ — Qui est le coupable ?', fr: 'Qui est le coupable ?', en: 'Who is the culprit?' },
+  perfectNe:  { ar: '🏆 تفاوض مثالي!', fr: '🏆 Négociation parfaite !', en: '🏆 Perfect negotiation!' },
+  scenOver:   { ar: '✅ انتهى السيناريو', fr: '✅ Scénario terminé', en: '✅ Scenario finished' },
+  anotherScen:{ ar: '🔄 سيناريو آخر', fr: '🔄 Autre scénario', en: '🔄 Another scenario' },
+  yourReply:  { ar: 'ردّك — Votre réponse :', fr: 'Votre réponse :', en: 'Your reply:' },
+  greatReply: { ar: '✅ رد ممتاز!', fr: '✅ Excellente réponse !', en: '✅ Great reply!' },
+  notBest:    { ar: '❌ ليس الرد الأفضل.', fr: '❌ Pas la meilleure réponse.', en: '❌ Not the best reply.' },
+  roundsOver: { ar: '🏁 انتهت الجولات!', fr: '🏁 Manches terminées !', en: '🏁 Rounds over!' },
+  theAnswer:  { ar: 'الجواب — La réponse :', fr: 'La réponse :', en: 'The answer:' },
+  whatQuestion:{ ar: 'ما كان السؤال؟ — Quelle était la question ?', fr: 'Quelle était la question ?', en: 'What was the question?' },
+  meaningWanted:{ ar: 'المعنى المطلوب — Le sens voulu :', fr: 'Le sens voulu :', en: 'The intended meaning:' },
+  whichCorrect:{ ar: 'أي جملة صحيحة؟ — Quelle phrase est correcte ?', fr: 'Quelle phrase est correcte ?', en: 'Which sentence is correct?' },
+  marketOver: { ar: '🏁 انتهى السوق!', fr: '🏁 Marché terminé !', en: '🏁 Market closed!' },
+  listenPrice:{ ar: 'استمع للسعر واختر الرقم الصحيح', fr: 'Écoutez le prix et choisissez le bon chiffre', en: 'Listen to the price and pick the right number' },
+  sellerSays: { ar: 'البائع يقول السعر — كم يجب أن تدفع؟', fr: 'Le vendeur dit le prix — combien devez-vous payer ?', en: 'The seller says the price — how much should you pay?' },
+  listenDesc: { ar: 'استمع للوصف جيداً — ثم اضغط «جاهز» وحدّد الأشياء المذكورة', fr: 'Écoutez bien la description — puis appuyez sur « Prêt » et sélectionnez les objets mentionnés', en: 'Listen carefully — then press "Ready" and select the mentioned items' },
+  ready:      { ar: '✋ جاهز — اختبر ذاكرتي', fr: '✋ Prêt — tester ma mémoire', en: '✋ Ready — test my memory' },
+  whichItems: { ar: 'ما هي الأشياء المذكورة؟ (اختر ', fr: 'Quels objets ont été mentionnés ? (choisissez-en ', en: 'Which items were mentioned? (pick ' },
+  check:      { ar: 'تحقّق — Vérifier', fr: 'Vérifier', en: 'Check' },
+  memoryGreat:{ ar: '✅ ذاكرة ممتازة! كل الأشياء صحيحة', fr: '✅ Excellente mémoire ! Tous les objets sont corrects', en: '✅ Great memory! All items correct' },
+  youFound:   { ar: '❌ وجدت ', fr: '❌ Vous en avez trouvé ', en: '❌ You found ' },
+  ofWord:     { ar: ' من ', fr: ' sur ', en: ' out of ' },
+  truthIs:    { ar: '. الصحيح: ', fr: '. Les vrais objets : ', en: '. Correct: ' },
+  nextRound:  { ar: '⬅ الجولة التالية', fr: '⬅ Manche suivante', en: '⬅ Next round' },
+  gameOver:   { ar: '🏁 انتهت اللعبة!', fr: '🏁 Partie terminée !', en: '🏁 Game over!' },
+  youSaved:   { ar: 'أنقذت ', fr: 'Vous avez sauvé ', en: 'You saved ' },
+  wordsTail:  { ar: ' كلمة!', fr: ' mots !', en: ' words!' }
+};
+function T(key) { const e = UI[key]; return e ? (e[UILANG] || e.ar) : key; }
+function cycleUILang() {
+  const order = ['ar', 'fr', 'en'];
+  UILANG = order[(order.indexOf(UILANG) + 1) % order.length];
+  try { localStorage.setItem('games-uilang', UILANG); } catch(e){}
+  document.documentElement.lang = UILANG;
+  document.documentElement.dir = UILANG === 'ar' ? 'rtl' : 'ltr';
+  $('#app-title').textContent = T('appTitle');
+  const ft = document.querySelector('footer .tip');
+  if (ft) ft.textContent = T('footerTip');
+  if ($('#home-grid').classList.contains('hidden')) {
+    if (window._currentGame) startGame(window._currentGame);
+  } else {
+    renderHome();
+  }
+}
+
 function getXP() { try { return +localStorage.getItem('games-xp') || 0; } catch(e) { return 0; } }
 function addXP() {
   const x = getXP() + 1;
@@ -265,45 +331,46 @@ try { const s = localStorage.getItem('games-level'); if (s) setLevel(s); } catch
 
 /* ================= Navigation ================= */
 const GAMES = [
-  { id: 'story',    emoji: '📖', ar: 'القصة المتفرعة',   fr: 'Histoire interactive' },
-  { id: 'detective',emoji: '🕵️', ar: 'التحقيق الجنائي',  fr: "L'enquête" },
-  { id: 'nego',     emoji: '🤝', ar: 'المفاوضات',         fr: 'La négociation' },
-  { id: 'inverse',  emoji: '🔄', ar: 'السؤال العكسي',     fr: 'Question inversée' },
-  { id: 'error',    emoji: '🔍', ar: 'الخطأ الدقيق',      fr: "L'erreur subtile" },
-  { id: 'market',   emoji: '💶', ar: 'السوق والأرقام',    fr: 'Le marché' },
-  { id: 'scene',    emoji: '🧠', ar: 'ذاكرة المشهد',      fr: 'Mémoire de scène' },
-  { id: 'fall',     emoji: '🎯', ar: 'إنقاذ الكلمات',     fr: 'Sauve les mots' }
+  { id: 'story',    emoji: '📖', ar: 'القصة المتفرعة',   fr: 'Histoire interactive', en: 'Branching story' },
+  { id: 'detective',emoji: '🕵️', ar: 'التحقيق الجنائي',  fr: "L'enquête", en: 'The investigation' },
+  { id: 'nego',     emoji: '🤝', ar: 'المفاوضات',         fr: 'La négociation', en: 'Negotiation' },
+  { id: 'inverse',  emoji: '🔄', ar: 'السؤال العكسي',     fr: 'Question inversée', en: 'Reverse question' },
+  { id: 'error',    emoji: '🔍', ar: 'الخطأ الدقيق',      fr: "L'erreur subtile", en: 'Subtle error' },
+  { id: 'market',   emoji: '💶', ar: 'السوق والأرقام',    fr: 'Le marché', en: 'The market' },
+  { id: 'scene',    emoji: '🧠', ar: 'ذاكرة المشهد',      fr: 'Mémoire de scène', en: 'Scene memory' },
+  { id: 'fall',     emoji: '🎯', ar: 'إنقاذ الكلمات',     fr: 'Sauve les mots', en: 'Save the words' }
 ];
 const INTROS = {
-  story: 'اقرأ القصة واختر الرد الصحيح لتكمل — اختيار خاطئ يغيّر نهايتك!',
-  detective: 'اقرأ الأدلة بالفرنسية واكتشف من هو المذنب!',
-  nego: 'تفاوض في مواقف حقيقية من الحياة في فرنسا — اختر الرد الأفضل.',
-  inverse: 'نعطيك الجواب — هل تستطيع تخمين السؤال؟',
-  error: 'جملتان شبه متطابقتين — أيهما صحيحة؟ انتبه للفروق الدقيقة!',
-  market: 'استمع للأسعار بالفرنسية واختر الرقم الصحيح — تدرّب على الأرقام!',
-  scene: 'استمع لوصف مشهد، ثم تذكّر الأشياء التي ذُكرت فيه.',
-  fall: 'كلمات تسقط من الأعلى — اختر الترجمة الصحيحة قبل أن تصل للأسفل!'
+  story:    { ar: 'اقرأ القصة واختر الرد الصحيح لتكمل — اختيار خاطئ يغيّر نهايتك!', fr: 'Lisez l\'histoire et choisissez la bonne réponse — un mauvais choix change votre fin !', en: 'Read the story and pick the right reply — a wrong choice changes your ending!' },
+  detective:{ ar: 'اقرأ الأدلة بالفرنسية واكتشف من هو المذنب!', fr: 'Lisez les indices en français et trouvez le coupable !', en: 'Read the clues in French and find the culprit!' },
+  nego:     { ar: 'تفاوض في مواقف حقيقية من الحياة في فرنسا — اختر الرد الأفضل.', fr: 'Négociez dans des situations réelles de la vie en France — choisissez la meilleure réponse.', en: 'Negotiate real-life situations in France — pick the best reply.' },
+  inverse:  { ar: 'نعطيك الجواب — هل تستطيع تخمين السؤال؟', fr: 'Nous vous donnons la réponse — pouvez-vous deviner la question ?', en: 'We give you the answer — can you guess the question?' },
+  error:    { ar: 'جملتان شبه متطابقتين — أيهما صحيحة؟ انتبه للفروق الدقيقة!', fr: 'Deux phrases presque identiques — laquelle est correcte ? Attention aux différences subtiles !', en: 'Two near-identical sentences — which is correct? Watch for subtle differences!' },
+  market:   { ar: 'استمع للأسعار بالفرنسية واختر الرقم الصحيح — تدرّب على الأرقام!', fr: 'Écoutez les prix en français et choisissez le bon chiffre — entraînez-vous avec les nombres !', en: 'Listen to prices in French and pick the right number — practice numbers!' },
+  scene:    { ar: 'استمع لوصف مشهد، ثم تذكّر الأشياء التي ذُكرت فيه.', fr: 'Écoutez la description d\'une scène, puis rappelez-vous les objets mentionnés.', en: 'Listen to a scene description, then recall the mentioned items.' },
+  fall:     { ar: 'كلمات تسقط من الأعلى — اختر الترجمة الصحيحة قبل أن تصل للأسفل!', fr: 'Des mots tombent — choisissez la bonne traduction avant qu\'ils n\'atteignent le bas !', en: 'Words fall from the top — pick the correct translation before they hit the ground!' }
 };
 const GAME_FNS = {};
 
 function renderHome() {
   const c = libCounts();
   const sb = $('#stats-bar');
-  if (sb) sb.innerHTML = `📚 المكتبة: <b style="color:var(--text-primary)">${c.total}</b> كلمة وعبارة (${c.v} كلمة + ${c.s} عبارة) &nbsp;•&nbsp; 🏆 إجاباتك الصحيحة: <b style="color:var(--gold)">${getXP()}</b>`;
+  if (sb) sb.innerHTML = `${T('libStats')}<b style="color:var(--text-primary)">${c.total}</b>${T('wordsPhrases')} (${c.v}${T('wordUnit')} + ${c.s}${T('phraseUnit')}) &nbsp;•&nbsp; ${T('xpLabel')}<b style="color:var(--gold)">${getXP()}</b>`;
   const grid = $('#home-grid');
   grid.innerHTML = GAMES.map(g =>
-    `<div class="card" onclick="startGame('${g.id}')"><span class="emoji">${g.emoji}</span><span class="gname">${g.ar}</span><span class="gfr">${g.fr}</span></div>`
+    `<div class="card" onclick="startGame('${g.id}')"><span class="emoji">${g.emoji}</span><span class="gname">${UILANG === 'ar' ? g.ar : (UILANG === 'en' ? (g.en || g.fr) : g.fr)}</span><span class="gfr">${UILANG === 'fr' ? g.ar : g.fr}</span></div>`
   ).join('');
 }
 function startGame(id) {
+  window._currentGame = id;
   cleanup();
   $('#home-grid').classList.add('hidden');
   $('#back-btn').classList.remove('hidden');
   const gv = $('#game-view');
   gv.classList.remove('hidden');
   const g = GAMES.find(x => x.id === id);
-  $('#app-title').textContent = g.emoji + ' ' + g.ar;
-  gv.innerHTML = `<div class="intro-text">${INTROS[id]}</div><div id="game-root"></div>`;
+  $('#app-title').textContent = g.emoji + ' ' + (UILANG === 'ar' ? g.ar : (UILANG === 'en' ? (g.en || g.fr) : g.fr));
+  gv.innerHTML = `<div class="intro-text">${INTROS[id][UILANG] || INTROS[id].ar}</div><div id="game-root"></div>`;
   GAME_FNS[id]($('#game-root'));
   gv.scrollIntoView();
 }
@@ -313,7 +380,7 @@ function goHome() {
   $('#game-view').classList.add('hidden');
   $('#home-grid').classList.remove('hidden');
   $('#back-btn').classList.add('hidden');
-  $('#app-title').textContent = '🎮 ألعاب اللغة الفرنسية';
+  $('#app-title').textContent = T('appTitle');
 }
 
 function scorebar() {
@@ -329,15 +396,15 @@ GAME_FNS.story = function(root) {
     if (node.end) {
       root.innerHTML = scorebar() + `<div class="panel"><div class="row"><div class="grow">${tri(node, true)}</div>
         <button class="speak-btn" onclick="speak(${JSON.stringify(node.fr).replace(/"/g,'&quot;')})">🔊</button></div></div>
-        <div class="feedback ${node.end==='win'?'good':'bad'}">${node.end==='win' ? '🏆 نجحت! أكملت القصة بنجاح' : '💥 انتهت القصة بشكل سيئ... حاول طريقاً آخر!'}</div>
-        <button class="big-btn" onclick="startGame('story')">🔄 العب مرة أخرى</button>
-        <button class="big-btn secondary" onclick="goHome()">🏠 القائمة</button>`;
+        <div class="feedback ${node.end==='win'?'good':'bad'}">${node.end==='win' ? T('storyWin') : T('storyLose')}</div>
+        <button class="big-btn" onclick="startGame('story')">${T('replay')}</button>
+        <button class="big-btn secondary" onclick="goHome()">${T('home')}</button>`;
       if (node.end === 'win') speak(node.fr);
       return;
     }
     root.innerHTML = `<div class="panel"><div class="row"><div class="grow">${tri(node, true)}</div>
       <button class="speak-btn" id="spk">🔊</button></div></div>
-      <div style="font-weight:700;margin-bottom:8px">ماذا تقول؟ — Que dites-vous ?</div>
+      <div style="font-weight:700;margin-bottom:8px">${T('whatYouSay')}</div>
       <div id="choices"></div>`;
     $('#spk').onclick = () => speak(node.fr);
     const ch = $('#choices');
@@ -349,13 +416,14 @@ GAME_FNS.story = function(root) {
         speak(c.fr);
         document.querySelectorAll('.choice-btn').forEach(x => x.disabled = true);
         b.classList.add(c.ok ? 'correct' : 'wrong');
+        if (c.ok) addXP();
         setTimeout(() => showNode(c.next), 1300);
       };
       ch.appendChild(b);
     });
     speak(node.fr);
   }
-  root.innerHTML = `<button class="big-btn" id="start-story">▶ ابدأ القصة — Commencer</button>`;
+  root.innerHTML = `<button class="big-btn" id="start-story">${T('startStory')}</button>`;
   $('#start-story').onclick = () => showNode(story.start);
 };
 
@@ -366,9 +434,9 @@ GAME_FNS.detective = function(root) {
   function newCase() {
     round++;
     if (round > totalRounds) {
-      root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.1rem">🏁 انتهت التحقيقات!<br>نتيجتك: <b style="color:var(--gold)">${score} / ${totalRounds}</b></div>
-        <button class="big-btn" onclick="startGame('detective')">🔄 العب مجدداً</button>
-        <button class="big-btn secondary" onclick="goHome()">🏠 القائمة</button>`;
+      root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.1rem">${T('casesOver')}<br>${T('yourScore')} <b style="color:var(--gold)">${score} / ${totalRounds}</b></div>
+        <button class="big-btn" onclick="startGame('detective')">${T('playAgain')}</button>
+        <button class="big-btn secondary" onclick="goHome()">${T('home')}</button>`;
       return;
     }
     const attrKeys = LEVEL === 'A1' ? ['hair','jacket'] : LEVEL === 'A2' ? ['hair','jacket','transport'] : ['hair','jacket','transport','object'];
@@ -406,10 +474,10 @@ GAME_FNS.detective = function(root) {
     const clues = attrKeys.map(clueText);
     root.innerHTML = scorebar() + `
       <div class="panel"><div class="fr-text" style="font-weight:700">🚨 ${crime.fr}</div><div class="ar-text">${crime.ar}</div></div>
-      <div class="panel"><div style="font-weight:700;margin-bottom:8px">📋 الأدلة — Les indices :</div>
+      <div class="panel"><div style="font-weight:700;margin-bottom:8px">${T('clues')}</div>
         ${clues.map((c,i) => `<div class="row" style="margin-bottom:6px"><div class="grow fr-text" style="font-size:0.98rem">${i+1}. ${c}</div><button class="speak-btn" style="width:32px;height:32px;font-size:0.85rem" data-clue="${i}">🔊</button></div>`).join('')}
       </div>
-      <div style="font-weight:700;margin-bottom:8px">من المذنب؟ — Qui est le coupable ?</div>
+      <div style="font-weight:700;margin-bottom:8px">${T('whoGuilty')}</div>
       <div class="suspect-grid" id="sgrid"></div>`;
     $('#g-score').textContent = '⭐ ' + score;
     $('#g-round').textContent = `${round} / ${totalRounds}`;
@@ -454,16 +522,16 @@ GAME_FNS.nego = function(root) {
     if (step >= sc.steps.length) {
       const perfect = score === sc.steps.length;
       root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.05rem">
-        ${perfect ? '🏆 تفاوض مثالي!' : '✅ انتهى السيناريو'}<br>نتيجتك: <b style="color:var(--gold)">${score} / ${sc.steps.length}</b></div>
-        <button class="big-btn" onclick="startGame('nego')">🔄 سيناريو آخر</button>
-        <button class="big-btn secondary" onclick="goHome()">🏠 القائمة</button>`;
+        ${perfect ? T('perfectNe') : T('scenOver')}<br>${T('yourScore')} <b style="color:var(--gold)">${score} / ${sc.steps.length}</b></div>
+        <button class="big-btn" onclick="startGame('nego')">${T('anotherScen')}</button>
+        <button class="big-btn secondary" onclick="goHome()">${T('home')}</button>`;
       return;
     }
     const st = sc.steps[step];
     root.innerHTML = scorebar() + `
       <div class="panel" style="border-color:var(--accent)"><div class="fr-text" style="font-weight:700">🎯 ${sc.goal.fr}</div><div class="ar-text">${sc.goal.ar}</div></div>
       <div class="panel"><div class="row"><div class="grow">${tri(st, true)}</div><button class="speak-btn" id="spk">🔊</button></div></div>
-      <div style="font-weight:700;margin-bottom:8px">ردّك — Votre réponse :</div>
+      <div style="font-weight:700;margin-bottom:8px">${T('yourReply')}</div>
       <div id="opts"></div><div id="fb"></div>`;
     $('#g-score').textContent = '⭐ ' + score;
     $('#g-round').textContent = `${step+1} / ${sc.steps.length}`;
@@ -481,11 +549,11 @@ GAME_FNS.nego = function(root) {
           b.classList.add('correct');
           score++; addXP();
           $('#g-score').textContent = '⭐ ' + score;
-          $('#fb').innerHTML = `<div class="feedback good">✅ رد ممتاز!</div>`;
+          $('#fb').innerHTML = `<div class="feedback good">${T('greatReply')}</div>`;
         } else {
           b.classList.add('wrong');
           const why = o.why ? `<div class="en-text" style="direction:rtl;font-style:normal">${o.why.ar}</div>` : '';
-          $('#fb').innerHTML = `<div class="feedback bad">❌ ليس الرد الأفضل. ${why}</div>`;
+          $('#fb').innerHTML = `<div class="feedback bad">${T('notBest')} ${why}</div>`;
           document.querySelectorAll('#opts .choice-btn').forEach(x => { if (x !== b) x.disabled = true; });
           setTimeout(() => { step++; render(); }, 2400);
           return;
@@ -504,18 +572,18 @@ GAME_FNS.inverse = function(root) {
   let idx = 0, score = 0, total = Math.min(8, pairs.length);
   function round() {
     if (idx >= total) {
-      root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.05rem">🏁 انتهت الجولات!<br>نتيجتك: <b style="color:var(--gold)">${score} / ${total}</b></div>
-        <button class="big-btn" onclick="startGame('inverse')">🔄 العب مجدداً</button>
-        <button class="big-btn secondary" onclick="goHome()">🏠 القائمة</button>`;
+      root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.05rem">${T('roundsOver')}<br>${T('yourScore')} <b style="color:var(--gold)">${score} / ${total}</b></div>
+        <button class="big-btn" onclick="startGame('inverse')">${T('playAgain')}</button>
+        <button class="big-btn secondary" onclick="goHome()">${T('home')}</button>`;
       return;
     }
     const p = pairs[idx];
     const others = shuffle(pairs.filter(x => x !== p)).slice(0, 2);
     const options = shuffle([p, ...others]);
     root.innerHTML = scorebar() + `
-      <div style="font-weight:700;margin-bottom:8px">الجواب — La réponse :</div>
+      <div style="font-weight:700;margin-bottom:8px">${T('theAnswer')}</div>
       <div class="panel"><div class="row"><div class="grow">${tri(p.a, true)}</div><button class="speak-btn" id="spk">🔊</button></div></div>
-      <div style="font-weight:700;margin-bottom:8px">ما كان السؤال؟ — Quelle était la question ?</div>
+      <div style="font-weight:700;margin-bottom:8px">${T('whatQuestion')}</div>
       <div id="opts"></div>`;
     $('#g-score').textContent = '⭐ ' + score;
     $('#g-round').textContent = `${idx+1} / ${total}`;
@@ -579,9 +647,9 @@ GAME_FNS.error = function(root) {
   }
   function round() {
     if (idx >= total) {
-      root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.05rem">🏁 انتهت الجولات!<br>نتيجتك: <b style="color:var(--gold)">${score} / ${total}</b></div>
-        <button class="big-btn" onclick="startGame('error')">🔄 العب مجدداً</button>
-        <button class="big-btn secondary" onclick="goHome()">🏠 القائمة</button>`;
+      root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.05rem">${T('roundsOver')}<br>${T('yourScore')} <b style="color:var(--gold)">${score} / ${total}</b></div>
+        <button class="big-btn" onclick="startGame('error')">${T('playAgain')}</button>
+        <button class="big-btn secondary" onclick="goHome()">${T('home')}</button>`;
       return;
     }
     const r = makeRound();
@@ -589,9 +657,9 @@ GAME_FNS.error = function(root) {
     const correctFirst = Math.random() < 0.5;
     const variants = correctFirst ? [r.correct, r.wrong] : [r.wrong, r.correct];
     root.innerHTML = scorebar() + `
-      <div style="font-weight:700;margin-bottom:8px">المعنى المطلوب — Le sens voulu :</div>
+      <div style="font-weight:700;margin-bottom:8px">${T('meaningWanted')}</div>
       <div class="panel"><div class="ar-text" style="font-size:1.05rem">${r.s.ar}</div><div class="en-text">${r.s.en}</div></div>
-      <div style="font-weight:700;margin-bottom:8px">أي جملة صحيحة؟ — Quelle phrase est correcte ?</div>
+      <div style="font-weight:700;margin-bottom:8px">${T('whichCorrect')}</div>
       <div id="opts"></div>`;
     $('#g-score').textContent = '⭐ ' + score;
     $('#g-round').textContent = `${idx+1} / ${total}`;
@@ -669,9 +737,9 @@ GAME_FNS.market = function(root) {
   function fmt(p) { return p.toFixed(2).replace('.', ',') + ' €'; }
   function round() {
     if (idx >= total) {
-      root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.05rem">🏁 انتهى السوق!<br>نتيجتك: <b style="color:var(--gold)">${score} / ${total}</b></div>
-        <button class="big-btn" onclick="startGame('market')">🔄 العب مجدداً</button>
-        <button class="big-btn secondary" onclick="goHome()">🏠 القائمة</button>`;
+      root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.05rem">${T('marketOver')}<br>${T('yourScore')} <b style="color:var(--gold)">${score} / ${total}</b></div>
+        <button class="big-btn" onclick="startGame('market')">${T('playAgain')}</button>
+        <button class="big-btn secondary" onclick="goHome()">${T('home')}</button>`;
       return;
     }
     const price = genPrice();
@@ -683,10 +751,7 @@ GAME_FNS.market = function(root) {
       opts.add(alt);
     }
     const options = shuffle([...opts]);
-    const intro = LEVEL === 'A1' ? 'استمع للسعر واختر الرقم الصحيح' : rand([
-      'استمع للسعر واختر الرقم الصحيح',
-      'البائع يقول السعر — كم يجب أن تدفع؟'
-    ]);
+    const intro = LEVEL === 'A1' ? T('listenPrice') : rand([T('listenPrice'), T('sellerSays')]);
     root.innerHTML = scorebar() + `
       <div class="panel" style="text-align:center">
         <div style="margin-bottom:10px">${intro}</div>
@@ -730,9 +795,9 @@ GAME_FNS.scene = function(root) {
   let score = 0, roundIdx = 0, total = 4;
   function round() {
     if (roundIdx >= total) {
-      root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.05rem">🏁 انتهت الجولات!<br>نتيجتك: <b style="color:var(--gold)">${score} / ${total}</b></div>
-        <button class="big-btn" onclick="startGame('scene')">🔄 العب مجدداً</button>
-        <button class="big-btn secondary" onclick="goHome()">🏠 القائمة</button>`;
+      root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.05rem">${T('roundsOver')}<br>${T('yourScore')} <b style="color:var(--gold)">${score} / ${total}</b></div>
+        <button class="big-btn" onclick="startGame('scene')">${T('playAgain')}</button>
+        <button class="big-btn secondary" onclick="goHome()">${T('home')}</button>`;
       return;
     }
     const nItems = LEVEL === 'A1' ? 3 : LEVEL === 'A2' ? 4 : 5;
@@ -748,15 +813,15 @@ GAME_FNS.scene = function(root) {
     const grid = shuffle([...chosen, ...distractors]);
     root.innerHTML = scorebar() + `
       <div class="panel" style="text-align:center">
-        <div style="margin-bottom:8px">استمع للوصف جيداً — ثم اضغط «جاهز» وحدّد الأشياء المذكورة</div>
+        <div style="margin-bottom:8px">${T('listenDesc')}</div>
         <button class="speak-btn" style="width:64px;height:64px;font-size:1.6rem" id="hear">🔊</button>
         <div id="desc-text" class="hidden" style="margin-top:10px"><div class="fr-text">${descFr}</div><div class="ar-text">${descAr}</div></div>
       </div>
-      <button class="big-btn" id="ready">✋ جاهز — اختبر ذاكرتي</button>
+      <button class="big-btn" id="ready">${T('ready')}</button>
       <div id="quiz" class="hidden" style="margin-top:12px">
-        <div style="font-weight:700;margin-bottom:8px">ما هي الأشياء المذكورة؟ (اختر ${nItems})</div>
+        <div style="font-weight:700;margin-bottom:8px">${T('whichItems')}${nItems})</div>
         <div class="items-grid" id="igrid"></div>
-        <button class="big-btn" id="check" style="margin-top:12px">تحقّق — Vérifier</button>
+        <button class="big-btn" id="check" style="margin-top:12px">${T('check')}</button>
       </div>`;
     $('#g-score').textContent = '⭐ ' + score;
     $('#g-round').textContent = `${roundIdx+1} / ${total}`;
@@ -798,12 +863,12 @@ GAME_FNS.scene = function(root) {
       const fb = document.createElement('div');
       fb.className = 'feedback ' + (win ? 'good' : 'bad');
       fb.style.marginTop = '12px';
-      fb.innerHTML = win ? '✅ ذاكرة ممتازة! كل الأشياء صحيحة' : `❌ وجدت ${correctCount} من ${nItems}. الحقيقي: ${chosen.map(x => x.ar).join('، ')}`;
+      fb.innerHTML = win ? T('memoryGreat') : `${T('youFound')}${correctCount}${T('ofWord')}${nItems}${T('truthIs')}${chosen.map(x => x.ar).join('، ')}`;
       $('#quiz').appendChild(fb);
       roundIdx++;
       const nb = document.createElement('button');
       nb.className = 'big-btn';
-      nb.textContent = '⬅ الجولة التالية';
+      nb.textContent = T('nextRound');
       nb.onclick = round;
       $('#quiz').appendChild(nb);
     };
@@ -824,9 +889,9 @@ GAME_FNS.fall = function(root) {
     running = false;
     cancelAnimationFrame(animId);
     clearTimeout(spawnTimer);
-    root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.1rem">🏁 انتهت اللعبة!<br>أنقذت <b style="color:var(--gold)">${score}</b> كلمة!</div>
-      <button class="big-btn" onclick="startGame('fall')">🔄 العب مجدداً</button>
-      <button class="big-btn secondary" onclick="goHome()">🏠 القائمة</button>`;
+    root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.1rem">${T('gameOver')}<br>${T('youSaved')}<b style="color:var(--gold)">${score}</b>${T('wordsTail')}</div>
+      <button class="big-btn" onclick="startGame('fall')">${T('playAgain')}</button>
+      <button class="big-btn secondary" onclick="goHome()">${T('home')}</button>`;
     $('#g-score').textContent = '⭐ ' + score;
   }
   onCleanup(() => { running = false; cancelAnimationFrame(animId); clearTimeout(spawnTimer); });
@@ -900,6 +965,10 @@ GAME_FNS.fall = function(root) {
   tick();
 };
 
+document.documentElement.lang = UILANG;
+document.documentElement.dir = UILANG === 'ar' ? 'rtl' : 'ltr';
+$('#app-title').textContent = T('appTitle');
+document.querySelector('footer .tip').textContent = T('footerTip');
 renderHome();
 </script>
 </body>
