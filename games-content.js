@@ -457,8 +457,8 @@ B1: [
 /* ---------- 4. Inverse questions (answer -> pick the question) ---------- */
 inverseQA: {
 A1: [
-    { q: { fr: "Je vais à France Travail.", ar: "أنا ذاهب إلى فرانس ترافاي.", en: "I am going to France Travail." }, a: { fr: "Où est-ce que tu vas ?", ar: "إلى أين تذهب؟", en: "Where are you going?" } },
-    { q: { fr: "J'ai un rendez-vous à dix heures.", ar: "عندي موعد في العاشرة.", en: "I have an appointment at ten." }, a: { fr: "À quelle heure est ton rendez-vous ?", ar: "في أي ساعة موعدك؟", en: "What time is your appointment?" } },
+    { q: { fr: "Où est-ce que tu vas ?", ar: "إلى أين تذهب؟", en: "Where are you going?" }, a: { fr: "Je vais à France Travail.", ar: "أنا ذاهب إلى فرانس ترافاي.", en: "I am going to France Travail." } },
+    { q: { fr: "À quelle heure est ton rendez-vous ?", ar: "في أي ساعة موعدك؟", en: "What time is your appointment?" }, a: { fr: "J'ai un rendez-vous à dix heures.", ar: "عندي موعد في العاشرة.", en: "I have an appointment at ten." } },
   { q: { fr: "Où est la gare ?", ar: "أين محطة القطار؟", en: "Where is the train station?" }, a: { fr: "La gare est à côté de la poste.", ar: "محطة القطار بجانب البريد.", en: "The station is next to the post office." } },
   { q: { fr: "Combien coûte ce pain ?", ar: "كم يكلف هذا الخبز؟", en: "How much does this bread cost?" }, a: { fr: "Il coûte un euro vingt.", ar: "يكلف يورو وعشرين سنتاً.", en: "It costs one euro twenty." } },
   { q: { fr: "Quelle heure est-il ?", ar: "كم الساعة؟", en: "What time is it?" }, a: { fr: "Il est neuf heures et demie.", ar: "الساعة التاسعة والنصف.", en: "It is half past nine." } },
@@ -473,8 +473,8 @@ A1: [
   { q: { fr: "Pourquoi tu es fatigué ?", ar: "لماذا أنت متعب؟", en: "Why are you tired?" }, a: { fr: "Parce que j'ai travaillé toute la nuit.", ar: "لأني عملت طوال الليل.", en: "Because I worked all night." } }
 ],
 A2: [
-    { q: { fr: "Je dois m'actualiser chaque mois.", ar: "يجب أن أحدّث وضعيتي كل شهر.", en: "I must update my status every month." }, a: { fr: "Qu'est-ce que tu dois faire chaque mois ?", ar: "ماذا يجب أن تفعل كل شهر؟", en: "What must you do every month?" } },
-    { q: { fr: "Je cherche un emploi dans la restauration.", ar: "أبحث عن عمل في المطاعم.", en: "I am looking for a job in restaurants." }, a: { fr: "Quel genre d'emploi est-ce que tu cherches ?", ar: "أي نوع من العمل تبحث عنه؟", en: "What kind of job are you looking for?" } },
+    { q: { fr: "Qu'est-ce que tu dois faire chaque mois ?", ar: "ماذا يجب أن تفعل كل شهر؟", en: "What must you do every month?" }, a: { fr: "Je dois m'actualiser chaque mois.", ar: "يجب أن أحدّث وضعيتي كل شهر.", en: "I must update my status every month." } },
+    { q: { fr: "Quel genre d'emploi est-ce que tu cherches ?", ar: "أي نوع من العمل تبحث عنه؟", en: "What kind of job are you looking for?" }, a: { fr: "Je cherche un emploi dans la restauration.", ar: "أبحث عن عمل في المطاعم.", en: "I am looking for a job in restaurants." } },
   { q: { fr: "Qu'est-ce que vous avez fait hier soir ?", ar: "ماذا فعلت أمس مساءً؟", en: "What did you do last night?" }, a: { fr: "J'ai regardé un film avec mes amis.", ar: "شاهدت فيلماً مع أصدقائي.", en: "I watched a movie with my friends." } },
   { q: { fr: "Depuis combien de temps apprenez-vous le français ?", ar: "منذ كم من الوقت تتعلم الفرنسية؟", en: "How long have you been learning French?" }, a: { fr: "J'apprends le français depuis six mois.", ar: "أتعلم الفرنسية منذ ستة أشهر.", en: "I have been learning French for six months." } },
   { q: { fr: "Comment allez-vous au travail ?", ar: "كيف تذهب إلى العمل؟", en: "How do you go to work?" }, a: { fr: "Je prends le métro tous les matins.", ar: "آخذ المترو كل صباح.", en: "I take the metro every morning." } },
@@ -487,8 +487,8 @@ A2: [
   { q: { fr: "Qu'est-ce qui ne va pas ?", ar: "ما المشكلة؟", en: "What's wrong?" }, a: { fr: "J'ai perdu mes clés ce matin.", ar: "أضعت مفاتيحي هذا الصباح.", en: "I lost my keys this morning." } }
 ],
 B1: [
-    { q: { fr: "Mes allocations sont suspendues parce que je n'ai pas envoyé le justificatif.", ar: "تعويضاتي موقوفة لأني لم أرسل وثيقة الإثبات.", en: "My benefits are suspended because I didn't send the proof." }, a: { fr: "Pourquoi est-ce que tes allocations sont suspendues ?", ar: "لماذا تعويضاتك موقوفة؟", en: "Why are your benefits suspended?" } },
-    { q: { fr: "Je vais signer un contrat d'engagement avec mon conseiller.", ar: "سأوقّع عقد التزام مع مستشاري.", en: "I am going to sign a commitment contract with my advisor." }, a: { fr: "Qu'est-ce que tu vas signer avec ton conseiller ?", ar: "ماذا ستوقّع مع مستشارك؟", en: "What are you going to sign with your advisor?" } },
+    { q: { fr: "Pourquoi est-ce que tes allocations sont suspendues ?", ar: "لماذا تعويضاتك موقوفة؟", en: "Why are your benefits suspended?" }, a: { fr: "Mes allocations sont suspendues parce que je n'ai pas envoyé le justificatif.", ar: "تعويضاتي موقوفة لأني لم أرسل وثيقة الإثبات.", en: "My benefits are suspended because I didn't send the proof." } },
+    { q: { fr: "Qu'est-ce que tu vas signer avec ton conseiller ?", ar: "ماذا ستوقّع مع مستشارك؟", en: "What are you going to sign with your advisor?" }, a: { fr: "Je vais signer un contrat d'engagement avec mon conseiller.", ar: "سأوقّع عقد التزام مع مستشاري.", en: "I am going to sign a commitment contract with my advisor." } },
   { q: { fr: "Que feriez-vous si vous gagniez au loto ?", ar: "ماذا ستفعل لو ربحت اليانصيب؟", en: "What would you do if you won the lottery?" }, a: { fr: "J'achèterais une maison pour ma famille.", ar: "سأشتري بيتاً لعائلتي.", en: "I would buy a house for my family." } },
   { q: { fr: "Depuis quand cherchez-vous du travail ?", ar: "منذ متى وأنت تبحث عن عمل؟", en: "How long have you been looking for work?" }, a: { fr: "Je cherche du travail depuis que j'ai fini mes études.", ar: "أبحث عن عمل منذ أنهيت دراستي.", en: "I have been looking for work since I finished my studies." } },
   { q: { fr: "Pourquoi avez-vous choisi la France ?", ar: "لماذا اخترت فرنسا؟", en: "Why did you choose France?" }, a: { fr: "Parce qu'il y a plus d'opportunités et de sécurité ici.", ar: "لأن هناك فرصاً وأماناً أكثر هنا.", en: "Because there are more opportunities and safety here." } },
