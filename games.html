@@ -350,6 +350,10 @@ const UI = {
   catVie:     { ar: 'الحياة اليومية', fr: 'Vie quotidienne', en: 'Daily life' },
   catFt:      { ar: 'فرانس ترافاي', fr: 'France Travail', en: 'France Travail' },
   catCaf:     { ar: 'الكاف CAF', fr: 'La CAF', en: 'CAF' },
+  folders:    { ar: '📁 المجلدات', fr: '📁 Dossiers', en: '📁 Folders' },
+  vocabSec:   { ar: '🔤 المفردات', fr: '🔤 Vocabulaire', en: '🔤 Vocabulary' },
+  sentSec:    { ar: '💬 الجمل والمواقف', fr: '💬 Phrases et situations', en: '💬 Sentences and situations' },
+  backFolders:{ ar: '↩ كل المجلدات', fr: '↩ Tous les dossiers', en: '↩ All folders' },
   home:       { ar: '🏠 القائمة', fr: '🏠 Menu', en: '🏠 Menu' },
   startStory: { ar: '▶ ابدأ القصة', fr: '▶ Commencer', en: '▶ Start the story' },
   whatYouSay: { ar: 'ماذا تقول؟ — Que dites-vous ?', fr: 'Que dites-vous ?', en: 'What do you say?' },
@@ -462,9 +466,11 @@ const GAMES = [
   { id: 'error',    emoji: '🔍', ar: 'الخطأ الدقيق',      fr: "L'erreur subtile", en: 'Subtle error' },
   { id: 'market',   emoji: '💶', ar: 'السوق والأرقام',    fr: 'Le marché', en: 'The market' },
   { id: 'scene',    emoji: '🧠', ar: 'ذاكرة المشهد',      fr: 'Mémoire de scène', en: 'Scene memory' },
-  { id: 'fall',     emoji: '🎯', ar: 'إنقاذ الكلمات',     fr: 'Sauve les mots', en: 'Save the words' }
+  { id: 'fall',     emoji: '🎯', ar: 'إنقاذ الكلمات',     fr: 'Sauve les mots', en: 'Save the words' },
+  { id: 'lessons',  emoji: '📁', ar: 'الدروس',            fr: 'Leçons', en: 'Lessons' }
 ];
 const INTROS = {
+  lessons:  { ar: 'مجلدات الدروس: اختر مجلداً وراجع كلماته وجمله مع النطق — مستواك الحالي.', fr: 'Dossiers de leçons : choisissez un dossier et révisez son contenu avec la prononciation.', en: 'Lesson folders: pick a folder and review its content with audio.' },
   story:    { ar: 'اقرأ القصة واختر الرد الصحيح لتكمل — اختيار خاطئ يغيّر نهايتك!', fr: 'Lisez l\'histoire et choisissez la bonne réponse — un mauvais choix change votre fin !', en: 'Read the story and pick the right reply — a wrong choice changes your ending!' },
   detective:{ ar: 'اقرأ الأدلة بالفرنسية واكتشف من هو المذنب!', fr: 'Lisez les indices en français et trouvez le coupable !', en: 'Read the clues in French and find the culprit!' },
   nego:     { ar: 'تفاوض في مواقف حقيقية من الحياة في فرنسا — اختر الرد الأفضل.', fr: 'Négociez dans des situations réelles de la vie en France — choisissez la meilleure réponse.', en: 'Negotiate real-life situations in France — pick the best reply.' },
@@ -519,6 +525,51 @@ function showNextBtn(parent, fn) {
   parent.appendChild(b);
   b.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
+
+/* ================= 0. Lessons browser ================= */
+GAME_FNS.lessons = function(root) {
+  const CATS = [
+    { id: 'ft',  emoji: '💼' },
+    { id: 'caf', emoji: '👨‍👧' },
+    { id: 'vie', emoji: '🏠' }
+  ];
+  function countFor(cat) {
+    const v = (GAMES_DATA.vocab[LEVEL] || []).filter(e => e && e.cat === cat).length;
+    const s = (GAMES_DATA.sentences[LEVEL] || []).filter(e => e && e.cat === cat).length;
+    return { v, s };
+  }
+  function showFolders() {
+    root.innerHTML = `<div style="font-weight:700;margin-bottom:10px">${T('folders')} — ${LEVEL}</div><div id="flist"></div>`;
+    const fl = $('#flist');
+    CATS.forEach(c => {
+      const n = countFor(c.id);
+      const key = c.id === 'ft' ? 'catFt' : c.id === 'caf' ? 'catCaf' : 'catVie';
+      const card = document.createElement('div');
+      card.className = 'panel';
+      card.style.cssText = 'cursor:pointer;margin-bottom:10px;display:flex;align-items:center;gap:12px';
+      card.innerHTML = `<span style="font-size:2rem">📁</span><div class="grow"><div style="font-weight:700;font-size:1.05rem">${c.emoji} ${T(key)}</div>
+        <div style="color:var(--text-secondary);font-size:0.85rem">${n.v}${T('wordUnit')} • ${n.s}${T('phraseUnit')}</div></div><span style="font-size:1.3rem;color:var(--text-secondary)">‹</span>`;
+      card.onclick = () => showFolder(c.id, key);
+      fl.appendChild(card);
+    });
+  }
+  function rowItem(e) {
+    return `<div class="row" style="margin-bottom:8px"><div class="grow"><div class="fr-text" style="font-size:1rem">${e.fr}</div><div class="ar-text">${e.ar}</div><div class="en-text">${e.en || ''}</div></div>
+      <button class="speak-btn" style="width:36px;height:36px;font-size:0.95rem" onclick="speak(${JSON.stringify(e.fr).replace(/"/g, '&quot;')})">🔊</button></div>`;
+  }
+  function showFolder(cat, key) {
+    const vocab = (GAMES_DATA.vocab[LEVEL] || []).filter(e => e && e.cat === cat);
+    const sents = (GAMES_DATA.sentences[LEVEL] || []).filter(e => e && e.cat === cat);
+    root.innerHTML = `
+      <button class="big-btn secondary" id="bk" style="margin-bottom:12px">${T('backFolders')}</button>
+      <div style="font-weight:700;font-size:1.1rem;margin-bottom:10px">📁 ${T(key)} — ${LEVEL}</div>
+      <div class="panel" style="margin-bottom:14px"><div style="font-weight:700;margin-bottom:8px">${T('vocabSec')} (${vocab.length})</div>${vocab.map(rowItem).join('')}</div>
+      <div class="panel"><div style="font-weight:700;margin-bottom:8px">${T('sentSec')} (${sents.length})</div>${sents.map(rowItem).join('')}</div>`;
+    $('#bk').onclick = showFolders;
+    root.scrollIntoView();
+  }
+  showFolders();
+};
 
 /* ================= 1. Branching story ================= */
 GAME_FNS.story = function(root, storyIdx) {
