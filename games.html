@@ -351,6 +351,12 @@ const UI = {
   folders:    { ar: '📁 المجلدات', fr: '📁 Dossiers', en: '📁 Folders' },
   vocabSec:   { ar: '🔤 المفردات', fr: '🔤 Vocabulaire', en: '🔤 Vocabulary' },
   totalLbl:   { ar: 'المجموع', fr: 'Total', en: 'Total' },
+  catSante:   { ar: '🏥 الصحة', fr: '🏥 Santé', en: '🏥 Health' },
+  catLogement: { ar: '🏠 السكن', fr: '🏠 Logement', en: '🏠 Housing' },
+  catPrefecture: { ar: '🛂 المحافظة والإقامة', fr: '🛂 Préfecture', en: '🛂 Prefecture' },
+  catBanque:  { ar: '🏦 البنك', fr: '🏦 Banque', en: '🏦 Bank' },
+  catTransport: { ar: '🚌 المواصلات', fr: '🚌 Transports', en: '🚌 Transport' },
+  catEcole:   { ar: '🎓 المدرسة', fr: '🎓 École', en: '🎓 School' },
   noCatContent: { ar: 'لا يوجد محتوى في هذا القسم لهذا المستوى بعد', fr: 'Pas encore de contenu dans cette catégorie à ce niveau', en: 'No content in this category at this level yet' },
   playAllCat: { ar: '📚 العب بكل المحتوى', fr: '📚 Jouer avec tout le contenu', en: '📚 Play with all content' },
   sentSec:    { ar: '💬 الجمل والمواقف', fr: '💬 Phrases et situations', en: '💬 Sentences and situations' },
@@ -450,7 +456,7 @@ function setCat(c) {
   }
 }
 function applyCatLabels() {
-  const map = { all: 'catAll', vie: 'catVie', ft: 'catFt', caf: 'catCaf' };
+  const map = { all: 'catAll', vie: 'catVie', ft: 'catFt', caf: 'catCaf', sante: 'catSante', logement: 'catLogement', prefecture: 'catPrefecture', banque: 'catBanque', transport: 'catTransport', ecole: 'catEcole' };
   document.querySelectorAll('[data-catlabel]').forEach(el => { el.textContent = T(map[el.dataset.catlabel]); });
 }
 function catFilter(arr) {
@@ -561,9 +567,15 @@ GAME_FNS.lessons = function(root) {
     return false;
   };
   const CATS = [
-    { id: 'ft',  emoji: '💼' },
-    { id: 'caf', emoji: '👨‍👧' },
-    { id: 'vie', emoji: '🏠' }
+    { id: 'ft',  emoji: '💼', key: 'catFt' },
+    { id: 'caf', emoji: '👨‍👧', key: 'catCaf' },
+    { id: 'sante', emoji: '🏥', key: 'catSante' },
+    { id: 'logement', emoji: '🏠', key: 'catLogement' },
+    { id: 'prefecture', emoji: '🛂', key: 'catPrefecture' },
+    { id: 'banque', emoji: '🏦', key: 'catBanque' },
+    { id: 'transport', emoji: '🚌', key: 'catTransport' },
+    { id: 'ecole', emoji: '🎓', key: 'catEcole' },
+    { id: 'vie', emoji: '🌞', key: 'catVie' }
   ];
   function countFor(cat, lvl) {
     const v = (GAMES_DATA.vocab[lvl] || []).filter(e => e && e.cat === cat).length;
@@ -581,7 +593,7 @@ GAME_FNS.lessons = function(root) {
     $('#playall').onclick = () => { setCat('all'); goHome(); };
     const fl = $('#flist');
     CATS.forEach(c => {
-      const key = c.id === 'ft' ? 'catFt' : c.id === 'caf' ? 'catCaf' : 'catVie';
+      const key = c.key;
       const rows = countAllLevels(c.id);
       const total = rows.reduce((a, r) => a + r.v + r.s, 0);
       const detail = rows.map(r => `<div style="display:flex;justify-content:space-between;gap:10px;font-size:0.8rem;color:${r.lv === LEVEL ? 'var(--gold)' : 'var(--text-secondary)'};${r.lv === LEVEL ? 'font-weight:700' : ''}"><span>${r.lv}</span><span>${r.v + r.s}</span></div>`).join('') + `<div style="display:flex;justify-content:space-between;gap:10px;font-size:0.82rem;border-top:1px solid rgba(255,255,255,0.1);margin-top:3px;padding-top:3px;font-weight:700"><span>${T('totalLbl')}</span><span>${total}</span></div>`;
@@ -615,15 +627,30 @@ GAME_FNS.lessons = function(root) {
     [/mot de passe|compte en ligne|\bsite\b|application|\binternet\b|simulateur/i, '📱', { ar: 'الحساب الإلكتروني', fr: 'Compte en ligne', en: 'Online account' }],
     [/quotient|calcul|montant|droits?\b|simulation|composition du foyer/i, '🧮', { ar: 'الحساب والحقوق', fr: 'Calcul des droits', en: 'Rights calculation' }],
     [/naissance|\bbébé\b|grossesse|enceinte|allocations familiales|\benfants?\b|\bfille\b|\bfils\b|parent isolé|majoration/i, '👶', { ar: 'العائلة والأطفال', fr: 'Famille et enfants', en: 'Family and children' }],
+    [/médecin|ordonnance|pharmacie|hôpital|urgences|mutuelle|\bCPAM\b|carte Vitale|rembours|maladie|diabète|vaccin|dentiste|fièvre|\btoux\b|\bradio\b|analyse de sang|\bAAH\b|\bPCH\b|\bMDPH\b|téléconsultation|\bsanté\b|fibromyalgie|invalidité/i, '🏥', { ar: 'الصحة والعلاج', fr: 'Santé et soins', en: 'Health and care' }],
+    [/\bloyer\b|\bbail\b|propriétaire|locataire|état des lieux|dépôt de garantie|colocation|\bHLM\b|expulsion|copropriété|\bsyndic\b|quittance|chauffage|\bhumidité\b|\bvoisin\b|\bascenseur\b|\bparking\b|compteur|\bfacture\b|immobilier|préavis/i, '🏠', { ar: 'السكن والإيجار', fr: 'Logement et loyer', en: 'Housing and rent' }],
+    [/titre de séjour|préfecture|\bvisa\b|\bOFII\b|\bOFPRA\b|naturalisation|récépissé|carte de résident|\basile\b|regroupement familial|\bOQTF\b|\bDublin\b|passeport|consulat|timbres fiscaux|\bANEF\b|\bDCEM\b/i, '🛂', { ar: 'الإقامة والأوراق', fr: 'Séjour et papiers', en: 'Residence and papers' }],
+    [/\bbanque\b|\bcompte\b|carte bancaire|\bRIB\b|\bIBAN\b|virement|prélèvement|découvert|\bagios\b|crédit|\blivret\b|assurance vie|héritage|donation|chèque|distributeur|\bcode secret\b|phishing|opposition|tutelle|curatelle/i, '🏦', { ar: 'البنك والمال', fr: 'Banque et argent', en: 'Bank and money' }],
+    [/\bmétro\b|\bbus\b|\btrain\b|\bSNCF\b|\bNavigo\b|ticket|\babonnement\b|contrôleur|\bamende\b|gare|\bTGV\b|\bTER\b|covoiturage|vélo|grève|\bvignette\b|\bpermis\b|voiture|autoroute|parking relais|ceinture|trottinette|\bRATP\b/i, '🚌', { ar: 'المواصلات والسفر', fr: 'Transports et voyages', en: 'Transport and travel' }],
+    [/école|collège|lycée|maîtresse|cantine|cartable|devoirs|\bbrevet\b|\bParcoursup\b|\bCROUS\b|inscription scolaire|\bAESH\b|\bULIS\b|harcèlement|redoublement|orientation|bourse|apprentissage|\bcycle\b|vacances scolaires|rentrée/i, '🎓', { ar: 'المدرسة والتعليم', fr: 'École et études', en: 'School and studies' }],
     [/\bCAF\b|allocataire|\bdossier\b|\bpapiers?\b|documents?|formulaire|justificatif/i, '🏛️', { ar: 'ملف الكاف', fr: 'Dossier CAF', en: 'CAF file' }]
   ];
   function topicFor(fr, cat) {
     for (const [rx, emoji, t] of TOPICS) {
       if (rx.test(fr)) return { emoji, t };
     }
-    const fallback = cat === 'caf' ? { ar: 'موقف في الكاف', fr: 'Situation à la CAF', en: 'CAF situation' }
-      : cat === 'ft' ? { ar: 'موقف في فرانس ترافاي', fr: 'Situation à France Travail', en: 'France Travail situation' }
-      : { ar: 'موقف يومي', fr: 'Situation quotidienne', en: 'Everyday situation' };
+    const FB = {
+      caf: { ar: 'موقف في الكاف', fr: 'Situation à la CAF', en: 'CAF situation' },
+      ft: { ar: 'موقف في فرانس ترافاي', fr: 'Situation à France Travail', en: 'France Travail situation' },
+      sante: { ar: 'موقف صحي', fr: 'Situation de santé', en: 'Health situation' },
+      logement: { ar: 'موقف في السكن', fr: 'Situation de logement', en: 'Housing situation' },
+      prefecture: { ar: 'موقف في المحافظة', fr: 'Situation à la préfecture', en: 'Prefecture situation' },
+      banque: { ar: 'موقف في البنك', fr: 'Situation à la banque', en: 'Bank situation' },
+      transport: { ar: 'موقف في المواصلات', fr: 'Situation de transport', en: 'Transport situation' },
+      ecole: { ar: 'موقف في المدرسة', fr: "Situation à l'école", en: 'School situation' },
+      vie: { ar: 'موقف يومي', fr: 'Situation quotidienne', en: 'Everyday situation' }
+    };
+    const fallback = FB[cat] || FB.vie;
     return { emoji: '💬', t: fallback };
   }
   function sitCard(e, cat) {
