@@ -172,12 +172,6 @@
   <button class="level-btn" data-level="B1" onclick="setLevel('B1')">B1</button>
 </div>
 
-<div class="level-row" id="cat-row" style="padding-top:0">
-  <button class="level-btn cat-btn active" data-cat="all" onclick="setCat('all')">📚 <span data-catlabel="all">الكل</span></button>
-  <button class="level-btn cat-btn" data-cat="vie" onclick="setCat('vie')">🏠 <span data-catlabel="vie">الحياة اليومية</span></button>
-  <button class="level-btn cat-btn" data-cat="ft" onclick="setCat('ft')">💼 <span data-catlabel="ft">France Travail</span></button>
-  <button class="level-btn cat-btn" data-cat="caf" onclick="setCat('caf')">👨‍👧 <span data-catlabel="caf">CAF</span></button>
-</div>
 
 <div id="stats-bar" style="text-align:center;padding:6px 16px 0;color:var(--text-secondary);font-size:0.85rem"></div>
 
@@ -354,6 +348,9 @@ const UI = {
   vocabSec:   { ar: '🔤 المفردات', fr: '🔤 Vocabulaire', en: '🔤 Vocabulary' },
   sentSec:    { ar: '💬 الجمل والمواقف', fr: '💬 Phrases et situations', en: '💬 Sentences and situations' },
   backFolders:{ ar: '↩ كل المجلدات', fr: '↩ Tous les dossiers', en: '↩ All folders' },
+  playCat:    { ar: '🎮 العب بهذا القسم فقط', fr: '🎮 Jouer avec cette catégorie', en: '🎮 Play with this category only' },
+  playAll:    { ar: '📚 العب بكل المحتوى', fr: '📚 Jouer avec tout le contenu', en: '📚 Play with all content' },
+  filterOn:   { ar: '🎯 الألعاب الآن على قسم: ', fr: '🎯 Jeux filtrés sur : ', en: '🎯 Games filtered on: ' },
   home:       { ar: '🏠 القائمة', fr: '🏠 Menu', en: '🏠 Menu' },
   startStory: { ar: '▶ ابدأ القصة', fr: '▶ Commencer', en: '▶ Start the story' },
   whatYouSay: { ar: 'ماذا تقول؟ — Que dites-vous ?', fr: 'Que dites-vous ?', en: 'What do you say?' },
@@ -490,7 +487,10 @@ const GAME_FNS = {};
 function renderHome() {
   const c = libCounts();
   const sb = $('#stats-bar');
-  if (sb) sb.innerHTML = `${T('libStats')}<b style="color:var(--text-primary)">${c.total}</b>${T('wordsPhrases')} (${c.v}${T('wordUnit')} + ${c.s}${T('phraseUnit')}) &nbsp;•&nbsp; ${T('xpLabel')}<b style="color:var(--gold)">${getXP()}</b>`;
+  if (sb) {
+    const fnote = CAT !== 'all' ? ` &nbsp;•&nbsp; <span style="color:var(--gold)">${T('filterOn')}${T(CAT === 'ft' ? 'catFt' : CAT === 'caf' ? 'catCaf' : 'catVie')}</span>` : '';
+    sb.innerHTML = `${T('libStats')}<b style="color:var(--text-primary)">${c.total}</b>${T('wordsPhrases')} (${c.v}${T('wordUnit')} + ${c.s}${T('phraseUnit')}) &nbsp;•&nbsp; ${T('xpLabel')}<b style="color:var(--gold)">${getXP()}</b>${fnote}`;
+  }
   const grid = $('#home-grid');
   grid.innerHTML = GAMES.map(g =>
     `<div class="card" onclick="startGame('${g.id}')"><span class="emoji">${g.emoji}</span><span class="gname">${UILANG === 'ar' ? g.ar : (UILANG === 'en' ? (g.en || g.fr) : g.fr)}</span><span class="gfr">${UILANG === 'fr' ? g.ar : g.fr}</span></div>`
@@ -544,7 +544,10 @@ GAME_FNS.lessons = function(root) {
     return { v, s };
   }
   function showFolders() {
-    root.innerHTML = `<div style="font-weight:700;margin-bottom:10px">${T('folders')} — ${LEVEL}</div><div id="flist"></div>`;
+    const filterNote = CAT !== 'all' ? `<div class="panel" style="border-color:var(--gold);margin-bottom:10px;font-size:0.9rem">${T('filterOn')}<b>${T(CAT === 'ft' ? 'catFt' : CAT === 'caf' ? 'catCaf' : 'catVie')}</b></div>` : '';
+    root.innerHTML = `<div style="font-weight:700;margin-bottom:10px">${T('folders')} — ${LEVEL}</div>${filterNote}<div id="flist"></div>
+      <button class="big-btn" id="playall" style="margin-top:14px">${T('playAll')}</button>`;
+    $('#playall').onclick = () => { setCat('all'); goHome(); };
     const fl = $('#flist');
     CATS.forEach(c => {
       const n = countFor(c.id);
@@ -567,10 +570,12 @@ GAME_FNS.lessons = function(root) {
     const sents = (GAMES_DATA.sentences[LEVEL] || []).filter(e => e && e.cat === cat);
     root.innerHTML = `
       <button class="big-btn secondary" id="bk" style="margin-bottom:12px">${T('backFolders')}</button>
+      <button class="big-btn" id="playcat" style="margin-bottom:12px">${T('playCat')}</button>
       <div style="font-weight:700;font-size:1.1rem;margin-bottom:10px">📁 ${T(key)} — ${LEVEL}</div>
       <div class="panel" style="margin-bottom:14px"><div style="font-weight:700;margin-bottom:8px">${T('vocabSec')} (${vocab.length})</div>${vocab.map(rowItem).join('')}</div>
       <div class="panel"><div style="font-weight:700;margin-bottom:8px">${T('sentSec')} (${sents.length})</div>${sents.map(rowItem).join('')}</div>`;
     $('#bk').onclick = showFolders;
+    $('#playcat').onclick = () => { setCat(cat); goHome(); };
     root.scrollIntoView();
   }
   showFolders();
