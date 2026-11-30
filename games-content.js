@@ -326,6 +326,42 @@ A1: [
 ],
 A2: [
   {
+    title: { fr: "Au guichet de la CAF", ar: "عند شباك الكاف", en: "At the CAF desk" },
+    goal: { fr: "Comprendre pourquoi votre APL est suspendue et la réactiver", ar: "افهم لماذا مساعدة السكن موقوفة وأعد تفعيلها", en: "Understand why your housing benefit is suspended and reactivate it" },
+    steps: [
+      {
+        fr: "Votre APL n'est pas arrivée ce mois-ci. À l'accueil de la CAF, vous expliquez votre problème. L'agent demande : « Vous avez fait votre déclaration trimestrielle de ressources ? »",
+        ar: "مساعدة السكن لم تصل هذا الشهر. عند استقبال الكاف تشرح مشكلتك. الموظف يسأل: «هل قمت بالتصريح الفصلي بالموارد؟»",
+        en: "Your housing benefit didn't arrive this month. At the CAF reception, you explain your problem. The agent asks: 'Did you do your quarterly income declaration?'",
+        options: [
+          { fr: "Non, je ne savais pas. Est-ce que je peux la faire maintenant avec vous ?", ar: "لا، لم أكن أعرف. هل يمكنني فعلها الآن معك؟", en: "No, I didn't know. Can I do it now with you?", ok: true, why: { fr: "Demander de l'aide pour régulariser est la bonne attitude", ar: "طلب المساعدة للتسوية هو الموقف الصحيح", en: "Asking for help to regularize is the right attitude" } },
+          { fr: "C'est votre travail, pas le mien !", ar: "هذا عملك أنت، ليس عملي!", en: "That's your job, not mine!", ok: false, why: { fr: "La déclaration est votre responsabilité", ar: "التصريح مسؤوليتك أنت", en: "The declaration is your responsibility" } },
+          { fr: "Qu'est-ce que la déclaration trimestrielle ?", ar: "ما هو التصريح الفصلي؟", en: "What is the quarterly declaration?", ok: false, why: { fr: "Vous devez connaître vos obligations de base", ar: "يجب أن تعرف واجباتك الأساسية", en: "You must know your basic obligations" } }
+        ]
+      },
+      {
+        fr: "« D'accord, je vais vous aider. Il me faut vos ressources des trois derniers mois. Avez-vous travaillé ? »",
+        ar: "«حسناً، سأساعدك. أحتاج مواردك عن الأشهر الثلاثة الأخيرة. هل عملت؟»",
+        en: "'OK, I'll help you. I need your income for the last three months. Did you work?'",
+        options: [
+          { fr: "Oui, j'ai fait quelques heures en octobre. Voici mes fiches de paie.", ar: "نعم، عملت بعض الساعات في أكتوبر. هذه قسائم راتبي.", en: "Yes, I worked some hours in October. Here are my payslips.", ok: true, why: { fr: "Déclarer tous les revenus évite le trop-perçu", ar: "التصريح بكل المداخيل يجنّبك المبالغ الزائدة", en: "Declaring all income avoids overpayments" } },
+          { fr: "Non, rien du tout.", ar: "لا، لا شيء إطلاقاً.", en: "No, nothing at all.", ok: false, why: { fr: "Mentir sur les ressources peut créer un trop-perçu et des sanctions", ar: "الكذب عن الموارد قد يسبب استرداد مبالغ وعقوبات", en: "Lying about income can cause clawbacks and sanctions" } },
+          { fr: "Je ne sais pas, je ne compte pas.", ar: "لا أعرف، لا أحسب.", en: "I don't know, I don't count.", ok: false, why: { fr: "Vous devez suivre vos revenus", ar: "يجب أن تتابع مداخيلك", en: "You must track your income" } }
+        ]
+      },
+      {
+        fr: "« Très bien. Attention aussi : vous devez signaler tout changement de situation, comme un déménagement ou une naissance, sous quinze jours. »",
+        ar: "«جيد جداً. انتبه أيضاً: يجب أن تبلّغ عن أي تغيير في وضعيتك، مثل انتقال سكن أو ولادة، خلال خمسة عشر يوماً».",
+        en: "'Very well. Also be careful: you must report any change of circumstances, like a move or a birth, within fifteen days.'",
+        options: [
+          { fr: "D'accord, je note. Et justement, je vais déménager le mois prochain. Comment je fais ?", ar: "حسناً، سأسجل. وبالمناسبة، سأنتقل لسكن جديد الشهر القادم. كيف أفعل؟", en: "OK, I'm noting. And actually, I'm moving next month. How do I do it?", ok: true, why: { fr: "Signaler les changements à l'avance évite les problèmes", ar: "الإبلاغ عن التغييرات مسبقاً يجنّب المشاكل", en: "Reporting changes in advance avoids problems" } },
+          { fr: "Quinze jours, c'est trop court !", ar: "خمسة عشر يوماً قليل جداً!", en: "Fifteen days is too short!", ok: false, why: { fr: "C'est une obligation légale", ar: "هذا التزام قانوني", en: "It's a legal obligation" } },
+          { fr: "Je ne vois pas pourquoi je devrais tout vous dire.", ar: "لا أرى لماذا يجب أن أخبركم بكل شيء.", en: "I don't see why I should tell you everything.", ok: false, why: { fr: "La CAF doit connaître votre situation réelle pour calculer vos droits", ar: "الكاف يجب أن يعرف وضعيتك الحقيقية لحساب حقوقك", en: "The CAF must know your real situation to calculate your entitlements" } }
+        ]
+      }
+    ]
+  },
+  {
     title: { fr: "Retourner un produit au magasin", ar: "إرجاع منتج إلى المتجر", en: "Returning a product to the shop" },
     goal: { fr: "Échanger un pantalon trop petit.", ar: "هدفك: استبدال بنطال صغير الحجم.", en: "Your goal: exchange trousers that are too small." },
     steps: [
@@ -457,6 +493,8 @@ B1: [
 /* ---------- 4. Inverse questions (answer -> pick the question) ---------- */
 inverseQA: {
 A1: [
+    { q: { fr: "Combien d'enfants est-ce que tu as ?", ar: "كم طفلاً عندك؟", en: "How many children do you have?" }, a: { fr: "J'ai deux enfants.", ar: "عندي طفلان.", en: "I have two children." } },
+    { q: { fr: "Où est-ce que tu vas cet après-midi ?", ar: "إلى أين تذهب بعد الظهر؟", en: "Where are you going this afternoon?" }, a: { fr: "Je vais à la CAF.", ar: "أنا ذاهب إلى الكاف.", en: "I am going to the CAF." } },
     { q: { fr: "Où est-ce que tu vas ?", ar: "إلى أين تذهب؟", en: "Where are you going?" }, a: { fr: "Je vais à France Travail.", ar: "أنا ذاهب إلى فرانس ترافاي.", en: "I am going to France Travail." } },
     { q: { fr: "À quelle heure est ton rendez-vous ?", ar: "في أي ساعة موعدك؟", en: "What time is your appointment?" }, a: { fr: "J'ai un rendez-vous à dix heures.", ar: "عندي موعد في العاشرة.", en: "I have an appointment at ten." } },
   { q: { fr: "Où est la gare ?", ar: "أين محطة القطار؟", en: "Where is the train station?" }, a: { fr: "La gare est à côté de la poste.", ar: "محطة القطار بجانب البريد.", en: "The station is next to the post office." } },
@@ -473,6 +511,8 @@ A1: [
   { q: { fr: "Pourquoi tu es fatigué ?", ar: "لماذا أنت متعب؟", en: "Why are you tired?" }, a: { fr: "Parce que j'ai travaillé toute la nuit.", ar: "لأني عملت طوال الليل.", en: "Because I worked all night." } }
 ],
 A2: [
+    { q: { fr: "Qu'est-ce que tu as demandé pour ton appartement ?", ar: "ماذا طلبت لشقتك؟", en: "What did you apply for for your apartment?" }, a: { fr: "J'ai demandé l'APL.", ar: "طلبت مساعدة السكن.", en: "I applied for housing benefit." } },
+    { q: { fr: "Qu'est-ce qu'il faut faire tous les trois mois ?", ar: "ماذا يجب فعله كل ثلاثة أشهر؟", en: "What must be done every three months?" }, a: { fr: "Il faut faire la déclaration trimestrielle.", ar: "يجب القيام بالتصريح الفصلي.", en: "You must do the quarterly declaration." } },
     { q: { fr: "Qu'est-ce que tu dois faire chaque mois ?", ar: "ماذا يجب أن تفعل كل شهر؟", en: "What must you do every month?" }, a: { fr: "Je dois m'actualiser chaque mois.", ar: "يجب أن أحدّث وضعيتي كل شهر.", en: "I must update my status every month." } },
     { q: { fr: "Quel genre d'emploi est-ce que tu cherches ?", ar: "أي نوع من العمل تبحث عنه؟", en: "What kind of job are you looking for?" }, a: { fr: "Je cherche un emploi dans la restauration.", ar: "أبحث عن عمل في المطاعم.", en: "I am looking for a job in restaurants." } },
   { q: { fr: "Qu'est-ce que vous avez fait hier soir ?", ar: "ماذا فعلت أمس مساءً؟", en: "What did you do last night?" }, a: { fr: "J'ai regardé un film avec mes amis.", ar: "شاهدت فيلماً مع أصدقائي.", en: "I watched a movie with my friends." } },
@@ -487,6 +527,8 @@ A2: [
   { q: { fr: "Qu'est-ce qui ne va pas ?", ar: "ما المشكلة؟", en: "What's wrong?" }, a: { fr: "J'ai perdu mes clés ce matin.", ar: "أضعت مفاتيحي هذا الصباح.", en: "I lost my keys this morning." } }
 ],
 B1: [
+    { q: { fr: "Pourquoi est-ce que la CAF te demande de rembourser ?", ar: "لماذا يطلب منك الكاف إعادة المال؟", en: "Why is the CAF asking you to repay?" }, a: { fr: "Parce qu'elle a détecté un trop-perçu.", ar: "لأنها اكتشفت مبلغاً مدفوعاً زيادة.", en: "Because it detected an overpayment." } },
+    { q: { fr: "Comment est-ce qu'on peut contester une décision de la CAF ?", ar: "كيف يمكن الطعن بقرار الكاف؟", en: "How can you contest a CAF decision?" }, a: { fr: "En envoyant un recours par écrit.", ar: "بإرسال طعن مكتوب.", en: "By sending a written appeal." } },
     { q: { fr: "Pourquoi est-ce que tes allocations sont suspendues ?", ar: "لماذا تعويضاتك موقوفة؟", en: "Why are your benefits suspended?" }, a: { fr: "Mes allocations sont suspendues parce que je n'ai pas envoyé le justificatif.", ar: "تعويضاتي موقوفة لأني لم أرسل وثيقة الإثبات.", en: "My benefits are suspended because I didn't send the proof." } },
     { q: { fr: "Qu'est-ce que tu vas signer avec ton conseiller ?", ar: "ماذا ستوقّع مع مستشارك؟", en: "What are you going to sign with your advisor?" }, a: { fr: "Je vais signer un contrat d'engagement avec mon conseiller.", ar: "سأوقّع عقد التزام مع مستشاري.", en: "I am going to sign a commitment contract with my advisor." } },
   { q: { fr: "Que feriez-vous si vous gagniez au loto ?", ar: "ماذا ستفعل لو ربحت اليانصيب؟", en: "What would you do if you won the lottery?" }, a: { fr: "J'achèterais une maison pour ma famille.", ar: "سأشتري بيتاً لعائلتي.", en: "I would buy a house for my family." } },
