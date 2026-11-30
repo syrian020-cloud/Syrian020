@@ -323,6 +323,42 @@ B1: [{
 negotiations: {
 A1: [
   {
+    title: { fr: "Déclarer une naissance", ar: "التصريح عن ولادة", en: "Declaring a birth" },
+    goal: { fr: "Déclarer la naissance de votre bébé pour recevoir vos nouvelles allocations", ar: "صرّح عن ولادة طفلك لتحصل على مخصصاتك الجديدة", en: "Declare your baby's birth to receive your new allowances" },
+    steps: [
+      {
+        fr: "Votre bébé est né il y a deux semaines. À la CAF, la conseillère vous demande : « Vous avez le certificat de naissance ou le livret de famille ? »",
+        ar: "ولد طفلك قبل أسبوعين. في الكاف، تسألك المستشارة: «هل معك شهادة الولادة أو دفتر العائلة؟»",
+        en: "Your baby was born two weeks ago. At the CAF, the advisor asks you: 'Do you have the birth certificate or the family record book?'",
+        options: [
+          { fr: "Oui, voici le livret de famille avec l'acte de naissance.", ar: "نعم، هذا دفتر العائلة مع قيد الولادة.", en: "Yes, here is the family record book with the birth certificate.", ok: true, why: { fr: "Le livret de famille est le document clé pour les prestations", ar: "دفتر العائلة هو الوثيقة الأساسية للمخصصات", en: "The family record book is the key document for benefits" } },
+          { fr: "Non, mais c'est vrai, je vous jure !", ar: "لا، لكنه صحيح، أقسم لك!", en: "No, but it's true, I swear!", ok: false, why: { fr: "Sans document officiel, la déclaration est impossible", ar: "بدون وثيقة رسمية، التصريح مستحيل", en: "Without an official document, the declaration is impossible" } },
+          { fr: "Qu'est-ce que le livret de famille ?", ar: "ما هو دفتر العائلة؟", en: "What is the family record book?", ok: false, why: { fr: "Il est délivré à la mairie lors du mariage ou de la naissance", ar: "يُسلَّم في البلدية عند الزواج أو الولادة", en: "It is issued at the town hall upon marriage or birth" } }
+        ]
+      },
+      {
+        fr: "« Parfait. Avec un enfant de plus, vous pouvez avoir droit aux allocations familiales et peut-être à la prime de naissance. Est-ce votre premier enfant ? »",
+        ar: "«ممتاز. مع طفل إضافي، يمكن أن يكون لك حق في المخصصات العائلية وربما علاوة الولادة. هل هو طفلك الأول؟»",
+        en: "'Perfect. With one more child, you may be entitled to family allowances and possibly the birth bonus. Is this your first child?'",
+        options: [
+          { fr: "Non, c'est notre deuxième enfant. Le premier a quatre ans.", ar: "لا، هو طفلنا الثاني. الأول عمره أربع سنوات.", en: "No, it's our second child. The first is four years old.", ok: true, why: { fr: "Les allocations familiales commencent au deuxième enfant", ar: "المخصصات العائلية تبدأ من الطفل الثاني", en: "Family allowances start from the second child" } },
+          { fr: "Pourquoi vous posez toutes ces questions ?", ar: "لماذا تسألون كل هذه الأسئلة؟", en: "Why are you asking all these questions?", ok: false, why: { fr: "La composition familiale détermine vos droits", ar: "تركيبة العائلة تحدد حقوقك", en: "Family composition determines your entitlements" } },
+          { fr: "Je préfère ne pas répondre.", ar: "أفضّل ألا أجيب.", en: "I prefer not to answer.", ok: false, why: { fr: "Sans réponse, vos droits ne peuvent pas être calculés", ar: "بدون إجابة، لا يمكن حساب حقوقك", en: "Without answers, your entitlements cannot be calculated" } }
+        ]
+      },
+      {
+        fr: "« Très bien. Une dernière chose : qui s'occupe du bébé pendant la journée ? »",
+        ar: "«جيد جداً. شيء أخير: من يعتني بالطفل خلال النهار؟»",
+        en: "'Very well. One last thing: who looks after the baby during the day?'",
+        options: [
+          { fr: "Ma femme s'en occupe, mais nous pensons à une assistante maternelle pour reprendre le travail.", ar: "زوجتي تعتني به، لكننا نفكر بمربية مرخصة للعودة إلى العمل.", en: "My wife looks after him, but we are thinking about a childminder to return to work.", ok: true, why: { fr: "La CAF peut aider à financer les modes de garde", ar: "الكاف يمكن أن يساعد في تمويل رعاية الأطفال", en: "The CAF can help finance childcare" } },
+          { fr: "Le bébé reste seul à la maison, il dort beaucoup.", ar: "الطفل يبقى وحده في البيت، ينام كثيراً.", en: "The baby stays home alone; he sleeps a lot.", ok: false, why: { fr: "Un bébé ne doit jamais rester seul — réponse très grave", ar: "الطفل الرضيع لا يجوز أن يبقى وحده أبداً — جواب خطير جداً", en: "A baby must never be left alone — a very serious answer" } },
+          { fr: "Je ne sais pas encore.", ar: "لا أعرف بعد.", en: "I don't know yet.", ok: false, why: { fr: "Il vaut mieux donner une réponse concrète", ar: "الأفضل إعطاء جواب ملموس", en: "It's better to give a concrete answer" } }
+        ]
+      }
+    ]
+  },
+  {
     title: { fr: "À la boulangerie", ar: "في المخبز", en: "At the bakery" },
     goal: { fr: "Acheter une baguette et un croissant.", ar: "هدفك: شراء باغيت وكرواسون.", en: "Your goal: buy a baguette and a croissant." },
     steps: [
@@ -476,6 +512,42 @@ A2: [
   }
 ],
 B1: [
+  {
+    title: { fr: "Le trop-perçu à rembourser", ar: "المبلغ الزائد المطلوب إعادته", en: "The overpayment to repay" },
+    goal: { fr: "Négocier un échéancier pour rembourser petit à petit", ar: "تفاوض على جدول أقساط لتعيد المبلغ شيئاً فشيئاً", en: "Negotiate a payment schedule to repay little by little" },
+    steps: [
+      {
+        fr: "La CAF vous réclame un trop-perçu de 600 euros. Vous ne pouvez pas payer tout d'un coup. À l'accueil, vous expliquez :",
+        ar: "الكاف يطالبك بمبلغ زائد قدره 600 يورو. لا تستطيع دفعه دفعة واحدة. عند الاستقبال تشرح:",
+        en: "The CAF is claiming an overpayment of 600 euros. You can't pay it all at once. At reception, you explain:",
+        options: [
+          { fr: "Je reconnais la dette, mais je ne peux pas tout payer d'un coup. Est-ce qu'un échéancier est possible ?", ar: "أعترف بالدين، لكن لا أستطيع الدفع دفعة واحدة. هل جدول الأقساط ممكن؟", en: "I acknowledge the debt, but I can't pay it all at once. Is a payment schedule possible?", ok: true, why: { fr: "Reconnaître la dette et demander un échéancier est la bonne démarche", ar: "الاعتراف بالدين وطلب جدول أقساط هو التصرف الصحيح", en: "Acknowledging the debt and asking for a schedule is the right approach" } },
+          { fr: "C'est votre erreur, je ne paie rien !", ar: "هذا خطأكم، لن أدفع شيئاً!", en: "It's your mistake, I'm not paying anything!", ok: false, why: { fr: "Le trop-perçu doit être remboursé même si l'erreur vient de la CAF", ar: "المبلغ الزائد يجب إعادته حتى لو كان الخطأ من الكاف", en: "The overpayment must be repaid even if the mistake came from the CAF" } },
+          { fr: "Je n'ai rien reçu, je ne comprends pas.", ar: "لم أستلم شيئاً، لا أفهم.", en: "I received nothing, I don't understand.", ok: false, why: { fr: "Ignorer la dette aggrave la situation", ar: "تجاهل الدين يزيد الوضع سوءاً", en: "Ignoring the debt makes things worse" } }
+        ]
+      },
+      {
+        fr: "« C'est possible. Combien pouvez-vous payer par mois ? »",
+        ar: "«هذا ممكن. كم تستطيع أن تدفع شهرياً؟»",
+        en: "'That's possible. How much can you pay per month?'",
+        options: [
+          { fr: "Je peux payer cinquante euros par mois, pendant un an.", ar: "أستطيع دفع خمسين يورو شهرياً، لمدة سنة.", en: "I can pay fifty euros per month, for one year.", ok: true, why: { fr: "Une proposition concrète et réaliste est toujours acceptée", ar: "اقتراح ملموس وواقعي يُقبل دائماً", en: "A concrete, realistic proposal is always accepted" } },
+          { fr: "Un euro par mois, c'est tout.", ar: "يورو واحد شهرياً، هذا كل شيء.", en: "One euro per month, that's all.", ok: false, why: { fr: "Une offre dérisoire sera refusée", ar: "عرض تافه سيُرفض", en: "A derisory offer will be refused" } },
+          { fr: "Je ne sais pas, vous décidez.", ar: "لا أعرف، قرروا أنتم.", en: "I don't know, you decide.", ok: false, why: { fr: "Vous devez proposer un montant selon votre budget", ar: "يجب أن تقترح مبلغاً حسب ميزانيتك", en: "You must propose an amount based on your budget" } }
+        ]
+      },
+      {
+        fr: "« D'accord pour cinquante euros par mois. Et si un mois vous ne pouvez pas payer ? »",
+        ar: "«موافقون على خمسين يورو شهرياً. وماذا لو لم تستطع الدفع في شهر ما؟»",
+        en: "'Agreed for fifty euros per month. And if one month you cannot pay?'",
+        options: [
+          { fr: "Je vous préviens tout de suite et on trouve une solution ensemble.", ar: "أخبركم فوراً ونجد حلاً معاً.", en: "I'll let you know right away and we'll find a solution together.", ok: true, why: { fr: "Prévenir à l'avance évite les sanctions", ar: "الإخبار مسبقاً يجنّب العقوبات", en: "Warning in advance avoids sanctions" } },
+          { fr: "Je ne répondrai plus au téléphone.", ar: "لن أرد على الهاتف بعد الآن.", en: "I won't answer the phone anymore.", ok: false, why: { fr: "Fuir aggrave toujours la dette", ar: "الهروب يزيد الدين سوءاً دائماً", en: "Running away always makes debt worse" } },
+          { fr: "Ce n'est pas votre problème.", ar: "هذه ليست مشكلتكم.", en: "That's not your problem.", ok: false, why: { fr: "La CAF gère votre dossier, c'est exactement son rôle", ar: "الكاف يدير ملفك، هذا دوره تماماً", en: "The CAF manages your file; that's exactly its role" } }
+        ]
+      }
+    ]
+  },
   {
     title: { fr: "Avec le conseiller France Travail", ar: "مع مستشار فرانس ترافاي", en: "With the France Travail advisor" },
     goal: { fr: "Expliquer votre absence et garder vos allocations", ar: "اشرح غيابك وحافظ على تعويضاتك", en: "Explain your absence and keep your benefits" },
