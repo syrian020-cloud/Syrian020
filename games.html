@@ -398,11 +398,8 @@ function cycleUILang() {
   $('#app-title').textContent = T('appTitle');
   const ft = document.querySelector('footer .tip');
   if (ft) ft.textContent = T('footerTip');
-  if ($('#home-grid').classList.contains('hidden')) {
-    if (window._currentGame) startGame(window._currentGame);
-  } else {
-    renderHome();
-  }
+  renderHome();
+  if ($('#home-grid').classList.contains('hidden') && window._currentGame) startGame(window._currentGame);
 }
 
 function getXP() { try { return +localStorage.getItem('games-xp') || 0; } catch(e) { return 0; } }
