@@ -824,7 +824,7 @@ GAME_FNS.inverse = function(root) {
 GAME_FNS.error = function(root) {
   const SWAPS = [
     ['et','est'], ['a','à'], ['ou','où'], ['ce','se'], ['son','sont'],
-    ['il','elle'], ['très','trop'], ['bon','bien'], ['un','une'], ['le','la'], ['sur','sous']
+    ['il','elle'], ['très','trop'], ['un','une'], ['le','la'], ['sur','sous']
   ];
   const sents = sentPool();
   let score = 0, idx = 0, total = Math.min(8, sents.length);
