@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#16a34a">
+<title>طيبات — نظام الطيبات الغذائي</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  :root {
+    --bg-primary: #0a0e1e; --bg-secondary: #101530; --bg-tertiary: #171d3d;
+    --accent: #16a34a; --accent2: #d97706; --gold: #ffc857;
+    --text-primary: #f3f5ff; --text-secondary: #9aa0c7;
+    --border: rgba(255,255,255,0.08);
+    --radius: 18px; --radius-sm: 13px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    --ok: #22c55e; --bad: #ef4444; --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; }
+  header { position: sticky; top: 0; z-index: 100; background: rgba(10,14,30,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+  .header-inner { max-width: 760px; margin: 0 auto; padding: 0.55rem 0.9rem; display: flex; align-items: center; gap: 0.5rem; }
+  .logo-badge { width: 34px; height: 34px; border-radius: 11px; background: linear-gradient(135deg, var(--accent), #84cc16); display: flex; align-items: center; justify-content: center; font-size: 1.05rem; box-shadow: 0 4px 14px rgba(22,163,74,0.5); }
+  .logo { font-size: 1.1rem; font-weight: 900; letter-spacing: 0.3px; }
+  .logo small { display: block; font-size: 0.62rem; font-weight: 600; color: var(--text-secondary); }
+  .spacer { flex: 1; }
+  .icon-btn { width: 2.5rem; height: 2.5rem; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-tertiary); color: var(--text-primary); font-size: 1.05rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit; flex-shrink: 0; }
+  .icon-btn:active { transform: scale(0.94); }
+  main { max-width: 760px; margin: 0 auto; padding: 0.9rem 0.9rem 3rem; }
+  .hero { background: linear-gradient(120deg, rgba(22,163,74,0.3), rgba(255,255,255,0.08) 50%, rgba(217,119,6,0.18)); border: 1px solid rgba(22,163,74,0.4); border-radius: var(--radius); padding: 1.2rem 1.3rem; margin-bottom: 1rem; box-shadow: var(--shadow); }
+  .hero h1 { margin: 0 0 0.35rem; font-size: 1.28rem; font-weight: 900; }
+  .hero p { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; margin: 0; }
+  .search-box { position: sticky; top: 58px; z-index: 90; margin-bottom: 0.8rem; }
+  .search-box input { width: 100%; padding: 0.75rem 1rem; border-radius: 14px; border: 1.5px solid var(--border); background: var(--bg-secondary); color: var(--text-primary); font-size: 0.95rem; font-family: inherit; outline: none; }
+  .search-box input:focus { border-color: var(--accent); }
+  .tabs { display: flex; gap: 0.45rem; margin-bottom: 0.9rem; overflow-x: auto; padding-bottom: 0.2rem; }
+  .tab { flex: none; padding: 0.5rem 0.85rem; border-radius: 999px; border: 1.5px solid var(--border); background: var(--bg-tertiary); color: var(--text-primary); font-size: 0.82rem; font-weight: 800; cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .tab.active { border-color: var(--accent); background: rgba(22,163,74,0.2); }
+  .tab.fbd.active { border-color: var(--bad); background: rgba(239,68,68,0.18); }
+  .tab.exc.active { border-color: var(--warn); background: rgba(245,158,11,0.18); }
+  .card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.05rem; margin-bottom: 0.9rem; box-shadow: var(--shadow); }
+  .mode-title { font-weight: 900; font-size: 1.02rem; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.45rem; }
+  .mode-desc { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 0.6rem; }
+  .food-item { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.35rem; border-bottom: 1px dashed rgba(255,255,255,0.07); font-size: 0.9rem; line-height: 1.5; }
+  .food-item:last-child { border-bottom: none; }
+  .food-item .ficon { font-size: 1.1rem; flex-shrink: 0; width: 1.6rem; text-align: center; }
+  .food-item .ftext { flex: 1; }
+  .food-item .fsub { display: block; font-size: 0.72rem; color: var(--text-secondary); margin-top: 0.1rem; }
+  .deg-badge { flex-shrink: 0; font-size: 0.66rem; font-weight: 800; padding: 0.12rem 0.5rem; border-radius: 999px; background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.4); color: var(--warn); }
+  .rule-item { display: flex; gap: 0.65rem; padding: 0.65rem 0.3rem; border-bottom: 1px dashed rgba(255,255,255,0.07); font-size: 0.88rem; line-height: 1.65; }
+  .rule-item:last-child { border-bottom: none; }
+  .rule-num { flex-shrink: 0; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: rgba(22,163,74,0.2); border: 1px solid rgba(22,163,74,0.4); color: #86efac; font-size: 0.8rem; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  .meal-item { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.7rem 0.75rem; margin-bottom: 0.55rem; background: var(--bg-tertiary); }
+  .meal-item .m-name { font-weight: 800; font-size: 0.92rem; display: flex; align-items: center; gap: 0.45rem; }
+  .meal-item .m-sub { font-size: 0.72rem; color: var(--text-secondary); margin-top: 0.2rem; }
+  .meal-item .m-ing { font-size: 0.76rem; color: #a5d8a5; margin-top: 0.35rem; line-height: 1.55; }
+  .meal-tabs { display: flex; gap: 0.4rem; margin-bottom: 0.7rem; flex-wrap: wrap; }
+  .mtab { padding: 0.35rem 0.7rem; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-tertiary); color: var(--text-primary); font-size: 0.76rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .mtab.active { border-color: var(--accent); background: rgba(22,163,74,0.2); }
+  .warn-card { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.35); border-radius: var(--radius); padding: 0.9rem 1rem; margin-bottom: 0.9rem; font-size: 0.8rem; line-height: 1.65; color: #fcd9a0; }
+  .info-note { font-size: 0.75rem; color: var(--text-secondary); line-height: 1.65; padding: 0.6rem 0.3rem; }
+  footer { text-align: center; font-size: 0.7rem; color: var(--text-secondary); padding: 1rem 0.8rem 2rem; opacity: 0.7; }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <span class="logo-badge">🌿</span>
+    <span class="logo" id="app-title">طيبات<small>نظام الطيبات الغذائي</small></span>
+    <span class="spacer"></span>
+    <button class="icon-btn" id="btn-lang" title="Language">🌐</button>
+  </div>
+</header>
+
+<main id="app"></main>
+<footer id="app-footer"></footer>
+
+<script src="data/tayyibat.js"></script>
+<script>
+(function(){
+'use strict';
+var DB = window.TAYYIBAT;
+var app = document.getElementById('app');
+
+var LANG = localStorage.getItem('tayyibat_lang') || 'ar';
+var TR = {
+  hero_title:  {ar:'نظام الطيبات 🌿', fr:'Système Tayyibat 🌿', en:'Tayyibat System 🌿'},
+  hero_desc:   {ar:'المنهج الغذائي للدكتور ضياء العوضي — الأطعمة المسموحة والممنوعة، القواعد، ووجبات مقترحة. كُل حين تجوع وكُل لحد ما تشبع وقوم.', fr:'La méthode alimentaire du Dr Diaa El-Awadi — aliments permis et interdits, règles et repas suggérés. Mange quand tu as faim, jusqu\'à satiété, puis arrête.', en:'Dr. Diaa El-Awadi\'s nutritional method — allowed and forbidden foods, rules and suggested meals. Eat when hungry, until full, then stop.'},
+  search_ph:   {ar:'🔍 ابحث عن طعام...', fr:'🔍 Rechercher un aliment...', en:'🔍 Search for a food...'},
+  tab_allowed: {ar:'✅ المسموحات', fr:'✅ Permis', en:'✅ Allowed'},
+  tab_except:  {ar:'⚠️ استثناءات', fr:'⚠️ Exceptions', en:'⚠️ Exceptions'},
+  tab_forbid:  {ar:'❌ الممنوعات', fr:'❌ Interdits', en:'❌ Forbidden'},
+  tab_rules:   {ar:'📋 القواعد', fr:'📋 Règles', en:'📋 Rules'},
+  tab_meals:   {ar:'🍽️ وجبات', fr:'🍽️ Repas', en:'🍽️ Meals'},
+  exc_title:   {ar:'⚠️ خضروات — استثناءات', fr:'⚠️ Légumes — exceptions', en:'⚠️ Vegetables — exceptions'},
+  exc_desc:    {ar:'هذه الخضروات ليست مسموحة بشكل كامل ويجب عدم تناولها يومياً — استثناء نادر فقط، مرتبة من الأقل إلى الأكثر ضرراً. إذا شعرت بانتفاخ أو إزعاج بعدها، أوقف فوراً.', fr:'Ces légumes ne sont pas totalement permis et ne doivent pas être mangés quotidiennement — exception rare seulement, classés du moins au plus nocif. Si ballonnement ou gêne, arrête immédiatement.', en:'These vegetables are not fully allowed and must not be eaten daily — rare exception only, ordered from least to most harmful. If bloating or discomfort occurs, stop immediately.'},
+  deg2: {ar:'درجة ثانية', fr:'2e degré', en:'2nd degree'},
+  deg3: {ar:'درجة ثالثة', fr:'3e degré', en:'3rd degree'},
+  deg4: {ar:'درجة رابعة', fr:'4e degré', en:'4th degree'},
+  deg5: {ar:'درجة خامسة — يُبتعد عنها قدر الإمكان', fr:'5e degré — à éviter au maximum', en:'5th degree — avoid as much as possible'},
+  rules_title: {ar:'📋 قواعد النظام', fr:'📋 Règles du système', en:'📋 System rules'},
+  meals_title: {ar:'🍽️ وجبات مقترحة', fr:'🍽️ Repas suggérés', en:'🍽️ Suggested meals'},
+  meals_desc:  {ar:'اقتراحات عملية باستخدام الأطعمة المسموحة فقط.', fr:'Suggestions pratiques avec uniquement les aliments permis.', en:'Practical suggestions using only allowed foods.'},
+  breakfast:   {ar:'🌅 الفطور', fr:'🌅 Petit-déjeuner', en:'🌅 Breakfast'},
+  lunch:       {ar:'☀️ الغداء', fr:'☀️ Déjeuner', en:'☀️ Lunch'},
+  dinner:      {ar:'🌙 العشاء', fr:'🌙 Dîner', en:'🌙 Dinner'},
+  snacks:      {ar:'🍎 السناكس', fr:'🍎 Snacks', en:'🍎 Snacks'},
+  soups:       {ar:'🍲 الشوربات', fr:'🍲 Soupes', en:'🍲 Soups'},
+  warn_text:   {ar:'⚠️ تنبيه طبي هام: نظام الطيبات مثير للجدل في الأوساط الطبية. استشر طبيبك المختص قبل أي تغيير غذائي جذري، خاصةً إن كنت تعاني من أمراض مزمنة أو تتناول أدوية — ولا توقف أي دواء موصوف.', fr:'⚠️ Avertissement médical important : le système Tayyibat est controversé dans les milieux médicaux. Consultez votre médecin avant tout changement alimentaire radical, surtout en cas de maladies chroniques ou de médicaments — n\'arrêtez jamais un médicament prescrit.', en:'⚠️ Important medical warning: the Tayyibat system is controversial in medical circles. Consult your doctor before any radical dietary change, especially with chronic diseases or medications — never stop prescribed medication.'},
+  footer:      {ar:'تطبيق تعليمي لنظام الطيبات — المحتوى مأخوذ من المصادر المنشورة وليس بديلاً عن استشارة الطبيب', fr:'Application éducative du système Tayyibat — contenu issu des sources publiées, ne remplace pas un avis médical', en:'Educational app for the Tayyibat system — content from published sources, not a substitute for medical advice'},
+  no_results:  {ar:'لا نتائج — جرّب كلمة أخرى', fr:'Aucun résultat — essayez un autre mot', en:'No results — try another word'},
+  items_count: {ar:'صنف', fr:'aliments', en:'items'},
+  lang_switched: {ar:'🌐 العربية', fr:'🌐 Français', en:'🌐 English'}
+};
+function tr(k){ var row = TR[k]; return row ? (row[LANG] || row.ar) : k; }
+function t(obj){ return obj[LANG] || obj.ar; }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+var state = { tab: 'allowed', mealTab: 'breakfast', query: '' };
+
+document.getElementById('btn-lang').onclick = function(){
+  LANG = LANG === 'ar' ? 'fr' : (LANG === 'fr' ? 'en' : 'ar');
+  localStorage.setItem('tayyibat_lang', LANG);
+  applyLang();
+  render();
+};
+function applyLang(){
+  document.documentElement.lang = LANG;
+  document.title = LANG === 'ar' ? 'طيبات — نظام الطيبات الغذائي' : (LANG === 'fr' ? 'Tayyibat — système alimentaire' : 'Tayyibat — food system');
+  document.getElementById('app-title').innerHTML = (LANG === 'ar' ? 'طيبات<small>نظام الطيبات الغذائي</small>' : 'Tayyibat<small>' + (LANG === 'fr' ? 'système alimentaire' : 'food system') + '</small>');
+  document.getElementById('app-footer').textContent = tr('footer');
+}
+applyLang();
+
+function matchQuery(txt){
+  if(!state.query) return true;
+  return txt.toLowerCase().indexOf(state.query.toLowerCase()) !== -1;
+}
+function itemMatches(it){
+  return matchQuery(it.ar) || matchQuery(it.fr) || matchQuery(it.en);
+}
+
+function renderAllowed(){
+  var html = '';
+  DB.allowed.forEach(function(group){
+    var items = group.items.filter(itemMatches);
+    if(!items.length) return;
+    var catName = DB.cats[group.cat] ? t(DB.cats[group.cat]) : group.cat;
+    html += '<div class="card"><div class="mode-title">' + group.icon + ' ' + esc(catName) + ' <span style="font-size:0.7rem;color:var(--text-secondary)">' + items.length + ' ' + tr('items_count') + '</span></div>';
+    items.forEach(function(it){
+      var sub = LANG === 'ar' ? it.fr : it.ar;
+      html += '<div class="food-item"><span class="ficon">✅</span><span class="ftext">' + esc(t(it)) + '<span class="fsub">' + esc(sub) + '</span></span></div>';
+    });
+    html += '</div>';
+  });
+  return html || '<div class="info-note">' + tr('no_results') + '</div>';
+}
+function renderExceptions(){
+  var items = DB.exceptions.filter(itemMatches);
+  if(!items.length) return '<div class="info-note">' + tr('no_results') + '</div>';
+  var html = '<div class="warn-card">' + esc(tr('exc_desc')) + '</div><div class="card"><div class="mode-title">' + tr('exc_title') + '</div>';
+  items.forEach(function(it){
+    var sub = LANG === 'ar' ? it.fr : it.ar;
+    html += '<div class="food-item"><span class="ficon">⚠️</span><span class="ftext">' + esc(t(it)) + '<span class="fsub">' + esc(sub) + '</span></span><span class="deg-badge">' + tr('deg' + it.deg) + '</span></div>';
+  });
+  html += '</div>';
+  return html;
+}
+function renderForbidden(){
+  var html = '';
+  DB.forbidden.forEach(function(group){
+    var items = group.items.filter(itemMatches);
+    if(!items.length) return;
+    var catName = DB.cats[group.cat] ? t(DB.cats[group.cat]) : group.cat;
+    html += '<div class="card"><div class="mode-title" style="color:#fca5a5">' + group.icon + ' ' + esc(catName) + ' <span style="font-size:0.7rem;color:var(--text-secondary)">' + items.length + ' ' + tr('items_count') + '</span></div>';
+    items.forEach(function(it){
+      var sub = LANG === 'ar' ? it.fr : it.ar;
+      html += '<div class="food-item"><span class="ficon">❌</span><span class="ftext">' + esc(t(it)) + '<span class="fsub">' + esc(sub) + '</span></span></div>';
+    });
+    html += '</div>';
+  });
+  return html || '<div class="info-note">' + tr('no_results') + '</div>';
+}
+function renderRules(){
+  var html = '<div class="card"><div class="mode-title">' + tr('rules_title') + '</div>';
+  DB.rules.forEach(function(r, i){
+    html += '<div class="rule-item"><span class="rule-num">' + (i + 1) + '</span><span>' + esc(t(r)) + '</span></div>';
+  });
+  html += '</div>';
+  return html;
+}
+function renderMeals(){
+  var tabs = ['breakfast','lunch','dinner','snacks','soups'];
+  var html = '<div class="card"><div class="mode-title">' + tr('meals_title') + '</div><div class="mode-desc">' + tr('meals_desc') + '</div>';
+  html += '<div class="meal-tabs">' + tabs.map(function(tb){
+    return '<button class="mtab' + (state.mealTab === tb ? ' active' : '') + '" data-mt="' + tb + '">' + tr(tb) + '</button>';
+  }).join('') + '</div>';
+  var meals = (DB.meals[state.mealTab] || []).filter(function(m){
+    return !state.query || matchQuery(m.ar) || matchQuery(m.fr) || matchQuery(m.en) || matchQuery(m.ing_ar) || matchQuery(m.ing_fr) || matchQuery(m.ing_en);
+  });
+  meals.forEach(function(m){
+    var sub = LANG === 'ar' ? m.fr : m.ar;
+    var ing = LANG === 'ar' ? m.ing_ar : (LANG === 'fr' ? m.ing_fr : m.ing_en);
+    html += '<div class="meal-item"><div class="m-name">' + m.icon + ' ' + esc(t(m)) + '</div><div class="m-sub">' + esc(sub) + '</div><div class="m-ing">🧺 ' + esc(ing) + '</div></div>';
+  });
+  if(!meals.length) html += '<div class="info-note">' + tr('no_results') + '</div>';
+  html += '</div>';
+  return html;
+}
+
+function render(){
+  var tabs = [
+    {id:'allowed', label:tr('tab_allowed')},
+    {id:'except', label:tr('tab_except'), cls:'exc'},
+    {id:'forbid', label:tr('tab_forbid'), cls:'fbd'},
+    {id:'rules', label:tr('tab_rules')},
+    {id:'meals', label:tr('tab_meals')}
+  ];
+  var html = '<div class="hero"><h1>' + tr('hero_title') + '</h1><p>' + tr('hero_desc') + '</p></div>';
+  html += '<div class="search-box"><input id="search-inp" type="text" placeholder="' + tr('search_ph') + '" value="' + esc(state.query) + '"></div>';
+  html += '<div class="tabs">' + tabs.map(function(tb){
+    return '<button class="tab ' + (tb.cls || '') + (state.tab === tb.id ? ' active' : '') + '" data-tab="' + tb.id + '">' + tb.label + '</button>';
+  }).join('') + '</div>';
+  if(state.tab === 'rules') html += '<div class="warn-card">' + esc(tr('warn_text')) + '</div>';
+  if(state.tab === 'allowed') html += renderAllowed();
+  else if(state.tab === 'except') html += renderExceptions();
+  else if(state.tab === 'forbid') html += renderForbidden();
+  else if(state.tab === 'rules') html += renderRules();
+  else html += renderMeals();
+  app.innerHTML = html;
+
+  document.querySelectorAll('.tab').forEach(function(b){
+    b.onclick = function(){ state.tab = b.dataset.tab; render(); };
+  });
+  document.querySelectorAll('.mtab').forEach(function(b){
+    b.onclick = function(){ state.mealTab = b.dataset.mt; render(); };
+  });
+  var inp = document.getElementById('search-inp');
+  inp.oninput = function(){
+    state.query = inp.value;
+    var pos = inp.selectionStart;
+    render();
+    var ni = document.getElementById('search-inp');
+    ni.focus();
+    ni.setSelectionRange(pos, pos);
+  };
+}
+render();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script>
+</body>
+</html>

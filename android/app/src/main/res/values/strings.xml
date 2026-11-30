@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Jeux de langue</string>
-    <string name="title_activity_main">Jeux de langue</string>
+    <string name="app_name">Tayyibat</string>
+    <string name="title_activity_main">tokwik</string>
     <string name="package_name">com.syrian020.tokwik</string>
     <string name="custom_url_scheme">com.syrian020.tokwik</string>
 </resources>

@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace "com.syrian020.tokwik"
+    namespace "com.syrian020.tayyibat"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.syrian020.tokwik"
+        applicationId "com.syrian020.tayyibat"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
