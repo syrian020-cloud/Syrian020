@@ -1,0 +1,2591 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>WiK</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  html, body { height: 100%; }
+  body {
+    background: linear-gradient(160deg, #0a1e35, #123a5c 55%, #0a1e35);
+    color: #eaf4ff;
+    min-height: 100vh;
+    padding-bottom: 90px;
+  }
+  header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 16px 10px;
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(10,30,53,0.92);
+    backdrop-filter: blur(8px);
+  }
+  .logo { font-size: 22px; font-weight: 800; letter-spacing: 1px; color: #ffd166; }
+  .spacer { flex: 1; }
+  .iconbtn {
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 1px solid #2a4d6e; background: rgba(255,255,255,0.06);
+    color: #eaf4ff; font-size: 20px; cursor: pointer;
+  }
+  .view { display: none; padding: 14px 16px; position: absolute; inset: 56px 0 76px 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .view.on { display: block; }
+  nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+    display: flex; background: rgba(8,24,43,0.97);
+    border-top: 1px solid #2a4d6e;
+  }
+  nav button {
+    flex: 1; padding: 12px 4px 14px; border: none; background: none;
+    color: #9db8cc; font-size: 12.5px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  nav button .ic { font-size: 20px; }
+  nav button.on { color: #ffd166; }
+  .card {
+    background: rgba(255,255,255,0.055);
+    border: 1px solid #2a4d6e;
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .big-time { font-size: 64px; font-weight: 800; text-align: center; letter-spacing: 2px; color: #ffd166; font-variant-numeric: tabular-nums; }
+  .big-date { text-align: center; color: #9db8cc; margin-top: 4px; font-size: 15px; }
+  .btn {
+    display: block; width: 100%; padding: 13px;
+    border: none; border-radius: 12px;
+    background: #ffd166; color: #0a1e35;
+    font-size: 15.5px; font-weight: 700; cursor: pointer;
+    margin-top: 12px;
+  }
+  .btn.ghost { background: rgba(255,255,255,0.08); color: #eaf4ff; border: 1px solid #2a4d6e; }
+  select, input[type=text], input[type=time] {
+    width: 100%; padding: 12px; border-radius: 12px;
+    border: 1px solid #2a4d6e; background: rgba(255,255,255,0.07);
+    color: #eaf4ff; font-size: 15px; margin-top: 8px;
+  }
+  select option { color: #000; }
+  label.lbl { font-size: 13px; color: #9db8cc; display: block; margin-top: 12px; }
+  .wtemp { font-size: 54px; font-weight: 800; color: #ffd166; }
+  .wdesc { font-size: 17px; margin-top: 2px; }
+  .wrow { display: flex; gap: 14px; margin-top: 12px; flex-wrap: wrap; }
+  .wbox { flex: 1; min-width: 90px; background: rgba(255,255,255,0.05); border-radius: 12px; padding: 10px; text-align: center; }
+  .wbox .v { font-size: 17px; font-weight: 700; color: #ffd166; }
+  .wbox .k { font-size: 11.5px; color: #9db8cc; margin-top: 2px; }
+.alarm-item.appt { border-color: rgba(123,224,255,0.5); background: rgba(123,224,255,0.07); }
+  .alarm-item.appt .tm { color: #7be0ff; }
+  .alarm-item {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(255,255,255,0.05); border: 1px solid #2a4d6e;
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 10px;
+  }
+  .alarm-item .tm { font-size: 26px; font-weight: 800; color: #ffd166; font-variant-numeric: tabular-nums; }
+  .alarm-item .sp { flex: 1; }
+  .switch { position: relative; width: 48px; height: 26px; }
+  .switch input { opacity: 0; width: 100%; height: 100%; position: absolute; margin: 0; cursor: pointer; z-index: 2; }
+  .switch .tr { position: absolute; inset: 0; border-radius: 20px; background: #37597a; transition: 0.2s; }
+  .switch .tr::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: 0.2s; }
+  .switch input:checked + .tr { background: #ffd166; }
+  .switch input:checked + .tr::after { transform: translateX(-22px); }
+  [dir=ltr] .switch input:checked + .tr::after { transform: translateX(22px); }
+  .del { background: none; border: none; color: #ff7b7b; font-size: 18px; cursor: pointer; padding: 4px 8px; }
+  #toast {
+    position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+    background: #ffd166; color: #0a1e35; padding: 10px 20px;
+    border-radius: 30px; font-weight: 700; font-size: 14px;
+    opacity: 0; transition: opacity 0.25s; pointer-events: none; z-index: 50;
+    max-width: 85%; text-align: center;
+  }
+  #toast.on { opacity: 1; }
+  .center { text-align: center; }
+  .muted { color: #9db8cc; font-size: 13.5px; }
+  h2.sec { font-size: 18px; margin-bottom: 10px; color: #ffd166; }
+  .cal-dow{font-size:11px;color:#7fa8c9;padding:4px 0}
+  .cal-day{padding:8px 2px;border-radius:10px;font-size:14px;cursor:pointer;position:relative}
+  .cal-day:active{background:#1b3a55}
+  .cal-day.today{background:#e8a020;color:#0d1b2a;font-weight:700}
+  .cal-day.hol{color:#f0c24a;font-weight:700}
+  .cal-day.hol::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#e8a020}
+  .cal-hitem{padding:7px 4px;border-bottom:1px solid #1b3a55;font-size:14px}
+  .country-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; max-height: 55vh; overflow-y: auto; }
+  .country-grid button {
+    padding: 13px 8px; border-radius: 12px; border: 1px solid #2a4d6e;
+    background: rgba(255,255,255,0.05); color: #eaf4ff;
+    font-size: 14.5px; cursor: pointer;
+  }
+  .country-grid button:active { background: #ffd166; color: #0a1e35; }
+  .rowflex { display: flex; gap: 8px; align-items: center; }
+
+.contactbtn{position:absolute;top:120px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.08);font-size:19px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;text-decoration:none;z-index:5}
+#aboutBtn{inset-inline-start:14px}
+#mailBtn{inset-inline-end:14px}
+
+#nyCountdown{display:none;margin:8px auto 0;padding:8px 14px;border-radius:12px;background:linear-gradient(90deg,rgba(255,209,102,0.18),rgba(255,110,180,0.18));border:1px solid rgba(255,209,102,0.45);font-size:14.5px;font-weight:600;color:#ffe9b0;text-align:center;max-width:340px}
+#nyCountdown.big{font-size:34px;padding:14px;color:#fff;animation:nybig 1s infinite}
+@keyframes nybig{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+#nyFx{position:fixed;inset:0;pointer-events:none;z-index:60}
+#nyFxClose{position:fixed;top:64px;inset-inline-end:12px;z-index:61;display:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,0.3);background:rgba(20,28,48,0.85);color:#fff;font-size:15px;padding:0}
+
+#fabAdd{position:fixed;bottom:84px;inset-inline-end:16px;z-index:99;width:54px;height:54px;border-radius:50%;border:none;background:linear-gradient(135deg,#ffd166,#ffb347);color:#0a1e35;font-size:28px;font-weight:800;display:none;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(255,209,102,0.4);cursor:pointer;padding:0}
+#fabMenu{position:fixed;bottom:148px;inset-inline-end:20px;z-index:99;display:none;flex-direction:column;gap:8px}
+#fabMenu button{border:1px solid rgba(255,209,102,0.4);background:rgba(13,42,71,0.96);color:#eaf4ff;border-radius:12px;padding:11px 18px;font-size:14.5px;font-weight:700;cursor:pointer;text-align:start;min-width:170px}
+</style>
+</head>
+<body>
+<canvas id="nyFx"></canvas>
+<button id="nyFxClose" title="close">✕</button>
+<button id="fabAdd" title="+">+</button>
+<div id="fabMenu">
+  <button id="fabAlarm">⏰ <span data-t="fabAlarm">تنبيه جديد</span></button>
+  <button id="fabAppt">📅 <span data-t="fabAppt">موعد جديد</span></button>
+</div>
+<header>
+  <div class="logo">⏰ WiK</div>
+  <div class="spacer"></div>
+  <button class="iconbtn" id="langBtn" title="Language">🌐</button>
+  <button class="iconbtn" id="wallBtn" title="Wallpaper">🕐</button>
+  <button class="iconbtn" id="gpsIconBtn" title="GPS">📍</button>
+  <a class="iconbtn" id="tgHeadBtn" href="https://t.me/MohammadHaj123" target="_blank" rel="noopener" title="Telegram" style="display:flex;align-items:center;justify-content:center;text-decoration:none"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="12" fill="#229ED9"/><path fill="#fff" d="M17.9 6.3 15.7 16.8c-.15.75-.6.93-1.22.58l-3.36-2.48-1.62 1.56c-.18.18-.33.33-.67.33l.24-3.41 6.2-5.6c.27-.24-.06-.37-.42-.13l-7.66 4.82-3.3-1.03c-.72-.22-.73-.72.15-1.07L16.9 5.4c.6-.22 1.12.13 1 .9z"/></svg></a>
+  <button class="iconbtn" id="ttsBtn" title="Voice">🔊</button>
+  <button class="iconbtn" id="countryBtn" title="Country">🌍</button>
+</header>
+
+<div class="view on" id="view-clock">
+  <div class="card center" style="position:relative">
+    <button class="contactbtn" id="aboutBtn" title="About"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="12" fill="#1e88e5"/><circle cx="12" cy="12" r="9.2" fill="none" stroke="#fff" stroke-width="1.6"/><rect x="11.1" y="10.2" width="1.8" height="5.6" rx="0.9" fill="#fff"/><circle cx="12" cy="7.6" r="1.15" fill="#fff"/></svg></button>
+    <a class="contactbtn" id="mailBtn" href="mailto:Syrian020@gmail.com" title="Gmail"><svg viewBox="0 0 48 48" width="22" height="22"><path fill="#4caf50" d="M45,16.2l-5,2.75l-5,4.75L35,40h7c1.657,0,3-1.343,3-3V16.2z"/><path fill="#1e88e5" d="M3,16.2l3.614,1.71L13,23.7V40H6c-1.657,0-3-1.343-3-3V16.2z"/><path fill="#e53935" d="M35,11.2L24,19.45L13,11.2L12,17L13,23.7L24,31.95L35,23.7L36,17z"/><path fill="#c62828" d="M3,12.298V16.2l10,7.5V11.2L9.876,8.859C9.132,8.301,8.228,8,7.298,8h0C4.924,8,3,9.924,3,12.298z"/><path fill="#fbc02d" d="M45,12.298V16.2l-10,7.5V11.2l3.124-2.341C38.868,8.301,39.772,8,40.702,8h0C43.076,8,45,9.924,45,12.298z"/></svg></a>
+    <div class="rowflex" style="justify-content:center;margin-bottom:8px">
+      <button class="btn ghost" id="clockModeBtn" style="width:auto;margin-top:0;padding:7px 16px;font-size:13.5px" data-t="clockMode">🔄 عقارب / رقمي</button>
+      <button class="btn ghost" id="clockStyleBtn" style="width:auto;margin-top:0;padding:7px 12px;font-size:15px" title="Styles">🎨</button>
+      <button class="btn ghost" id="clockImgBtn" style="width:auto;margin-top:0;padding:7px 12px;font-size:15px" title="Photo">🖼️</button>
+      <button class="btn ghost" id="clockTickBtn" style="width:auto;margin-top:0;padding:7px 12px;font-size:15px" title="Ticks">🔊</button>
+      <button class="btn ghost" id="clockAwakeBtn" style="width:auto;margin-top:0;padding:7px 12px;font-size:15px" title="Display">🖥️</button>
+      <input type="file" id="clockImgInput" accept="image/*" style="display:none">
+    </div>
+    <div class="big-time" id="clockTime">--:--</div>
+    <canvas id="analogClock" width="340" height="340" style="display:none;margin:0 auto;width:100%;max-width:290px;aspect-ratio:1/1;height:auto"></canvas>
+    <div class="big-date" id="clockDate"></div>
+    <div id="nyCountdown"></div>
+    <div class="muted" id="clockCountry" style="margin-top:6px"></div>
+    <button class="btn" id="speakTimeBtn">🗣️ <span data-t="speakTime">انطق الساعة</span></button>
+    <div class="rowflex" style="margin-top:12px;justify-content:center">
+      <input type="checkbox" id="autoSpeak" style="width:auto">
+      <label for="autoSpeak" class="muted" data-t="autoSpeak">نطق الساعة تلقائياً كل ساعة</label>
+    </div>
+    <div id="spokenClockText" class="muted" style="margin-top:12px;padding:12px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,209,102,0.35);border-radius:12px;font-size:14px;line-height:1.7;color:#dfe9f5"></div>
+  </div>
+</div>
+
+<div class="view" id="view-weather">
+  <div class="card">
+    <h2 class="sec" data-t="weather">الطقس</h2>
+    <div class="muted" id="wCity"></div>
+    <div style="display:flex;align-items:center;gap:16px;margin-top:8px">
+      <div class="wtemp" id="wTemp">--°</div>
+      <div>
+        <img id="wIcon" src="wx/cloudy.svg" style="width:110px;height:110px;display:block;margin:4px auto" alt="">
+        <div class="wdesc" id="wDesc"></div>
+        <div class="muted" id="wFeels"></div>
+      </div>
+    </div>
+    <div class="wrow">
+      <div class="wbox"><div class="v" id="wWind">--</div><div class="k" data-t="wind">الرياح</div></div>
+      <div class="wbox"><div class="v" id="wHum">--</div><div class="k" data-t="humidity">الرطوبة</div></div>
+      <div class="wbox"><div class="v" id="wHi">--</div><div class="k" data-t="highLow">العظمى/الصغرى</div></div>
+    </div>
+    <div class="wrow" style="margin-top:8px">
+      <div class="wbox"><div class="v" id="wSunrise">--</div><div class="k" data-t="sunriseLbl">الشروق</div></div>
+      <div class="wbox"><div class="v" id="wSunset">--</div><div class="k" data-t="sunsetLbl">الغروب</div></div>
+    </div>
+    <div id="wForecast" style="display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:4px"></div>
+    <button class="btn" id="speakWeatherBtn">🗣️ <span data-t="speakWeather">انطق الطقس</span></button>
+    <div id="spokenText" class="muted" style="margin-top:14px;padding:12px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,209,102,0.35);border-radius:12px;font-size:14px;line-height:1.7;color:#dfe9f5;display:none"></div>
+  </div>
+</div>
+
+<div class="view" id="view-alarms">
+  <div class="card">
+    <h2 class="sec" data-t="alarms">المنبهات</h2>
+    <div id="alarmForm" style="display:none">
+    <div class="rowflex" id="alarmDaysRow" style="justify-content:center;gap:5px;margin-top:2px"></div>
+    <div class="rowflex">
+      <input type="time" id="alarmTime" style="flex:1;margin-top:0">
+      <button class="btn" id="addAlarmBtn" style="width:auto;margin-top:0;padding:12px 18px" data-t="add">إضافة تنبيه</button>
+      <button class="btn ghost" id="alarmSoundBtn" style="width:auto;margin-top:0;padding:12px 14px" title="Sound">🔔</button>
+    </div>
+    </div>
+    <div id="apptForm" style="display:none">
+    <div class="rowflex" style="margin-top:10px">
+      <input type="date" id="apptDate" style="flex:1;margin-top:0;min-width:0">
+      <input type="time" id="apptTime" style="flex:1;margin-top:0;min-width:0">
+    </div>
+    <div class="rowflex" style="margin-top:8px">
+      <input type="text" id="apptLabel" placeholder="🩺 اسم الموعد" data-t2-ph="apptName" style="flex:1;margin-top:0;min-width:0">
+    </div>
+    <div class="rowflex" style="margin-top:8px">
+      <select id="apptRemind" style="flex:1;margin-top:0;padding:11px 8px;border-radius:10px;background:rgba(255,255,255,0.07);color:#eaf4ff;border:1px solid rgba(255,255,255,0.15)">
+        <option value="0">⏱️</option>
+        <option value="15">15 ⏱️</option>
+        <option value="30" selected>30 ⏱️</option>
+        <option value="60">60 ⏱️</option>
+        <option value="1440">24h ⏱️</option>
+      </select>
+      <button class="btn" id="addApptBtn" style="width:auto;margin-top:0;padding:12px 18px" data-t="addAppt">إضافة موعد</button>
+    </div>
+    </div>
+  </div>
+  <div id="alarmList"></div>
+</div>
+
+<div class="view" id="view-country">
+  <div class="card">
+    <h2 class="sec" data-t="chooseCountry">اختر بلد الإقامة</h2>
+    <div class="muted" data-t="countryHint">تُضبط الساعة والطقس واللغة حسب البلد</div>
+    <button class="btn" id="gpsBtn" data-t="myLocation">📍 تحديد موقعي تلقائياً</button>
+    <div class="country-grid" id="countryGrid"></div>
+  </div>
+</div>
+
+<div class="view" id="view-calendar">
+  <div class="card">
+    <div class="rowflex" style="justify-content:space-between;align-items:center">
+      <button class="btn ghost" id="calPrev" style="width:auto;margin-top:0;padding:6px 14px">‹</button>
+      <h2 class="sec" id="calTitle" style="margin:0"></h2>
+      <button class="btn ghost" id="calNext" style="width:auto;margin-top:0;padding:6px 14px">›</button>
+    </div>
+    <div id="calGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;text-align:center"></div>
+    <button class="btn" id="speakDayBtn">🗣️ <span data-t="todayIs">اليوم هو</span></button>
+    <div id="spokenDayText" class="muted" style="margin-top:10px;padding:12px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,209,102,0.35);border-radius:12px;font-size:14px;line-height:1.7;color:#dfe9f5;display:none"></div>
+    <h3 class="sec" data-t="holidayList" style="font-size:15px;margin-top:14px">أعياد هذا الشهر</h3>
+    <div id="calHolList"></div>
+  </div>
+</div>
+
+<div id="alarmSoundModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:998;align-items:center;justify-content:center">
+  <div style="background:#12263d;border-radius:18px;padding:20px;width:85%;max-width:340px;position:relative">
+    <button id="alarmSoundClose" style="position:absolute;top:10px;left:10px;background:none;border:none;color:#9ab;font-size:18px">✕</button>
+    <h2 class="sec" data-t="alarmSound" style="margin-top:0">نغمة الرنين</h2>
+    <button class="btn" id="pickRingtoneBtn" data-t="pickRingtone">🎵 اختيار نغمة من الهاتف</button>
+    <button class="btn ghost" id="defaultRingtoneBtn" data-t="defaultRingtone">↩️ نغمة النظام الافتراضية</button>
+    <div class="rowflex" style="margin-top:14px;justify-content:center">
+      <input type="checkbox" id="alarmVibrate" style="width:auto" checked>
+      <label for="alarmVibrate" class="muted" data-t="vibrate">اهتزاز عند الرنين</label>
+    </div>
+    <div class="muted" id="ringtoneStatus" style="margin-top:10px;font-size:13px;text-align:center"></div>
+  </div>
+</div>
+<div id="ttsModal" style="display:none;position:fixed;inset:0;background:rgba(4,10,20,0.88);z-index:999;align-items:center;justify-content:center;padding:20px;box-sizing:border-box">
+  <div class="card" style="width:100%;max-width:380px;max-height:82vh;overflow-y:auto;margin:0;background:#12263d;border:1px solid #2a4a6b;box-shadow:0 10px 40px rgba(0,0,0,0.6)">
+    <div class="rowflex" style="justify-content:space-between;align-items:center">
+      <h2 class="sec" data-t="speechSettings" style="margin:0">🔊 إعدادات النطق</h2>
+      <button class="btn ghost" id="ttsClose" style="width:auto;margin-top:0;padding:5px 12px">✕</button>
+    </div>
+    <label class="lbl" data-t="engine">المحرك</label>
+    <select id="ttsEngine">
+      <option value="edge" data-t2="edgeEngine">Edge — أصوات عصبية</option>
+      <option value="device" data-t2="deviceEngine">صوت الجهاز</option>
+    </select>
+    <label class="lbl" data-t="voice">الصوت</label>
+    <select id="ttsVoice"></select>
+    <label class="lbl"><span data-t="speed">السرعة</span>: <span id="ttsRateVal">1.0</span></label>
+    <input type="range" id="ttsRate" min="0.5" max="1.8" step="0.1" value="1" style="width:100%">
+    <label class="lbl"><span data-t="pitch">طبقة الصوت</span>: <span id="ttsPitchVal">1.0</span></label>
+    <input type="range" id="ttsPitch" min="0.5" max="1.8" step="0.1" value="1" style="width:100%">
+    <button class="btn ghost" id="ttsTestBtn" data-t="testVoice">🗣️ تجربة الصوت</button>
+  </div>
+</div>
+
+<nav>
+  <button class="on" data-v="clock"><span class="ic">🕐</span><span data-t="clock">الساعة</span></button>
+  <button data-v="weather"><span class="ic">🌤️</span><span data-t="weather">الطقس</span></button>
+  <button data-v="alarms"><span class="ic">🔔</span><span data-t="alarms">التذكيرات</span></button>
+  <button data-v="calendar"><span class="ic">📅</span><span data-t="calendar">الشهور</span></button>
+</nav>
+
+<div id="toast"></div>
+
+<script>
+/* ================== data ================== */
+const COUNTRIES = [
+  { id:'syria',   ar:'سوريا',        fr:'Syrie',          en:'Syria',          tz:'Asia/Damascus',      lat:33.51, lon:36.29, lang:'ar', city:{ar:'دمشق',fr:'Damas',en:'Damascus'} },
+  { id:'france',  ar:'فرنسا',       fr:'France',         en:'France',         tz:'Europe/Paris',       lat:48.85, lon:2.35,  lang:'fr', city:{ar:'باريس',fr:'Paris',en:'Paris'} },
+  { id:'germany', ar:'ألمانيا',     fr:'Allemagne',      en:'Germany',        tz:'Europe/Berlin',      lat:52.52, lon:13.40, lang:'fr', city:{ar:'برلين',fr:'Berlin',en:'Berlin'} },
+  { id:'spain',   ar:'إسبانيا',     fr:'Espagne',        en:'Spain',          tz:'Europe/Madrid',      lat:40.41, lon:-3.70, lang:'fr', city:{ar:'مدريد',fr:'Madrid',en:'Madrid'} },
+  { id:'italy',   ar:'إيطاليا',     fr:'Italie',         en:'Italy',          tz:'Europe/Rome',        lat:41.90, lon:12.49, lang:'fr', city:{ar:'روما',fr:'Rome',en:'Rome'} },
+  { id:'turkey',  ar:'تركيا',       fr:'Turquie',        en:'Türkiye',        tz:'Europe/Istanbul',    lat:41.01, lon:28.97, lang:'ar', city:{ar:'إسطنبول',fr:'Istanbul',en:'Istanbul'} },
+  { id:'uk',      ar:'بريطانيا',    fr:'Royaume-Uni',    en:'United Kingdom', tz:'Europe/London',      lat:51.50, lon:-0.12, lang:'en', city:{ar:'لندن',fr:'Londres',en:'London'} },
+  { id:'usa',     ar:'أمريكا',      fr:'États-Unis',     en:'United States',  tz:'America/New_York',   lat:40.71, lon:-74.00, lang:'en', city:{ar:'نيويورك',fr:'New York',en:'New York'} },
+  { id:'canada',  ar:'كندا',        fr:'Canada',         en:'Canada',         tz:'America/Toronto',    lat:43.65, lon:-79.38, lang:'en', city:{ar:'تورونتو',fr:'Toronto',en:'Toronto'} },
+  { id:'egypt',   ar:'مصر',         fr:'Égypte',         en:'Egypt',          tz:'Africa/Cairo',       lat:30.04, lon:31.23, lang:'ar', city:{ar:'القاهرة',fr:'Le Caire',en:'Cairo'} },
+  { id:'saudi',   ar:'السعودية',    fr:'Arabie Saoudite',en:'Saudi Arabia',   tz:'Asia/Riyadh',        lat:24.71, lon:46.67, lang:'ar', city:{ar:'الرياض',fr:'Riyad',en:'Riyadh'} },
+  { id:'uae',     ar:'الإمارات',    fr:'Émirats Arabes Unis', en:'UAE',       tz:'Asia/Dubai',         lat:25.20, lon:55.27, lang:'ar', city:{ar:'دبي',fr:'Dubaï',en:'Dubai'} },
+  { id:'jordan',  ar:'الأردن',      fr:'Jordanie',       en:'Jordan',         tz:'Asia/Amman',         lat:31.95, lon:35.93, lang:'ar', city:{ar:'عمّان',fr:'Amman',en:'Amman'} },
+  { id:'lebanon', ar:'لبنان',       fr:'Liban',          en:'Lebanon',        tz:'Asia/Beirut',        lat:33.89, lon:35.50, lang:'ar', city:{ar:'بيروت',fr:'Beyrouth',en:'Beirut'} },
+  { id:'iraq',    ar:'العراق',      fr:'Irak',           en:'Iraq',           tz:'Asia/Baghdad',       lat:33.31, lon:44.36, lang:'ar', city:{ar:'بغداد',fr:'Bagdad',en:'Baghdad'} },
+  { id:'morocco', ar:'المغرب',      fr:'Maroc',          en:'Morocco',        tz:'Africa/Casablanca',  lat:33.57, lon:-7.58, lang:'ar', city:{ar:'الدار البيضاء',fr:'Casablanca',en:'Casablanca'} },
+  { id:'algeria', ar:'الجزائر',     fr:'Algérie',        en:'Algeria',        tz:'Africa/Algiers',     lat:36.75, lon:3.06,  lang:'ar', city:{ar:'الجزائر',fr:'Alger',en:'Algiers'} },
+  { id:'tunisia', ar:'تونس',        fr:'Tunisie',        en:'Tunisia',        tz:'Africa/Tunis',       lat:36.80, lon:10.18, lang:'ar', city:{ar:'تونس',fr:'Tunis',en:'Tunis'} },
+  { id:'sweden',  ar:'السويد',      fr:'Suède',          en:'Sweden',         tz:'Europe/Stockholm',   lat:59.32, lon:18.06, lang:'en', city:{ar:'ستوكهولم',fr:'Stockholm',en:'Stockholm'} },
+  { id:'netherlands', ar:'هولندا',  fr:'Pays-Bas',       en:'Netherlands',    tz:'Europe/Amsterdam',   lat:52.37, lon:4.90,  lang:'fr', city:{ar:'أمستردام',fr:'Amsterdam',en:'Amsterdam'} },
+  { id:'belgium', ar:'بلجيكا',      fr:'Belgique',       en:'Belgium',        tz:'Europe/Brussels',    lat:50.85, lon:4.35,  lang:'fr', city:{ar:'بروكسل',fr:'Bruxelles',en:'Brussels'} },
+  { id:'switzerland', ar:'سويسرا',  fr:'Suisse',         en:'Switzerland',    tz:'Europe/Zurich',      lat:47.37, lon:8.54,  lang:'fr', city:{ar:'زيورخ',fr:'Zurich',en:'Zurich'} },
+  { id:'austria', ar:'النمسا',      fr:'Autriche',       en:'Austria',        tz:'Europe/Vienna',      lat:48.20, lon:16.37, lang:'fr', city:{ar:'فيينا',fr:'Vienne',en:'Vienna'} },
+  { id:'greece',  ar:'اليونان',     fr:'Grèce',          en:'Greece',         tz:'Europe/Athens',      lat:37.98, lon:23.72, lang:'fr', city:{ar:'أثينا',fr:'Athènes',en:'Athens'} },
+  { id:'russia',  ar:'روسيا',       fr:'Russie',         en:'Russia',         tz:'Europe/Moscow',      lat:55.75, lon:37.61, lang:'en', city:{ar:'موسكو',fr:'Moscou',en:'Moscow'} },
+  { id:'australia', ar:'أستراليا',  fr:'Australie',      en:'Australia',      tz:'Australia/Sydney',   lat:-33.86, lon:151.20, lang:'en', city:{ar:'سيدني',fr:'Sydney',en:'Sydney'} },
+  { id:'japan',   ar:'اليابان',     fr:'Japon',          en:'Japan',          tz:'Asia/Tokyo',         lat:35.68, lon:139.69, lang:'en', city:{ar:'طوكيو',fr:'Tokyo',en:'Tokyo'} },
+  { id:'china',   ar:'الصين',       fr:'Chine',          en:'China',          tz:'Asia/Shanghai',      lat:31.23, lon:121.47, lang:'en', city:{ar:'شنغهاي',fr:'Shanghai',en:'Shanghai'} },
+  { id:'india',   ar:'الهند',       fr:'Inde',           en:'India',          tz:'Asia/Kolkata',       lat:28.61, lon:77.20, lang:'en', city:{ar:'نيودلهي',fr:'New Delhi',en:'New Delhi'} },
+  { id:'brazil',  ar:'البرازيل',    fr:'Brésil',         en:'Brazil',         tz:'America/Sao_Paulo',  lat:-23.55, lon:-46.63, lang:'fr', city:{ar:'ساو باولو',fr:'São Paulo',en:'São Paulo'} },
+];
+
+const T = {
+  clock:        { ar:'الساعة', fr:'Horloge', en:'Clock' },
+  weather:      { ar:'الطقس', fr:'Météo', en:'Weather' },
+  alarms:       { ar:'التذكيرات', fr:'Rappels', en:'Reminders' },
+  country:      { ar:'البلد', fr:'Pays', en:'Country' },
+  calendar:     { ar:'الشهور', fr:'Mois', en:'Months' },
+  holidayList:  { ar:'أعياد هذا الشهر', fr:'Fêtes du mois', en:'Holidays this month' },
+  noHoliday:    { ar:'لا أعياد رسمية هذا الشهر', fr:'Aucune fête ce mois', en:'No holidays this month' },
+  todayIs:      { ar:'اليوم هو', fr:"Aujourd'hui c'est", en:'Today is' },
+  holidayWord:  { ar:'عيد', fr:'fête', en:'holiday' },
+  autoDay:      { ar:'نطق اليوم تلقائياً عند فتح التطبيق', fr:'Annoncer le jour à l’ouverture', en:'Announce the day on app open' },
+  speakTime:    { ar:'انطق الساعة', fr:'Annoncer l\u2019heure', en:'Speak the time' },
+  speakWeather: { ar:'انطق الطقس', fr:'Annoncer la météo', en:'Speak the weather' },
+  autoSpeak:    { ar:'نطق الساعة تلقائياً كل ساعة', fr:'Annoncer l\u2019heure chaque heure', en:'Announce the time every hour' },
+  refresh:      { ar:'تحديث', fr:'Actualiser', en:'Refresh' },
+  sunriseLbl:   { ar:'الشروق', fr:'Lever', en:'Sunrise' },
+  sunsetLbl:    { ar:'الغروب', fr:'Coucher', en:'Sunset' },
+  wind:         { ar:'الرياح', fr:'Vent', en:'Wind' },
+  humidity:     { ar:'الرطوبة', fr:'Humidité', en:'Humidity' },
+  highLow:      { ar:'العظمى/الصغرى', fr:'Max/Min', en:'High/Low' },
+  add:          { ar:'إضافة تنبيه', fr:'Ajouter alarme', en:'Add alarm' },
+  addAppt:      { ar:'إضافة موعد', fr:'Ajouter RDV', en:'Add appointment' },
+  fabAlarm:     { ar:'تنبيه جديد', fr:'Nouvelle alarme', en:'New alarm' },
+  fabAppt:      { ar:'موعد جديد', fr:'Nouveau RDV', en:'New appointment' },
+  apptName:     { ar:'🩺 اسم الموعد', fr:'🩺 Nom du RDV', en:'🩺 Appointment name' },
+  saveEdit:     { ar:'حفظ التعديل', fr:'Enregistrer', en:'Save changes' },
+  apptHint:     { ar:'موعد', fr:'RDV', en:'Appointment' },
+  apptRings:    { ar:'📅 حان موعدك الآن!', fr:'📅 C\u2019est l\u2019heure de votre rendez-vous !', en:'📅 Your appointment is now!' },
+  remind0:      { ar:'بالوقت تماماً', fr:'À l\u2019heure exacte', en:'At exact time' },
+  remind15:     { ar:'قبل 15 دقيقة', fr:'15 min avant', en:'15 min before' },
+  remind30:     { ar:'قبل 30 دقيقة', fr:'30 min avant', en:'30 min before' },
+  remind60:     { ar:'قبل ساعة', fr:'1 h avant', en:'1 hour before' },
+  chooseCountry:{ ar:'اختر بلد الإقامة', fr:'Choisissez votre pays', en:'Choose your country' },
+  countryHint:  { ar:'تُضبط الساعة والطقس واللغة حسب البلد', fr:'L\u2019heure, la météo et la langue suivent le pays', en:'Clock, weather and language follow the country' },
+  noAlarms:     { ar:'لا توجد منبهات — أضف واحداً بالأعلى', fr:'Aucune alarme — ajoutez-en une ci-dessus', en:'No alarms — add one above' },
+  alarmSet:     { ar:'تم ضبط المنبه ✓', fr:'Alarme réglée ✓', en:'Alarm set ✓' },
+  alarmRings:   { ar:'⏰ المنبه يرن الآن!', fr:'⏰ L\u2019alarme sonne !', en:'⏰ Alarm ringing!' },
+  speechSettings: { ar:'🔊 إعدادات النطق', fr:'🔊 Réglages vocaux', en:'🔊 Speech settings' },
+  voice:        { ar:'الصوت', fr:'Voix', en:'Voice' },
+  engine:       { ar:'المحرك', fr:'Moteur', en:'Engine' },
+  edgeEngine:   { ar:'Edge — أصوات عصبية', fr:'Edge — voix neuronales', en:'Edge — neural voices' },
+  deviceEngine: { ar:'صوت الجهاز', fr:'Voix du téléphone', en:'Device voice' },
+  speed:        { ar:'السرعة', fr:'Vitesse', en:'Speed' },
+  pitch:        { ar:'طبقة الصوت', fr:'Hauteur', en:'Pitch' },
+  testVoice:    { ar:'🗣️ تجربة الصوت', fr:'🗣️ Tester la voix', en:'🗣️ Test voice' },
+  clockMode:    { ar:'🔄 عقارب / رقمي', fr:'🔄 Aiguilles / digital', en:'🔄 Analog / digital' },
+  alarmSound:   { ar:'نغمة الرنين', fr:'Sonnerie', en:'Ringtone' },
+  pickRingtone: { ar:'🎵 اختيار نغمة من الهاتف', fr:'🎵 Choisir une sonnerie', en:'🎵 Pick ringtone from phone' },
+  defaultRingtone: { ar:'↩️ نغمة النظام الافتراضية', fr:'↩️ Sonnerie système', en:'↩️ System default sound' },
+  vibrate:      { ar:'اهتزاز عند الرنين', fr:'Vibration', en:'Vibrate when ringing' },
+  customSet:    { ar:'نغمة مخصصة مفعّلة', fr:'Sonnerie personnalisée', en:'Custom ringtone active' },
+  defaultSet:   { ar:'نغمة النظام', fr:'Sonnerie système', en:'System sound' },
+  myLocation:   { ar:'📍 تحديد موقعي تلقائياً', fr:'📍 Détecter ma position', en:'📍 Detect my location' },
+  locating:     { ar:'جاري تحديد الموقع…', fr:'Localisation…', en:'Locating…' },
+  locErr:       { ar:'تعذر تحديد الموقع — فعّل GPS وامنح الإذن', fr:'Position indisponible — activez le GPS', en:'Location unavailable — enable GPS' },
+  confirmDel:   { ar:'هل تريد حذف المنبه؟', fr:'Supprimer cette alarme ?', en:'Delete this alarm?' },
+  yes:          { ar:'نعم', fr:'Oui', en:'Yes' },
+  no:           { ar:'لا', fr:'Non', en:'No' },
+  ringsIn:      { ar:'يرن بعد', fr:'Sonne dans', en:'Rings in' },
+  hour:         { ar:'ساعة', fr:'h', en:'h' },
+  minute:       { ar:'دقيقة', fr:'min', en:'min' },
+  loading:      { ar:'جاري تحميل الطقس…', fr:'Chargement de la météo…', en:'Loading weather…' },
+  wErr:         { ar:'تعذر تحميل الطقس — تحقق من الإنترنت', fr:'Météo indisponible — vérifiez Internet', en:'Weather unavailable — check internet' },
+};
+
+const WTEXT = {
+  0:  { ar:'سماء صافية', fr:'ciel dégagé', en:'clear sky' },
+  1:  { ar:'صافٍ غالباً', fr:'plutôt dégagé', en:'mostly clear' },
+  2:  { ar:'غائم جزئياً', fr:'partiellement nuageux', en:'partly cloudy' },
+  3:  { ar:'غائم', fr:'couvert', en:'overcast' },
+  45: { ar:'ضباب', fr:'brouillard', en:'fog' },
+  48: { ar:'ضباب متجمد', fr:'brouillard givrant', en:'freezing fog' },
+  51: { ar:'رذاذ خفيف', fr:'bruine légère', en:'light drizzle' },
+  53: { ar:'رذاذ', fr:'bruine', en:'drizzle' },
+  55: { ar:'رذاذ كثيف', fr:'bruine dense', en:'heavy drizzle' },
+  61: { ar:'مطر خفيف', fr:'pluie légère', en:'light rain' },
+  63: { ar:'مطر', fr:'pluie', en:'rain' },
+  65: { ar:'مطر غزير', fr:'forte pluie', en:'heavy rain' },
+  66: { ar:'مطر متجمد', fr:'pluie verglaçante', en:'freezing rain' },
+  71: { ar:'ثلج خفيف', fr:'neige légère', en:'light snow' },
+  73: { ar:'ثلج', fr:'neige', en:'snow' },
+  75: { ar:'ثلج كثيف', fr:'forte neige', en:'heavy snow' },
+  77: { ar:'حبيبات ثلج', fr:'grains de neige', en:'snow grains' },
+  80: { ar:'زخات خفيفة', fr:'averses légères', en:'light showers' },
+  81: { ar:'زخات مطر', fr:'averses', en:'showers' },
+  82: { ar:'زخات غزيرة', fr:'fortes averses', en:'heavy showers' },
+  85: { ar:'زخات ثلجية', fr:'averses de neige', en:'snow showers' },
+  95: { ar:'عاصفة رعدية', fr:'orage', en:'thunderstorm' },
+  96: { ar:'عاصفة مع برد', fr:'orage avec grêle', en:'storm with hail' },
+  99: { ar:'عاصفة قوية مع برد', fr:'fort orage avec grêle', en:'severe hail storm' },
+};
+
+
+const WCODE = {
+  113:0, 116:2, 119:3, 122:3, 143:45, 176:61, 179:71, 182:71, 185:66, 200:95,
+  227:73, 230:75, 248:45, 260:48, 263:51, 266:53, 281:66, 284:66, 293:61, 296:61,
+  299:63, 302:63, 305:65, 308:65, 311:66, 314:66, 317:71, 320:71, 323:71, 326:71,
+  329:73, 332:73, 335:75, 338:75, 350:77, 353:80, 356:81, 359:82, 362:80, 365:81,
+  368:85, 371:85, 386:95, 389:95, 392:95, 395:75
+};
+
+/* ================== state ================== */
+const state = {
+  lang: localStorage.getItem('tokwik_lang') || 'ar',
+  country: localStorage.getItem('tokwik_country') || null,
+  alarms: JSON.parse(localStorage.getItem('tokwik_alarms') || '[]'),
+  appts: JSON.parse(localStorage.getItem('tokwik_appts') || '[]'),
+  weather: null,
+};
+
+function tr(k) { return (T[k] && T[k][state.lang]) || k; }
+function country() { return COUNTRIES.find(c => c.id === state.country) || null; }
+state.geo = JSON.parse(localStorage.getItem('tokwik_geo') || 'null');
+function tz() {
+  if (state.geo && state.geo.tz) return state.geo.tz; const c = country(); return c ? c.tz : Intl.DateTimeFormat().resolvedOptions().timeZone; }
+function ttsLang() { return { ar:'ar-SA', fr:'fr-FR', en:'en-US' }[state.lang]; }
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('on'), 2400);
+}
+
+/* ================== TTS ================== */
+/* ================== Microsoft Edge neural voices ================== */
+const EDGE_VOICES = {
+  ar: [
+    ['ar-SY-AmanyNeural', 'أماني — سوري'],
+    ['ar-SY-LaithNeural', 'ليث — سوري'],
+    ['ar-SA-ZariyahNeural', 'زارية — سعودي'],
+    ['ar-SA-HamedNeural', 'حامد — سعودي'],
+    ['ar-EG-SalmaNeural', 'سلمى — مصري'],
+    ['ar-EG-ShakirNeural', 'شاكر — مصري'],
+    ['ar-DZ-AminaNeural', 'أمينة — جزائري'],
+    ['ar-MA-MounaNeural', 'منى — مغربي'],
+    ['ar-LB-LaylaNeural', 'ليلى — لبناني'],
+    ['ar-TN-ReemNeural', 'ريم — تونسي'],
+  ],
+  fr: [
+    ['fr-FR-DeniseNeural', 'Denise — France'],
+    ['fr-FR-HenriNeural', 'Henri — France'],
+    ['fr-FR-EloiseNeural', 'Éloise — France'],
+    ['fr-CA-SylvieNeural', 'Sylvie — Canada'],
+    ['fr-CA-JeanNeural', 'Jean — Canada'],
+    ['fr-BE-CharlineNeural', 'Charline — Belgique'],
+    ['fr-CH-ArianeNeural', 'Ariane — Suisse'],
+  ],
+  en: [
+    ['en-US-JennyNeural', 'Jenny — US'],
+    ['en-US-GuyNeural', 'Guy — US'],
+    ['en-US-AriaNeural', 'Aria — US'],
+    ['en-GB-SoniaNeural', 'Sonia — UK'],
+    ['en-GB-RyanNeural', 'Ryan — UK'],
+    ['en-AU-NatashaNeural', 'Natasha — Australia'],
+    ['en-CA-ClaraNeural', 'Clara — Canada'],
+  ],
+};
+const EDGE_TOK = '6A5AA1D4EAFF4E9FB37E23D68491D6F4';
+function hex32() {
+  let s = '';
+  for (let i = 0; i < 32; i++) s += '0123456789abcdef'[Math.floor(Math.random() * 16)];
+  return s;
+}
+async function sha256hex(str) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+/* --- Sec-MS-GEC v2: custom hash port --- */
+function rotr32(x, n) { return ((x >>> n) | (x << (32 - n))) >>> 0; }
+function imul32(a, b) { return Math.imul(a >>> 0, b >>> 0) >>> 0; }
+function rol16(v) { v >>>= 0; return ((v << 16) | (v >>> 16)) >>> 0; }
+const SH_K = [
+0x428A2F98,0x71374491,0xB5C0FBCF,0xE9B5DBA5,0x3956C25B,0x59F111F1,0x923F82A4,0xAB1C5ED5,
+0xD807AA98,0x12835B01,0x243185BE,0x550C7DC3,0x72BE5D74,0x80DEB1FE,0x9BDC06A7,0xC19BF174,
+0xE49B69C1,0xEFBE4786,0x0FC19DC6,0x240CA1CC,0x2DE92C6F,0x4A7484AA,0x5CB0A9DC,0x76F988DA,
+0x983E5152,0xA831C66D,0xB00327C8,0xBF597FC7,0xC6E00BF3,0xD5A79147,0x06CA6351,0x14292967,
+0x27B70A85,0x2E1B2138,0x4D2C6DFC,0x53380D13,0x650A7354,0x766A0ABB,0x81C2C92E,0x92722C85,
+0xA2BFE8A1,0xA81A664B,0xC24B8B70,0xC76C51A3,0xD192E819,0xD6990624,0xF40E3585,0x106AA070,
+0x19A4C116,0x1E376C08,0x2748774C,0x34B0BCB5,0x391C0CB3,0x4ED8AA4A,0x5B9CCA4F,0x682E6FF3,
+0x748F82EE,0x78A5636F,0x84C87814,0x8CC70208,0x90BEFFFA,0xA4506CEB,0xBEF9A3F7,0xC67178F2];
+const SH_KB = SH_K.slice(); SH_KB[14] = 0xC9DC06A7;
+const SH_STATE = [0xFD9FBEA2,0x91243CE7,0xBE499094,0xCD2E1E0A,0x6C006F49,0x04BD35AB,0xFEB0A7E4,0x03EFFBD2];
+const SH_INIT = [0x6A09E667,0xBB67AE85,0x3C6EF372,0xA54FF53A,0x510E527F,0x9B05688C,0x1F83D9AB,0x5BE0CD19];
+const SH_SCHED = [
+0xEB24BF9E,0x1558691F,0xA0C09EE2,0x0CFA32BA,0xA622EE8C,0xD1DD9491,0xC0DD25A0,0xF9E70AB6,
+0xF0C31573,0x7058CE4E,0x7188E606,0x00E5AB33,0xD258B060,0x72766564];
+function sm0(x) { return (rotr32(x,7) ^ rotr32(x,18) ^ (x >>> 3)) >>> 0; }
+function sm1(x) { return (rotr32(x,17) ^ rotr32(x,19) ^ (x >>> 10)) >>> 0; }
+function shExpand(words, first) {
+  for (let i = first; i < 64; i++) words[i] = (sm1(words[i-2]) + words[i-7] + sm0(words[i-15]) + words[i-16]) >>> 0;
+}
+function shRounds(state, words, firstRound) {
+  let [a,b,c,d,e,f,g,h] = state;
+  const KK = firstRound === 14 ? SH_KB : SH_K;
+  for (let i = firstRound; i < 64; i++) {
+    const S1 = rotr32(e,6) ^ rotr32(e,11) ^ rotr32(e,25);
+    const ch = g ^ (e & (f ^ g));
+    const t1 = (h + S1 + ch + KK[i] + words[i]) >>> 0;
+    const S0 = rotr32(a,2) ^ rotr32(a,13) ^ rotr32(a,22);
+    const maj = (a & b) | (c & (a | b));
+    const t2 = (S0 + maj) >>> 0;
+    h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+  }
+  return [a,b,c,d,e,f,g,h];
+}
+function be32(bytes, off, len) {
+  let v = 0;
+  for (let i = 0; i < len; i++) v = v * 256 + bytes[off + i];
+  return v >>> 0;
+}
+function shInit(data7) {
+  const words = new Array(64).fill(0);
+  words[14] = be32(data7, 0, 3);
+  words[15] = be32(data7, 3, 4);
+  for (let index = 16; index < 30; index++) {
+    let value = SH_SCHED[index - 16];
+    if (index - 2 >= 14) value += (index === 16) ? ((sm1(words[index-2]) ^ 0x000B92C0) >>> 0) : sm1(words[index-2]);
+    if (index - 7 >= 14) value += words[index - 7];
+    if (index - 15 >= 14) value += (index === 29) ? ((sm0(words[index-15]) ^ 0x059C0B80) >>> 0) : sm0(words[index-15]);
+    words[index] = value >>> 0;
+  }
+  words[30] = (sm1(words[28]) + words[23] + sm0(words[15]) + words[14] + 0xC9DC06A7 - SH_K[14]) >>> 0;
+  shExpand(words, 31);
+  const working = shRounds(SH_STATE.slice(), words, 14);
+  return working.map((x, i) => (x + SH_INIT[i]) >>> 0);
+}
+function customDigest(data) {
+  const length = 57 + data.length;
+  const rest = data.slice(7);
+  const padlen = (((55 - length) % 64) + 64) % 64;
+  const padded = new Uint8Array(rest.length + 1 + padlen + 8);
+  padded.set(rest, 0);
+  padded[rest.length] = 0x80;
+  let bitlen = length * 8;
+  for (let i = 0; i < 8; i++) { padded[padded.length - 1 - i] = bitlen & 0xff; bitlen = Math.floor(bitlen / 256); }
+  let state = shInit(data.slice(0, 7));
+  for (let off = 0; off < padded.length; off += 64) {
+    const words = new Array(64).fill(0);
+    for (let i = 0; i < 16; i++) words[i] = be32(padded, off + i * 4, 4);
+    shExpand(words, 16);
+    const working = shRounds(state.slice(), words, 0);
+    state = state.map((x, i) => (x + working[i]) >>> 0);
+  }
+  const out = new Uint8Array(32);
+  state.forEach((w, i) => { out[i*4] = (w >>> 24) & 0xff; out[i*4+1] = (w >>> 16) & 0xff; out[i*4+2] = (w >>> 8) & 0xff; out[i*4+3] = w & 0xff; });
+  return out;
+}
+const CS_COEFFS = [
+[0xE82E91B1,0xB32700D0],[0x44DE24C6,0x88DFF51D],[0x3BEB65BC,0x29514038],
+[0xC89C5933,0xB328CBDF],[0x8D1EC211,0xD405B4D5],[0x314EF5D5,0x26E55F3C],
+[0xE92491B1,0x607801C6],[0xF0A5B9D5,0x82B2C1FB],[0x06064CF3,0xFA51A3DA],
+[0xDA79FA60,0x207CC464],[0xBED20560,0x3C3C74F3],[0x89F9C9F8,0xD2D14B61],
+[0x35FA38C6,0xBB04A2C1],[0xCB49E3C6,0xC5626167]];
+function wordsLE(buf) {
+  const n = Math.ceil(buf.length / 4) * 4;
+  const out = [];
+  for (let i = 0; i < n; i += 4) out.push(((buf[i]||0) | ((buf[i+1]||0) << 8) | ((buf[i+2]||0) << 16) | ((buf[i+3]||0) << 24)) >>> 0);
+  if (out.length % 2) out.push(0);
+  return out;
+}
+function cs64hash(dataBytes, digest) {
+  let keyA = (digest[0] | (digest[1] << 8) | (digest[2] << 16) | (digest[3] << 24)) >>> 0;
+  let keyB = (digest[4] | (digest[5] << 8) | (digest[6] << 16) | (digest[7] << 24)) >>> 0;
+  keyA = (keyA | 1) >>> 0; keyB = (keyB | 1) >>> 0;
+  const factors = [imul32(keyA, 0x82893933), imul32(keyB, 0x82893933)];
+  const terms = [], offsets = [];
+  CS_COEFFS.forEach(([c, o], i) => { terms.push(imul32(c, factors[i % 2])); offsets.push(o >>> 0); });
+  const data = new Uint8Array(dataBytes.length + 1);
+  data.set(dataBytes, 1);
+  wordsLE(data).forEach((word, i) => {
+    let term = imul32(word, i % 2 === 0 ? keyA : keyB);
+    let off = imul32(rol16(word), i % 2 === 0 ? 0xEF0569FB : 0xC31713DB);
+    if (i === 0) { term = (term + imul32(0xF2F90B1A, factors[0])) >>> 0; off = (off + 0x0B1A0000) >>> 0; }
+    terms.push(term); offsets.push(off);
+  });
+  let swap_acc = 0, swap_last = 0, state = 0, acc = 0;
+  for (let i = 0; i < terms.length; i += 2) {
+    const x = terms[i], y = terms[i + 1];
+    let tt = rol16((offsets[i] + x) >>> 0);
+    let q = imul32(tt, 0x76F50F34);
+    swap_acc = (swap_acc + ((imul32(rol16(q), 0xC3EFEA97) + q) >>> 0)) >>> 0;
+    tt = rol16((offsets[i + 1] + y) >>> 0);
+    q = imul32(tt, 0x1881CE3C);
+    swap_last = ((imul32(rol16(q), 0x35BD1EC9) + q) >>> 0);
+    swap_acc = (swap_acc + swap_last) >>> 0;
+    state = (imul32(state, keyA) + x) >>> 0;
+    state = imul32(rol16(state), 0xCF98B111);
+    state = imul32(rol16(state), 0x87085B9F);
+    state = imul32(rol16(state), 0x12CEB96D);
+    state = imul32(rol16(state), 0x257E1D83);
+    acc = (acc + state) >>> 0;
+    tt = (imul32(state, keyB) + y) >>> 0;
+    tt = imul32(rol16(tt), 0xA27416F5);
+    tt = imul32(rol16(tt), 0xD38396FF);
+    state = imul32(rol16(imul32(rol16(tt), 0x7C932B89)), 0xBFA49F69);
+    acc = (acc + state) >>> 0;
+  }
+  const r = [(swap_last ^ state) >>> 0, (swap_acc ^ acc) >>> 0];
+  let hex = '';
+  r.forEach(w => { for (let i = 0; i < 4; i++) hex += ((w >>> (i * 8)) & 0xff).toString(16).padStart(2, '0'); });
+  return hex.toUpperCase();
+}
+function edgeGecV2() {
+  let ticks = Date.now() / 1000 + 11644473600;
+  ticks -= ticks % 300;
+  ticks *= 1e7;
+  const str = ticks.toFixed(0) + EDGE_TOK;
+  const dataBytes = new TextEncoder().encode(str);
+  const digest = customDigest(dataBytes);
+  let hex = '';
+  digest.forEach(b => hex += b.toString(16).padStart(2, '0'));
+  return cs64hash(dataBytes, digest) + '-' + hex.toUpperCase();
+}
+function escXml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function edgeVoiceFor(lg) {
+  try {
+    const vm = JSON.parse(localStorage.getItem('tokwik_edgevoices') || '{}');
+    if (vm[lg]) return vm[lg];
+  } catch (e) {}
+  return EDGE_VOICES[lg][0][0];
+}
+function playBlob(blob) {
+  return new Promise(res => {
+    try {
+      const url = URL.createObjectURL(blob);
+      const a = new Audio(url);
+      a.onended = () => { URL.revokeObjectURL(url); res(true); };
+      a.onerror = () => { URL.revokeObjectURL(url); res(false); };
+      const p = a.play();
+      if (p && p.catch) p.catch(() => res(false));
+    } catch (e) { res(false); }
+  });
+}
+async function edgeSpeakAsync(text) {
+  const s = ttsSettings();
+  const lg = state.lang;
+  const voice = edgeVoiceFor(lg);
+  const conn = hex32();
+  const g = edgeGecV2();
+  const url = 'wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken=' + EDGE_TOK +
+    '&Sec-MS-GEC=' + g + '&Sec-MS-GEC-Version=2-143.0.3650.75&ConnectionId=' + conn;
+  if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.EdgeTTS) {
+    const ts2 = new Date().toISOString();
+    const configMsg = 'X-Timestamp:' + ts2 + '\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}';
+    const rpct0 = Math.round((s.rate - 1) * 100), ppct0 = Math.round((s.pitch - 1) * 100);
+    const ssmlBody = "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'><voice name='" + voice + "'><prosody pitch='" + (ppct0 >= 0 ? '+' : '') + ppct0 + "%' rate='" + (rpct0 >= 0 ? '+' : '') + rpct0 + "%'>" + escXml(text) + '</prosody></voice></speak>';
+    const ssmlMsg = 'X-RequestId:' + hex32() + '\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:' + ts2 + '\r\nPath:ssml\r\n\r\n' + ssmlBody;
+    try {
+      await Capacitor.Plugins.EdgeTTS.speak({ url: url, config: configMsg, ssml: ssmlMsg });
+      return true;
+    } catch (e) {
+      console.warn('native edge tts', e);
+      return false;
+    }
+  }
+  const blob = await new Promise((resolve, reject) => {
+    const ws = new WebSocket(url);
+    ws.binaryType = 'arraybuffer';
+    const chunks = [];
+    let done = false, gotAny = false;
+    const to = setTimeout(() => { if (!done) { done = true; try { ws.close(); } catch (e) {} reject(new Error('timeout')); } }, 15000);
+    function finish() {
+      if (done) return;
+      done = true; clearTimeout(to);
+      try { ws.close(); } catch (e) {}
+      if (!chunks.length) return reject(new Error('no audio'));
+      resolve(new Blob(chunks, { type: 'audio/mpeg' }));
+    }
+    ws.onerror = () => { if (!done) { done = true; clearTimeout(to); reject(new Error('ws error')); } };
+    ws.onclose = () => { if (gotAny) finish(); else if (!done) { done = true; clearTimeout(to); reject(new Error('closed')); } };
+    ws.onopen = () => {
+      const ts = new Date().toISOString();
+      ws.send('X-Timestamp:' + ts + '\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}');
+      const rpct = Math.round((s.rate - 1) * 100), ppct = Math.round((s.pitch - 1) * 100);
+      const ssml = "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'><voice name='" + voice + "'><prosody pitch='" + (ppct >= 0 ? '+' : '') + ppct + "%' rate='" + (rpct >= 0 ? '+' : '') + rpct + "%'>" + escXml(text) + '</prosody></voice></speak>';
+      ws.send('X-RequestId:' + hex32() + '\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:' + ts + '\r\nPath:ssml\r\n\r\n' + ssml);
+    };
+    ws.onmessage = ev => {
+      if (typeof ev.data === 'string') {
+        if (ev.data.indexOf('Path:turn.end') >= 0) finish();
+      } else {
+        const buf = new Uint8Array(ev.data);
+        const hl = (buf[0] << 8) | buf[1];
+        const head = new TextDecoder().decode(buf.slice(2, 2 + hl));
+        if (head.indexOf('Path:audio') >= 0) { chunks.push(buf.slice(2 + hl)); gotAny = true; }
+      }
+    };
+  });
+  return playBlob(blob);
+}
+function ttsSettings() {
+  return {
+    rate: parseFloat(localStorage.getItem('tokwik_ttsrate') || '1'),
+    pitch: parseFloat(localStorage.getItem('tokwik_ttspitch') || '1'),
+    voice: localStorage.getItem('tokwik_ttsvoice') || ''
+  };
+}
+async function speak(text) {
+  const s = ttsSettings();
+  if (localStorage.getItem('tokwik_useedge') !== '0') {
+    try {
+      const ok = await edgeSpeakAsync(text);
+      if (ok) return;
+    } catch (e) { console.warn('edge tts', e); }
+  }
+  try {
+    if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.TextToSpeech) {
+      await Capacitor.Plugins.TextToSpeech.speak({ text, lang: ttsLang(), rate: s.rate, pitch: s.pitch, volume: 1.0, category: 'ambient', voice: s.voice || undefined });
+      return;
+    }
+  } catch (e) { console.warn(e); }
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = ttsLang();
+    u.rate = s.rate; u.pitch = s.pitch;
+    if (s.voice) {
+      const v = speechSynthesis.getVoices().find(x => x.name === s.voice);
+      if (v) u.voice = v;
+    }
+    speechSynthesis.speak(u);
+  } catch (e) { console.warn(e); }
+}
+function loadVoices() {
+  const sel = document.getElementById('ttsVoice');
+  if (!sel) return;
+  sel.innerHTML = '';
+  let vm = {};
+  try { vm = JSON.parse(localStorage.getItem('tokwik_edgevoices') || '{}'); } catch (e) {}
+  (EDGE_VOICES[state.lang] || []).forEach(([id, name]) => {
+    const o = document.createElement('option');
+    o.value = id; o.textContent = name;
+    sel.appendChild(o);
+  });
+  sel.value = vm[state.lang] || (EDGE_VOICES[state.lang] || [['']])[0][0];
+  sel.onchange = () => {
+    vm[state.lang] = sel.value;
+    localStorage.setItem('tokwik_edgevoices', JSON.stringify(vm));
+    pushVoiceSettings();
+    speak(timeWords(nowInTz()));
+  };
+}
+function initTtsSettings() {
+  const rate = document.getElementById('ttsRate'), pitch = document.getElementById('ttsPitch');
+  if (!rate) return;
+  const s = ttsSettings();
+  rate.value = s.rate; pitch.value = s.pitch;
+  document.getElementById('ttsRateVal').textContent = s.rate.toFixed(1);
+  document.getElementById('ttsPitchVal').textContent = s.pitch.toFixed(1);
+  rate.oninput = () => { localStorage.setItem('tokwik_ttsrate', rate.value); document.getElementById('ttsRateVal').textContent = parseFloat(rate.value).toFixed(1); };
+  pitch.oninput = () => { localStorage.setItem('tokwik_ttspitch', pitch.value); document.getElementById('ttsPitchVal').textContent = parseFloat(pitch.value).toFixed(1); };
+  document.getElementById('ttsTestBtn').onclick = () => speak(timeWords(nowInTz()));
+  const eng = document.getElementById('ttsEngine');
+  if (eng) {
+    eng.value = localStorage.getItem('tokwik_useedge') === '0' ? 'device' : 'edge';
+    eng.onchange = () => {
+      localStorage.setItem('tokwik_useedge', eng.value === 'device' ? '0' : '1');
+      pushVoiceSettings();
+      speak(timeWords(nowInTz()));
+    };
+  }
+  loadVoices();
+}
+
+/* ================== i18n ================== */
+function applyLang() {
+  document.getElementById('langBtn').textContent = { ar: '\uD83C\uDDF8\uD83C\uDDFE', fr: '\uD83C\uDDEB\uD83C\uDDF7', en: '\uD83C\uDDFA\uD83C\uDDF8' }[state.lang] || '\uD83C\uDF10';
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = tr(el.dataset.t); });
+  document.querySelectorAll('[data-t2]').forEach(el => { el.textContent = tr(el.dataset.t2); });
+  document.querySelectorAll('[data-t2-ph]').forEach(el => { el.placeholder = tr(el.dataset.t2Ph); });
+  renderAlarms();
+  renderCountryGrid();
+  updateClock();
+  try { if (state.weather) loadWeather(); } catch (e) {}
+  try { renderAlarmDays(); } catch (e) {}
+}
+
+/* ================== clock ticking ================== */
+let tickCtx = null, tickTimer = null, tickCount = 0;
+function tickSound() {
+  try {
+    if (!tickCtx) tickCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (tickCtx.state === 'suspended') tickCtx.resume();
+    const t0 = tickCtx.currentTime;
+    const o = tickCtx.createOscillator(), g = tickCtx.createGain();
+    o.type = 'square';
+    o.frequency.value = tickCount % 2 ? 1100 : 850;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.05, t0 + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.045);
+    o.connect(g); g.connect(tickCtx.destination);
+    o.start(t0); o.stop(t0 + 0.05);
+    tickCount++;
+  } catch (e) {}
+}
+function ticksOn() { return localStorage.getItem('tokwik_ticks') !== '0'; }
+function startTicking() {
+  if (!ticksOn()) return;
+  stopTicking();
+  tickSound();
+  const ms = 1000 - (Date.now() % 1000);
+  setTimeout(() => {
+    if (tickTimer) {
+      tickSound();
+      tickTimer = setInterval(tickSound, 1000);
+    }
+  }, ms);
+  tickTimer = 1;
+}
+function stopTicking() {
+  if (tickTimer && tickTimer !== 1) clearInterval(tickTimer);
+  tickTimer = null;
+}
+document.addEventListener('pointerdown', function tickBoot() {
+  document.removeEventListener('pointerdown', tickBoot);
+  const cur = document.querySelector('nav button.on');
+  if ((!cur || cur.dataset.v === 'clock') && !document.hidden) startTicking();
+}, { once: false });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopTicking();
+  else { const cur = document.querySelector('nav button.on'); if (cur && cur.dataset.v === 'clock') startTicking(); }
+});
+
+/* ================== navigation ================== */
+function show(v) {
+  if (v === 'calendar') setTimeout(renderCal, 50);
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'view-' + v));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if (v === 'clock') startTicking(); else stopTicking();
+  if (v === 'weather') loadWeather();
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.v));
+
+/* ================== clock ================== */
+function nowInTz() {
+  const tzs = tz();
+  try {
+    const now = new Date();
+    const dtf = new Intl.DateTimeFormat('en-US', {
+      timeZone: tzs, hour12: false,
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit'
+    });
+    const p = {};
+    dtf.formatToParts(now).forEach(x => { p[x.type] = x.value; });
+    const hh = +p.hour % 24;
+    return new Date(+p.year, +p.month - 1, +p.day, hh, +p.minute, +p.second);
+  } catch (e) {
+    return new Date();
+  }
+}
+function fmtTime(d) {
+  return d.toLocaleTimeString(state.lang === 'ar' ? 'ar-SY' : state.lang === 'fr' ? 'fr-FR' : 'en-US', { hour: '2-digit', minute: '2-digit' });
+}
+const CLOCK_STYLES = [
+  { shape:'circle',  ring:'#ffd166', face:'rgba(255,255,255,0.06)', tick:'#ffd166', num:'#eaf4ff', hour:'#eaf4ff', min:'#ffd166', sec:'#ff7b7b', dot:'#ffd166' },
+  { shape:'alarm',   ring:'#43a047', face:'#f8f4e6', tick:'#222', num:'#1a1a2e', hour:'#1a1a2e', min:'#1a1a2e', sec:'#c62828', dot:'#1a1a2e', serif:true },
+  { shape:'wall24',  ring:'#141418', face:'#f4f4f6', tick:'#333', num:'#16161c', hour:'#111118', min:'#111118', sec:'#c62828', dot:'#c62828' },
+  { shape:'square',  ring:'#4fc3f7', face:'rgba(79,195,247,0.10)',  tick:'#4fc3f7', num:'#e1f5fe', hour:'#ffffff', min:'#4fc3f7', sec:'#ff5252', dot:'#4fc3f7' },
+  { shape:'square',  ring:'#69f0ae', face:'rgba(105,240,174,0.10)', tick:'#69f0ae', num:'#e8fff2', hour:'#ffffff', min:'#69f0ae', sec:'#ffd166', dot:'#69f0ae' },
+  { shape:'square',  ring:'#ff8a80', face:'rgba(255,138,128,0.10)', tick:'#ff8a80', num:'#ffeceb', hour:'#ffffff', min:'#ff8a80', sec:'#ffd166', dot:'#ff8a80' },
+  { shape:'heart',   ring:'#ff5e8a', face:'rgba(255,94,138,0.14)',  tick:'#f2d7e0', num:'#ffffff', hour:'#ffffff', min:'#ffffff', sec:'#ffd166', dot:'#ff5e8a' },
+  { shape:'heart',   ring:'#ef5350', face:'rgba(239,83,80,0.14)',   tick:'#f2d7d7', num:'#ffffff', hour:'#ffffff', min:'#ffffff', sec:'#ffd166', dot:'#ef5350' },
+  { shape:'heart',   ring:'#ce93d8', face:'rgba(206,147,216,0.14)', tick:'#eadcf0', num:'#ffffff', hour:'#ffffff', min:'#ffffff', sec:'#ffd166', dot:'#ce93d8' },
+  { shape:'heart',   ring:'#b693d8', face:'rgba(24,34,60,0.88)',    tick:'#cdb8e8', num:'#ffffff', hour:'#ffffff', min:'#f2e4f7', sec:'#ffd166', dot:'#b693d8' },
+  { shape:'syria',   ring:'#0a7a3d', face:'#ffffff', tick:'#111111', num:'#ffffff', hour:'#ffffff', min:'#ffffff', sec:'#c8102e', dot:'#c8102e' },
+  { shape:'france',  ring:'#0055A4', face:'#ffffff', tick:'#111111', num:'#ffffff', hour:'#ffffff', min:'#ffffff', sec:'#EF4135', dot:'#EF4135' },
+  { shape:'usa',     ring:'#3C3B6E', face:'#ffffff', tick:'#111111', num:'#ffffff', hour:'#ffffff', min:'#ffffff', sec:'#B22234', dot:'#B22234' },
+];
+function shapePath(ctx, shape, cx, cy, R) {
+  ctx.beginPath();
+  if (shape === 'circle' || shape === 'alarm' || shape === 'wall24' || shape === 'syria' || shape === 'france' || shape === 'usa') {
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  } else if (shape === 'square') {
+    ctx.rect(cx - R * 0.92, cy - R * 0.92, R * 1.84, R * 1.84);
+  } else if (shape === 'roundsq') {
+    const x = cx - R * 0.92, y = cy - R * 0.92, w = R * 1.84, rr = R * 0.3;
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + w, rr);
+    ctx.arcTo(x + w, y + w, x, y + w, rr);
+    ctx.arcTo(x, y + w, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  } else if (shape === 'heart') {
+    const t = R * 1.28;
+    ctx.moveTo(cx, cy + t * 0.75);
+    ctx.bezierCurveTo(cx - t * 1.35, cy - t * 0.1, cx - t * 0.62, cy - t * 1.05, cx, cy - t * 0.35);
+    ctx.bezierCurveTo(cx + t * 0.62, cy - t * 1.05, cx + t * 1.35, cy - t * 0.1, cx, cy + t * 0.75);
+    ctx.closePath();
+  } else if (shape === 'diamond') {
+    ctx.moveTo(cx, cy - R * 1.1);
+    ctx.lineTo(cx + R * 1.1, cy);
+    ctx.lineTo(cx, cy + R * 1.1);
+    ctx.lineTo(cx - R * 1.1, cy);
+    ctx.closePath();
+  } else if (shape === 'hexagon' || shape === 'octagon') {
+    const n = shape === 'hexagon' ? 6 : 8;
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + i * Math.PI * 2 / n;
+      const px = cx + Math.cos(a) * R * 1.05, py = cy + Math.sin(a) * R * 1.05;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  } else if (shape === 'star') {
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + i * Math.PI / 5;
+      const rr = i % 2 === 0 ? R * 1.25 : R * 0.62;
+      const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  } else if (shape === 'oval') {
+    ctx.ellipse(cx, cy, R * 1.05, R * 0.8, 0, 0, Math.PI * 2);
+  } else if (shape === 'triangle') {
+    ctx.moveTo(cx, cy - R * 1.05);
+    ctx.lineTo(cx + R * 1.05, cy + R * 0.85);
+    ctx.lineTo(cx - R * 1.05, cy + R * 0.85);
+    ctx.closePath();
+  }
+}
+let clockFaceImg = null;
+(function loadClockFace() {
+  const d = localStorage.getItem('tokwik_clockface');
+  if (d) { const im = new Image(); im.onload = () => { clockFaceImg = im; }; im.src = d; }
+})();
+
+function drawAnalog(d) {
+  const cv = document.getElementById('analogClock');
+  const wantS = Math.round(340 * (window.devicePixelRatio || 1) * 1.5);
+  if (cv.width !== wantS) { cv.width = wantS; cv.height = wantS; }
+  const ctx = cv.getContext('2d');
+  const S = cv.width;
+  let cx = S / 2, cy = S / 2, R = S / 2 - 12;
+  const st0shape = CLOCK_STYLES[parseInt(localStorage.getItem('tokwik_clockstyle') || '0') % CLOCK_STYLES.length].shape;
+  if (st0shape === 'alarm') { R = R * 0.68; cy = S / 2 + R * 0.18; }
+  const st = CLOCK_STYLES[parseInt(localStorage.getItem('tokwik_clockstyle') || '0') % CLOCK_STYLES.length];
+  ctx.clearRect(0, 0, S, S);
+  if (st.shape === 'alarm') {
+    // legs
+    ctx.strokeStyle = '#888'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx - R * 0.55, cy + R * 0.85); ctx.lineTo(cx - R * 0.75, cy + R * 1.25); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + R * 0.55, cy + R * 0.85); ctx.lineTo(cx + R * 0.75, cy + R * 1.25); ctx.stroke();
+  }
+  ctx.save();
+  shapePath(ctx, st.shape, cx, cy, R);
+  ctx.fillStyle = st.face; ctx.fill();
+  if (clockFaceImg) {
+    ctx.clip();
+    const iw = clockFaceImg.width, ih = clockFaceImg.height;
+    const sc = Math.max((R * 2) / iw, (R * 2) / ih);
+    const dw = iw * sc, dh = ih * sc;
+    ctx.globalAlpha = 0.85;
+    ctx.drawImage(clockFaceImg, cx - dw / 2, cy - dh / 2, dw, dh);
+    ctx.globalAlpha = 1;
+  }
+  if (st.shape === 'syria') {
+    ctx.clip();
+    const top = cy - R, bh = (R * 2) / 3;
+    ctx.fillStyle = '#0a7a3d'; ctx.fillRect(cx - R, top, R * 2, bh);
+    ctx.fillStyle = '#c9c9c9'; ctx.fillRect(cx - R, top + bh, R * 2, bh);
+    ctx.fillStyle = '#101010'; ctx.fillRect(cx - R, top + bh * 2, R * 2, bh);
+    const star = (sx, sy, rr) => {
+      ctx.beginPath();
+      for (let k = 0; k < 10; k++) {
+        const ang = -Math.PI / 2 + k * Math.PI / 5;
+        const rad = k % 2 === 0 ? rr : rr * 0.42;
+        const px = sx + Math.cos(ang) * rad, py = sy + Math.sin(ang) * rad;
+        if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fillStyle = '#c8102e'; ctx.fill();
+    };
+    star(cx - R * 0.44, cy, R * 0.19);
+    star(cx, cy, R * 0.19);
+    star(cx + R * 0.44, cy, R * 0.19);
+  }
+  if (st.shape === 'france') {
+    ctx.clip();
+    const bw = (R * 2) / 3;
+    ctx.fillStyle = '#0055A4'; ctx.fillRect(cx - R, cy - R, bw, R * 2);
+    ctx.fillStyle = '#c9c9c9'; ctx.fillRect(cx - R + bw, cy - R, bw, R * 2);
+    ctx.fillStyle = '#EF4135'; ctx.fillRect(cx - R + bw * 2, cy - R, bw, R * 2);
+  }
+  if (st.shape === 'usa') {
+    ctx.clip();
+    const sh = (R * 2) / 7;
+    for (let si = 0; si < 7; si++) {
+      ctx.fillStyle = si % 2 === 0 ? '#B22234' : '#c9c9c9';
+      ctx.fillRect(cx - R, cy - R + si * sh, R * 2, sh);
+    }
+    const cw = R * 1.0, chh = sh * 4;
+    ctx.fillStyle = '#3C3B6E'; ctx.fillRect(cx - R, cy - R, cw, chh);
+    ctx.fillStyle = '#ffffff';
+    for (let ry = 0; ry < 3; ry++) for (let rx = 0; rx < 4; rx++) {
+      const sx2 = cx - R + cw * (0.18 + rx * 0.22), sy2 = cy - R + chh * (0.22 + ry * 0.28);
+      ctx.beginPath(); ctx.arc(sx2, sy2, R * 0.028, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  ctx.restore();
+  shapePath(ctx, st.shape, cx, cy, R);
+  ctx.lineWidth = st.shape === 'wall24' ? R * 0.09 : 5; ctx.strokeStyle = st.ring; ctx.stroke();
+  if (st.shape === 'alarm' || st.shape === 'wall24') {
+    for (let i = 0; i < 60; i++) {
+      const a = Math.PI / 2 - i * Math.PI / 30;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * R * 0.90, cy - Math.sin(a) * R * 0.90);
+      ctx.lineTo(cx + Math.cos(a) * R * 0.95, cy - Math.sin(a) * R * 0.95);
+      ctx.lineWidth = 1.5; ctx.strokeStyle = '#444'; ctx.stroke();
+    }
+  }
+  if (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa') {
+    for (let i = 0; i < 60; i++) {
+      const a = Math.PI / 2 - i * Math.PI / 30;
+      if (i % 5 === 0) continue;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * R * 0.90, cy - Math.sin(a) * R * 0.90);
+      ctx.lineTo(cx + Math.cos(a) * R * 0.95, cy - Math.sin(a) * R * 0.95);
+      ctx.lineWidth = 2.2; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+    }
+  }
+  const inR = (st.shape === 'circle' || st.shape === 'alarm' || st.shape === 'wall24' || st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa') ? 1 : st.shape === 'heart' ? 0.6 : st.shape === 'star' ? 0.72 : st.shape === 'triangle' ? 0.6 : st.shape === 'diamond' ? 0.7 : 0.8;
+    const numRX = st.shape === 'oval' ? 1.25 : 1;
+  const numRY = st.shape === 'oval' ? 0.72 : 1;
+  if (st.shape === 'heart') cy += R * 0.08;
+  for (let i = 0; i < 12; i++) {
+    const a = Math.PI / 2 - i * Math.PI / 6;
+    const r1 = R * 0.80 * inR, r2 = R * 0.92 * inR;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * r1 * numRX, cy - Math.sin(a) * r1 * numRY);
+    ctx.lineTo(cx + Math.cos(a) * r2 * numRX, cy - Math.sin(a) * r2 * numRY);
+    if (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa') {
+      ctx.lineWidth = i % 3 === 0 ? 9 : 6; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+      ctx.lineWidth = i % 3 === 0 ? 5 : 2.6; ctx.strokeStyle = '#111111'; ctx.stroke();
+    } else {
+      ctx.lineWidth = i % 3 === 0 ? 6 : 3; ctx.strokeStyle = st.tick; ctx.stroke();
+    }
+    const num = i === 0 ? 12 : i;
+    if (!st.noNum) {
+      ctx.font = `bold ${R * 0.17 * (st.shape === 'heart' ? 0.82 : 1) * (inR < 1 ? 0.55 + 0.45 * inR : 1)}px ${st.serif ? 'serif' : 'sans-serif'}`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const label = st.roman ? ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'][i] : String(num);
+      const txx = cx + Math.cos(a) * R * 0.68 * inR * numRX, tyy = cy - Math.sin(a) * R * 0.68 * inR * numRY;
+      if (clockFaceImg) {
+        ctx.lineWidth = R * 0.04; ctx.strokeStyle = 'rgba(10,10,20,0.85)'; ctx.lineJoin = 'round';
+        ctx.strokeText(label, txx, tyy);
+      }
+      ctx.fillStyle = (clockFaceImg || (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa')) ? '#ffffff' : st.num;
+      ctx.fillText(label, txx, tyy);
+      if (st.shape === 'wall24') {
+        ctx.fillStyle = '#a01828';
+        ctx.font = `bold ${R * 0.075}px sans-serif`;
+        const h24 = num === 12 ? '00' : String(num + 12);
+        ctx.fillText(h24, cx + Math.cos(a) * R * 0.83, cy - Math.sin(a) * R * 0.83);
+      }
+    }
+  }
+  const h = d.getHours() % 12 + d.getMinutes() / 60, m = d.getMinutes() + d.getSeconds() / 60, s = d.getSeconds();
+  const ah = Math.PI / 2 - h / 12 * Math.PI * 2, am = Math.PI / 2 - m / 60 * Math.PI * 2, as = Math.PI / 2 - s / 60 * Math.PI * 2;
+  ctx.lineCap = 'round';
+  if (clockFaceImg) { ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = R * 0.04; }
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ah) * R * 0.48 * inR, cy - Math.sin(ah) * R * 0.48 * inR);
+  ctx.lineWidth = (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa') ? R * 0.048 : 8; ctx.strokeStyle = (clockFaceImg || (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa')) ? '#000000' : st.hour; if (clockFaceImg || (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa')) { ctx.shadowBlur = 0; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ah) * R * 0.48 * inR, cy - Math.sin(ah) * R * 0.48 * inR); ctx.stroke(); ctx.lineWidth = (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa') ? R * 0.036 : 5; ctx.strokeStyle = '#f5f5f5'; } ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(am) * R * 0.62 * inR, cy - Math.sin(am) * R * 0.62 * inR);
+  ctx.lineWidth = (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa') ? R * 0.036 : 6; ctx.strokeStyle = (clockFaceImg || (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa')) ? '#000000' : st.min; if (clockFaceImg || (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa')) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(am) * R * 0.62 * inR, cy - Math.sin(am) * R * 0.62 * inR); ctx.stroke(); ctx.lineWidth = (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa') ? R * 0.026 : 3.5; ctx.strokeStyle = '#f5f5f5'; } ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(as) * R * 0.78 * inR, cy - Math.sin(as) * R * 0.78 * inR);
+  if ((st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa')) {
+    ctx.lineWidth = R * 0.016; ctx.strokeStyle = '#000000'; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(as) * R * 0.78 * inR, cy - Math.sin(as) * R * 0.78 * inR);
+    ctx.lineWidth = R * 0.009; ctx.strokeStyle = '#f5b800'; ctx.stroke();
+  } else {
+    ctx.lineWidth = 2; ctx.strokeStyle = st.sec; ctx.stroke();
+  }
+  if (st.shape === 'syria' || st.shape === 'france' || st.shape === 'usa') {
+    ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.052, 0, Math.PI * 2); ctx.fillStyle = '#1a1a1a'; ctx.fill();
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.042, 0, Math.PI * 2); ctx.fillStyle = '#ffd166'; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx - R * 0.012, cy - R * 0.012, R * 0.016, 0, Math.PI * 2); ctx.fillStyle = '#fff3c4'; ctx.fill();
+  } else {
+    ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fillStyle = clockFaceImg ? '#111' : st.dot; ctx.fill();
+  }
+  if (clockFaceImg) { ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fillStyle = '#f5f5f5'; ctx.fill(); }
+  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0;
+}
+function updateClock() {
+  try {
+    const stc = document.getElementById('spokenClockText');
+    if (stc) stc.textContent = timeWords(nowInTz());
+  } catch (e) {}
+  const d = nowInTz();
+  const analog = localStorage.getItem('tokwik_clockmode') === 'analog';
+  document.getElementById('clockTime').style.display = analog ? 'none' : 'block';
+  document.getElementById('analogClock').style.display = analog ? 'block' : 'none';
+  if (analog) drawAnalog(d);
+  document.getElementById('clockTime').textContent = fmtTime(d);
+  document.getElementById('clockDate').textContent = d.toLocaleDateString(state.lang === 'ar' ? 'ar-SY' : state.lang === 'fr' ? 'fr-FR' : 'en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  const c = country();
+  document.getElementById('clockCountry').textContent = state.geo ? `📍 ${state.geo.city}, ${state.geo.countryName}` : (c ? `🌍 ${c[state.lang] || c.en} — ${c.city[state.lang] || c.city.en}` : '');
+  checkAlarms(d);
+}
+setInterval(updateClock, 1000);
+setInterval(() => { if (document.getElementById('view-alarms').classList.contains('on')) renderAlarms(); }, 30000);
+
+/* ===== sa3a time-reading data (internal) ===== */
+const FRN=['zéro','une','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize','dix-sept','dix-huit','dix-neuf'];
+const FRT=['','','vingt','trente','quarante','cinquante','soixante'];
+function frNum(n){if(n<20)return FRN[n];const t=Math.floor(n/10),u=n%10;
+ if(t===7||t===9)return (t===7?'soixante':'quatre-vingt')+'-'+FRN[10+u];
+ let s=FRT[t];if(u===1&&t!==8)s+='-et-une';else if(u===0)s+= t===8?'s':'';else s+='-'+FRN[u];return s}
+function frHeure(h){return h===1?'une heure':h===0?'zéro heure':frNum(h)+' heures'}
+function frTimeFormal(h,m){let s='Il est '+frHeure(h);if(m)s+=' '+frNum(m);return s}
+function frTimeDaily(h,m){
+ if(m===0){if(h===12)return 'Il est midi';if(h===0)return 'Il est minuit';
+  const h12=h%12||12;let s='Il est '+frHeure(h12);
+  if(h===13)return 'Il est une heure de l\u2019après-midi';
+  if(h>=17)return s+' du soir';
+  if(h>12)return s+' de l\u2019après-midi';
+  return s+' du matin'}
+ const suf=h>=17?' du soir':h>=13?' de l\u2019après-midi':' du matin';
+ if(m<=30){const h12=h%12||12;let s='Il est '+frHeure(h12);
+  if(m===15)s+=' et quart';else if(m===30)s+=' et demie';else s+=' '+frNum(m);
+  return s+suf}
+ const nx=(h+1)%24,nn=nx%12||12;const d=60-m;
+ if(nx===0)return 'Il est minuit moins '+(d===15?'le quart':frNum(d));
+ if(nx===12)return 'Il est midi moins '+(d===15?'le quart':frNum(d));
+ return 'Il est '+frHeure(nn)+' moins '+(d===15?'le quart':frNum(d))+suf}
+const ARN=['صفر','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر'];
+const ART=['','','عشرون','ثلاثون','أربعون','خمسون'];
+function arNum(n){if(n<20)return ARN[n];const t=Math.floor(n/10),u=n%10;return u?ARN[u]+' و'+ART[t]:ART[t]}
+const ARO=['','الواحدة','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة','الحادية عشرة','الثانية عشرة'];
+const ARNF=['صفر','واحدة','اثنتان','ثلاث','أربع','خمس','ست','سبع','ثمان','تسع','عشر','إحدى عشرة','اثنتا عشرة','ثلاث عشرة','أربع عشرة','خمس عشرة','ست عشرة','سبع عشرة','ثمان عشرة','تسع عشرة'];
+function arMin(n){if(n<20)return ARNF[n];const t=Math.floor(n/10),u=n%10;return u?ARNF[u]+' و'+ART[t]:ART[t]}
+function arMinPh(m){if(m===1)return 'دقيقة واحدة';if(m===2)return 'دقيقتين';if(m>=3&&m<=10)return arMin(m)+' دقائق';return arMin(m)+' دقيقة'}
+function arSfx(h) { return h < 12 ? 'صباحاً' : h < 14 ? 'ظهراً' : 'مساءً'; }
+function arTimeDaily(h,m){
+ const h12=h%12||12,sfx=arSfx(h);
+ if(!m)return 'الساعة '+ARO[h12]+' تماماً '+sfx;
+ if(m===15)return 'الساعة '+ARO[h12]+' والربع '+sfx;
+ if(m===30)return 'الساعة '+ARO[h12]+' والنصف '+sfx;
+ if(m>30){const nh12=(h+1)%24%12||12,sfx2=arSfx((h+1)%24);
+  const rm=60-m,rmTxt=rm===1?'دقيقة واحدة':rm===2?'دقيقتين':arMin(rm)+' دقيقة';
+  return 'الساعة '+ARO[nh12]+(m===45?' إلا ربعاً':' إلا '+rmTxt)+' '+sfx2}
+ return 'الساعة '+ARO[h12]+' و'+arMinPh(m)+' '+sfx}
+const ENN=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const ENT=['','','twenty','thirty','forty','fifty'];
+function enNum(n){if(n<20)return ENN[n];const t=Math.floor(n/10),u=n%10;return u?ENT[t]+'-'+ENN[u]:ENT[t]}
+function enTimeDaily(h,m){
+ const w=n=>n<20?ENN[n]:enNum(n),ampm=x=>x<12?' in the morning':x<17?' in the afternoon':' in the evening';
+ const h12=h%12||12,nh12=(h+1)%24%12||12;
+ if(!m)return "It's "+w(h12)+" o'clock"+ampm(h);
+ if(m===15)return "It's a quarter past "+w(h12)+ampm(h);
+ if(m===30)return "It's half past "+w(h12)+ampm(h);
+ if(m>30)return "It's "+(m===45?'a quarter':enNum(60-m))+" to "+w(nh12)+ampm((h+1)%24);
+ return "It's "+w(h12)+' '+enNum(m)+ampm(h)}
+/* ===== end sa3a data ===== */
+
+function timeWords(d) {
+  const h = d.getHours(), m = d.getMinutes(), h12 = h % 12 || 12;
+  if (state.lang === 'ar') {
+    const n1 = 'الساعة الآن ' + ARO[h12] + (m ? ' و' + arMinPh(m) : ' تماماً') + ' ' + arSfx(h);
+    const n2 = arTimeDaily(h, m);
+    const differs = m === 15 || m === 30 || m > 30;
+    return differs && n2 && n2 !== n1 ? n1 + '. ' + n2 : n1;
+  }
+  if (state.lang === 'fr') {
+    const n1 = frTimeFormal(h, m), n2 = frTimeDaily(h, m);
+    return n1 === n2 ? n1 : n1 + '. ' + n2;
+  }
+  const n1 = "It's " + enNum(h12) + (m ? ' ' + (m < 10 ? 'oh ' + enNum(m) : enNum(m)) : " o'clock") + (h < 12 ? ' AM' : ' PM');
+  const n2 = enTimeDaily(h, m);
+  return n2 ? n1 + '. Or ' + n2 : n1;
+}
+
+let lastHourSpoken = -1;
+document.getElementById('speakTimeBtn').onclick = () => speak(timeWords(nowInTz()));
+document.getElementById('clockModeBtn').onclick = () => {
+  const cur = localStorage.getItem('tokwik_clockmode') === 'analog' ? 'analog' : 'digital';
+  localStorage.setItem('tokwik_clockmode', cur === 'analog' ? 'digital' : 'analog');
+  updateClock();
+};
+async function cancelHourlyNotifs() {
+  try {
+    const LN = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications;
+    if (!LN) return;
+    const pend = await LN.getPending();
+    const mine = (pend.notifications || []).filter(n => n.id >= 500 && n.id < 524).map(n => ({ id: n.id }));
+    if (mine.length) await LN.cancel({ notifications: mine });
+  } catch (e) {}
+}
+function hourText(h) {
+  if (state.lang === 'ar') return 'الساعة الآن ' + h + ':00';
+  if (state.lang === 'fr') return 'Il est ' + h + ' heures';
+  return 'It is ' + h + ':00';
+}
+async function scheduleHourlyNotifs() {
+  try {
+    const LN = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications;
+    if (!LN) return;
+    await cancelHourlyNotifs();
+    const perm = await LN.requestPermissions();
+    if (perm.display !== 'granted') return;
+    const list = [];
+    for (let h = 0; h < 24; h++) {
+      const at = new Date();
+      at.setHours(h, 0, 0, 0);
+      if (at.getTime() <= Date.now() + 30000) at.setDate(at.getDate() + 1);
+      list.push({
+        id: 500 + h,
+        title: '⏰ WiK',
+        body: hourText(h),
+        schedule: { at, every: 'day', allowWhileIdle: true },
+      });
+    }
+    await LN.schedule({ notifications: list });
+  } catch (e) { console.warn(e); }
+}
+document.getElementById('autoSpeak').checked = localStorage.getItem('tokwik_autospeak') === '1';
+document.getElementById('autoSpeak').onchange = e => {
+  localStorage.setItem('tokwik_autospeak', e.target.checked ? '1' : '0');
+  if (e.target.checked) scheduleHourlyNotifs();
+  else cancelHourlyNotifs();
+};
+try {
+  if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Wallpaper) {
+    Capacitor.Plugins.Wallpaper.hourly({ on: true }).catch(() => {});
+  }
+} catch (e) {}
+setInterval(() => {
+  if (!document.getElementById('autoSpeak').checked) return;
+  const d = nowInTz();
+  if (d.getMinutes() === 0 && lastHourSpoken !== d.getHours()) {
+    lastHourSpoken = d.getHours();
+    speak(timeWords(d));
+  }
+}, 20000);
+
+/* ================== weather ================== */
+async function loadWeather() {
+  const c = country();
+  if (!c) { show('country'); return; }
+  const wEl = document.getElementById('wDesc');
+  if (!state.weather || state.weather._c !== c.id || Date.now() - state.weather._at > 10 * 60 * 1000) {
+    wEl.textContent = tr('loading');
+    try {
+      const loc = state.geo ? state.geo.lat + ',' + state.geo.lon : encodeURIComponent(c.city.en);
+      const r = await fetch(`https://wttr.in/${loc}?format=j1`);
+      const j = await r.json();
+      const cur = j.current_condition[0];
+      state.weather = {
+        temp: +cur.temp_C, feels: +cur.FeelsLikeC, hum: +cur.humidity,
+        wind: +cur.windspeedKmph, code: WCODE[cur.weatherCode] || 0, raw: +cur.weatherCode,
+        hi: +j.weather[0].maxtempC, lo: +j.weather[0].mintempC,
+        sunrise: (j.weather[0].astronomy && j.weather[0].astronomy[0] || {}).sunrise || '',
+        sunset: (j.weather[0].astronomy && j.weather[0].astronomy[0] || {}).sunset || '',
+        rain: Math.max.apply(null, (j.weather[0].hourly || []).map(h => +h.chanceofrain || 0).concat([0])),
+        wdir: +cur.winddirDegree || 0,
+        uv: +(cur.UVIndex || cur.uvIndex || 0),
+        thi: j.weather[1] ? +j.weather[1].maxtempC : null,
+        tlo: j.weather[1] ? +j.weather[1].mintempC : null,
+        tcode: j.weather[1] ? (WCODE[(j.weather[1].hourly[4] || j.weather[1].hourly[0]).weatherCode] || 0) : null,
+        _c: c.id, _at: Date.now()
+      };
+    } catch (e) {
+      wEl.textContent = tr('wErr');
+      return;
+    }
+  }
+  const WICON = { 0:'clear-day', 1:'clear-day', 2:'partly-cloudy-day', 3:'overcast', 45:'fog', 48:'fog', 51:'drizzle', 53:'drizzle', 55:'drizzle', 56:'drizzle', 57:'drizzle', 61:'rain', 63:'rain', 65:'rain', 66:'sleet', 67:'sleet', 71:'snow', 73:'snow', 75:'snow', 77:'snow', 80:'rain', 81:'rain', 82:'rain', 85:'snow', 86:'snow', 95:'thunderstorms-rain', 96:'thunderstorms-rain', 99:'hail' };
+  const w = state.weather;
+  const wc = WTEXT[w.code] || WTEXT[0];
+  const cityLabel = state.geo ? state.geo.city + ', ' + state.geo.countryName : `${c.city[state.lang] || c.city.en}, ${c[state.lang] || c.en}`;
+  document.getElementById('wCity').textContent = `📍 ${cityLabel}`;
+  document.getElementById('wTemp').textContent = Math.round(w.temp) + '°';
+  wEl.textContent = wc[state.lang];
+  document.getElementById('wFeels').textContent = (state.lang === 'ar' ? 'الإحساس ' : state.lang === 'fr' ? 'Ressenti ' : 'Feels like ') + Math.round(w.feels) + '°';
+  document.getElementById('wWind').textContent = Math.round(w.wind) + ' km/h';
+  document.getElementById('wHum').textContent = w.hum + '%';
+  document.getElementById('wHi').textContent = Math.round(w.hi) + '°/' + Math.round(w.lo) + '°';
+  document.getElementById('wSunrise').textContent = '🌅 ' + (w.sunrise || '--');
+  document.getElementById('wSunset').textContent = '🌇 ' + (w.sunset || '--');
+  const wi = document.getElementById('wIcon');
+  if (wi) {
+    function parseAmpm(s) {
+      const m = /(\d+):(\d+)\s*(AM|PM)/i.exec(s || '');
+      if (!m) return null;
+      let h = +m[1] % 12; if (/pm/i.test(m[3])) h += 12;
+      return h * 60 + (+m[2]);
+    }
+    let night = false;
+    const sr = parseAmpm(w.sunrise), ss = parseAmpm(w.sunset);
+    const nowD = nowInTz();
+    const mins = nowD.getHours() * 60 + nowD.getMinutes();
+    if (sr !== null && ss !== null) night = mins < sr || mins >= ss;
+    else night = nowD.getHours() < 6 || nowD.getHours() >= 20;
+    const RAWICON = { 113:'clear-day', 116:'partly-cloudy-day', 119:'cloudy', 122:'overcast', 143:'mist', 176:'rain', 179:'snow', 182:'sleet', 185:'drizzle', 200:'thunderstorms-rain', 227:'wind', 230:'extreme-snow', 248:'fog', 260:'fog', 263:'drizzle', 266:'drizzle', 281:'drizzle', 284:'drizzle', 293:'rain', 296:'rain', 299:'rain', 302:'rain', 305:'extreme-rain', 308:'extreme-rain', 311:'sleet', 314:'sleet', 317:'sleet', 320:'sleet', 323:'snow', 326:'snow', 329:'snow', 332:'snow', 335:'extreme-snow', 338:'extreme-snow', 350:'hail', 353:'rain', 356:'rain', 359:'extreme-rain', 362:'sleet', 365:'sleet', 368:'snow', 371:'snow', 374:'hail', 377:'hail', 386:'thunderstorms-rain', 389:'thunderstorms-rain', 392:'extreme-snow', 395:'extreme-snow' };
+    let icon = RAWICON[w.raw] || WICON[w.code] || 'cloudy';
+    if (night) {
+      const nv = { 'clear-day': 'clear-night', 'partly-cloudy-day': 'partly-cloudy-night', 'overcast': 'overcast-night', 'fog': 'fog-night', 'thunderstorms-rain': 'thunderstorms-night' }[icon];
+      if (nv) icon = nv;
+    }
+    wi.src = 'wx/' + icon + '.svg';
+    state.weather._icon = icon;
+  }
+  const st = document.getElementById('spokenText');
+  if (st) { st.style.display = 'block'; st.textContent = weatherWords(); }
+  pushWallpaperWeather();
+  loadForecast();
+}
+
+async function loadForecast() {
+  const box = document.getElementById('wForecast');
+  if (!box) return;
+  try {
+    const c = country();
+    const lat = state.geo ? state.geo.lat : c.lat;
+    const lon = state.geo ? state.geo.lon : c.lon;
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=7`);
+    if (!r.ok) throw new Error('fc');
+    const j = await r.json();
+    if (!j.daily || !j.daily.time) throw new Error('fc');
+    const loc = state.lang === 'ar' ? 'ar' : state.lang === 'fr' ? 'fr' : 'en';
+    box.innerHTML = '';
+    j.daily.time.forEach((dstr, i) => {
+      const d = new Date(dstr + 'T12:00:00');
+      const wd = new Intl.DateTimeFormat(loc, { weekday: 'short' }).format(d);
+      const code = j.daily.weathercode[i];
+      const hi = Math.round(j.daily.temperature_2m_max[i]);
+      const lo = Math.round(j.daily.temperature_2m_min[i]);
+      const icon = WICON[code] || 'cloudy';
+      const el = document.createElement('div');
+      el.style.cssText = 'min-width:64px;text-align:center;background:rgba(255,255,255,0.05);border-radius:12px;padding:8px 4px;flex-shrink:0';
+      el.innerHTML = `<div style="font-size:12px;color:#7fa8c9">${wd}</div><img src="wx/${icon}.svg" style="width:36px;height:36px;margin:4px 0"><div style="font-size:13px;font-weight:700">${hi}°</div><div style="font-size:12px;color:#7fa8c9">${lo}°</div>`;
+      box.appendChild(el);
+    });
+  } catch (e) {
+    try {
+      const c2 = country();
+      const loc2 = state.geo ? state.geo.lat + ',' + state.geo.lon : encodeURIComponent(c2.city.en);
+      const r2 = await fetch(`https://wttr.in/${loc2}?format=j1`);
+      const j2 = await r2.json();
+      const loc = state.lang === 'ar' ? 'ar' : state.lang === 'fr' ? 'fr' : 'en';
+      box.innerHTML = '';
+      (j2.weather || []).forEach(day => {
+        const d = new Date(day.date + 'T12:00:00');
+        const wd = new Intl.DateTimeFormat(loc, { weekday: 'short' }).format(d);
+        const raw = +(day.hourly && day.hourly[4] ? day.hourly[4].weatherCode : 113);
+        const RAWICON2 = { 113:'clear-day', 116:'partly-cloudy-day', 119:'cloudy', 122:'overcast', 143:'mist', 176:'rain', 179:'snow', 182:'sleet', 185:'drizzle', 200:'thunderstorms-rain', 227:'wind', 230:'extreme-snow', 248:'fog', 260:'fog', 263:'drizzle', 266:'drizzle', 281:'drizzle', 284:'drizzle', 293:'rain', 296:'rain', 299:'rain', 302:'rain', 305:'extreme-rain', 308:'extreme-rain', 311:'sleet', 314:'sleet', 317:'sleet', 320:'sleet', 323:'snow', 326:'snow', 329:'snow', 332:'snow', 335:'extreme-snow', 338:'extreme-snow', 350:'hail', 353:'rain', 356:'rain', 359:'extreme-rain', 362:'sleet', 365:'sleet', 368:'snow', 371:'snow', 374:'hail', 377:'hail', 386:'thunderstorms-rain', 389:'thunderstorms-rain', 392:'extreme-snow', 395:'extreme-snow' };
+        const icon = RAWICON2[raw] || 'cloudy';
+        const hi = Math.round(+day.maxtempC), lo = Math.round(+day.mintempC);
+        const el = document.createElement('div');
+        el.style.cssText = 'min-width:64px;text-align:center;background:rgba(255,255,255,0.05);border-radius:12px;padding:8px 4px;flex-shrink:0';
+        el.innerHTML = `<div style="font-size:12px;color:#7fa8c9">${wd}</div><img src="wx/${icon}.svg" style="width:36px;height:36px;margin:4px 0"><div style="font-size:13px;font-weight:700">${hi}°</div><div style="font-size:12px;color:#7fa8c9">${lo}°</div>`;
+        box.appendChild(el);
+      });
+    } catch (e2) { box.innerHTML = ''; }
+  }
+}
+
+function arDeg(n) {
+  const a = Math.abs(n);
+  if (a === 1) return n < 0 ? 'درجة واحدة تحت الصفر' : 'درجة واحدة';
+  if (a === 2) return n < 0 ? 'درجتين تحت الصفر' : 'درجتين';
+  if (a >= 3 && a <= 10) return n + ' درجات';
+  return n + ' درجة';
+}
+function weatherWords() {
+  const w = state.weather, c = country();
+  if (!w || !c) return '';
+  const lg = state.lang;
+  const city = state.geo ? state.geo.city.split('،')[0].split(',')[0] : (c.city[lg] || c.city.en);
+  const code = w.code, temp = Math.round(w.temp), feels = Math.round(w.feels);
+  const rain = w.rain || 0, wind = Math.round(w.wind), hum = w.hum;
+  const hi = Math.round(w.hi), lo = Math.round(w.lo);
+  const isSnow = [71,73,75,77,85,86].includes(code);
+  const isRain = [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(code) || rain >= 50;
+  const cond = (() => {
+    if (code <= 1) return { fr:'le ciel est dégagé et il fait soleil', ar:'السماء صافية والجو مشمس', en:"the sky is clear and it's sunny" };
+    if (code === 2) return { fr:'il y a quelques nuages', ar:'في كم غيمة بالسما', en:'there are a few clouds' };
+    if (code === 3) return { fr:'le ciel est couvert', ar:'السماء غائمة', en:'the sky is overcast' };
+    if (code === 45 || code === 48) return { fr:'il y a du brouillard', ar:'في ضباب', en:"it's foggy" };
+    if (isSnow) return { fr:'il neige', ar:'عم تثلج', en:"it's snowing" };
+    if (code >= 95) return { fr:'il y a un orage', ar:'في عاصفة رعدية', en:"there's a thunderstorm" };
+    if (code >= 66 && code <= 67) return { fr:'il y a de la pluie verglaçante', ar:'في مطر متجمد', en:"there's freezing rain" };
+    return { fr:'il pleut', ar:'عم تمطر', en:"it's raining" };
+  })();
+  const tempFeel = (() => {
+    if (temp >= 30) return { fr:'Il fait chaud.', ar:'الجو حار.', en:"It's hot." };
+    if (temp <= 0) return { fr:'Il fait très froid.', ar:'الجو بارد كتير.', en:"It's very cold." };
+    if (temp <= 5) return { fr:'Il fait froid.', ar:'الجو بارد.', en:"It's cold." };
+    if (temp <= 10) return { fr:'Il fait frais.', ar:'الجو مائل للبرودة.', en:"It's cool." };
+    if (temp >= 18 && temp < 24) return { fr:'Il fait doux.', ar:'الجو معتدل.', en:"It's mild." };
+    return null;
+  })();
+  const hr = nowInTz().getHours();
+  const greet = lg === 'fr' ? (hr < 18 ? 'Bonjour' : 'Bonsoir') : lg === 'ar' ? (hr < 12 ? 'صباح الخير' : hr < 18 ? 'طاب نهارك' : 'مساء الخير') : (hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening');
+  const DIRS = { fr:['nord','nord-est','est','sud-est','sud','sud-ouest','ouest','nord-ouest'], ar:['الشمال','الشمال الشرقي','الشرق','الجنوب الشرقي','الجنوب','الجنوب الغربي','الغرب','الشمال الغربي'], en:['north','northeast','east','southeast','south','southwest','west','northwest'] };
+  const dir = w.wdir == null ? null : DIRS[lg][Math.round(w.wdir / 45) % 8];
+  const windPh = wind >= 50 ? { fr:'Il y a de fortes rafales de vent.', ar:'في هبّات رياح قوية.', en:'There are strong wind gusts.' }
+    : wind >= 30 ? { fr:'Le vent est fort.', ar:'الرياح قوية.', en:'The wind is strong.' }
+    : wind >= 15 ? { fr:'Le vent est modéré.', ar:'الرياح معتدلة.', en:'The wind is moderate.' }
+    : { fr:'Le vent est faible.', ar:'الرياح خفيفة.', en:'The wind is light.' };
+  const humPh = hum >= 80 ? { fr:"L'air est très humide.", ar:'الجو رطب كتير.', en:'The air is very humid.' }
+    : hum <= 30 ? { fr:"L'air est sec aujourd'hui.", ar:'الجو جاف اليوم.', en:'The air is dry today.' } : null;
+  const uvPh = (w.uv || 0) >= 6 ? { fr:"L'indice UV est élevé. Pensez à mettre de la crème solaire.", ar:'مؤشر الأشعة فوق البنفسجية مرتفع، لا تنسى الواقي الشمسي.', en:'The UV index is high. Remember to apply sunscreen.' } : null;
+  const tips = [];
+  if (code >= 95) tips.push({ fr:"Restez à l'abri et suivez les consignes de sécurité.", ar:'ضلّ بمكان آمن واتبع تعليمات السلامة.', en:'Stay sheltered and follow safety instructions.' });
+  if (isRain) tips.push({ fr:'Pensez à prendre votre parapluie avant de sortir.', ar:'لا تنسى تاخذ المظلة قبل ما تطلع.', en:'Remember to take your umbrella before going out.' });
+  if (code === 45 || code === 48) tips.push({ fr:'Soyez prudents sur les routes à cause du brouillard.', ar:'خليك حذر على الطرقات بسبب الضباب.', en:'Be careful on the roads because of the fog.' });
+  if (isSnow) tips.push({ fr:'Attention au risque de verglas.', ar:'انتبه، في خطر جليد على الطرقات.', en:'Beware of icy road conditions.' });
+  if (temp >= 28) tips.push({ fr:'Pensez à bien vous hydrater.', ar:'انتبه تشرب مي كفاية.', en:'Remember to stay hydrated.' });
+  if (feels <= 5) tips.push({ fr:'Prévoyez des vêtements chauds.', ar:'حضّر تياب دافية.', en:'Bring warm clothing.' });
+  if (wind >= 50) tips.push({ fr:'Faites attention aux fortes rafales de vent.', ar:'انتبه من هبّات الرياح القوية.', en:'Watch out for strong gusts of wind.' });
+  const tipsTxt = tips.map(x => x[lg]).join(' ') + (tips.length ? ' ' : '');
+  const warnO = code >= 95 ? { fr:"Attention ! Un orage est attendu dans votre région. ", ar:'انتبه! متوقعة عاصفة رعدية بمنطقتك. ', en:'Warning! A thunderstorm is expected in your area. ' }
+    : (code === 65 || code === 82) ? { fr:'Attention, de fortes pluies sont prévues. ', ar:'انتبه، متوقعة أمطار غزيرة. ', en:'Be careful, heavy rain is expected. ' } : null;
+  const warn = warnO ? warnO[lg] : '';
+  let tmr = '';
+  if (w.thi != null) {
+    const tn = ((WTEXT[w.tcode] || WTEXT[0])[lg] || '').toLowerCase();
+    tmr = lg === 'fr' ? ('Demain, ' + tn + ', avec une maximale de ' + Math.round(w.thi) + ' degrés et une minimale de ' + Math.round(w.tlo) + ' degrés.')
+      : lg === 'ar' ? ('بكرا ' + tn + '، والحرارة العظمى ' + arDeg(Math.round(w.thi)) + ' والصغرى ' + arDeg(Math.round(w.tlo)) + '.')
+      : ('Tomorrow, ' + tn + ', with a high of ' + Math.round(w.thi) + ' degrees and a low of ' + Math.round(w.tlo) + ' degrees.');
+  }
+  if (lg === 'ar') return warn + greet + '! اليوم في ' + city + ' ' + cond.ar + '. درجة الحرارة الحالية ' + arDeg(temp) + '، والمحسوسة ' + arDeg(feels) + '. ' + (tempFeel ? tempFeel.ar + ' ' : '') + 'احتمال المطر ' + rain + ' بالمئة. سرعة الرياح ' + wind + ' كيلومتراً بالساعة' + (dir ? ' جاية من ' + dir : '') + '. ' + windPh.ar + ' نسبة الرطوبة ' + hum + ' بالمئة. ' + (humPh ? humPh.ar + ' ' : '') + (uvPh ? uvPh.ar + ' ' : '') + 'الحرارة العظمى ' + arDeg(hi) + ' والصغرى ' + arDeg(lo) + '. ' + tipsTxt + tmr + ' نهارك سعيد!';
+  if (lg === 'fr') return warn + greet + " ! Aujourd'hui à " + city + ', ' + cond.fr + '. La température actuelle est de ' + temp + ' degrés. Le ressenti est de ' + feels + ' degrés. ' + (tempFeel ? tempFeel.fr + ' ' : '') + 'Le risque de pluie est de ' + rain + ' %. Le vent souffle à ' + wind + ' kilomètres par heure' + (dir ? ' en venant du ' + dir : '') + '. ' + windPh.fr + " Le taux d'humidité est de " + hum + ' %. ' + (humPh ? humPh.fr + ' ' : '') + (uvPh ? uvPh.fr + ' ' : '') + 'La température maximale sera de ' + hi + ' degrés et la minimale de ' + lo + ' degrés. ' + tipsTxt + tmr + ' Bonne journée !';
+  return warn + greet + '! Today in ' + city + ', ' + cond.en + '. The current temperature is ' + temp + ' degrees. It feels like ' + feels + ' degrees. ' + (tempFeel ? tempFeel.en + ' ' : '') + 'The chance of rain is ' + rain + '%. The wind is blowing at ' + wind + ' kilometers per hour' + (dir ? ' from the ' + dir : '') + '. ' + windPh.en + ' The humidity level is ' + hum + '%. ' + (humPh ? humPh.en + ' ' : '') + (uvPh ? uvPh.en + ' ' : '') + 'The high will be ' + hi + ' degrees and the low will be ' + lo + ' degrees. ' + tipsTxt + tmr + ' Have a nice day!';
+}
+
+document.getElementById('speakWeatherBtn').onclick = () => {
+  if (!state.weather) { toast(tr('loading')); loadWeather().then(() => speak(weatherWords())); return; }
+  speak(weatherWords());
+};
+
+/* ================== alarms ================== */
+function saveAlarms() { localStorage.setItem('tokwik_alarms', JSON.stringify(state.alarms)); syncEventsToNative(); }
+function syncEventsToNative() { try { Capacitor.Plugins.Wallpaper.setAppts({ json: JSON.stringify((state.appts || []).filter(a => a.on)), alarms: JSON.stringify((state.alarms || []).filter(a => a.on)) }).catch(() => {}); } catch (e) {} }
+function saveAppts() {
+  localStorage.setItem('tokwik_appts', JSON.stringify(state.appts));
+  try {
+    if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Wallpaper) {
+      Capacitor.Plugins.Wallpaper.setAppts({ json: JSON.stringify((state.appts || []).filter(a => a.on)), alarms: JSON.stringify((state.alarms || []).filter(a => a.on)) }).catch(() => {});
+    }
+  } catch (e) {}
+}
+
+function nextOccurrence(hh, mm) {
+  const d = nowInTz();
+  const at = new Date(d);
+  at.setHours(hh, mm, 0, 0);
+  if (at <= d) at.setDate(at.getDate() + 1);
+  return at;
+}
+
+async function ensureAlarmPerms() {
+  try {
+    const AW = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AlarmWake;
+    if (!AW || !AW.check) return;
+    const st = await AW.check();
+    if (!st.exact) {
+      toast(state.lang === 'ar' ? '⚠️ فعّل «المنبهات والتذكيرات» حتى يرن والشاشة مطفأة' : state.lang === 'fr' ? '⚠️ Autorisez « Alarmes et rappels »' : '⚠️ Allow "Alarms & reminders" permission');
+      setTimeout(() => { try { AW.openExactSettings(); } catch (e) {} }, 1200);
+    } else if (!st.battery) {
+      toast(state.lang === 'ar' ? '⚠️ اختر «السماح» حتى لا يقيّد النظام المنبه' : state.lang === 'fr' ? '⚠️ Choisissez « Autoriser »' : '⚠️ Choose "Allow" so the alarm is not restricted');
+      setTimeout(() => { try { AW.openBatterySettings(); } catch (e) {} }, 1200);
+    }
+  } catch (e) {}
+}
+async function scheduleNative(a) {
+  try {
+    const AW = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AlarmWake;
+    if (AW) {
+      const [hh2, mm2] = a.time.split(':').map(Number);
+      const d2 = new Date(); d2.setHours(hh2, mm2, 0, 0);
+      const wid = (a.id % 2000000000) + 1;
+      await AW.schedule({
+        id: wid, hour: hh2, minute: mm2,
+        days: (a.days && a.days.length ? a.days.join(',') : ''),
+        text: tr('alarmRings') + '. ' + timeWords(d2),
+        label: a.label || '', lang: state.lang
+      });
+      return;
+    }
+  } catch (e) { console.warn(e); }
+  try {
+    const LN = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications;
+    if (!LN) return;
+    const perm = await LN.requestPermissions();
+    if (perm.display !== 'granted') return;
+    const [hh, mm] = a.time.split(':').map(Number);
+    const notif = (id, schedule) => ({
+      id,
+      title: '⏰ WiK',
+      body: tr('alarmRings'),
+      schedule,
+      channelId: 'wik_alarm',
+      sound: 'alarm.wav',
+      smallIcon: 'ic_stat_notify',
+    });
+    if (a.days && a.days.length) {
+      /* Capacitor weekday: 1=Sunday..7=Saturday */
+      const list = a.days.map(jsDay => notif((a.id + (jsDay + 1) * 265443576) % 2000000000 + 1,
+        { on: { weekday: jsDay + 1, hour: hh, minute: mm }, allowWhileIdle: true }));
+      await LN.schedule({ notifications: list });
+    } else {
+      await LN.schedule({ notifications: [notif(a.id, { at: nextOccurrence(hh, mm), every: 'day', allowWhileIdle: true })] });
+    }
+  } catch (e) { console.warn(e); }
+}
+async function cancelNative(a) {
+  try {
+    const AW = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AlarmWake;
+    if (AW) await AW.cancel({ id: (a.id % 2000000000) + 1 });
+  } catch (e) {}
+  try {
+    const LN = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications;
+    if (!LN) return;
+    const ids = [{ id: a.id }];
+    if (a.days && a.days.length) a.days.forEach(jsDay => ids.push({ id: (a.id + (jsDay + 1) * 265443576) % 2000000000 + 1 }));
+    await LN.cancel({ notifications: ids });
+  } catch (e) {}
+}
+
+async function refreshSnoozeLabels() {
+  try {
+    const AW = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AlarmWake;
+    if (!AW || !AW.snoozes) return;
+    const m = await AW.snoozes();
+    document.querySelectorAll('[id^="snz-"]').forEach(el => {
+      const t = m[el.id.slice(4)];
+      if (t && Number(t) > Date.now()) {
+        const d = new Date(Number(t));
+        el.textContent = ' · 😴 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      } else el.textContent = '';
+    });
+  } catch (e) {}
+}
+setInterval(refreshSnoozeLabels, 10000);
+refreshSnoozeLabels();
+function remainingText(timeStr) {
+  const [hh, mm] = timeStr.split(':').map(Number);
+  const at = nextOccurrence(hh, mm);
+  const diff = Math.max(0, at - nowInTz());
+  const mins = Math.round(diff / 60000);
+  const h = Math.floor(mins / 60), m = mins % 60;
+  const hh_ = h ? h + ' ' + tr('hour') + ' ' : '';
+  return `${tr('ringsIn')} ${hh_}${m} ${tr('minute')}`;
+}
+
+function remPh(mins) {
+  if (mins >= 60 && mins % 60 === 0) {
+    const h = mins / 60;
+    if (state.lang === 'ar') return 'بعد ' + (h === 24 ? '24 ساعة' : h + ' ساعة');
+    if (state.lang === 'fr') return 'dans ' + h + ' heure' + (h > 1 ? 's' : '');
+    return 'in ' + h + ' hour' + (h > 1 ? 's' : '');
+  }
+  if (state.lang === 'ar') return 'بعد ' + mins + ' دقيقة';
+  if (state.lang === 'fr') return 'dans ' + mins + ' minutes';
+  return 'in ' + mins + ' minutes';
+}
+async function scheduleAppt(a) {
+  try {
+    const LN = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications;
+    if (!LN) return;
+    const perm = await LN.requestPermissions();
+    if (perm.display !== 'granted') return;
+    const [hh, mm] = a.time.split(':').map(Number);
+    const [yy, mo, dd] = a.date.split('-').map(Number);
+    const exact = new Date(yy, mo - 1, dd, hh, mm, 0);
+    const now = new Date();
+    const notifs = [];
+    if (a.remind > 0) {
+      const pre = new Date(exact.getTime() - a.remind * 60000);
+      if (pre > now) notifs.push({
+        id: a.id,
+        title: '📅 WiK — ' + (a.label || ''),
+        body: tr('apptRings') + (a.label ? ' — ' + a.label : '') + ' (' + remPh(a.remind) + ')',
+        schedule: { at: pre, allowWhileIdle: true },
+        channelId: 'wik_alarm',
+        sound: 'alarm.wav',
+        smallIcon: 'ic_stat_notify',
+      });
+    }
+    if (exact > now) notifs.push({
+      id: a.id + 1,
+      title: '📅 WiK — ' + (a.label || ''),
+      body: tr('apptRings') + (a.label ? ' — ' + a.label : ''),
+      schedule: { at: exact, allowWhileIdle: true },
+      channelId: 'wik_alarm',
+      sound: 'alarm.wav',
+      smallIcon: 'ic_stat_notify',
+    });
+    if (notifs.length) await LN.schedule({ notifications: notifs });
+  } catch (e) { console.warn(e); }
+}
+async function cancelAppt(a) {
+  try {
+    const LN = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications;
+    if (LN) await LN.cancel({ notifications: [{ id: a.id }, { id: a.id + 1 }] });
+  } catch (e) {}
+}
+function apptRemainingText(a) {
+  const [hh, mm] = a.time.split(':').map(Number);
+  const [yy, mo, dd] = a.date.split('-').map(Number);
+  const at = new Date(yy, mo - 1, dd, hh, mm, 0);
+  const diff = at - new Date();
+  if (diff <= 0) return '✓';
+  const mins = Math.round(diff / 60000);
+  if (mins < 60) return mins + ' ' + tr('minute');
+  const h = Math.floor(mins / 60);
+  if (h < 24) return h + ' ' + tr('hour') + ' ' + (mins % 60) + ' ' + tr('minute');
+  const days = Math.floor(h / 24);
+  return (state.lang === 'ar' ? days + ' يوم' : state.lang === 'fr' ? days + ' j' : days + 'd') + ' ' + (h % 24) + ' ' + tr('hour');
+}
+function renderAlarms() {
+  const list = document.getElementById('alarmList');
+  if (!state.alarms.length && !(state.appts || []).filter(a => a.on).length) {
+    list.innerHTML = `<div class="muted center" style="padding:20px">${tr('noAlarms')}</div>`;
+    return;
+  }
+  const apptRows = (state.appts || []).filter(a => a.on).sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time)).map(a => `
+    <div class="alarm-item appt">
+      <div class="tm">📅 ${a.date.slice(5).split('-').reverse().join('/')} ${a.time}</div>
+      <div class="sp"><div class="muted" style="font-size:12px">${(a.label ? a.label + ' — ' : '') + apptRemainingText(a)}</div></div>
+      <button class="del" data-editappt="${a.id}" style="background:none;border:none;font-size:18px;cursor:pointer">✏️</button>
+      <button class="del" data-delappt="${a.id}">🗑️</button>
+    </div>`).join('');
+  list.innerHTML = state.alarms.map(a => `
+    <div class="alarm-item">
+      <div class="tm">${a.time}</div>
+      <div class="sp"><div class="muted" style="font-size:12px">${a.on ? remainingText(a.time) : ''}<span id="snz-${(a.id % 2000000000) + 1}" style="color:#ff9f1c;font-weight:bold"></span>${a.days && a.days.length ? ' · ' + a.days.slice().sort((x,y)=>((x+6)%7)-((y+6)%7)).map(dd => new Intl.DateTimeFormat(state.lang === 'ar' ? 'ar' : state.lang, { weekday: 'short' }).format(new Date(2024, 0, ((dd + 6) % 7) + 1))).join(' ') : ''}</div></div>
+      <label class="switch"><input type="checkbox" data-id="${a.id}" ${a.on ? 'checked' : ''}><span class="tr"></span></label>
+      <button class="del" data-del="${a.id}">🗑️</button>
+    </div>`).join('') + apptRows;
+  list.querySelectorAll('input[type=checkbox]').forEach(cb => {
+    cb.onchange = async () => {
+      const a = state.alarms.find(x => x.id === +cb.dataset.id);
+      a.on = cb.checked;
+      saveAlarms();
+      if (a.on) { await scheduleNative(a); toast(tr('alarmSet') + ' — ' + remainingText(a.time)); }
+      if (a.on) ensureAlarmPerms();
+      else cancelNative(a);
+    };
+  });
+  list.querySelectorAll('[data-del]').forEach(btn => {
+    btn.onclick = () => confirmDelete(+btn.dataset.del);
+  });
+  list.querySelectorAll('[data-editappt]').forEach(btn => {
+    btn.onclick = () => {
+      const a = (state.appts || []).find(x => x.id === +btn.dataset.editappt);
+      if (!a) return;
+      editingApptId = a.id;
+      document.getElementById('apptDate').value = a.date;
+      document.getElementById('apptTime').value = a.time;
+      document.getElementById('apptLabel').value = a.label || '';
+      document.getElementById('apptRemind').value = String(a.remind || 0);
+      document.getElementById('apptForm').style.display = 'block';
+      document.getElementById('alarmForm').style.display = 'none';
+      document.getElementById('fabMenu').style.display = 'none';
+      document.getElementById('addApptBtn').textContent = tr('saveEdit');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+  });
+  list.querySelectorAll('[data-delappt]').forEach(btn => {
+    btn.onclick = () => {
+      const id = +btn.dataset.delappt;
+      confirmBox(async () => {
+        const a = state.appts.find(x => x.id === id);
+        if (a) { a.on = false; await cancelAppt(a); }
+        state.appts = state.appts.filter(x => x.id !== id);
+        saveAppts();
+        renderAlarms();
+      });
+    };
+  });
+}
+
+function confirmDelete(id) {
+  if (document.getElementById('delModal')) return;
+  const m = document.createElement('div');
+  m.id = 'delModal';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:999;display:flex;align-items:center;justify-content:center';
+  m.innerHTML = `<div style="background:#0d2a47;border:1px solid #2a4d6e;border-radius:16px;padding:22px 26px;text-align:center;max-width:300px">
+    <div style="font-size:16.5px;font-weight:700;margin-bottom:16px">${tr('confirmDel')}</div>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button id="delYes" style="flex:1;padding:10px 18px;border-radius:10px;border:none;background:#ffd166;color:#0a1e35;font-weight:700;font-size:15px">${tr('yes')}</button>
+      <button id="delNo" style="flex:1;padding:10px 18px;border-radius:10px;border:1px solid #2a4d6e;background:transparent;color:#eaf4ff;font-size:15px">${tr('no')}</button>
+    </div></div>`;
+  document.body.appendChild(m);
+  document.getElementById('delYes').onclick = () => {
+    const a = state.alarms.find(x => x.id === id);
+    cancelNative(a);
+    state.alarms = state.alarms.filter(x => x.id !== id);
+    saveAlarms();
+    renderAlarms();
+    m.remove();
+  };
+  document.getElementById('delNo').onclick = () => m.remove();
+  m.onclick = e => { if (e.target === m) m.remove(); };
+}
+
+/* weekday chips for alarm repeat (0=Sun..6=Sat), default all = daily */
+let alarmDaysSel = new Set([0, 1, 2, 3, 4, 5, 6]);
+function renderAlarmDays() {
+  const row = document.getElementById('alarmDaysRow');
+  if (!row) return;
+  row.innerHTML = '';
+  const loc = state.lang === 'ar' ? 'ar' : state.lang === 'fr' ? 'fr' : 'en';
+  for (let i = 0; i < 7; i++) {
+    const dow = (i + 1) % 7; /* Mon..Sun order, value is JS getDay */
+    const nm = new Intl.DateTimeFormat(loc, { weekday: 'short' }).format(new Date(2024, 0, 1 + i));
+    const b = document.createElement('button');
+    const ARDOW = ['أحد','اثن','ثلا','ربع','خمي','جمع','سبت'];
+    b.textContent = state.lang === 'ar' ? ARDOW[dow] : nm.slice(0, 2);
+    const on = alarmDaysSel.has(dow);
+    b.style.cssText = 'padding:5px 8px;border-radius:8px;font-size:12px;cursor:pointer;border:1.5px solid ' + (on ? '#ffd166' : 'rgba(255,255,255,0.2)') + ';background:' + (on ? 'rgba(255,209,102,0.18)' : 'transparent') + ';color:' + (on ? '#ffd166' : '#8aa') + ';font-weight:700';
+    b.onclick = () => {
+      if (alarmDaysSel.has(dow)) alarmDaysSel.delete(dow); else alarmDaysSel.add(dow);
+      if (!alarmDaysSel.size) alarmDaysSel.add(dow);
+      renderAlarmDays();
+    };
+    row.appendChild(b);
+  }
+}
+renderAlarmDays();
+
+document.getElementById('addAlarmBtn').onclick = async () => {
+  const v = document.getElementById('alarmTime').value;
+  if (!v) return;
+  const a = { id: Math.floor(Math.random() * 2000000000), time: v, on: true, days: alarmDaysSel.size === 7 ? null : [...alarmDaysSel] };
+  state.alarms.push(a);
+  state.alarms.sort((x, y) => x.time.localeCompare(y.time));
+  saveAlarms();
+  await scheduleNative(a);
+  renderAlarms();
+  toast(tr('alarmSet') + ' — ' + remainingText(a.time));
+};
+
+let editingApptId = null;
+document.getElementById('addApptBtn').onclick = async () => {
+  const dv = document.getElementById('apptDate').value;
+  const tv = document.getElementById('apptTime').value;
+  if (!dv || !tv) { toast('📅 ⏰'); return; }
+  const lb = (document.getElementById('apptLabel').value || '').trim();
+  let a;
+  if (editingApptId) {
+    a = state.appts.find(x => x.id === editingApptId);
+    if (a) {
+      await cancelAppt(a);
+      a.date = dv; a.time = tv; a.label = lb;
+      a.remind = +document.getElementById('apptRemind').value || 0;
+      a.on = true;
+    }
+    editingApptId = null;
+    document.getElementById('addApptBtn').textContent = tr('addAppt');
+  } else {
+    a = { id: Math.floor(Math.random() * 2000000000), date: dv, time: tv, label: lb, remind: +document.getElementById('apptRemind').value || 0, on: true };
+    state.appts.push(a);
+  }
+  if (!a) return;
+  saveAppts();
+  await scheduleAppt(a);
+  renderAlarms();
+  toast('📅 ✓ — ' + apptRemainingText(a));
+  document.getElementById('apptLabel').value = '';
+};
+
+try {
+  if (state.appts && state.appts.length) {
+    state.appts = state.appts.filter(a => {
+      const [hh, mm] = a.time.split(':').map(Number);
+      const [yy, mo, dd] = a.date.split('-').map(Number);
+      return a.on && new Date(yy, mo - 1, dd, hh, mm, 0) > new Date();
+    });
+    saveAppts();
+    state.appts.filter(a => a.on).forEach(a => scheduleAppt(a));
+  }
+} catch (e) {}
+
+/* in-app ringing when app is open */
+let ringingKey = null;
+function checkAlarms(d) {
+  const nowHHMM = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  const hit = state.alarms.find(a => a.on && a.time === nowHHMM && (!a.days || a.days.includes(d.getDay())));
+  if (hit && ringingKey !== nowHHMM + d.getDate()) {
+    ringingKey = nowHHMM + d.getDate();
+    ringAlarm();
+  }
+  try {
+    const key2 = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    (state.appts || []).forEach(a => {
+      if (!a.on) return;
+      const exactHit = a.date === key2 && a.time === nowHHMM;
+      let preHit = false;
+      if (!exactHit && a.remind > 0) {
+        const [yy, mo, dd] = a.date.split('-').map(Number);
+        const [hh, mm] = a.time.split(':').map(Number);
+        const pre = new Date(yy, mo - 1, dd, hh, mm, 0);
+        pre.setMinutes(pre.getMinutes() - a.remind);
+        preHit = pre.getFullYear() === d.getFullYear() && pre.getMonth() === d.getMonth() && pre.getDate() === d.getDate()
+          && pre.getHours() === d.getHours() && pre.getMinutes() === d.getMinutes();
+      }
+      if ((exactHit || preHit) && ringingKey !== 'appt' + a.id + (exactHit ? 'x' : 'p')) {
+        ringingKey = 'appt' + a.id + (exactHit ? 'x' : 'p');
+        ringAppt(a, exactHit);
+      }
+    });
+  } catch (e) {}
+}
+function ringAppt(a, isExact) {
+  toast('📅 ' + (a.label || ''));
+  const when = isExact ? '' : ' — ' + remPh(a.remind || 0);
+  speak((state.lang === 'ar' ? 'تذكير بموعد' : state.lang === 'fr' ? 'Rappel de rendez-vous' : 'Appointment reminder') + (a.label ? ': ' + a.label : '') + when);
+  try { navigator.vibrate && navigator.vibrate([400, 200, 400, 200, 400]); } catch (e) {}
+}
+function ringAlarm() {
+  toast(tr('alarmRings'));
+  speak(tr('alarmRings') + '. ' + timeWords(nowInTz()));
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    let n = 0;
+    const iv = setInterval(() => {
+      if (++n > 12) { clearInterval(iv); ctx.close(); return; }
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = 880;
+      o.type = 'sine';
+      g.gain.setValueAtTime(0.25, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + 0.4);
+    }, 500);
+  } catch (e) {}
+  try { navigator.vibrate && navigator.vibrate([400, 200, 400, 200, 400]); } catch (e) {}
+}
+
+/* ================== country ================== */
+function renderCountryGrid() {
+  const g = document.getElementById('countryGrid');
+  g.innerHTML = COUNTRIES.map(c => `<button data-c="${c.id}">${c[state.lang] || c.en}</button>`).join('');
+  g.querySelectorAll('button').forEach(b => {
+    b.onclick = () => {
+      state.country = b.dataset.c;
+      localStorage.setItem('tokwik_country', state.country);
+      const c = country();
+      if (c && !localStorage.getItem('tokwik_langset')) {
+        state.lang = c.lang;
+        localStorage.setItem('tokwik_lang', state.lang);
+        applyLang();
+      }
+      state.geo = null;
+      localStorage.removeItem('tokwik_geo');
+      state.weather = null;
+      updateClock();
+      pushWallpaperPlace();
+      toast((c[state.lang] || c.en) + ' ✓');
+      show('clock');
+    };
+  });
+}
+document.getElementById('countryBtn').onclick = () => show('country');
+
+/* ================== language ================== */
+document.getElementById('langBtn').onclick = () => {
+  const order = ['ar', 'fr', 'en'];
+  state.lang = order[(order.indexOf(state.lang) + 1) % order.length];
+  localStorage.setItem('tokwik_lang', state.lang);
+  localStorage.setItem('tokwik_langset', '1');
+  applyLang();
+  if (typeof loadVoices === 'function') loadVoices();
+  pushWallpaperStyle();
+  pushWallpaperWeather();
+  if (state.geo && state.geo.lat) {
+    fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${state.geo.lat}&longitude=${state.geo.lon}&localityLanguage=${state.lang}`)
+      .then(r => r.json())
+      .then(jj => {
+        if (jj.city || jj.locality) state.geo.city = jj.city || jj.locality;
+        if (jj.countryName) state.geo.countryName = jj.countryName;
+        localStorage.setItem('tokwik_geo', JSON.stringify(state.geo));
+        updateClock();
+        pushWallpaperPlace();
+        pushWallpaperWeather();
+      })
+      .catch(() => {});
+  }
+  toast(state.lang === 'ar' ? 'العربية' : state.lang === 'fr' ? 'Français' : 'English');
+};
+
+function pushWallpaperWeather() {
+  try {
+    if (!(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Wallpaper)) return;
+    const w = state.weather;
+    if (!w) return;
+    const wc = (WTEXT[w.code] || WTEXT[0])[state.lang] || '';
+    const txt = Math.round(w.temp) + '° ' + wc + '  ↑' + Math.round(w.hi) + '° ↓' + Math.round(w.lo) + '°';
+    const iconName = w._icon || 'cloudy';
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const cv3 = document.createElement('canvas');
+        cv3.width = cv3.height = 96;
+        cv3.getContext('2d').drawImage(im, 0, 0, 96, 96);
+        const png = cv3.toDataURL('image/png').split(',')[1] || '';
+        Capacitor.Plugins.Wallpaper.setWeather({ txt, icon: png, spk: weatherWords() });
+      } catch (e) {
+        Capacitor.Plugins.Wallpaper.setWeather({ txt, icon: '', spk: weatherWords() });
+      }
+    };
+    im.onerror = () => { try { Capacitor.Plugins.Wallpaper.setWeather({ txt, icon: '', spk: weatherWords() }); } catch (e) {} };
+    im.src = 'wx/' + iconName + '.svg';
+  } catch (e) {}
+}
+
+function pushWallpaperStyle() {
+  try {
+    if (!(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Wallpaper)) return;
+    const style = parseInt(localStorage.getItem('tokwik_clockstyle') || '0');
+    let face = localStorage.getItem('tokwik_clockface') || '';
+    if (face.startsWith('data:')) face = face.split(',')[1] || '';
+    Capacitor.Plugins.Wallpaper.setStyle({ style, face, lang: state.lang });
+  } catch (e) {}
+}
+
+function pushVoiceSettings() {
+  if (!(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Wallpaper)) return;
+  try {
+    const useEdge = localStorage.getItem('tokwik_useedge') !== '0';
+    Capacitor.Plugins.Wallpaper.setVoice({
+      useEdge,
+      voiceAr: edgeVoiceFor('ar'),
+      voiceFr: edgeVoiceFor('fr'),
+      voiceEn: edgeVoiceFor('en')
+    }).catch(() => {});
+  } catch (e) {}
+}
+function pushWallpaperPlace() {
+  try {
+    if (!(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Wallpaper)) return;
+    const c = COUNTRIES[state.country];
+    let name;
+    if (state.geo && state.geo.city) {
+      name = state.geo.city + (state.geo.countryName ? ', ' + state.geo.countryName : '');
+    } else if (c) {
+      name = (c.city[state.lang] || c.city.en) + ', ' + (c[state.lang] || c.en);
+    } else return;
+    Capacitor.Plugins.Wallpaper.setPlace({ name });
+  } catch (e) {}
+}
+
+/* ================== GPS ================== */
+async function gpsDetect() {
+  toast(tr('locating'));
+  try {
+    let lat, lon;
+    async function tryGps() {
+      if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Geolocation) {
+        try {
+          await Capacitor.Plugins.Geolocation.requestPermissions();
+        } catch (e) {}
+        try {
+          const pos = await Capacitor.Plugins.Geolocation.getCurrentPosition({ enableHighAccuracy: false, timeout: 10000 });
+          return pos.coords;
+        } catch (e) { window._gpsErr = (e && e.message) || String(e); }
+        try {
+          const pos = await Capacitor.Plugins.Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 10000 });
+          return pos.coords;
+        } catch (e) { window._gpsErr = (e && e.message) || String(e); }
+      }
+      try {
+        const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { timeout: 8000 }));
+        return pos.coords;
+      } catch (e) {}
+      return null;
+    }
+    let coords = await tryGps();
+    if (!coords) {
+      for (const url of ['https://ipapi.co/json/', 'http://ip-api.com/json/']) {
+        try {
+          const ip = await (await fetch(url)).json();
+          const la = ip.latitude !== undefined ? ip.latitude : ip.lat;
+          const lo = ip.longitude !== undefined ? ip.longitude : ip.lon;
+          if (la) { coords = { latitude: la, longitude: lo }; break; }
+        } catch (e) {}
+      }
+    }
+    if (!coords) throw new Error(window._gpsErr || 'no location');
+    lat = coords.latitude; lon = coords.longitude;
+    let city = '', countryName = '';
+    try {
+      const rr = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=${state.lang}`);
+      const jj = await rr.json();
+      city = jj.city || jj.locality || '';
+      countryName = jj.countryName || '';
+      if (jj.countryCode && ISO2COUNTRY[jj.countryCode]) {
+        state.geoCountryId = ISO2COUNTRY[jj.countryCode];
+        state.country = state.geoCountryId;
+        localStorage.setItem('tokwik_country', state.country);
+      }
+    } catch (e) {}
+    if (!city) city = lat.toFixed(2) + ',' + lon.toFixed(2);
+    let devtz = '';
+    try { devtz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    state.geo = { lat, lon, city, countryName, tz: devtz, countryId: state.geoCountryId || null };
+    localStorage.setItem('tokwik_geo', JSON.stringify(state.geo));
+    state.weather = null;
+    updateClock();
+    loadWeather();
+    pushWallpaperPlace();
+    toast(city + ' ✓');
+    const cur = document.querySelector('nav button.on');
+    const curV = cur ? cur.dataset.v : 'clock';
+    if (curV === 'weather') loadWeather();
+    else if (curV === 'calendar') { calY = null; calM = null; renderCal(); }
+    else if (curV === 'clock') updateClock();
+    if (curV !== 'calendar') { calY = null; calM = null; }
+    renderCountryGrid();
+  } catch (e) {
+    toast(tr('locErr') + ' — ' + (e && e.message ? e.message : '') + ' ⚠️');
+  }
+}
+document.getElementById('gpsIconBtn').onclick = gpsDetect;
+document.getElementById('wallBtn').onclick = async () => {
+  try {
+    if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Wallpaper) {
+      await Capacitor.Plugins.Wallpaper.setLive();
+    }
+  } catch (e) { console.log('wallpaper err', e); }
+};
+document.getElementById('gpsBtn').onclick = gpsDetect;
+
+/* ================== boot ================== */
+applyLang();
+if (!state.country) {
+  show('country');
+} else {
+  updateClock();
+  loadWeather();
+}
+document.getElementById('alarmSoundBtn').onclick = async () => {
+  document.getElementById('alarmSoundModal').style.display = 'flex';
+  try {
+    if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AlarmSound) {
+      const st = await Capacitor.Plugins.AlarmSound.getSettings();
+      document.getElementById('alarmVibrate').checked = !!st.vibrate;
+      document.getElementById('ringtoneStatus').textContent = st.ringtone ? tr('customSet') : tr('defaultSet');
+    }
+  } catch (e) {}
+};
+document.getElementById('alarmSoundClose').onclick = () => {
+  document.getElementById('alarmSoundModal').style.display = 'none';
+};
+document.getElementById('alarmSoundModal').onclick = e => {
+  if (e.target.id === 'alarmSoundModal') document.getElementById('alarmSoundModal').style.display = 'none';
+};
+document.getElementById('pickRingtoneBtn').onclick = async () => {
+  try {
+    if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AlarmSound) {
+      const r = await Capacitor.Plugins.AlarmSound.pickRingtone();
+      document.getElementById('ringtoneStatus').textContent = r.ringtone ? tr('customSet') : tr('defaultSet');
+      toast('🎵 ✓');
+    }
+  } catch (e) { console.warn(e); }
+};
+document.getElementById('defaultRingtoneBtn').onclick = async () => {
+  try {
+    if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AlarmSound) {
+      await Capacitor.Plugins.AlarmSound.useDefault();
+      document.getElementById('ringtoneStatus').textContent = tr('defaultSet');
+      toast('↩️ ✓');
+    }
+  } catch (e) {}
+};
+document.getElementById('alarmVibrate').onchange = async e => {
+  try {
+    if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AlarmSound) {
+      await Capacitor.Plugins.AlarmSound.setVibrate({ on: e.target.checked });
+      toast(e.target.checked ? '📳 ✓' : '📴 ✓');
+    }
+  } catch (err) {}
+};
+
+document.getElementById('clockStyleBtn').onclick = () => {
+  const cur = parseInt(localStorage.getItem('tokwik_clockstyle') || '0');
+  localStorage.setItem('tokwik_clockstyle', String((cur + 1) % CLOCK_STYLES.length));
+  updateClock();
+  pushWallpaperStyle();
+  toast('🎨 ' + ((cur + 1) % CLOCK_STYLES.length + 1) + '/' + CLOCK_STYLES.length);
+};
+const tickBtn = document.getElementById('clockTickBtn');
+function tickBtnIcon() { tickBtn.textContent = ticksOn() ? '🔊' : '🔇'; tickBtn.style.opacity = ticksOn() ? '1' : '0.55'; }
+tickBtnIcon();
+tickBtn.onclick = () => {
+  localStorage.setItem('tokwik_ticks', ticksOn() ? '0' : '1');
+  tickBtnIcon();
+  if (ticksOn()) startTicking(); else stopTicking();
+  toast(ticksOn() ? '🔊' : '🔇');
+};
+const awakeBtn = document.getElementById('clockAwakeBtn');
+let wakeLockObj = null;
+async function applyAwake(on, withLock) {
+  if (window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Wallpaper) {
+    try { await Capacitor.Plugins.Wallpaper.keepScreenOn({ on }); } catch (e) {}
+    if (withLock) { try { await Capacitor.Plugins.Wallpaper.lockTask({ on }); } catch (e) {} }
+  }
+  try {
+    if (on && navigator.wakeLock) wakeLockObj = await navigator.wakeLock.request('screen').catch(() => null);
+    if (!on && wakeLockObj) { wakeLockObj.release().catch(() => {}); wakeLockObj = null; }
+  } catch (e) {}
+}
+function awakeIcon() { awakeBtn.style.opacity = awakeOn() ? '1' : '0.55'; awakeBtn.style.outline = awakeOn() ? '2px solid #ffd166' : 'none'; awakeBtn.style.borderRadius = '10px'; }
+function awakeOn() { return localStorage.getItem('tokwik_awake') === '1'; }
+awakeIcon();
+if (awakeOn()) applyAwake(true);
+awakeBtn.onclick = async () => {
+  const on = !awakeOn();
+  if (!on && window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Wallpaper) {
+    try {
+      await Capacitor.Plugins.Wallpaper.authenticate();
+    } catch (e) {
+      toast('🔒');
+      return;
+    }
+  }
+  localStorage.setItem('tokwik_awake', on ? '1' : '0');
+  applyAwake(on, true);
+  awakeIcon();
+  if (on) setTimeout(() => toast(state.lang === 'ar' ? 'اضغط «موافق» على نافذة النظام لتثبيت الشاشة' : state.lang === 'fr' ? 'Confirmez la fenêtre système pour épingler' : 'Confirm the system dialog to pin'), 600);
+  toast(on ? '🖥️ ✓' : '🖥️ ✕');
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden && awakeOn()) applyAwake(true); });
+document.getElementById('clockImgBtn').onclick = () => {
+  if (localStorage.getItem('tokwik_clockface')) {
+    if (confirm(state.lang === 'ar' ? 'موافق = اختيار صورة جديدة / إلغاء = إزالة الصورة' : state.lang === 'fr' ? 'OK = nouvelle image / Annuler = supprimer' : 'OK = pick new image / Cancel = remove image')) {
+      document.getElementById('clockImgInput').click();
+    } else {
+      localStorage.removeItem('tokwik_clockface');
+      clockFaceImg = null;
+      updateClock();
+      pushWallpaperStyle();
+      toast('🖼️ ✕');
+    }
+  } else {
+    document.getElementById('clockImgInput').click();
+  }
+};
+document.getElementById('clockImgInput').onchange = e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    const im = new Image();
+    im.onload = () => {
+      const cv2 = document.createElement('canvas');
+      cv2.width = cv2.height = 320;
+      const cx2 = cv2.getContext('2d');
+      const sc = Math.max(320 / im.width, 320 / im.height);
+      const dw = im.width * sc, dh = im.height * sc;
+      cx2.drawImage(im, (320 - dw) / 2, (320 - dh) / 2, dw, dh);
+      try {
+        const durl = cv2.toDataURL('image/jpeg', 0.8);
+        localStorage.setItem('tokwik_clockface', durl);
+        clockFaceImg = new Image();
+        clockFaceImg.onload = () => updateClock();
+        clockFaceImg.src = durl;
+        pushWallpaperStyle();
+        toast('🖼️ ✓');
+      } catch (err) { toast('err'); }
+    };
+    im.src = rd.result;
+  };
+  rd.readAsDataURL(f);
+  e.target.value = '';
+};
+document.getElementById('ttsBtn').onclick = () => { document.getElementById('ttsModal').style.display = 'flex'; loadVoices(); };
+document.getElementById('ttsClose').onclick = () => { document.getElementById('ttsModal').style.display = 'none'; };
+document.getElementById('ttsModal').onclick = e => { if (e.target.id === 'ttsModal') document.getElementById('ttsModal').style.display = 'none'; };
+initTtsSettings();
+if (localStorage.getItem('tokwik_country')) setTimeout(autoSpeakDay, 2500);
+if (localStorage.getItem('tokwik_autospeak') === '1') setTimeout(scheduleHourlyNotifs, 4000);
+setTimeout(pushWallpaperPlace, 2500);
+setTimeout(pushWallpaperStyle, 2600);
+setTimeout(pushVoiceSettings, 2700);
+setTimeout(() => {
+  try {
+    if (!state.geo || !state.geo.lat) return;
+    fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${state.geo.lat}&longitude=${state.geo.lon}&localityLanguage=${state.lang}`)
+      .then(r => r.json())
+      .then(jj => {
+        if (jj.city || jj.locality) state.geo.city = jj.city || jj.locality;
+        if (jj.countryName) state.geo.countryName = jj.countryName;
+        localStorage.setItem('tokwik_geo', JSON.stringify(state.geo));
+        updateClock();
+        pushWallpaperPlace();
+        pushWallpaperWeather();
+      })
+      .catch(() => {});
+  } catch (e) {}
+}, 2800);
+/* ================== holidays + calendar ================== */
+const HN = { ar:'رأس السنة الميلادية', fr:'Nouvel An', en:"New Year's Day" };
+const HL = { ar:'عيد العمال', fr:'Fête du travail', en:'Labour Day' };
+const HX = { ar:'عيد الميلاد', fr:'Noël', en:'Christmas Day' };
+const HOLIDAYS = {
+  syria:   [['01-01',HN],['03-08',{ar:'ثورة الثامن من آذار',fr:'Révolution du 8 mars',en:'March 8 Revolution'}],['03-21',{ar:'عيد الأم',fr:'Fête des mères',en:"Mother's Day"}],['04-17',{ar:'عيد الجلاء',fr:'Évacuation',en:'Evacuation Day'}],['05-01',HL],['10-06',{ar:'حرب تشرين',fr:'Guerre d’Octobre',en:'October War'}],['12-25',HX]],
+  france:  [['01-01',HN],['05-01',HL],['05-08',{ar:'عيد النصر',fr:'Victoire 1945',en:'Victory Day'}],['07-14',{ar:'العيد الوطني',fr:'Fête nationale',en:'Bastille Day'}],['11-11',{ar:'هدنة 1918',fr:'Armistice',en:'Armistice Day'}],['12-25',HX]],
+  germany: [['01-01',HN],['05-01',HL],['10-03',{ar:'عيد الوحدة',fr:'Unité allemande',en:'German Unity Day'}],['12-25',HX],['12-26',{ar:'ثاني أيام الميلاد',fr:'Saint-Étienne',en:'Boxing Day'}]],
+  spain:   [['01-01',HN],['01-06',{ar:'عيد الغطاس',fr:'Épiphanie',en:'Epiphany'}],['05-01',HL],['10-12',{ar:'العيد الوطني',fr:'Fête nationale',en:'National Day'}],['12-06',{ar:'عيد الدستور',fr:'Constitution',en:'Constitution Day'}],['12-25',HX]],
+  italy:   [['01-01',HN],['04-25',{ar:'عيد التحرير',fr:'Libération',en:'Liberation Day'}],['05-01',HL],['06-02',{ar:'عيد الجمهورية',fr:'République',en:'Republic Day'}],['08-15',{ar:'فيراغوستو',fr:'Ferragosto',en:'Ferragosto'}],['12-25',HX]],
+  turkey:  [['01-01',HN],['04-23',{ar:'عيد الطفولة',fr:'Fête des enfants',en:"Children's Day"}],['05-01',HL],['05-19',{ar:'عيد الشباب',fr:'Fête de la jeunesse',en:'Youth Day'}],['10-29',{ar:'عيد الجمهورية',fr:'République',en:'Republic Day'}]],
+  uk:      [['01-01',HN],['12-25',HX],['12-26',{ar:'عيد الصناديق',fr:'Boxing Day',en:'Boxing Day'}]],
+  usa:     [['01-01',HN],['07-04',{ar:'عيد الاستقلال',fr:'Indépendance',en:'Independence Day'}],['11-11',{ar:'عيد المحاربين',fr:'Veterans Day',en:'Veterans Day'}],['12-25',HX]],
+  canada:  [['01-01',HN],['07-01',{ar:'عيد كندا',fr:'Fête du Canada',en:'Canada Day'}],['12-25',HX],['12-26',{ar:'عيد الصناديق',fr:'Boxing Day',en:'Boxing Day'}]],
+  egypt:   [['01-01',HN],['01-07',{ar:'عيد الميلاد القبطي',fr:'Noël copte',en:'Coptic Christmas'}],['01-25',{ar:'عيد الشرطة',fr:'Fête de la police',en:'Police Day'}],['04-25',{ar:'عيد تحرير سيناء',fr:'Libération du Sinaï',en:'Sinai Liberation'}],['05-01',HL],['07-23',{ar:'عيد الثورة',fr:'Révolution',en:'Revolution Day'}],['10-06',{ar:'عيد القوات المسلحة',fr:'Forces armées',en:'Armed Forces Day'}]],
+  saudi:   [['02-22',{ar:'يوم التأسيس',fr:'Jour de la fondation',en:'Founding Day'}],['09-23',{ar:'اليوم الوطني',fr:'Fête nationale',en:'National Day'}]],
+  uae:     [['01-01',HN],['12-02',{ar:'اليوم الوطني',fr:'Fête nationale',en:'National Day'}]],
+  jordan:  [['01-01',HN],['05-01',HL],['05-25',{ar:'عيد الاستقلال',fr:'Indépendance',en:'Independence Day'}],['12-25',HX]],
+  lebanon: [['01-01',HN],['05-01',HL],['11-22',{ar:'عيد الاستقلال',fr:'Indépendance',en:'Independence Day'}],['12-25',HX]],
+  iraq:    [['01-01',HN],['01-06',{ar:'عيد الجيش',fr:'Fête de l’armée',en:'Army Day'}],['05-01',HL],['10-03',{ar:'عيد الاستقلال',fr:'Indépendance',en:'Independence Day'}]],
+  morocco: [['01-01',HN],['05-01',HL],['07-30',{ar:'عيد العرش',fr:'Fête du trône',en:'Throne Day'}],['08-14',{ar:'استرجاع وادي الذهب',fr:'Oued Eddahab',en:'Oued Eddahab'}],['11-18',{ar:'عيد الاستقلال',fr:'Indépendance',en:'Independence Day'}]],
+  algeria: [['01-01',HN],['05-01',HL],['07-05',{ar:'عيد الاستقلال',fr:'Indépendance',en:'Independence Day'}],['11-01',{ar:'عيد الثورة',fr:'Révolution',en:'Revolution Day'}]],
+  tunisia: [['01-01',HN],['03-20',{ar:'عيد الاستقلال',fr:'Indépendance',en:'Independence Day'}],['05-01',HL],['07-25',{ar:'عيد الجمهورية',fr:'République',en:'Republic Day'}]],
+  sweden:  [['01-01',HN],['05-01',HL],['06-06',{ar:'العيد الوطني',fr:'Fête nationale',en:'National Day'}],['12-25',HX]],
+  netherlands: [['01-01',HN],['04-27',{ar:'عيد الملك',fr:'Fête du roi',en:"King's Day"}],['05-05',{ar:'عيد التحرير',fr:'Libération',en:'Liberation Day'}],['12-25',HX]],
+  belgium: [['01-01',HN],['05-01',HL],['07-21',{ar:'العيد الوطني',fr:'Fête nationale',en:'National Day'}],['11-11',{ar:'هدنة 1918',fr:'Armistice',en:'Armistice Day'}],['12-25',HX]],
+  switzerland: [['01-01',HN],['08-01',{ar:'العيد الوطني',fr:'Fête nationale',en:'National Day'}],['12-25',HX]],
+  austria: [['01-01',HN],['05-01',HL],['10-26',{ar:'العيد الوطني',fr:'Fête nationale',en:'National Day'}],['12-25',HX]],
+  greece:  [['01-01',HN],['03-25',{ar:'عيد الاستقلال',fr:'Indépendance',en:'Independence Day'}],['10-28',{ar:'عيد أوchi',fr:'Jour du Non',en:'Ohi Day'}],['12-25',HX]],
+  russia:  [['01-01',HN],['01-07',{ar:'عيد الميلاد',fr:'Noël orthodoxe',en:'Orthodox Christmas'}],['05-09',{ar:'عيد النصر',fr:'Victoire',en:'Victory Day'}],['06-12',{ar:'عيد روسيا',fr:'Fête de la Russie',en:'Russia Day'}]],
+  australia: [['01-01',HN],['01-26',{ar:'عيد أستراليا',fr:'Australia Day',en:'Australia Day'}],['04-25',{ar:'يوم الأنزاك',fr:'Anzac Day',en:'Anzac Day'}],['12-25',HX],['12-26',{ar:'عيد الصناديق',fr:'Boxing Day',en:'Boxing Day'}]],
+  japan:   [['01-01',HN],['02-11',{ar:'عيد التأسيس',fr:'Fondation',en:'Foundation Day'}],['04-29',{ar:'عيد شووا',fr:'Shōwa',en:'Showa Day'}],['05-03',{ar:'عيد الدستور',fr:'Constitution',en:'Constitution Day'}]],
+  china:   [['01-01',HN],['05-01',HL],['10-01',{ar:'العيد الوطني',fr:'Fête nationale',en:'National Day'}]],
+  india:   [['01-26',{ar:'عيد الجمهورية',fr:'République',en:'Republic Day'}],['08-15',{ar:'عيد الاستقلال',fr:'Indépendance',en:'Independence Day'}],['10-02',{ar:'عيد غاندي',fr:'Gandhi Jayanti',en:'Gandhi Jayanti'}]],
+  brazil:  [['01-01',HN],['04-21',{ar:'عيد تيرادنتيس',fr:'Tiradentes',en:'Tiradentes'}],['09-07',{ar:'عيد الاستقلال',fr:'Indépendance',en:'Independence Day'}],['12-25',HX]],
+};
+const ISO2COUNTRY = { SY:'syria', FR:'france', DE:'germany', ES:'spain', IT:'italy', TR:'turkey', GB:'uk', US:'usa', CA:'canada', EG:'egypt', SA:'saudi', AE:'uae', JO:'jordan', LB:'lebanon', IQ:'iraq', MA:'morocco', DZ:'algeria', TN:'tunisia', SE:'sweden', NL:'netherlands', BE:'belgium', CH:'switzerland', AT:'austria', GR:'greece', RU:'russia', AU:'australia', JP:'japan', CN:'china', IN:'india', BR:'brazil' };
+function holFor(countryId) {
+  return HOLIDAYS[countryId] || [];
+}
+function holOn(mmdd) {
+  const cid = (state.geo && state.geo.countryId) || state.country;
+  const c = COUNTRIES.find(x => x.id === cid) || COUNTRIES[0];
+  const hit = holFor(c.id).find(h => h[0] === mmdd);
+  return hit ? hit[1] : null;
+}
+function pad2(n) { return String(n).padStart(2, '0'); }
+function mmdd(m, d) { return pad2(m + 1) + '-' + pad2(d); }
+
+let calY = null, calM = null;
+function dayText(y, m, d) {
+  const loc = state.lang === 'ar' ? 'ar' : state.lang === 'fr' ? 'fr' : 'en';
+  return new Intl.DateTimeFormat(loc, { dateStyle: 'full', timeZone: tz() }).format(new Date(y, m, d, 12));
+}
+function daySpeech(y, m, d) {
+  const hol = holOn(mmdd(m, d));
+  const n = nowInTz();
+  const isToday = y === n.getFullYear() && m === n.getMonth() && d === n.getDate();
+  const prefix = isToday ? (T.todayIs ? T.todayIs[state.lang] : '') + ' ' : '';
+  const base = prefix + dayText(y, m, d);
+  if (hol) {
+    const hw = T.holidayWord[state.lang];
+    return state.lang === 'ar' ? base + ' — ' + hw + ' ' + hol.ar
+         : state.lang === 'fr' ? base + ' — c’est la ' + hw + ' : ' + hol.fr
+         : base + ' — it is the ' + hw + ' of ' + hol.en;
+  }
+  return base;
+}
+function speakDay(y, m, d) {
+  const txt = daySpeech(y, m, d);
+  const el = document.getElementById('spokenDayText');
+  if (el) { el.style.display = 'block'; el.textContent = txt; }
+  speak(txt);
+}
+function renderCal() {
+  const now = nowInTz();
+  if (calY === null) { calY = now.getFullYear(); calM = now.getMonth(); }
+  const loc = state.lang === 'ar' ? 'ar' : state.lang === 'fr' ? 'fr' : 'en';
+  document.getElementById('calTitle').textContent =
+    new Intl.DateTimeFormat(loc, { month: 'long', year: 'numeric', timeZone: tz() }).format(new Date(calY, calM, 1, 12));
+  const dows = [];
+  for (let i = 0; i < 7; i++) {
+    dows.push(new Intl.DateTimeFormat(loc, { weekday: 'short' }).format(new Date(2024, 0, 1 + i))); // Jan 1 2024 = Monday
+  }
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+  dows.forEach(w => {
+    const el = document.createElement('div');
+    el.className = 'cal-dow'; el.textContent = w;
+    grid.appendChild(el);
+  });
+  const first = new Date(calY, calM, 1);
+  let startIdx = (first.getDay() + 6) % 7; // Monday-first
+  const daysIn = new Date(calY, calM + 1, 0).getDate();
+  for (let i = 0; i < startIdx; i++) grid.appendChild(document.createElement('div'));
+  for (let d = 1; d <= daysIn; d++) {
+    const cell = document.createElement('div');
+    cell.className = 'cal-day';
+    if (calY === now.getFullYear() && calM === now.getMonth() && d === now.getDate()) cell.classList.add('today');
+    if (holOn(mmdd(calM, d))) cell.classList.add('hol');
+    const dk = calY + '-' + String(calM + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    const dayAppts = (state.appts || []).filter(a => a.on && a.date === dk);
+    if (dayAppts.length) {
+      cell.style.border = '1.5px solid rgba(123,224,255,0.85)';
+      cell.style.borderRadius = '9px';
+      cell.style.background = 'rgba(123,224,255,0.13)';
+      cell.title = dayAppts.map(a => (a.label || '') + ' ' + a.time).join(', ');
+    }
+    cell.textContent = d;
+    cell.onclick = () => speakDay(calY, calM, d);
+    grid.appendChild(cell);
+  }
+  const list = document.getElementById('calHolList');
+  list.innerHTML = '';
+  const hols = holFor((state.geo && state.geo.countryId) || state.country).filter(h => parseInt(h[0].slice(0, 2), 10) === calM + 1);
+  if (!hols.length) {
+    const el = document.createElement('div');
+    el.className = 'muted'; el.style.padding = '6px';
+    el.textContent = T.noHoliday[state.lang];
+    list.appendChild(el);
+  }
+  hols.sort((a, b) => a[0].localeCompare(b[0])).forEach(h => {
+    const el = document.createElement('div');
+    el.className = 'cal-hitem';
+    el.textContent = '🎉 ' + parseInt(h[0].slice(3), 10) + ' — ' + h[1][state.lang];
+    list.appendChild(el);
+  });
+  const mk = calY + '-' + String(calM + 1).padStart(2, '0');
+  (state.appts || []).filter(a => a.on && a.date && a.date.startsWith(mk))
+    .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
+    .forEach(a => {
+      const el = document.createElement('div');
+      el.className = 'cal-hitem';
+      el.style.color = '#7be0ff';
+      el.textContent = '📅 ' + parseInt(a.date.slice(8), 10) + '/' + parseInt(a.date.slice(5, 7), 10) + ' ' + a.time + (a.label ? ' — ' + a.label : '');
+      list.appendChild(el);
+    });
+}
+document.getElementById('calPrev').onclick = () => { calM--; if (calM < 0) { calM = 11; calY--; } renderCal(); };
+document.getElementById('calNext').onclick = () => { calM++; if (calM > 11) { calM = 0; calY++; } renderCal(); };
+document.getElementById('speakDayBtn').onclick = () => { const n = nowInTz(); speakDay(n.getFullYear(), n.getMonth(), n.getDate()); };
+
+/* announce the day once per calendar day on app open */
+function autoSpeakDay() {
+  if (localStorage.getItem('tokwik_autoday') === '0') return;
+  const n = nowInTz();
+  const key = n.getFullYear() + '-' + n.getMonth() + '-' + n.getDate();
+  if (localStorage.getItem('tokwik_lastday') === key) return;
+  localStorage.setItem('tokwik_lastday', key);
+  setTimeout(() => speakDay(n.getFullYear(), n.getMonth(), n.getDate()), 1200);
+}
+
+/* re-schedule enabled alarms on boot */
+state.alarms.filter(a => a.on).forEach(a => scheduleNative(a));
+
+/* notification tap brings app forward — nothing extra needed */
+
+/* ================== new year festive ================== */
+function nyIsEve() { const d = nowInTz(); return d.getMonth() === 11 && d.getDate() === 31; }
+function nyIsDay() { const d = nowInTz(); return d.getMonth() === 0 && d.getDate() === 1; }
+function nyTxt() {
+  return {
+    before: { ar:'متبقّي X على سنة Y 🎆', fr:'Plus que X avant Y 🎆', en:'Only X until Y 🎆' },
+    wish:   { ar:'كل عام وأنتم بخير Y!', fr:'Bonne année Y !', en:'Happy New Year Y!' },
+    mid:    { ar:'منتصف الليل. كل عام وأنتم بخير Y!', fr:'Il est minuit. Bonne année Y !', en:"It's midnight. Happy New Year Y!" }
+  };
+}
+function nyCountdownTick() {
+  const el = document.getElementById('nyCountdown');
+  if (!el) return;
+  if (!nyIsEve()) { el.style.display = 'none'; return; }
+  const d = nowInTz();
+  const end = new Date(d); end.setHours(24, 0, 0, 0);
+  const diff = Math.max(0, Math.floor((end - d) / 1000));
+  const year = d.getFullYear() + 1;
+  el.style.display = 'block';
+  if (diff <= 10 && diff > 0) {
+    el.textContent = diff;
+    el.classList.add('big');
+    if (el._last !== diff) { el._last = diff; try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) {} }
+  } else {
+    el.classList.remove('big');
+    const hh = Math.floor(diff / 3600), mm = Math.floor((diff % 3600) / 60), ss = diff % 60;
+    const parts = state.lang === 'fr' ? (hh ? hh + ' h ' : '') + mm + ' min ' + ss + ' s'
+      : state.lang === 'ar' ? (hh ? hh + ' ساعة و' : '') + mm + ' دقيقة و' + ss + ' ثانية'
+      : (hh ? hh + 'h ' : '') + mm + 'm ' + ss + 's';
+    el.textContent = nyTxt().before[state.lang].replace('X', parts).replace('Y', year);
+  }
+}
+setInterval(nyCountdownTick, 1000);
+setTimeout(nyCountdownTick, 1500);
+
+/* snow + fireworks overlay on Dec 31 / Jan 1 */
+const nyCv = document.getElementById('nyFx');
+const nyClose = document.getElementById('nyFxClose');
+let nyOn = false, nyParts = [];
+function nyActive() {
+  return (nyIsEve() || nyIsDay()) && localStorage.getItem('tokwik_nyfx') !== '0';
+}
+function nyStart() {
+  if (nyOn || !nyActive()) return;
+  nyOn = true;
+  nyClose.style.display = 'block';
+  const ctx = nyCv.getContext('2d');
+  function size() { nyCv.width = innerWidth; nyCv.height = innerHeight; }
+  size();
+  window.addEventListener('resize', size);
+  nyParts = [];
+  for (let i = 0; i < 90; i++) nyParts.push({ t:'s', x:Math.random()*nyCv.width, y:Math.random()*nyCv.height, r:1+Math.random()*2.4, v:0.4+Math.random()*1.1, sw:Math.random()*2-1 });
+  const fwCols = ['#ffd166','#ff6e9c','#7be0ff','#b6ff9e'];
+  let fwTimer = 0;
+  (function loop() {
+    if (!nyOn) { ctx.clearRect(0,0,nyCv.width,nyCv.height); return; }
+    ctx.clearRect(0, 0, nyCv.width, nyCv.height);
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    for (const p of nyParts) {
+      if (p.t === 's') {
+        p.y += p.v; p.x += p.sw * 0.4;
+        if (p.y > nyCv.height) { p.y = -4; p.x = Math.random() * nyCv.width; }
+        ctx.globalAlpha = 0.5 + p.r / 4;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+      }
+    }
+    ctx.globalAlpha = 1;
+    fwTimer++;
+    if (fwTimer % 90 === 0) {
+      const fx = Math.random() * nyCv.width, fy = Math.random() * nyCv.height * 0.45 + 40;
+      const col = fwCols[Math.floor(Math.random() * fwCols.length)];
+      for (let i = 0; i < 26; i++) {
+        const a = Math.random() * Math.PI * 2, sp = 1.5 + Math.random() * 3;
+        nyParts.push({ t:'f', x:fx, y:fy, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:40+Math.random()*20, col });
+      }
+    }
+    for (let i = nyParts.length - 1; i >= 0; i--) {
+      const p = nyParts[i];
+      if (p.t !== 'f') continue;
+      p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.life--;
+      if (p.life <= 0) { nyParts.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.min(1, p.life / 40);
+      ctx.fillStyle = p.col;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 2.1, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(loop);
+  })();
+}
+nyClose.onclick = () => {
+  localStorage.setItem('tokwik_nyfx', '0');
+  nyOn = false; nyClose.style.display = 'none';
+};
+if (nyActive()) setTimeout(nyStart, 2000);
+
+/* midnight speech + jan 1 wish suffix */
+let nySpoken = '';
+setInterval(() => {
+  const d = nowInTz();
+  if (d.getMonth() === 0 && d.getDate() === 1 && d.getHours() === 0 && d.getMinutes() === 0) {
+    const key = d.getFullYear() + '-ny';
+    if (nySpoken !== key) {
+      nySpoken = key;
+      speak(nyTxt().mid[state.lang].replace('Y', d.getFullYear()));
+    }
+  }
+}, 20000);
+const _origTimeWords = timeWords;
+timeWords = function (d) {
+  let t = _origTimeWords(d);
+  if (nyIsDay()) {
+    const w = { ar:' كل عام وأنتم بخير!', fr:' Bonne année !', en:' Happy New Year!' }[state.lang];
+    if (!t.includes(w.trim())) t += w;
+  }
+  return t;
+};
+
+
+/* floating + button for alarms/appointments */
+const fabAdd = document.getElementById('fabAdd');
+const fabMenu = document.getElementById('fabMenu');
+function fabVisible() {
+  const on = document.getElementById('view-alarms').classList.contains('on');
+  fabAdd.style.display = on ? 'flex' : 'none';
+  if (!on) fabMenu.style.display = 'none';
+}
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => setTimeout(fabVisible, 60)));
+setTimeout(fabVisible, 500);
+fabAdd.onclick = e => {
+  e.stopPropagation();
+  fabMenu.style.display = fabMenu.style.display === 'flex' ? 'none' : 'flex';
+};
+document.addEventListener('click', e => {
+  if (!fabMenu.contains(e.target) && e.target !== fabAdd) fabMenu.style.display = 'none';
+});
+document.getElementById('fabAlarm').onclick = () => {
+  document.getElementById('alarmForm').style.display = 'block';
+  document.getElementById('apptForm').style.display = 'none';
+  fabMenu.style.display = 'none';
+  document.getElementById('alarmTime').focus();
+};
+document.getElementById('fabAppt').onclick = () => {
+  document.getElementById('apptForm').style.display = 'block';
+  document.getElementById('alarmForm').style.display = 'none';
+  fabMenu.style.display = 'none';
+  document.getElementById('apptDate').focus();
+};
+
+/* generic confirm dialog */
+function confirmBox(onYes) {
+  if (document.getElementById('delModal')) return;
+  const m = document.createElement('div');
+  m.id = 'delModal';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:999;display:flex;align-items:center;justify-content:center';
+  m.innerHTML = `<div style="background:#0d2a47;border:1px solid #2a4d6e;border-radius:16px;padding:22px 26px;text-align:center;max-width:300px">
+    <div style="font-size:16.5px;font-weight:700;margin-bottom:16px">${tr('confirmDel')}</div>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button id="delYes" style="flex:1;padding:10px 18px;border-radius:10px;border:none;background:#ffd166;color:#0a1e35;font-weight:700;font-size:15px">${tr('yes')}</button>
+      <button id="delNo" style="flex:1;padding:10px 18px;border-radius:10px;border:1px solid #2a4d6e;background:transparent;color:#eaf4ff;font-size:15px">${tr('no')}</button>
+    </div></div>`;
+  document.body.appendChild(m);
+  document.getElementById('delYes').onclick = () => { onYes(); m.remove(); };
+  document.getElementById('delNo').onclick = () => m.remove();
+  m.onclick = e => { if (e.target === m) m.remove(); };
+}
+
+</script>
+
+<div id="aboutOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9999;overflow:auto;-webkit-overflow-scrolling:touch">
+  <img id="aboutImg" src="" alt="About WiK" style="width:100%;min-height:100%;object-fit:contain;display:block">
+  <button id="aboutClose" style="position:fixed;top:14px;inset-inline-end:14px;width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.55);color:#fff;font-size:22px;font-weight:bold;cursor:pointer;z-index:10000">✕</button>
+</div>
+<script>
+(function(){
+  var ov = document.getElementById('aboutOverlay');
+  var im = document.getElementById('aboutImg');
+  function openAbout(){
+    var lang = (typeof state !== 'undefined' && state.lang) || 'fr';
+    im.src = 'about-' + lang + '.jpg';
+    ov.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+  }
+  function closeAbout(){
+    ov.style.display = 'none';
+    document.body.style.overflow = '';
+  }
+  document.getElementById('aboutBtn').addEventListener('click', openAbout);
+  document.getElementById('aboutClose').addEventListener('click', closeAbout);
+  ov.addEventListener('click', function(e){ if (e.target === ov || e.target === im) closeAbout(); });
+})();
+</script>
+</body>
+</html>
