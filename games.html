@@ -172,6 +172,13 @@
   <button class="level-btn" data-level="B1" onclick="setLevel('B1')">B1</button>
 </div>
 
+<div class="level-row" id="cat-row" style="padding-top:0">
+  <button class="level-btn cat-btn active" data-cat="all" onclick="setCat('all')">📚 <span data-catlabel="all">الكل</span></button>
+  <button class="level-btn cat-btn" data-cat="vie" onclick="setCat('vie')">🏠 <span data-catlabel="vie">الحياة اليومية</span></button>
+  <button class="level-btn cat-btn" data-cat="ft" onclick="setCat('ft')">💼 <span data-catlabel="ft">France Travail</span></button>
+  <button class="level-btn cat-btn" data-cat="caf" onclick="setCat('caf')">👨‍👧 <span data-catlabel="caf">CAF</span></button>
+</div>
+
 <div id="stats-bar" style="text-align:center;padding:6px 16px 0;color:var(--text-secondary);font-size:0.85rem"></div>
 
 <div class="grid" id="home-grid"></div>
@@ -339,6 +346,10 @@ const UI = {
   playAgain:  { ar: '🔄 العب مجدداً', fr: '🔄 Rejouer', en: '🔄 Play again' },
   replay:     { ar: '🔄 العب مرة أخرى', fr: '🔄 Rejouer', en: '🔄 Play again' },
   next:       { ar: 'التالي ▶', fr: 'Suivant ▶', en: 'Next ▶' },
+  catAll:     { ar: 'الكل', fr: 'Tout', en: 'All' },
+  catVie:     { ar: 'الحياة اليومية', fr: 'Vie quotidienne', en: 'Daily life' },
+  catFt:      { ar: 'فرانس ترافاي', fr: 'France Travail', en: 'France Travail' },
+  catCaf:     { ar: 'الكاف CAF', fr: 'La CAF', en: 'CAF' },
   home:       { ar: '🏠 القائمة', fr: '🏠 Menu', en: '🏠 Menu' },
   startStory: { ar: '▶ ابدأ القصة', fr: '▶ Commencer', en: '▶ Start the story' },
   whatYouSay: { ar: 'ماذا تقول؟ — Que dites-vous ?', fr: 'Que dites-vous ?', en: 'What do you say?' },
@@ -376,6 +387,7 @@ const UI = {
 };
 function T(key) { const e = UI[key]; return e ? (e[UILANG] || e.ar) : key; }
 function cycleUILang() {
+  setTimeout(applyCatLabels, 0);
   const order = ['ar', 'fr', 'en'];
   UILANG = order[(order.indexOf(UILANG) + 1) % order.length];
   try { localStorage.setItem('games-uilang', UILANG); } catch(e){}
@@ -413,6 +425,29 @@ function setLevel(lv) {
   try { localStorage.setItem('games-level', lv); } catch(e){}
 }
 try { const s = localStorage.getItem('games-level'); if (s) setLevel(s); } catch(e){}
+
+/* ---------- content categories ---------- */
+let CAT = 'all';
+function setCat(c) {
+  CAT = c;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === c));
+  try { localStorage.setItem('games-cat', c); } catch(e){}
+  applyCatLabels();
+}
+function applyCatLabels() {
+  const map = { all: 'catAll', vie: 'catVie', ft: 'catFt', caf: 'catCaf' };
+  document.querySelectorAll('[data-catlabel]').forEach(el => { el.textContent = T(map[el.dataset.catlabel]); });
+}
+function catFilter(arr) {
+  if (!arr) return arr;
+  const tagged = arr.filter(e => e && typeof e === 'object' && e.cat);
+  if (!tagged.length || CAT === 'all') return arr;
+  const pool = arr.filter(e => e && typeof e === 'object' && e.cat === CAT);
+  return pool.length >= 8 ? pool : arr;
+}
+function vocabPool() { return catFilter(GAMES_DATA.vocab[LEVEL]); }
+function sentPool() { return catFilter(GAMES_DATA.sentences[LEVEL]); }
+try { const c = localStorage.getItem('games-cat'); if (c) CAT = c; } catch(e){}
 
 /* ================= Navigation ================= */
 const GAMES = [
@@ -720,7 +755,7 @@ GAME_FNS.error = function(root) {
     ['et','est'], ['a','à'], ['ou','où'], ['ce','se'], ['son','sont'],
     ['il','elle'], ['très','trop'], ['bon','bien'], ['un','une'], ['le','la'], ['sur','sous'], ['dans','sur']
   ];
-  const sents = GAMES_DATA.sentences[LEVEL];
+  const sents = sentPool();
   let score = 0, idx = 0, total = 8;
   let pool = shuffle(sents);
   function makeRound() {
@@ -979,7 +1014,7 @@ GAME_FNS.scene = function(root) {
 
 /* ================= 8. Falling words ================= */
 GAME_FNS.fall = function(root) {
-  const words = GAMES_DATA.vocab[LEVEL];
+  const words = vocabPool();
   let score = 0, lives = 3, running = true, current = null, animId = null, spawnTimer = null;
   root.innerHTML = scorebar() + `
     <div id="fall-area"><div id="fall-ground"></div></div>
@@ -1075,6 +1110,7 @@ document.documentElement.lang = UILANG;
 document.documentElement.dir = UILANG === 'ar' ? 'rtl' : 'ltr';
 $('#app-title').textContent = T('appTitle');
 document.querySelector('footer .tip').textContent = T('footerTip');
+setCat(CAT);
 renderHome();
 </script>
 </body>
