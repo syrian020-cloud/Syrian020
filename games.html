@@ -424,9 +424,13 @@ function libCounts() {
 }
 
 function setLevel(lv) {
+  const changed = lv !== LEVEL;
   LEVEL = lv;
   document.querySelectorAll('.level-btn').forEach(b => b.classList.toggle('active', b.dataset.level === lv));
   try { localStorage.setItem('games-level', lv); } catch(e){}
+  if (changed && window._currentGame && document.getElementById('home-grid').classList.contains('hidden')) {
+    startGame(window._currentGame);
+  }
 }
 try { const s = localStorage.getItem('games-level'); if (s) setLevel(s); } catch(e){}
 
@@ -438,7 +442,8 @@ function setCat(c) {
   document.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === c));
   try { localStorage.setItem('games-cat', c); } catch(e){}
   applyCatLabels();
-  if (changed && window._currentGame && document.getElementById('home-grid').classList.contains('hidden')) {
+  const catGames = ['fall', 'error'];
+  if (changed && catGames.includes(window._currentGame) && document.getElementById('home-grid').classList.contains('hidden')) {
     startGame(window._currentGame);
   }
 }
