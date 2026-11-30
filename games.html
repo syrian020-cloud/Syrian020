@@ -254,6 +254,7 @@ const UI = {
   yourScore:  { ar: 'نتيجتك:', fr: 'Votre score :', en: 'Your score:' },
   playAgain:  { ar: '🔄 العب مجدداً', fr: '🔄 Rejouer', en: '🔄 Play again' },
   replay:     { ar: '🔄 العب مرة أخرى', fr: '🔄 Rejouer', en: '🔄 Play again' },
+  next:       { ar: 'التالي ▶', fr: 'Suivant ▶', en: 'Next ▶' },
   home:       { ar: '🏠 القائمة', fr: '🏠 Menu', en: '🏠 Menu' },
   startStory: { ar: '▶ ابدأ القصة', fr: '▶ Commencer', en: '▶ Start the story' },
   whatYouSay: { ar: 'ماذا تقول؟ — Que dites-vous ?', fr: 'Que dites-vous ?', en: 'What do you say?' },
@@ -386,6 +387,15 @@ function goHome() {
 function scorebar() {
   return `<div class="scorebar"><span id="g-score">⭐ 0</span><span id="g-extra"></span><span id="g-round"></span></div>`;
 }
+function showNextBtn(parent, fn) {
+  const b = document.createElement('button');
+  b.className = 'big-btn';
+  b.style.marginTop = '14px';
+  b.textContent = T('next');
+  b.onclick = () => { b.remove(); fn(); };
+  parent.appendChild(b);
+  b.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
 
 /* ================= 1. Branching story ================= */
 GAME_FNS.story = function(root, storyIdx) {
@@ -419,7 +429,7 @@ GAME_FNS.story = function(root, storyIdx) {
         document.querySelectorAll('.choice-btn').forEach(x => x.disabled = true);
         b.classList.add(c.ok ? 'correct' : 'wrong');
         if (c.ok) addXP();
-        setTimeout(() => showNode(c.next), 1300);
+        showNextBtn(root, () => showNode(c.next));
       };
       ch.appendChild(b);
     });
@@ -501,7 +511,7 @@ GAME_FNS.detective = function(root) {
           card.classList.add('correct');
           score++; addXP();
           speak(`Bravo ! ${s.name} est le coupable !`);
-          setTimeout(newCase, 1600);
+          showNextBtn(root, newCase);
         } else {
           card.classList.add('wrong');
           card.style.pointerEvents = 'none';
@@ -557,10 +567,10 @@ GAME_FNS.nego = function(root) {
           const why = o.why ? `<div class="en-text" style="direction:rtl;font-style:normal">${o.why.ar}</div>` : '';
           $('#fb').innerHTML = `<div class="feedback bad">${T('notBest')} ${why}</div>`;
           document.querySelectorAll('#opts .choice-btn').forEach(x => { if (x !== b) x.disabled = true; });
-          setTimeout(() => { step++; render(); }, 2400);
+          showNextBtn(root, () => { step++; render(); });
           return;
         }
-        setTimeout(() => { step++; render(); }, 1400);
+        showNextBtn(root, () => { step++; render(); });
       };
       opts.appendChild(b);
     });
@@ -610,7 +620,7 @@ GAME_FNS.inverse = function(root) {
         speak(o.q.fr);
         document.querySelectorAll('#opts .choice-btn').forEach(x => x.disabled = true);
         idx++;
-        setTimeout(round, correct ? 1200 : 2200);
+        showNextBtn(root, round);
       };
       opts.appendChild(b);
     });
@@ -684,7 +694,7 @@ GAME_FNS.error = function(root) {
         speak(r.correct);
         document.querySelectorAll('#opts .choice-btn').forEach(x => x.disabled = true);
         idx++;
-        setTimeout(round, isCorrect ? 1300 : 2400);
+        showNextBtn(root, round);
       };
       opts.appendChild(b);
     });
@@ -783,7 +793,7 @@ GAME_FNS.market = function(root) {
         }
         document.querySelectorAll('.num-btn').forEach(x => x.disabled = true);
         idx++;
-        setTimeout(round, good ? 1100 : 2200);
+        showNextBtn(root, round);
       };
       grid.appendChild(b);
     });
