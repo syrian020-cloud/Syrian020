@@ -389,7 +389,7 @@ function scorebar() {
 
 /* ================= 1. Branching story ================= */
 GAME_FNS.story = function(root) {
-  const story = GAMES_CONTENT.stories[LEVEL];
+  const story = rand(GAMES_CONTENT.stories[LEVEL]);
   function showNode(id) {
     const node = story.nodes[id];
     if (!node) return;

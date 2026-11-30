@@ -3,7 +3,7 @@ window.GAMES_CONTENT = {
 
 /* ---------- 1. Branching stories ---------- */
 stories: {
-A1: {
+A1: [{
   title: { fr: "Le taxi à Paris", ar: "سيارة الأجرة في باريس", en: "The taxi in Paris" },
   start: 'n1',
   nodes: {
@@ -74,8 +74,75 @@ A1: {
       end: 'lose', choices: []
     }
   }
+}
+],
+A2: [{
+  title: { fr: "Le rendez-vous à France Travail", ar: "الموعد في فرانس ترافاي", en: "The France Travail appointment" },
+  start: 'n1',
+  nodes: {
+    n1: {
+      fr: "Vous arrivez à l'agence France Travail pour votre premier rendez-vous. À l'accueil, l'agent vous demande : « Vous avez une convocation ? »",
+      ar: "تصل إلى وكالة فرانس ترافاي لموعدك الأول. عند الاستقبال يسألك الموظف: «هل معك استدعاء؟»",
+      en: "You arrive at the France Travail agency for your first appointment. At reception, the agent asks: 'Do you have a summons?'",
+      choices: [
+        { fr: "Oui, la voici. Je suis Karim, j'ai rendez-vous à dix heures.", ar: "نعم، تفضل. أنا كريم، عندي موعد في العاشرة.", en: "Yes, here it is. I am Karim, I have an appointment at ten.", next: 'n2', ok: true },
+        { fr: "Non, je passe juste comme ça.", ar: "لا، أمرّ فقط هكذا.", en: "No, I'm just passing by.", next: 'lose1', ok: false }
+      ]
+    },
+    n2: {
+      fr: "« Très bien. Votre conseiller vous attend. Est-ce que vous avez votre CV et une pièce d'identité ? »",
+      ar: "«حسناً جداً. مستشارك بانتظارك. هل معك سيرتك الذاتية ووثيقة هوية؟»",
+      en: "'Very well. Your advisor is waiting for you. Do you have your CV and ID?'",
+      choices: [
+        { fr: "Oui, voici mon CV et ma carte de séjour.", ar: "نعم، هذه سيرتي الذاتية وبطاقة إقامتي.", en: "Yes, here is my CV and my residence permit.", next: 'n3', ok: true },
+        { fr: "Non, je n'ai rien apporté.", ar: "لا، لم أحضر شيئاً.", en: "No, I didn't bring anything.", next: 'n4', ok: false }
+      ]
+    },
+    n4: {
+      fr: "« Ce n'est pas grave pour aujourd'hui, mais apportez-les la prochaine fois. » La conseillère commence l'entretien : « Parlez-moi de votre projet professionnel. »",
+      ar: "«لا بأس لليوم، لكن أحضرها في المرة القادمة». تبدأ المستشارة المقابلة: «حدثني عن مشروعك المهني».",
+      en: "'It's fine for today, but bring them next time.' The advisor starts the interview: 'Tell me about your career plan.'",
+      choices: [
+        { fr: "Je voudrais travailler dans la restauration, et peut-être faire une formation.", ar: "أود العمل في المطاعم، وربما اتباع تدريب.", en: "I would like to work in restaurants, and maybe do a training.", next: 'n3', ok: true },
+        { fr: "Je ne sais pas, je veux juste l'argent.", ar: "لا أعرف، أريد المال فقط.", en: "I don't know, I just want the money.", next: 'lose2', ok: false }
+      ]
+    },
+    n3: {
+      fr: "« Très bien. Important : chaque mois, vous devez vous actualiser sur le site ou l'application. Si vous oubliez, votre inscription est suspendue. »",
+      ar: "«جيد جداً. مهم: كل شهر يجب أن تحدّث وضعيتك على الموقع أو التطبيق. إذا نسيت، يتوقف تسجيلك».",
+      en: "'Very well. Important: every month, you must update your status on the website or the app. If you forget, your registration is suspended.'",
+      choices: [
+        { fr: "D'accord, je note : actualisation chaque mois. Et si je suis absent à un rendez-vous ?", ar: "حسناً، سأسجل: تحديث كل شهر. وماذا لو غبت عن موعد؟", en: "OK, I'm noting: monthly update. And if I'm absent from an appointment?", next: 'win', ok: true },
+        { fr: "C'est trop compliqué, je ne ferai rien de tout ça.", ar: "هذا معقد جداً، لن أفعل شيئاً من هذا.", en: "That's too complicated, I won't do any of that.", next: 'lose3', ok: false }
+      ]
+    },
+    win: {
+      fr: "« Prévenez-moi toujours à l'avance, et ce sera une absence justifiée. Voici votre contrat d'engagement. Bienvenue à France Travail ! » Bravo, vous êtes inscrit et vous connaissez vos droits et devoirs !",
+      ar: "«أخبرني دائماً مسبقاً، ويكون غياباً مبرراً. تفضل عقد الالتزام. أهلاً بك في فرانس ترافاي!» برافو، أنت مسجل وتعرف حقوقك وواجباتك!",
+      en: "'Always let me know in advance, and it will be a justified absence. Here is your commitment contract. Welcome to France Travail!' Well done, you are registered and you know your rights and duties!",
+      end: 'win', choices: []
+    },
+    lose1: {
+      fr: "Sans convocation ni rendez-vous, l'agent ne peut rien pour vous aujourd'hui. Vous repartez sans inscription... Essayez encore !",
+      ar: "بدون استدعاء ولا موعد، لا يستطيع الموظف فعل شيء لك اليوم. تخرج بلا تسجيل... حاول مرة أخرى!",
+      en: "Without a summons or appointment, the agent can do nothing for you today. You leave unregistered... Try again!",
+      end: 'lose', choices: []
+    },
+    lose2: {
+      fr: "La conseillère soupire : « France Travail est fait pour vous aider à trouver un travail, pas seulement pour l'argent. » L'entretien se termine mal... Essayez encore !",
+      ar: "المستشارة تتنهد: «فرانس ترافاي موجود لمساعدتك على إيجاد عمل، وليس للمال فقط». تنتهي المقابلة بشكل سيئ... حاول مرة أخرى!",
+      en: "The advisor sighs: 'France Travail exists to help you find work, not just for the money.' The interview ends badly... Try again!",
+      end: 'lose', choices: []
+    },
+    lose3: {
+      fr: "Vous oubliez de vous actualiser le premier mois. Votre inscription est suspendue et vous devez tout recommencer... Essayez encore !",
+      ar: "تنسى تحديث وضعيتك في الشهر الأول. يتوقف تسجيلك وعليك البدء من جديد... حاول مرة أخرى!",
+      en: "You forget to update your status the first month. Your registration is suspended and you have to start over... Try again!",
+      end: 'lose', choices: []
+    }
+  }
 },
-A2: {
+{
   title: { fr: "La visite de l'appartement", ar: "زيارة الشقة", en: "The apartment viewing" },
   start: 'n1',
   nodes: {
@@ -131,8 +198,8 @@ A2: {
       end: 'lose', choices: []
     }
   }
-},
-B1: {
+}],
+B1: [{
   title: { fr: "Le problème à la CAF", ar: "مشكلة في الكاف (CAF)", en: "The problem at the CAF" },
   start: 'n1',
   nodes: {
@@ -188,7 +255,7 @@ B1: {
       end: 'lose', choices: []
     }
   }
-}
+}]
 },
 
 /* ---------- 3. Negotiation role-plays ---------- */
@@ -313,6 +380,42 @@ A2: [
 ],
 B1: [
   {
+    title: { fr: "Avec le conseiller France Travail", ar: "مع مستشار فرانس ترافاي", en: "With the France Travail advisor" },
+    goal: { fr: "Expliquer votre absence et garder vos allocations", ar: "اشرح غيابك وحافظ على تعويضاتك", en: "Explain your absence and keep your benefits" },
+    steps: [
+      {
+        fr: "Vous avez manqué un rendez-vous la semaine dernière. Votre conseiller vous appelle : « Vous étiez absent à notre rendez-vous. Pourquoi ? »",
+        ar: "غبت عن موعد الأسبوع الماضي. مستشارك يتصل بك: «كنت غائباً عن موعدنا. لماذا؟»",
+        en: "You missed an appointment last week. Your advisor calls you: 'You were absent from our appointment. Why?'",
+        options: [
+          { fr: "Je suis désolé, j'étais malade. Voici un certificat médical.", ar: "أنا آسف، كنت مريضاً. هذه شهادة طبية.", en: "I am sorry, I was sick. Here is a medical certificate.", ok: true, why: { fr: "Une absence justifiée avec un justificatif est acceptée", ar: "الغياب المبرر بوثيقة إثبات مقبول", en: "An absence justified with proof is accepted" } },
+          { fr: "Ce n'est pas important, oubliez ça.", ar: "هذا غير مهم، انسَ الأمر.", en: "It's not important, forget it.", ok: false, why: { fr: "Une absence non justifiée peut suspendre vos allocations", ar: "الغياب غير المبرر قد يوقف تعويضاتك", en: "An unjustified absence can suspend your benefits" } },
+          { fr: "J'avais autre chose à faire.", ar: "كان عندي شيء آخر أفعله.", en: "I had something else to do.", ok: false, why: { fr: "Ce n'est pas une excuse valable", ar: "هذا ليس عذراً مقبولاً", en: "That is not a valid excuse" } }
+        ]
+      },
+      {
+        fr: "« D'accord, c'est noté. Maintenant, est-ce que vous vous êtes actualisé ce mois-ci ? »",
+        ar: "«حسناً، سُجل. الآن، هل حدّثت وضعيتك هذا الشهر؟»",
+        en: "'OK, it's noted. Now, did you update your status this month?'",
+        options: [
+          { fr: "Oui, je me suis actualisé sur l'application le premier du mois.", ar: "نعم، حدّثت وضعيتي على التطبيق في أول الشهر.", en: "Yes, I updated my status on the app on the first of the month.", ok: true, why: { fr: "L'actualisation mensuelle est obligatoire", ar: "التحديث الشهري إلزامي", en: "The monthly update is mandatory" } },
+          { fr: "Non, je ne savais pas qu'il fallait le faire.", ar: "لا، لم أعرف أنه يجب فعل ذلك.", en: "No, I didn't know it was required.", ok: false, why: { fr: "Sans actualisation, pas de paiement", ar: "بدون تحديث، لا دفع", en: "Without updating, no payment" } },
+          { fr: "Qu'est-ce que l'actualisation ?", ar: "ما هو التحديث؟", en: "What is the status update?", ok: false, why: { fr: "Vous devez connaître vos devoirs", ar: "يجب أن تعرف واجباتك", en: "You must know your duties" } }
+        ]
+      },
+      {
+        fr: "« Très bien. Je vous propose un atelier CV jeudi à quatorze heures. Est-ce que vous pouvez venir ? »",
+        ar: "«جيد جداً. أقترح عليك ورشة سيرة ذاتية الخميس في الثانية بعد الظهر. هل تستطيع الحضور؟»",
+        en: "'Very well. I'm offering you a CV workshop Thursday at two PM. Can you come?'",
+        options: [
+          { fr: "Oui, bien sûr. Je note : jeudi quatorze heures. Merci beaucoup.", ar: "نعم، بالتأكيد. سأسجل: الخميس الثانية. شكراً جزيلاً.", en: "Yes, of course. I'm noting: Thursday two PM. Thank you very much.", ok: true, why: { fr: "Accepter les ateliers montre votre motivation", ar: "قبول الورشات يُظهر حماسك", en: "Accepting workshops shows your motivation" } },
+          { fr: "Non, les ateliers ne servent à rien.", ar: "لا، الورشات لا تنفع شيئاً.", en: "No, workshops are useless.", ok: false, why: { fr: "Refuser les formations peut affecter votre suivi", ar: "رفض التدريبات قد يؤثر على متابعتك", en: "Refusing training can affect your follow-up" } },
+          { fr: "Peut-être, je ne sais pas encore.", ar: "ربما، لا أعرف بعد.", en: "Maybe, I don't know yet.", ok: false, why: { fr: "Il faut donner une réponse claire", ar: "يجب إعطاء جواب واضح", en: "You must give a clear answer" } }
+        ]
+      }
+    ]
+  },
+  {
     title: { fr: "Négocier avec le propriétaire", ar: "التفاوض مع صاحب الشقة", en: "Negotiating with the landlord" },
     goal: { fr: "Convaincre le propriétaire de réparer le chauffage avant l'hiver.", ar: "هدفك: إقناع المالك بإصلاح التدفئة قبل الشتاء.", en: "Your goal: convince the landlord to repair the heating before winter." },
     steps: [
@@ -354,6 +457,8 @@ B1: [
 /* ---------- 4. Inverse questions (answer -> pick the question) ---------- */
 inverseQA: {
 A1: [
+    { q: { fr: "Je vais à France Travail.", ar: "أنا ذاهب إلى فرانس ترافاي.", en: "I am going to France Travail." }, a: { fr: "Où est-ce que tu vas ?", ar: "إلى أين تذهب؟", en: "Where are you going?" } },
+    { q: { fr: "J'ai un rendez-vous à dix heures.", ar: "عندي موعد في العاشرة.", en: "I have an appointment at ten." }, a: { fr: "À quelle heure est ton rendez-vous ?", ar: "في أي ساعة موعدك؟", en: "What time is your appointment?" } },
   { q: { fr: "Où est la gare ?", ar: "أين محطة القطار؟", en: "Where is the train station?" }, a: { fr: "La gare est à côté de la poste.", ar: "محطة القطار بجانب البريد.", en: "The station is next to the post office." } },
   { q: { fr: "Combien coûte ce pain ?", ar: "كم يكلف هذا الخبز؟", en: "How much does this bread cost?" }, a: { fr: "Il coûte un euro vingt.", ar: "يكلف يورو وعشرين سنتاً.", en: "It costs one euro twenty." } },
   { q: { fr: "Quelle heure est-il ?", ar: "كم الساعة؟", en: "What time is it?" }, a: { fr: "Il est neuf heures et demie.", ar: "الساعة التاسعة والنصف.", en: "It is half past nine." } },
@@ -368,6 +473,8 @@ A1: [
   { q: { fr: "Pourquoi tu es fatigué ?", ar: "لماذا أنت متعب؟", en: "Why are you tired?" }, a: { fr: "Parce que j'ai travaillé toute la nuit.", ar: "لأني عملت طوال الليل.", en: "Because I worked all night." } }
 ],
 A2: [
+    { q: { fr: "Je dois m'actualiser chaque mois.", ar: "يجب أن أحدّث وضعيتي كل شهر.", en: "I must update my status every month." }, a: { fr: "Qu'est-ce que tu dois faire chaque mois ?", ar: "ماذا يجب أن تفعل كل شهر؟", en: "What must you do every month?" } },
+    { q: { fr: "Je cherche un emploi dans la restauration.", ar: "أبحث عن عمل في المطاعم.", en: "I am looking for a job in restaurants." }, a: { fr: "Quel genre d'emploi est-ce que tu cherches ?", ar: "أي نوع من العمل تبحث عنه؟", en: "What kind of job are you looking for?" } },
   { q: { fr: "Qu'est-ce que vous avez fait hier soir ?", ar: "ماذا فعلت أمس مساءً؟", en: "What did you do last night?" }, a: { fr: "J'ai regardé un film avec mes amis.", ar: "شاهدت فيلماً مع أصدقائي.", en: "I watched a movie with my friends." } },
   { q: { fr: "Depuis combien de temps apprenez-vous le français ?", ar: "منذ كم من الوقت تتعلم الفرنسية؟", en: "How long have you been learning French?" }, a: { fr: "J'apprends le français depuis six mois.", ar: "أتعلم الفرنسية منذ ستة أشهر.", en: "I have been learning French for six months." } },
   { q: { fr: "Comment allez-vous au travail ?", ar: "كيف تذهب إلى العمل؟", en: "How do you go to work?" }, a: { fr: "Je prends le métro tous les matins.", ar: "آخذ المترو كل صباح.", en: "I take the metro every morning." } },
@@ -380,6 +487,8 @@ A2: [
   { q: { fr: "Qu'est-ce qui ne va pas ?", ar: "ما المشكلة؟", en: "What's wrong?" }, a: { fr: "J'ai perdu mes clés ce matin.", ar: "أضعت مفاتيحي هذا الصباح.", en: "I lost my keys this morning." } }
 ],
 B1: [
+    { q: { fr: "Mes allocations sont suspendues parce que je n'ai pas envoyé le justificatif.", ar: "تعويضاتي موقوفة لأني لم أرسل وثيقة الإثبات.", en: "My benefits are suspended because I didn't send the proof." }, a: { fr: "Pourquoi est-ce que tes allocations sont suspendues ?", ar: "لماذا تعويضاتك موقوفة؟", en: "Why are your benefits suspended?" } },
+    { q: { fr: "Je vais signer un contrat d'engagement avec mon conseiller.", ar: "سأوقّع عقد التزام مع مستشاري.", en: "I am going to sign a commitment contract with my advisor." }, a: { fr: "Qu'est-ce que tu vas signer avec ton conseiller ?", ar: "ماذا ستوقّع مع مستشارك؟", en: "What are you going to sign with your advisor?" } },
   { q: { fr: "Que feriez-vous si vous gagniez au loto ?", ar: "ماذا ستفعل لو ربحت اليانصيب؟", en: "What would you do if you won the lottery?" }, a: { fr: "J'achèterais une maison pour ma famille.", ar: "سأشتري بيتاً لعائلتي.", en: "I would buy a house for my family." } },
   { q: { fr: "Depuis quand cherchez-vous du travail ?", ar: "منذ متى وأنت تبحث عن عمل؟", en: "How long have you been looking for work?" }, a: { fr: "Je cherche du travail depuis que j'ai fini mes études.", ar: "أبحث عن عمل منذ أنهيت دراستي.", en: "I have been looking for work since I finished my studies." } },
   { q: { fr: "Pourquoi avez-vous choisi la France ?", ar: "لماذا اخترت فرنسا؟", en: "Why did you choose France?" }, a: { fr: "Parce qu'il y a plus d'opportunités et de sécurité ici.", ar: "لأن هناك فرصاً وأماناً أكثر هنا.", en: "Because there are more opportunities and safety here." } },
