@@ -57,6 +57,7 @@ button{border:0;cursor:pointer}
 
 .mediacapline{display:flex;align-items:flex-start;gap:7px;padding:6px 9px;margin:3px 0;line-height:1.42;border-radius:16px;background:linear-gradient(135deg,#ffffff14,#ffffff08);border:1px solid #ffffff22;border-inline-start:4px solid #58f0c9aa;box-shadow:0 5px 14px #0005}.mediacapline.fr{border-inline-start-color:#49b8ff}.mediacapline.ar{border-inline-start-color:#58f0c9}.mediacapline.en{border-inline-start-color:#ffd166}.capflag{flex:0 0 auto;font-size:.9em;line-height:1.4;padding:1px 5px;border-radius:9px;background:#ffffff14;border:1px solid #ffffff20;pointer-events:auto;cursor:pointer;color:inherit}.mediacapline span:last-child{flex:1}
 @media(max-width:380px){.mediacap{left:6px;right:6px;bottom:60px;max-height:calc(100% - 70px);padding:6px;font-size:.88rem}.mediacapline{padding:5px 7px;margin:3px 0}.capflag{font-size:.82em}}
+.gamenotebtn{position:fixed;inset-inline-end:14px;top:82px;z-index:86;width:48px;height:48px;border-radius:18px;background:linear-gradient(135deg,#1c163d,#102a3a);border:1px solid #ffd16677;box-shadow:0 8px 20px #0009,0 0 16px #ffd16622;font-size:1.3rem;display:grid;place-items:center;color:#fff}
 </style>
 </head>
 <body>
@@ -741,13 +742,18 @@ function closeGame(){var ov=document.getElementById('gameOverlay');if(!ov)return
 function openGame(type,id){
  closeGame();
  var n=findNode(id);if(!n)return;
- var ov=document.createElement('div');ov.id='gameOverlay';ov.className='gameoverlay';document.body.appendChild(ov);
+ var ov=document.createElement('div');ov.id='gameOverlay';ov.className='gameoverlay';ov.dataset.gametype=type;ov.dataset.lessonId=id;document.body.appendChild(ov);
  if(type==='listen')startListenGame(ov,n);else if(type==='repeat')startRepeatGame(ov,n);else if(type==='order')startOrderGame(ov,n);else if(type==='pick')startPickGame(ov,n);else if(type==='type')startTypeGame(ov,n);else if(type==='rescue')startRescueGame(ov,n);else startMatchGame(ov,n);
 }
 function gameTop(n,title){
- return '<div class="gametop"><button class="gclose" data-gameclose="1">✕</button><h3>'+esc(title)+' · '+esc(n.name)+'</h3><span class="gameprogress" id="gameProgress"></span></div><div class="gamepanel" id="gamePanel"></div>';
+ return '<div class="gametop"><button class="gclose" data-gameclose="1">✕</button><h3>'+esc(title)+' · '+esc(n.name)+'</h3><span class="gameprogress" id="gameProgress"></span></div><button type="button" class="gamenotebtn" data-gamenote="1" data-notetitle="'+esc(title+' · '+n.name)+'" title="دفتر اللعبة">📓</button><div class="gamepanel" id="gamePanel"></div>';
 }
 function wireGameClose(ov){ov.querySelectorAll('[data-gameclose]').forEach(function(b){b.onclick=closeGame})}
+document.addEventListener('click',function(e){
+ var b=e.target.closest('[data-gamenote]');if(!b)return;e.stopPropagation();
+ var ov=b.closest('.gameoverlay');if(!ov)return;
+ openSectionNote((ov.dataset.lessonId||'lesson')+':game:'+(ov.dataset.gametype||'game'),b.dataset.notetitle||'دفتر اللعبة');
+});
 var GAME_FLAG={fr:'🇫🇷',ar:'🇸🇾',en:'🇺🇸'};
 function gamePairButtons(avail,cur){
  return '<div class="gamepairs">'+avail.map(function(p){return '<button class="gamepair '+(p.q+':'+p.a===cur?'on':'')+'" data-gpair="'+p.q+':'+p.a+'">'+p.label+'</button>'}).join('')+'</div>';
