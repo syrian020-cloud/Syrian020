@@ -385,6 +385,11 @@ const UI = {
   catResto:   { ar: '🍽️ المطعم والمقهى', fr: '🍽️ Restaurant et café', en: '🍽️ Restaurant and café' },
   catShopping:{ ar: '🛒 التسوق والمحلات', fr: '🛒 Shopping et magasins', en: '🛒 Shopping and stores' },
   catPharmacie:{ ar: '💊 الصيدلية والأسنان', fr: '💊 Pharmacie et dents', en: '💊 Pharmacy and dental' },
+  catTravail: { ar: '💼 العمل والراتب', fr: '💼 Travail et salaire', en: '💼 Work and salary' },
+  catCulture: { ar: '🎨 الثقافة والترفيه', fr: '🎨 Culture et loisirs', en: '🎨 Culture and leisure' },
+  catCitoyennete: { ar: '🗳️ المواطنة والاندماج', fr: '🗳️ Citoyenneté', en: '🗳️ Citizenship' },
+  catVoyage:  { ar: '✈️ السفر والمطار', fr: '✈️ Voyage et aéroport', en: '✈️ Travel and airport' },
+  catCourrier:{ ar: '📄 الرسائل الرسمية', fr: '📄 Courriers officiels', en: '📄 Official letters' },
   noCatContent: { ar: 'لا يوجد محتوى في هذا القسم لهذا المستوى بعد', fr: 'Pas encore de contenu dans cette catégorie à ce niveau', en: 'No content in this category at this level yet' },
   playAllCat: { ar: '📚 العب بكل المحتوى', fr: '📚 Jouer avec tout le contenu', en: '📚 Play with all content' },
   sentSec:    { ar: '💬 الجمل والمواقف', fr: '💬 Phrases et situations', en: '💬 Sentences and situations' },
@@ -484,7 +489,7 @@ function setCat(c) {
   }
 }
 function applyCatLabels() {
-  const map = { all: 'catAll', vie: 'catVie', ft: 'catFt', caf: 'catCaf', sante: 'catSante', logement: 'catLogement', prefecture: 'catPrefecture', banque: 'catBanque', transport: 'catTransport', ecole: 'catEcole', arnaques: 'catArnaques', police: 'catPolice', telecom: 'catTelecom', resto: 'catResto', shopping: 'catShopping', pharmacie: 'catPharmacie' };
+  const map = { all: 'catAll', vie: 'catVie', ft: 'catFt', caf: 'catCaf', sante: 'catSante', logement: 'catLogement', prefecture: 'catPrefecture', banque: 'catBanque', transport: 'catTransport', ecole: 'catEcole', arnaques: 'catArnaques', police: 'catPolice', telecom: 'catTelecom', resto: 'catResto', shopping: 'catShopping', pharmacie: 'catPharmacie', travail: 'catTravail', culture: 'catCulture', citoyennete: 'catCitoyennete', voyage: 'catVoyage', courrier: 'catCourrier' };
   document.querySelectorAll('[data-catlabel]').forEach(el => { el.textContent = T(map[el.dataset.catlabel]); });
 }
 function catFilter(arr) {
@@ -503,6 +508,11 @@ function contentCat(txt) {
   if (/forfait|opérateur|carte SIM|\bbox\b|internet mobile|fibre optique/i.test(txt)) return 'telecom';
   if (/restaurant|serveur|l'addition|carte des plats|réserver une table|café crème/i.test(txt)) return 'resto';
   if (/pharmacie|médicament|ordonnance|comprimé|dentiste/i.test(txt)) return 'pharmacie';
+  if (/bulletin de paie|licenciement|congés payés|préavis|CDI|CDD|SMIC|prud'hommes|rupture conventionnelle|entretien annuel|arrêt maladie/i.test(txt)) return 'travail';
+  if (/bibliothèque|médiathèque|cinéma|musée|concert|théâtre|randonnée|fête des voisins|conservatoire/i.test(txt)) return 'culture';
+  if (/recommandé|accusé de réception|formule de politesse|mise en demeure|courrier|recours gracieux|lettre de motivation|objet:|ci-joint/i.test(txt)) return 'courrier';
+  if (/billet d'avion|embarquement|aéroport|valise|vol direct|escale|douane|hôtel|visa de retour|bagage/i.test(txt)) return 'voyage';
+  if (/naturalisation|bénévolat|association|élections|vote|laïcité|République|service civique|journées du patrimoine/i.test(txt)) return 'citoyennete';
   if (/arnaque|escroc|frauduleu|escroquerie|code confidentiel|faux conseiller|usurpation|hameçonnage|ping call|faux livreur|fausse amende|faux gain|faux investissement|raccroch|\b33700\b|mot de passe au téléphone|inconnu demande|opposition immédiatement|ne clique pas/i.test(txt)) return 'arnaques';
   if (/France Travail|Pôle emploi|conseiller France|actualisation|inscription.*travail|allocations chômage/i.test(txt)) return 'ft';
   if (/\bCAF\b/.test(txt) || /allocataire|APL|RSA|prime d'activité|trop-perçu|guichet de la CAF|courrier de la CAF|Pajemploi|prestation/i.test(txt)) return 'caf';
@@ -608,9 +618,9 @@ function renderHome() {
   const c = libCounts();
   const sb = $('#stats-bar');
   if (sb) {
-    const LBLKEYS = { ft:'catFt', caf:'catCaf', vie:'catVie', sante:'catSante', logement:'catLogement', prefecture:'catPrefecture', banque:'catBanque', transport:'catTransport', ecole:'catEcole', arnaques:'catArnaques', police:'catPolice', telecom:'catTelecom', resto:'catResto', shopping:'catShopping', pharmacie:'catPharmacie' };
+    const LBLKEYS = { ft:'catFt', caf:'catCaf', vie:'catVie', sante:'catSante', logement:'catLogement', prefecture:'catPrefecture', banque:'catBanque', transport:'catTransport', ecole:'catEcole', arnaques:'catArnaques', police:'catPolice', telecom:'catTelecom', resto:'catResto', shopping:'catShopping', pharmacie:'catPharmacie', travail:'catTravail', culture:'catCulture', citoyennete:'catCitoyennete', voyage:'catVoyage', courrier:'catCourrier' };
     const fnote = CAT !== 'all' ? ` &nbsp;•&nbsp; <span style="color:var(--gold)">${T('filterOn')}${T(LBLKEYS[CAT] || 'catVie')}</span>` : '';
-    sb.innerHTML = `${T('libStats')}<b style="color:var(--text-primary)">${c.total}</b>${T('wordsPhrases')} (${c.v}${T('wordUnit')} + ${c.s}${T('phraseUnit')}) &nbsp;•&nbsp; ${T('xpLabel')}<b style="color:var(--gold)">${getXP()}</b>${fnote} &nbsp;•&nbsp; <span style="opacity:0.5;font-size:0.8em">v16</span>`;
+    sb.innerHTML = `${T('libStats')}<b style="color:var(--text-primary)">${c.total}</b>${T('wordsPhrases')} (${c.v}${T('wordUnit')} + ${c.s}${T('phraseUnit')}) &nbsp;•&nbsp; ${T('xpLabel')}<b style="color:var(--gold)">${getXP()}</b>${fnote} &nbsp;•&nbsp; <span style="opacity:0.5;font-size:0.8em">v17</span>`;
   }
   const grid = $('#home-grid');
   grid.innerHTML = GAMES.map(g =>
@@ -675,6 +685,11 @@ GAME_FNS.lessons = function(root) {
     { id: 'resto', emoji: '🍽️', key: 'catResto' },
     { id: 'shopping', emoji: '🛒', key: 'catShopping' },
     { id: 'pharmacie', emoji: '💊', key: 'catPharmacie' },
+    { id: 'travail', emoji: '💼', key: 'catTravail' },
+    { id: 'culture', emoji: '🎨', key: 'catCulture' },
+    { id: 'citoyennete', emoji: '🗳️', key: 'catCitoyennete' },
+    { id: 'voyage', emoji: '✈️', key: 'catVoyage' },
+    { id: 'courrier', emoji: '📄', key: 'catCourrier' },
     { id: 'vie', emoji: '🌞', key: 'catVie' }
   ];
   function countFor(cat, lvl) {
@@ -757,6 +772,11 @@ GAME_FNS.lessons = function(root) {
       resto: { ar: 'موقف في المطعم', fr: 'Situation au restaurant', en: 'Restaurant situation' },
       shopping: { ar: 'موقف في التسوق', fr: 'Situation de magasin', en: 'Shopping situation' },
       pharmacie: { ar: 'موقف في الصيدلية', fr: 'Situation à la pharmacie', en: 'Pharmacy situation' },
+      travail: { ar: 'موقف في العمل', fr: 'Situation au travail', en: 'Work situation' },
+      culture: { ar: 'موقف ثقافي وترفيهي', fr: 'Situation de culture ou loisirs', en: 'Culture or leisure situation' },
+      citoyennete: { ar: 'موقف مواطنة واندماج', fr: 'Situation de citoyenneté', en: 'Citizenship situation' },
+      voyage: { ar: 'موقف في السفر', fr: 'Situation de voyage', en: 'Travel situation' },
+      courrier: { ar: 'مراسلة رسمية', fr: 'Courrier officiel', en: 'Official letter' },
       vie: { ar: 'موقف يومي', fr: 'Situation quotidienne', en: 'Everyday situation' }
     };
     const fallback = FB[cat] || FB.vie;
