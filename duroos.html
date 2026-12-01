@@ -300,6 +300,7 @@ function mountLessonMedia(n){
   function markLoop(){
    loopBtn.classList.toggle('on',segLoop);
    box.querySelectorAll('[data-cueitem]').forEach(function(x){x.classList.toggle('playing',segLoop&&Number(x.dataset.cueitem)===activeLoopCue)});
+   cap.querySelectorAll('[data-caplang="fr"]').forEach(function(x){x.classList.toggle('medialooping',segLoop&&activeLoopCue===cur)});
   }
   function showCue(i){cap.innerHTML=i>=0?captionCueHtml(cues[i]):'';markNow()}
   function clearCueLoop(){segLoop=false;activeLoopCue=-1;markLoop()}
@@ -317,7 +318,11 @@ function mountLessonMedia(n){
   document.getElementById('mediaSpeed').onclick=function(){var vals=[1,.75,1.25,1.5],i=(vals.indexOf(el.playbackRate)+1)%vals.length;el.playbackRate=vals[i];this.textContent=String(vals[i]).replace('.','٫')+'×';};
   cap.addEventListener('click',function(e){
    var b=e.target.closest('[data-caplang]');if(!b)return;e.stopPropagation();
-   var c=cues[cur],lang=b.dataset.caplang;if(c&&c[lang])speakLoop(c[lang],b,langCode(lang));
+   var c=cues[cur],lang=b.dataset.caplang;if(!c)return;
+   if(lang==='fr'){
+    if(segLoop&&activeLoopCue===cur){clearCueLoop();return}
+    activateCueLoop(cur);
+   }else if(c[lang])speakLoop(c[lang],b,langCode(lang));
   });
   box.querySelectorAll('[data-cueflag]').forEach(function(btn){
    btn.onclick=function(e){
