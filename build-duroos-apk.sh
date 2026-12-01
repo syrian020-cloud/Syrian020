@@ -15,7 +15,16 @@ cp conduite/fonts/cairo.ttf conduite/fonts/geeza-pro.ttf www/fonts/
 cp icon-duroos-192.png icon-duroos-512.png www/ 2>/dev/null || true
 cp capacitor.config.json capacitor.config.json.bak
 cp capacitor-duroos.config.json capacitor.config.json
-restore_config() { cd "$ROOT"; cp capacitor.config.json.bak capacitor.config.json; rm -f capacitor.config.json.bak; }
+MANIFEST="$ROOT/android/app/src/main/AndroidManifest.xml"
+MANIFEST_BAK=$(mktemp)
+if [ -f "$MANIFEST" ]; then cp "$MANIFEST" "$MANIFEST_BAK"; fi
+restore_config() {
+  cd "$ROOT"
+  cp capacitor.config.json.bak capacitor.config.json
+  rm -f capacitor.config.json.bak
+  if [ -s "$MANIFEST_BAK" ]; then cp "$MANIFEST_BAK" "$MANIFEST"; fi
+  rm -f "$MANIFEST_BAK"
+}
 trap 'restore_config' EXIT
 if [ ! -d android ]; then
   npx cap add android
@@ -44,6 +53,38 @@ if [ -f "$JAVA_DIR/MainActivity.java" ]; then
   sed -i 's/package [^;]*/package com.syrian020.duroos/' "$JAVA_DIR/MainActivity.java"
 fi
 rm -rf "$ROOT/android/app/src/main/java/com/getcapacitor"
+# The shared manifest belongs to other apps in this repository and registers
+# alarm/wallpaper components whose Java classes are not part of Duroos. Strip
+# those components only for this build; the trap above restores the manifest.
+if [ -f "$MANIFEST" ]; then
+  python3 - "$MANIFEST" <<'PYEOF'
+import re, sys
+path = sys.argv[1]
+lines = open(path, encoding='utf-8').read().splitlines(True)
+targets = ('.AlarmActivity', '.AlarmReceiver', '.BootReceiver', '.AlarmRingService', '.HourlySpeakService', '.ClockWallpaperService')
+out = []
+i = 0
+while i < len(lines):
+    line = lines[i]
+    m = re.match(r'\s*<(activity|receiver|service)', line)
+    if not m:
+        out.append(line); i += 1; continue
+    tag = m.group(1)
+    end = i
+    if '/>' not in line:
+        j = i + 1
+        while j < len(lines):
+            if ('</' + tag + '>') in lines[j]:
+                end = j
+                break
+            j += 1
+    block = ''.join(lines[i:end + 1])
+    if not any(t in block for t in targets):
+        out.append(block)
+    i = end + 1
+open(path, 'w', encoding='utf-8').write(''.join(out))
+PYEOF
+fi
 STRINGS="$ROOT/android/app/src/main/res/values/strings.xml"
 if [ -f "$STRINGS" ]; then
   sed -i 's|<string name="app_name">.*</string>|<string name="app_name">دروسي</string>|' "$STRINGS"
