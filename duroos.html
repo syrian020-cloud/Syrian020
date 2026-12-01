@@ -241,8 +241,22 @@ function validTree(n,depth){
  return false;
 }
 /* backup */
-document.getElementById('exportDock').addEventListener('click',function(){
- var blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='duroos-backup.json';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);showToast('نزلت النسخة الاحتياطية');
+document.getElementById('exportDock').addEventListener('click',async function(){
+ var data=JSON.stringify(db,null,2),filename='duroos-backup.json';
+ if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Filesystem){
+  try{
+   var Filesystem=window.Capacitor.Plugins.Filesystem,Share=window.Capacitor.Plugins.Share;
+   var dir=(Filesystem.Directory&&(Filesystem.Directory.Cache||Filesystem.Directory.CACHE))||'CACHE';
+   var encoding=(Filesystem.Encoding&&(Filesystem.Encoding.UTF8||Filesystem.Encoding.utf8))||'utf8';
+   var written=await Filesystem.writeFile({path:filename,data:data,directory:dir,encoding:encoding,recursive:true});
+   var uri=written&&written.uri;
+   if(!uri&&Filesystem.getUri){var got=await Filesystem.getUri({path:filename,directory:dir});uri=got&&got.uri}
+   if(Share&&Share.share&&uri)await Share.share({title:'نسخة دروسي الاحتياطية',files:[uri],dialogTitle:'حفظ أو مشاركة نسخة دروسي'});
+   showToast('جهزت النسخة الاحتياطية');
+   return;
+  }catch(e){showToast('تعذر تجهيز النسخة الاحتياطية');return}
+ }
+ var blob=new Blob([data],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);showToast('نزلت النسخة الاحتياطية');
 });
 document.getElementById('importDock').addEventListener('click',function(){
  openSheet('<h3>استرجاع نسخة احتياطية</h3><p>الصق محتوى ملف النسخة الاحتياطية JSON هون.</p><textarea class="field" id="backupText" placeholder="{...}"></textarea><button class="save" id="doImport">استرجاع</button>');
