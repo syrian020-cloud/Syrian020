@@ -578,12 +578,13 @@ function collectLessonMedia(existing,done){
 }
 
 function editLessonSheet(id){
- var n=findNode(id);if(!n||n.type!=='lesson')return;
+ var n=findNode(id);if(!n||n.type!=='lesson')return;var originalLessonText=lessonText(n);
  openSheet('<h3>'+uiT('editLessonTitle')+'</h3><p>'+uiT('editLessonSub')+'</p><input class="field" id="editLessonName" value="'+esc(n.name)+'">'+lessonTemplateHtml('editLessonText')+'<textarea class="field" id="editLessonText">'+esc(lessonText(n))+'</textarea>'+mediaEditorHtml(n.lesson.media)+'<button class="save" id="saveLessonEdit">'+uiT('saveLesson')+'</button>');
  bindLessonTemplate();bindMediaEditor();
  document.getElementById('saveLessonEdit').onclick=function(){
   var txt=document.getElementById('editLessonText').value.trim(),caps=((document.getElementById('lessonMediaCaptions')||{}).value||'').trim();if(!txt&&!caps){showToast(uiT('pasteLessonContent'));return}
-  var parsed=parseLessonOrCaptions(txt,caps);if(!parsed.items.length){showToast(uiT('pasteLessonContent'));return}
+  var regenerate=n.lesson&&n.lesson.fromCaptions&&txt===originalLessonText.trim()&&caps;
+  var parsed=regenerate?parseLessonOrCaptions('',caps):parseLessonOrCaptions(txt,caps);if(!parsed.items.length){showToast(uiT('pasteLessonContent'));return}
   var nm=document.getElementById('editLessonName').value.trim()||parsed.title||n.name;
   collectLessonMedia(n.lesson.media,function(media){
    if(media===false)return;
