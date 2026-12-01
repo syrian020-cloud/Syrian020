@@ -691,7 +691,7 @@ function extractRawParts(line) {
     const arIndex = pieces.findIndex(isArDominant);
     if (pieces.length >= 3 && arIndex > 0 && arIndex < pieces.length - 1) {
       let arEnd = arIndex;
-      while (arEnd + 1 < pieces.length && isArDominant(pieces[arEnd + 1])) arEnd++;
+      while (pieces.length > 3 && arEnd + 1 < pieces.length && isArDominant(pieces[arEnd + 1])) arEnd++;
       return {
         first: pieces.slice(0, arIndex).join(' '),
         ar: pieces.slice(arIndex, arEnd + 1).join(' '),
