@@ -231,7 +231,7 @@ function lessonTemplateHtml(target){
  return '<div class="tplbox"><div class="tpltop"><b>📋 نموذج النص</b><span class="tplbtns"><button class="tplbtn" data-copytpl="1">نسخ</button><button class="tplbtn" data-inserttpl="'+target+'">إدراج</button></span></div><pre>'+esc(LESSON_TEMPLATE)+'</pre></div>';
 }
 function copyTextFallback(txt){
- var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');showToast('اننسخ النموذج')}catch(e){showToast('ما قدرت انسخ تلقائياً')}ta.remove();
+ var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();showToast(ok?'اننسخ النموذج':'ما قدرت انسخ تلقائياً');
 }
 function bindLessonTemplate(){
  document.querySelectorAll('[data-copytpl]').forEach(function(el){el.addEventListener('click',function(){
