@@ -865,8 +865,8 @@ function parsePhrases(text, userOrder = 'auto') {
   };
   text.split('\n').forEach(raw0 => {
     let numbered = /^\s*\d+\s*[.)]\s+/.test(raw0);
+    if (/^\s*\d+\s*$/.test(raw0)) { flush(); phrases.push({ note: raw0.trim() }); return; }
     let raw = raw0.trim()
-      .replace(/^\d+\s*$/, '')
       .replace(/^\d{1,2}:\d{2}(?::\d{2})?(?:[,.]\d{1,3})?(?:\s*-->\s*\d{1,2}:\d{2}(?::\d{2})?(?:[,.]\d{1,3})?)?\s*/, '')
       .replace(/-->.*/, '')
       .replace(/^[-*•]\s*/, '')
