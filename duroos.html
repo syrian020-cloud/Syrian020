@@ -246,13 +246,13 @@ function voiceKey(lang){return 'edge_voice_'+lang}
 function storedEdgeVoice(lang){
  if(lang==='ar-SY')return localStorage.getItem(voiceKey('ar'))||'ar-SY-AmanyNeural';
  if(lang==='en-US')return localStorage.getItem(voiceKey('en'))||'en-US-JennyNeural';
- return localStorage.getItem(voiceKey('fr'))||localStorage.getItem('edge_voice')||'fr-FR-DeniseNeural';
+ return localStorage.getItem(voiceKey('fr'))||'fr-FR-DeniseNeural';
 }
 function voiceSettingsSheet(){
  function group(lang,flag,title,langCode){var cur=storedEdgeVoice(langCode);return '<div class="voicegroup"><b>'+flag+' '+title+'</b><select class="field" id="voice_'+lang+'">'+EDGE_VOICE_OPTIONS[lang].map(function(x){return '<option value="'+x[0]+'" '+(cur===x[0]?'selected':'')+'>'+x[1]+'</option>'}).join('')+'</select><button class="ghost" data-testvoice="'+lang+'">تجربة الصوت</button></div>'}
  openSheet('<h3>إعدادات صوت Edge</h3><p>اختار صوت كل لغة. التغيير بينحفظ فوراً، وبتقدر تجرّب الصوت قبل ما تطلع.</p>'+group('fr','🇫🇷','الفرنسي','fr-FR')+group('ar','🇸🇾','العربي','ar-SY')+group('en','🇺🇸','الإنكليزي','en-US'));
  [['fr','fr-FR'],['ar','ar-SY'],['en','en-US']].forEach(function(pair){
-  document.getElementById('voice_'+pair[0]).addEventListener('change',function(){localStorage.setItem(voiceKey(pair[0]),this.value);if(pair[0]==='fr')localStorage.setItem('edge_voice',this.value);edgeCache={};stopSpeech();showToast('انحفظ الصوت')});
+  document.getElementById('voice_'+pair[0]).addEventListener('change',function(){localStorage.setItem(voiceKey(pair[0]),this.value);edgeCache={};stopSpeech();showToast('انحفظ الصوت')});
  });
  document.querySelectorAll('[data-testvoice]').forEach(function(el){el.addEventListener('click',function(){
   var lang=el.dataset.testvoice,sample=lang==='ar'?'مرحباً، هذا اختبار للصوت العربي.':lang==='en'?'Hello, this is an English voice test.':'Bonjour, ceci est un test de voix française.';
