@@ -885,8 +885,9 @@ function parsePhrases(text, userOrder = 'auto') {
         if (numbered) { flush(); numbered = false; }
         let body = deLabel(cleanPhrasePart(seg.trim().slice(m[0].length)));
         if (!body) return;
-        // flag + pure-Arabic short line = language-name label (e.g. "* 🇮🇩 الإندونيسية"), skip
-        if (m[1] !== '🇸🇾' && body.length < 40 && !/[^\u0600-\u06FF\s\d(),.\/؟?\-]/.test(body)) return;
+        // skip only exact language-name labels, never short Arabic phrases
+        const arabicLangLabel = /^(?:الإندونيسية|الاندونيسية|الفرنسية|العربية|الإنجليزية|الانجليزية|الألمانية|الالمانية|الإسبانية|الاسبانية|البرتغالية|الروسية|الفارسية|التركية|الإيطالية|الايطالية|الهولندية|الصينية|اليابانية|الكورية|اليونانية|الأردية|الاردو|العبرية)$/;
+        if (m[1] !== '🇸🇾' && arabicLangLabel.test(body.replace(/\s+/g, ' '))) return;
         const lang = flagLang(m[1], body);
         if (cur[lang]) flush();
         if (!cur._order) cur._order = [];
