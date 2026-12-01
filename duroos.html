@@ -232,13 +232,21 @@ function parseLessonText(txt){
  var hs=flat.filter(function(x){return x.type==='heading'});
  return {title:hs.length?hs[0].text:'درس جديد',items:items};
 }
+function validTree(n,depth){
+ depth=depth||0;
+ if(!n||typeof n!=='object'||depth>40||typeof n.id!=='string'||!n.id||typeof n.name!=='string')return false;
+ if(n.type==='folder')return Array.isArray(n.children)&&n.children.every(function(c){return validTree(c,depth+1)});
+ if(n.type==='image')return typeof n.image==='string';
+ if(n.type==='lesson')return !!(n.lesson&&typeof n.lesson==='object'&&Array.isArray(n.lesson.items));
+ return false;
+}
 /* backup */
 document.getElementById('exportDock').addEventListener('click',function(){
  var blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='duroos-backup.json';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);showToast('نزلت النسخة الاحتياطية');
 });
 document.getElementById('importDock').addEventListener('click',function(){
  openSheet('<h3>استرجاع نسخة احتياطية</h3><p>الصق محتوى ملف النسخة الاحتياطية JSON هون.</p><textarea class="field" id="backupText" placeholder="{...}"></textarea><button class="save" id="doImport">استرجاع</button>');
- document.getElementById('doImport').onclick=function(){try{var x=JSON.parse(document.getElementById('backupText').value);if(!x||x.type!=='folder')throw 0;db=x;state.path=['root'];closeSheet();render();showToast('رجعت النسخة')}catch(e){showToast('الملف غير صالح')}};
+ document.getElementById('doImport').onclick=function(){try{var x=JSON.parse(document.getElementById('backupText').value);if(!x||!validTree(x))throw 0;db=x;state.path=['root'];closeSheet();render();if(lastSaveOk)showToast('رجعت النسخة')}catch(e){showToast('الملف غير صالح')}};
 });
 var speechRun = 0;
 var edgeAudio = null;
