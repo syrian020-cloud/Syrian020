@@ -690,10 +690,12 @@ function extractRawParts(line) {
   if (!arabic.length) return null;
   const firstAr = arabic[0].index;
   const lastAr = arabic[arabic.length - 1].index;
+  let arEnd = lastAr + 1;
+  while (arEnd < cleanLine.length && /[\s.,!?؟،؛:)\]»]/.test(cleanLine[arEnd])) arEnd++;
   return {
     first: cleanLine.slice(0, firstAr).trim(),
-    ar: cleanLine.slice(firstAr, lastAr + 1).trim(),
-    last: cleanLine.slice(lastAr + 1).trim()
+    ar: cleanLine.slice(firstAr, arEnd).trim(),
+    last: cleanLine.slice(arEnd).trim()
   };
 }
 
