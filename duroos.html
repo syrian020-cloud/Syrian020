@@ -726,9 +726,12 @@ function openGamePicker(type){
  openSheet('<h3>'+uiT('chooseLesson')+'</h3><p>'+(type==='match'?uiT('match'):uiT('listen'))+'</p>'+lessons.map(function(n){var st=lessonStats(n);return '<button class="ghost" data-gamelesson="'+esc(n.id)+'" style="text-align:right">'+esc(n.name)+' · '+st.units+' '+uiT('sentences')+'</button>'}).join(''));
  document.querySelectorAll('[data-gamelesson]').forEach(function(el){el.addEventListener('click',function(){closeSheet();openGame(type,el.dataset.gamelesson)})});
 }
+function stripGameTimingText(x){
+ return String(x||'').replace(/^[\[\(]?(?:\d+:)?\d{1,2}:\d{2}(?:[,.]\d+)?[\]\)]?\s*(?:-->\s*[\[\(]?(?:\d+:)?\d{1,2}:\d{2}(?:[,.]\d+)?[\]\)]?)?\s*/,'').trim();
+}
 function gamePairs(n){
  return (((n.lesson||{}).items)||[]).filter(function(x){return x.type==='unit'}).map(function(x,i){
-  var p={id:i};(x.lines||[]).forEach(function(l){p[l.lang]=l.text});return p;
+  var p={id:i};(x.lines||[]).forEach(function(l){p[l.lang]=stripGameTimingText(l.text)});return p;
  }).filter(function(p){return (p.fr&&p.ar)||(p.fr&&p.en)||(p.ar&&p.en)});
 }
 function gameShuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
