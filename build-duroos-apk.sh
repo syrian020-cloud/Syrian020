@@ -37,10 +37,10 @@ if [ ! -x android/gradlew ]; then
   tar --keep-old-files -xzf node_modules/@capacitor/cli/assets/android-template.tar.gz -C android 2>/dev/null || true
 fi
 npx cap sync android
-sed -i 's/namespace "com[^"]*"/namespace "com.syrian020.duroos"/; s/applicationId "com[^"]*"/applicationId "com.syrian020.duroos"/' "$ROOT/android/app/build.gradle"
+sed -i 's/namespace "com[^"]*"/namespace "com.syrian020.loop"/; s/applicationId "com[^"]*"/applicationId "com.syrian020.loop"/' "$ROOT/android/app/build.gradle"
 # The shared Android directory is reused by several app build scripts, so make
 # sure MainActivity exists in this app's package before changing applicationId.
-JAVA_DIR="$ROOT/android/app/src/main/java/com/syrian020/duroos"
+JAVA_DIR="$ROOT/android/app/src/main/java/com/syrian020/loop"
 mkdir -p "$JAVA_DIR"
 MAIN_TEMPLATE="$ROOT/android/app/src/main/java/com/getcapacitor/myapp/MainActivity.java"
 if [ ! -f "$MAIN_TEMPLATE" ]; then
@@ -50,7 +50,7 @@ if [ -n "$MAIN_TEMPLATE" ] && [ "$MAIN_TEMPLATE" != "$JAVA_DIR/MainActivity.java
   cp "$MAIN_TEMPLATE" "$JAVA_DIR/MainActivity.java"
 fi
 if [ -f "$JAVA_DIR/MainActivity.java" ]; then
-  sed -i 's/package [^;]*/package com.syrian020.duroos/' "$JAVA_DIR/MainActivity.java"
+  sed -i 's/package [^;]*/package com.syrian020.loop/' "$JAVA_DIR/MainActivity.java"
 fi
 rm -rf "$ROOT/android/app/src/main/java/com/getcapacitor"
 # The shared manifest belongs to other apps in this repository and registers
@@ -76,8 +76,8 @@ PYEOF
 fi
 STRINGS="$ROOT/android/app/src/main/res/values/strings.xml"
 if [ -f "$STRINGS" ]; then
-  sed -i 's|<string name="app_name">.*</string>|<string name="app_name">دروسي</string>|' "$STRINGS"
-  sed -i 's|<string name="title_activity_main">.*</string>|<string name="title_activity_main">دروسي</string>|' "$STRINGS"
+  sed -i 's|<string name="app_name">.*</string>|<string name="app_name">LOOP</string>|' "$STRINGS"
+  sed -i 's|<string name="title_activity_main">.*</string>|<string name="title_activity_main">LOOP</string>|' "$STRINGS"
 fi
 ICON_SRC="$ROOT/icon-duroos-512.png"
 MIPMAP="$ROOT/android/app/src/main/res"
