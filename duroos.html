@@ -678,14 +678,16 @@ function extractRawParts(line) {
   const cleanLine = String(line).trim();
   if (!cleanLine) return null;
   const isAr = s => /[\u0600-\u06FF]/.test(s);
-  if (cleanLine.includes('|')) {
-    const pieces = cleanLine.split(/\s*\|{1,2}\s*/).map(x => x.trim()).filter(Boolean);
+  if (/\|{1,2}|=>|->|→/.test(cleanLine)) {
+    const pieces = cleanLine.split(/\s*(?:\|{1,2}|=>|->|→)\s*/).map(x => x.trim()).filter(Boolean);
     const arIndex = pieces.findIndex(isAr);
     if (pieces.length >= 3 && arIndex > 0 && arIndex < pieces.length - 1) {
+      let arEnd = arIndex;
+      while (arEnd + 1 < pieces.length && isAr(pieces[arEnd + 1])) arEnd++;
       return {
         first: pieces.slice(0, arIndex).join(' '),
-        ar: pieces[arIndex],
-        last: pieces.slice(arIndex + 1).join(' ')
+        ar: pieces.slice(arIndex, arEnd + 1).join(' '),
+        last: pieces.slice(arEnd + 1).join(' ')
       };
     }
   }
