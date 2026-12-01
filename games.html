@@ -167,6 +167,7 @@
 <header>
   <button class="back-btn hidden" id="back-btn" onclick="goHome()">→</button>
   <h1 id="app-title">🎮 ألعاب اللغة الفرنسية</h1>
+  <button class="back-btn" style="font-size:0.95rem" onclick="openVoiceSettings()" title="⚙️">⚙️</button>
   <button class="back-btn" style="font-size:0.95rem" onclick="cycleUILang()" title="🌐">🌐</button>
 </header>
 
@@ -184,6 +185,13 @@
 
 <footer><span class="tip">FR • AR • EN — اختر لعبة واستمتع 🇫🇷</span></footer>
 
+<div id="voice-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:99;align-items:center;justify-content:center;padding:18px">
+  <div style="background:var(--panel,#1e2233);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:86vh;overflow-y:auto">
+    <div id="voice-modal-body"></div>
+  </div>
+</div>
+
+<script src="edge-tts.js"></script>
 <script src="data/gamesdata.js"></script>
 <script src="games-content.js"></script>
 <script>
@@ -292,28 +300,39 @@ function nativeTTS() {
   return null;
 }
 function stopSpeechAudio() {
+  if (window.EdgeTTS) { try { EdgeTTS.stop(); } catch(e){} }
   const tts = nativeTTS();
   if (tts) { try { tts.stop(); } catch(e){} }
   if (window.speechSynthesis) speechSynthesis.cancel();
 }
-function speakWeb(text, rate) {
+function speakWeb(text, rate, lang) {
   if (!window.speechSynthesis) return;
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'fr-FR';
+  u.lang = TTS_LANGS[lang] || 'fr-FR';
   u.rate = rate || 0.92;
   speechSynthesis.speak(u);
 }
-function speak(text, rate) {
-  window._lastSpeak = text;
-  stopSpeechAudio();
+const TTS_LANGS = { fr: 'fr-FR', ar: 'ar-SA', en: 'en-US' };
+function speakNativeFallback(text, rate, lang) {
+  const code = TTS_LANGS[lang] || 'fr-FR';
   const tts = nativeTTS();
   if (tts) {
-    // fall back to web speech if the engine rejects (e.g. no French voice installed)
-    tts.speak({ text: text, lang: 'fr-FR', rate: rate || 0.92, queueStrategy: 1 })
-      .catch(function(){ speakWeb(text, rate); });
+    tts.speak({ text: text, lang: code, rate: rate || 0.92, queueStrategy: 1 })
+      .catch(function(){ speakWeb(text, rate, lang); });
     return;
   }
-  speakWeb(text, rate);
+  speakWeb(text, rate, lang);
+}
+function speak(text, rate, lang) {
+  lang = lang || 'fr';
+  window._lastSpeak = text;
+  stopSpeechAudio();
+  if (window.EdgeTTS && EdgeTTS.supported()) {
+    EdgeTTS.stop();
+    EdgeTTS.play(text, lang).catch(function(){ speakNativeFallback(text, rate, lang); });
+    return;
+  }
+  speakNativeFallback(text, rate, lang);
 }
 function shuffle(arr) {
   const a = arr.slice();
@@ -510,13 +529,73 @@ const INTROS = {
 };
 const GAME_FNS = {};
 
+/* ================= Voice settings (Edge voices FR/AR/EN) ================= */
+const EDGE_VOICE_OPTIONS = {
+  fr: [['fr-FR-DeniseNeural','Denise · FR · F'],['fr-FR-HenriNeural','Henri · FR · M'],['fr-FR-EloiseNeural','Eloise · FR · F'],['fr-CA-SylvieNeural','Sylvie · CA · F'],['fr-CA-JeanNeural','Jean · CA · M'],['fr-CA-ThierryNeural','Thierry · CA · M'],['fr-BE-CharlineNeural','Charline · BE · F'],['fr-BE-GerardNeural','Gerard · BE · M'],['fr-CH-ArianeNeural','Ariane · CH · F'],['fr-CH-FabriceNeural','Fabrice · CH · M']],
+  ar: [['ar-SY-AmanyNeural','Amany · SY · F'],['ar-SY-LaithNeural','Laith · SY · M'],['ar-EG-SalmaNeural','Salma · EG · F'],['ar-EG-ShakirNeural','Shakir · EG · M'],['ar-SA-ZariyahNeural','Zariyah · SA · F'],['ar-SA-HamedNeural','Hamed · SA · M'],['ar-LB-LaylaNeural','Layla · LB · F'],['ar-LB-RamiNeural','Rami · LB · M'],['ar-JO-SanaNeural','Sana · JO · F'],['ar-JO-TaimNeural','Taim · JO · M'],['ar-AE-FatimaNeural','Fatima · AE · F'],['ar-AE-HamdanNeural','Hamdan · AE · M'],['ar-MA-MounaNeural','Mouna · MA · F'],['ar-MA-JamalNeural','Jamal · MA · M'],['ar-DZ-AminaNeural','Amina · DZ · F'],['ar-DZ-IsmaelNeural','Ismael · DZ · M'],['ar-TN-ReemNeural','Reem · TN · F'],['ar-TN-HediNeural','Hedi · TN · M']],
+  en: [['en-US-JennyNeural','Jenny · US · F'],['en-US-GuyNeural','Guy · US · M'],['en-US-AriaNeural','Aria · US · F'],['en-US-ChristopherNeural','Christopher · US · M'],['en-GB-SoniaNeural','Sonia · GB · F'],['en-GB-RyanNeural','Ryan · GB · M'],['en-GB-LibbyNeural','Libby · GB · F'],['en-AU-NatashaNeural','Natasha · AU · F'],['en-AU-WilliamNeural','William · AU · M'],['en-CA-ClaraNeural','Clara · CA · F'],['en-CA-LiamNeural','Liam · CA · M'],['en-IN-NeerjaNeural','Neerja · IN · F']]
+};
+const EDGE_SAMPLES = { fr: 'Bonjour, comment allez-vous ?', ar: 'مرحباً، كيف حالك؟', en: 'Hello, how are you?' };
+function loadVoicePrefs() {
+  if (!window.EdgeTTS) return;
+  try {
+    const saved = JSON.parse(localStorage.getItem('games_edge_voices') || '{}');
+    Object.keys(EDGE_VOICE_OPTIONS).forEach(l => {
+      if (saved[l] && EDGE_VOICE_OPTIONS[l].some(v => v[0] === saved[l])) EdgeTTS.voices[l] = saved[l];
+    });
+  } catch(e){}
+}
+function saveVoicePrefs() {
+  try { localStorage.setItem('games_edge_voices', JSON.stringify({ fr: EdgeTTS.voices.fr, ar: EdgeTTS.voices.ar, en: EdgeTTS.voices.en })); } catch(e){}
+}
+function openVoiceSettings() {
+  loadVoicePrefs();
+  const L = { fr: { ar: '🇫🇷 صوت الفرنسية', fr: '🇫🇷 Voix française', en: '🇫🇷 French voice' },
+              ar: { ar: '🇸🇾 صوت العربية', fr: '🇸🇾 Voix arabe', en: '🇸🇾 Arabic voice' },
+              en: { ar: '🇬🇧 صوت الإنجليزية', fr: '🇬🇧 Voix anglaise', en: '🇬🇧 English voice' } };
+  const edgeOn = !window.EdgeTTS || EdgeTTS.enabled();
+  const enLbl = { ar: 'تفعيل أصوات Edge عبر الإنترنت (أجود)', fr: 'Activer les voix Edge en ligne (meilleure qualité)', en: 'Enable online Edge voices (best quality)' }[UILANG] || '';
+  let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <b style="font-size:1.05rem">${{ ar:'⚙️ إعدادات الأصوات', fr:'⚙️ Réglages des voix', en:'⚙️ Voice settings' }[UILANG]}</b>
+    <button class="back-btn" onclick="closeVoiceSettings()">✕</button></div>
+    <label style="display:flex;gap:8px;align-items:center;margin-bottom:14px;font-size:0.92rem"><input type="checkbox" id="edge-enabled-cb" ${edgeOn ? 'checked' : ''}> ${enLbl}</label>`;
+  ['fr','ar','en'].forEach(l => {
+    html += `<div style="margin-bottom:12px"><label style="font-size:0.9rem;display:block;margin-bottom:4px">${L[l][UILANG] || L[l].ar}</label>
+      <div style="display:flex;gap:6px"><select class="ctl" id="edge-voice-${l}" style="flex:1;min-width:0;padding:8px;border-radius:8px;background:var(--bg,#12152a);color:var(--text-primary,#eee);border:1px solid #444">${EDGE_VOICE_OPTIONS[l].map(v => `<option value="${v[0]}" ${window.EdgeTTS && EdgeTTS.voices[l] === v[0] ? 'selected' : ''}>${v[1]}</option>`).join('')}</select>
+      <button class="speak-btn" style="width:38px;height:38px" onclick="previewVoice('${l}')">▶</button></div></div>`;
+  });
+  html += `<div style="font-size:0.78rem;opacity:0.6;margin-top:6px">${{ ar:'الأصوات تحتاج إنترنت. عند انقطاعه يستخدم التطبيق صوت الجهاز.', fr:"Les voix nécessitent internet. Hors ligne, l'application utilise la voix de l'appareil.", en:'Voices need internet. Offline, the app uses the device voice.' }[UILANG]}</div>`;
+  $('#voice-modal-body').innerHTML = html;
+  $('#edge-enabled-cb').onchange = function() {
+    if (!window.EdgeTTS) return;
+    EdgeTTS.setEnabled(this.checked);
+    if (!this.checked) stopSpeechAudio();
+  };
+  ['fr','ar','en'].forEach(l => {
+    $('#edge-voice-' + l).onchange = function() {
+      if (window.EdgeTTS) EdgeTTS.voices[l] = this.value;
+      saveVoicePrefs();
+      stopSpeechAudio();
+    };
+  });
+  $('#voice-modal').style.display = 'flex';
+}
+function closeVoiceSettings() { $('#voice-modal').style.display = 'none'; }
+function previewVoice(l) {
+  if (!window.EdgeTTS) { speak(EDGE_SAMPLES[l], 0.92, l); return; }
+  loadVoicePrefs();
+  stopSpeechAudio();
+  EdgeTTS.play(EDGE_SAMPLES[l], l).catch(function(){ speakNativeFallback(EDGE_SAMPLES[l], 0.92, l); });
+}
+loadVoicePrefs();
+
 function renderHome() {
   const c = libCounts();
   const sb = $('#stats-bar');
   if (sb) {
     const LBLKEYS = { ft:'catFt', caf:'catCaf', vie:'catVie', sante:'catSante', logement:'catLogement', prefecture:'catPrefecture', banque:'catBanque', transport:'catTransport', ecole:'catEcole' };
     const fnote = CAT !== 'all' ? ` &nbsp;•&nbsp; <span style="color:var(--gold)">${T('filterOn')}${T(LBLKEYS[CAT] || 'catVie')}</span>` : '';
-    sb.innerHTML = `${T('libStats')}<b style="color:var(--text-primary)">${c.total}</b>${T('wordsPhrases')} (${c.v}${T('wordUnit')} + ${c.s}${T('phraseUnit')}) &nbsp;•&nbsp; ${T('xpLabel')}<b style="color:var(--gold)">${getXP()}</b>${fnote} &nbsp;•&nbsp; <span style="opacity:0.5;font-size:0.8em">v14</span>`;
+    sb.innerHTML = `${T('libStats')}<b style="color:var(--text-primary)">${c.total}</b>${T('wordsPhrases')} (${c.v}${T('wordUnit')} + ${c.s}${T('phraseUnit')}) &nbsp;•&nbsp; ${T('xpLabel')}<b style="color:var(--gold)">${getXP()}</b>${fnote} &nbsp;•&nbsp; <span style="opacity:0.5;font-size:0.8em">v15</span>`;
   }
   const grid = $('#home-grid');
   grid.innerHTML = GAMES.map(g =>
@@ -656,12 +735,14 @@ GAME_FNS.lessons = function(root) {
   function sitCard(e, cat) {
     const tp = topicFor(e.fr, cat);
     const title = tp.t[UILANG] || tp.t.ar;
-    return `<div class="sit-card"><div class="sit-head">${tp.emoji} ${title}</div><div class="sit-body"><div class="row"><div class="grow"><div class="fr-text" style="font-size:1rem">${e.fr}</div><div class="ar-text">${e.ar}</div><div class="en-text">${e.en || ''}</div></div>
-      <button class="speak-btn" style="width:36px;height:36px;font-size:0.95rem" onclick="speak(${JSON.stringify(e.fr).replace(/"/g, '&quot;')})">🔊</button></div></div></div>`;
+    const esc = s => JSON.stringify(s).replace(/"/g, '&quot;');
+    return `<div class="sit-card"><div class="sit-head">${tp.emoji} ${title}</div><div class="sit-body"><div class="row"><div class="grow"><div class="fr-text" style="font-size:1rem">${e.fr}</div><div class="ar-text" style="cursor:pointer" title="🔊" onclick="speak(${esc(e.ar)},0.92,'ar')">${e.ar}</div><div class="en-text" style="cursor:pointer" title="🔊" onclick="speak(${esc(e.en || e.fr)},0.92,'en')">${e.en || ''}</div></div>
+      <button class="speak-btn" style="width:36px;height:36px;font-size:0.95rem" onclick="speak(${esc(e.fr)})">🔊</button></div></div></div>`;
   }
   function rowItem(e) {
-    return `<div class="row" style="margin-bottom:8px"><div class="grow"><div class="fr-text" style="font-size:1rem">${e.fr}</div><div class="ar-text">${e.ar}</div><div class="en-text">${e.en || ''}</div></div>
-      <button class="speak-btn" style="width:36px;height:36px;font-size:0.95rem" onclick="speak(${JSON.stringify(e.fr).replace(/"/g, '&quot;')})">🔊</button></div>`;
+    const esc = s => JSON.stringify(s).replace(/"/g, '&quot;');
+    return `<div class="row" style="margin-bottom:8px"><div class="grow"><div class="fr-text" style="font-size:1rem">${e.fr}</div><div class="ar-text" style="cursor:pointer" title="🔊" onclick="speak(${esc(e.ar)},0.92,'ar')">${e.ar}</div><div class="en-text" style="cursor:pointer" title="🔊" onclick="speak(${esc(e.en || e.fr)},0.92,'en')">${e.en || ''}</div></div>
+      <button class="speak-btn" style="width:36px;height:36px;font-size:0.95rem" onclick="speak(${esc(e.fr)})">🔊</button></div>`;
   }
   function showFolder(cat, key) {
     inFolder = true;

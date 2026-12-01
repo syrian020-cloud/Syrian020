@@ -13,6 +13,7 @@ cp data/gamesdata.js www/data/
 cp games.html www/index.html
 cp games.html www/games.html
 cp games-content.js www/
+cp edge-tts.js www/
 cp manifest-games.json www/manifest-games.json
 cp icon-games-192.png icon-games-512.png www/
 
