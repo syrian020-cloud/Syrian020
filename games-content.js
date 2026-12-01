@@ -14,7 +14,7 @@ A1: [
       en: "Your phone rings. A man says: 'Hello, I'm calling from your bank. We detected a suspicious 850-euro transaction on your account.'",
       choices: [
         { fr: "« Je ne comprends pas. Quelle opération ? »", ar: "«لا أفهم. أي عملية؟»", en: "'I don't understand. What transaction?'", next: 'n2', ok: true },
-        { fr: "« Oui, c'est moi qui ai payé. »", ar: "«نعم، أنا من دفع».", en: "'Yes, it was me who paid.'", next: 'lose', ok: false }
+        { fr: "« Oui, c'est moi qui ai payé. »", ar: "«نعم، أنا من دفع».", en: "'Yes, it was me who paid.'", next: 'lose1', ok: false }
       ]
     },
     n2: {
@@ -40,6 +40,12 @@ A1: [
       ar: "أغلقت المكالمة واتصلت ببنكك على الرقم الرسمي. «برافو، يقول المستشار الحقيقي، كانت مكالمة احتيالية. تصرفت جيداً: البنك لا يطلب رموزك عبر الهاتف أبداً».",
       en: "You hang up and call your bank on the official number. 'Well done,' says the real adviser, 'it was a fraudulent call. You reacted well: the bank never asks for your codes by phone.'",
       end: 'win', choices: []
+    },
+    lose1: {
+      fr: "En confirmant une opération inconnue, vous montrez à l'escroc que vous le croyez. Il en profite pour vous demander vos identifiants « pour vérification » et vide votre compte. Ne confirmez jamais une opération que vous ne reconnaissez pas : raccrochez et appelez votre banque au numéro officiel.",
+      ar: "بتأكيدك عملية مجهولة، أظهرت للمحتال أنك تصدقه. فاستغل ذلك وطلب منك بيانات دخولك «للتحقق» وأفرغ حسابك. لا تؤكد أبداً عملية لا تعرفها: أغلق المكالمة واتصل ببنكك على الرقم الرسمي.",
+      en: "By confirming an unknown transaction, you show the fraudster you believe him. He takes advantage and asks for your login details 'for verification', then empties your account. Never confirm a transaction you don't recognize: hang up and call your bank on the official number.",
+      end: 'lose', choices: []
     },
     lose: {
       fr: "Le lendemain, vous découvrez des paiements inconnus sur votre compte. L'escroc a utilisé votre code ! Vous devez faire opposition et déposer plainte. Ne donnez jamais vos codes par téléphone.",
@@ -788,7 +794,7 @@ A1: [
 A2: [
     { q: { fr: "Pourquoi avez-vous raccroché ?", ar: "لماذا أغلقت المكالمة؟", en: "Why did you hang up?" }, a: { fr: "Parce que c'était un appel frauduleux.", ar: "لأنها كانت مكالمة احتيالية.", en: "Because it was a fraudulent call." } },
     { q: { fr: "Qu'est-ce que le faux conseiller vous a demandé ?", ar: "ماذا طلب منك المستشار المزيف؟", en: "What did the fake adviser ask you?" }, a: { fr: "Il m'a demandé mes coordonnées bancaires.", ar: "طلب مني بياناتي المصرفية.", en: "He asked me for my banking details." } },
-    { q: { fr: "Comment avez-vous vérifié le colis ?", ar: "كيف تحققت من الطرد؟", en: "How did you check the parcel?" }, a: { fr: "J'ai vérifié le numéro de suivi sur le site officiel.", ar: "تحققت من رقم التتبع في الموقع الرسمي.", en: "I checked the tracking number on the official website." } },
+    { q: { fr: "Comment avez-vous vérifié le colis ?", ar: "كيف تحققت من الطرد؟", en: "How did you check the parcel?" }, a: { fr: "J'ai vérifié le numéro de suivi sur le site officiel pour éviter l'arnaque.", ar: "تحققت من رقم التتبع في الموقع الرسمي لتجنب الاحتيال.", en: "I checked the tracking number on the official website to avoid the scam." } },
     { q: { fr: "Où peut-on signaler les SMS frauduleux ?", ar: "أين يمكن الإبلاغ عن الرسائل الاحتيالية؟", en: "Where can fraudulent texts be reported?" }, a: { fr: "On peut les signaler au 33700.", ar: "يمكن الإبلاغ عنها على الرقم 33700.", en: "They can be reported to 33700." } },
     { q: { fr: "Qu'est-ce que tu as demandé pour ton appartement ?", ar: "ماذا طلبت لشقتك؟", en: "What did you apply for for your apartment?" }, a: { fr: "J'ai demandé l'APL.", ar: "طلبت مساعدة السكن.", en: "I applied for housing benefit." } },
     { q: { fr: "Qu'est-ce qu'il faut faire tous les trois mois ?", ar: "ماذا يجب فعله كل ثلاثة أشهر؟", en: "What must be done every three months?" }, a: { fr: "Il faut faire la déclaration trimestrielle.", ar: "يجب القيام بالتصريح الفصلي.", en: "You must do the quarterly declaration." } },
