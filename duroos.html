@@ -74,7 +74,16 @@ var state={path:['root'],query:'',mode:'folder',lessonId:null,imageTarget:null};
 function clone(x){return JSON.parse(JSON.stringify(x))}
 function load(){try{var x=JSON.parse(localStorage.getItem(STORE_KEY));if(x&&x.type==='folder')return x}catch(e){}return clone(DEFAULT_TREE)}
 var db=load();
-function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(db))}catch(e){showToast('ما في مساحة كافية لحفظ الصورة، جرّب صورة أصغر')}}
+var lastSaveOk=true;
+function save(){
+ try{localStorage.setItem(STORE_KEY,JSON.stringify(db));lastSaveOk=true;return true}
+ catch(e){
+  lastSaveOk=false;
+  try{var raw=localStorage.getItem(STORE_KEY);if(raw)db=JSON.parse(raw)}catch(e2){}
+  showToast('ما في مساحة كافية لحفظ الصورة، جرّب صورة أصغر');
+  return false;
+ }
+}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function uid(){return 'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function findNode(id,node){node=node||db;if(node.id===id)return node;var ch=node.children||[];for(var i=0;i<ch.length;i++){var f=findNode(id,ch[i]);if(f)return f}return null}
@@ -163,7 +172,7 @@ function bindWords(){
  });
 }
 function openNode(id){var n=findNode(id);if(!n)return;if(n.type==='folder'){state.path.push(id)}else{state.path.push(id)}state.query='';render()}
-function delNode(id){var n=findNode(id);if(!n)return;if(!confirm('حذف "'+n.name+'" مع كل محتواه؟'))return;var p=findParent(id);if(!p)return;p.children=(p.children||[]).filter(function(x){return x.id!==id});state.path=state.path.filter(function(x){return x!==id});save();render();showToast('انحذف')}
+function delNode(id){var n=findNode(id);if(!n)return;if(!confirm('حذف "'+n.name+'" مع كل محتواه؟'))return;var p=findParent(id);if(!p)return;p.children=(p.children||[]).filter(function(x){return x.id!==id});state.path=state.path.filter(function(x){return x!==id});save();render();if(lastSaveOk)showToast('انحذف')}
 function goHome(){state.path=['root'];state.query='';render()}
 document.getElementById('backBtn').addEventListener('click',function(){if(state.path.length>1){state.path.pop();state.query='';render()}else goHome()});
 document.getElementById('homeDock').addEventListener('click',goHome);
@@ -182,29 +191,29 @@ document.getElementById('addBtn').addEventListener('click',function(){
 });
 function folderSheet(){
  openSheet('<h3>مجلد جديد</h3><p>مثلاً: المشاوير، الصحة، الشغل، المعاملات.</p><input class="field" id="folderName" placeholder="اسم المجلد"><button class="save" id="saveFolder">إضافة المجلد</button>');
- document.getElementById('saveFolder').onclick=function(){var name=document.getElementById('folderName').value.trim();if(!name){showToast('اكتب اسم المجلد');return}var n=currentNode();if(n.type!=='folder')return;n.children=n.children||[];n.children.unshift({id:uid(),type:'folder',name:name,image:'',children:[]});closeSheet();render();showToast('انضاف المجلد')};
+ document.getElementById('saveFolder').onclick=function(){var name=document.getElementById('folderName').value.trim();if(!name){showToast('اكتب اسم المجلد');return}var n=currentNode();if(n.type!=='folder')return;n.children=n.children||[];n.children.unshift({id:uid(),type:'folder',name:name,image:'',children:[]});closeSheet();render();if(lastSaveOk)showToast('انضاف المجلد')};
 }
 function lessonSheet(){
  openSheet('<h3>درس جديد</h3><p>الصق الدرس بأي صيغة. المفضّل أسطر تبدأ بـ 🇫🇷 ثم 🇸🇾 ثم 🇺🇸 وعناوين ###، وإذا الصيغة مختلفة التطبيق بيحاول يرتبها بدون ما يرفضها.</p><input class="field" id="lessonName" placeholder="اسم الدرس (اختياري)"><textarea class="field" id="lessonText" placeholder="الصق الدرس هون..."></textarea><button class="save" id="saveLesson">إضافة الدرس</button>');
- document.getElementById('saveLesson').onclick=function(){var txt=document.getElementById('lessonText').value.trim();if(!txt){showToast('الصق الدرس أولاً');return}var parsed=parseLessonText(txt);var nm=document.getElementById('lessonName').value.trim()||parsed.title||'درس جديد';parsed.title=nm;var n=currentNode();if(n.type!=='folder')return;n.children=n.children||[];n.children.unshift({id:uid(),type:'lesson',name:nm,image:'',lesson:parsed});closeSheet();render();showToast('انضاف الدرس')};
+ document.getElementById('saveLesson').onclick=function(){var txt=document.getElementById('lessonText').value.trim();if(!txt){showToast('الصق الدرس أولاً');return}var parsed=parseLessonText(txt);var nm=document.getElementById('lessonName').value.trim()||parsed.title||'درس جديد';parsed.title=nm;var n=currentNode();if(n.type!=='folder')return;n.children=n.children||[];n.children.unshift({id:uid(),type:'lesson',name:nm,image:'',lesson:parsed});closeSheet();render();if(lastSaveOk)showToast('انضاف الدرس')};
 }
 function imageNodeSheet(){
  var n=currentNode();if(!n||n.type!=='folder')return;state.imageMode='node';
  openSheet('<h3>إضافة صورة للمكتبة</h3><p>الصورة بتنحفظ داخل المجلد الحالي كعنصر مستقل، وبتقدر كمان تحط صور أغلفة للمجلدات والدروس من زر 🖼 على البطاقة.</p><input class="field" id="imgName" placeholder="اسم الصورة"><input class="field" id="imgUrl" placeholder="رابط صورة https://..."><button class="save" id="saveImageNode">إضافة من الرابط</button><button class="ghost" id="pickFile">اختيار صورة من الجهاز</button>');
  document.getElementById('saveImageNode').onclick=function(){var url=document.getElementById('imgUrl').value.trim();if(!url){showToast('حط رابط الصورة أو اختار ملف');return}addImageNode(url)};
  document.getElementById('pickFile').onclick=function(){document.getElementById('imgFile').click()};
- function addImageNode(src){n.children=n.children||[];n.children.unshift({id:uid(),type:'image',name:document.getElementById('imgName').value.trim()||'صورة جديدة',image:src,children:[]});closeSheet();render();showToast('انضافت الصورة')}
+ function addImageNode(src){n.children=n.children||[];n.children.unshift({id:uid(),type:'image',name:document.getElementById('imgName').value.trim()||'صورة جديدة',image:src,children:[]});closeSheet();render();if(lastSaveOk)showToast('انضافت الصورة')}
  window.__duroosImageData=function(src){addImageNode(src)};
 }
 function viewImage(id){var n=findNode(id);if(!n)return;openSheet('<h3>'+esc(n.name||'صورة')+'</h3><img src="'+esc(n.image)+'" style="width:100%;border-radius:24px;border:1px solid var(--line);display:block;margin-top:10px">')}
 function openImageSheet(id){
  var n=findNode(id);if(!n)return;state.imageTarget=id;state.imageMode='cover';
  openSheet('<h3>صورة لـ '+esc(n.name)+'</h3><p>حط رابط صورة أو اختار صورة من جهازك. الصورة بتظهر بغلاف المجلد أو الدرس.</p><input class="field" id="imgUrl" placeholder="رابط صورة https://..." value="'+esc(n.image||'')+'"><button class="save" id="saveUrl">حفظ الرابط</button><button class="ghost" id="pickFile">اختيار صورة من الجهاز</button><button class="ghost" id="clearImg">إزالة الصورة</button>');
- document.getElementById('saveUrl').onclick=function(){n.image=document.getElementById('imgUrl').value.trim();closeSheet();render();showToast('انحفظت الصورة')};
+ document.getElementById('saveUrl').onclick=function(){n.image=document.getElementById('imgUrl').value.trim();closeSheet();render();if(lastSaveOk)showToast('انحفظت الصورة')};
  document.getElementById('clearImg').onclick=function(){n.image='';closeSheet();render()};
  document.getElementById('pickFile').onclick=function(){document.getElementById('imgFile').click()};
 }
-document.getElementById('imgFile').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var src=String(r.result||'');if(state.imageMode==='node'&&window.__duroosImageData){window.__duroosImageData(src);window.__duroosImageData=null}else{var n=findNode(state.imageTarget);if(n){n.image=src;closeSheet();render();showToast('انحفظت الصورة')}}};r.readAsDataURL(f);this.value=''});
+document.getElementById('imgFile').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var src=String(r.result||'');if(state.imageMode==='node'&&window.__duroosImageData){window.__duroosImageData(src);window.__duroosImageData=null}else{var n=findNode(state.imageTarget);if(n){n.image=src;closeSheet();render();if(lastSaveOk)showToast('انحفظت الصورة')}}};r.readAsDataURL(f);this.value=''});
 /* parser: accepts pasted text in every shape it can understand, and keeps unknown lines instead of rejecting them */
 function parseLessonText(txt){
  var lines=String(txt||'').replace(/\r/g,'').split('\n').map(function(x){return x.trim().replace(/\s+/g,' ')}).filter(Boolean);
