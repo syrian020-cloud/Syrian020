@@ -46,6 +46,9 @@ button{border:0;cursor:pointer}
 .gamefolder{background:linear-gradient(135deg,#2b1452f0,#082a3af0)!important;border:1px solid #a855f788!important;box-shadow:0 8px 24px #a855f722}.gamefolder .thumb{background:linear-gradient(135deg,#22d3ee,#a855f7,#fb7185)!important;border-radius:18px;box-shadow:0 6px 18px #22d3ee33}.gamefolder h3{color:#fff;text-shadow:0 2px 10px #a855f7aa}.uilangs{display:flex;gap:3px;padding:3px;border-radius:14px;background:#ffffff0a;border:1px solid var(--line)}.uilang{min-width:28px;height:28px;border-radius:10px;background:transparent;color:var(--muted);font-size:.68rem;font-weight:900}.uilang.on{background:linear-gradient(135deg,var(--mint),#49b8ff);color:#07101d}
 .floatingStop{position:fixed;left:14px;bottom:92px;z-index:35;width:58px;height:58px;border-radius:22px;background:linear-gradient(135deg,#ff4d7d,#ff9a62);color:white;font-size:1.45rem;box-shadow:0 12px 30px #ff4d7d44;display:none}.floatingStop.on{display:grid;place-items:center}
 @media(max-width:540px){#app{padding-inline:10px}.top{border-radius:23px}.hero{border-radius:29px;padding:20px 16px}.grid{grid-template-columns:1fr}.line{gap:8px;padding:11px 4px}.txt{font-size:1.02rem}.flagbtn{width:40px;height:40px;flex-basis:40px}.actions3{grid-template-columns:1fr}}
+
+.loopmedia{margin:12px 0 16px}.loopmediaplayer{position:relative;background:#000;border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);min-height:160px}.loopmediaplayer video,.loopmediaplayer audio{width:100%;display:block}.loopmediaplayer video{max-height:430px;object-fit:contain}.loopmediaplayer.audio{padding:70px 12px 70px;background:linear-gradient(135deg,#1b1445,#071a2a)}.loopmediaplayer.ar169 video{aspect-ratio:16/9;object-fit:cover}.loopmediaplayer.ar916 video{aspect-ratio:9/16;max-height:70vh;margin:auto;object-fit:cover}.loopmediaplayer.ar11 video{aspect-ratio:1/1;object-fit:cover}.mediabtn{position:absolute;z-index:4;width:40px;height:40px;border-radius:15px;background:#000a;color:#fff;border:1px solid #ffffff30;display:grid;place-items:center;font-weight:900}.mediabtn.on{background:linear-gradient(135deg,var(--mint),#49b8ff);color:#07101d}#mediaSegLoop{top:10px;right:10px}.mediaaspect{top:10px;right:58px}.mediaspeed{top:10px;right:106px;width:48px}.mediacap{position:absolute;left:10px;right:10px;bottom:10px;padding:10px;border-radius:18px;background:#070816c9;border:1px solid #a855f766;backdrop-filter:blur(10px);pointer-events:none}.loopmediaplayer.audio .mediacap{position:static;margin-top:10px;pointer-events:none}.mediacap:empty{display:none}.mediacapline{line-height:1.65;font-weight:800}.mediacapline.fr,.mediacapline.en{text-align:left}.mediacapline.ar{text-align:right}.cuecount{margin:7px 3px 0;color:var(--muted);font-size:.8rem}.capbox textarea.field{min-height:105px;direction:ltr;text-align:left}.mediainputrow{display:flex;gap:8px}.mediainputrow .field{flex:1}.mediainputrow .ghost{width:auto;margin:8px 0;padding:12px 14px;white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -150,6 +153,99 @@ function presentLessonLangs(n){
  ((n.lesson&&n.lesson.items)||[]).forEach(function(x){if(x.type==='unit')(x.lines||[]).forEach(function(l){out[l.lang]=true})});
  return ['fr','ar','en'].filter(function(l){return out[l]});
 }
+/* ---------------- lesson media captions ---------------- */
+var loopMediaDbP=null,loopMediaUrls={};
+function openLoopMediaDb(){
+ if(loopMediaDbP)return loopMediaDbP;
+ loopMediaDbP=new Promise(function(resolve,reject){
+  if(!('indexedDB' in window)){reject(new Error('indexeddb missing'));return}
+  var req=indexedDB.open('loop-media-v1',1);
+  req.onupgradeneeded=function(){req.result.createObjectStore('media')};
+  req.onsuccess=function(){resolve(req.result)};req.onerror=function(){reject(req.error)};
+ });return loopMediaDbP;
+}
+function saveLoopMediaBlob(ref,blob){
+ return openLoopMediaDb().then(function(db){return new Promise(function(resolve,reject){var tx=db.transaction('media','readwrite');tx.objectStore('media').put(blob,ref);tx.oncomplete=resolve;tx.onerror=function(){reject(tx.error)}})})
+}
+function loadLoopMediaUrl(ref){
+ if(!ref)return Promise.resolve('');
+ if(loopMediaUrls[ref])return Promise.resolve(loopMediaUrls[ref]);
+ if(ref.indexOf('mdb:')!==0)return Promise.resolve(ref);
+ return openLoopMediaDb().then(function(db){return new Promise(function(resolve,reject){var rq=db.transaction('media').objectStore('media').get(ref);rq.onsuccess=function(){if(rq.result){var u=URL.createObjectURL(rq.result);loopMediaUrls[ref]=u;resolve(u)}else resolve('')};rq.onerror=function(){reject(rq.error)}})}).catch(function(){return ''});
+}
+function guessLoopMediaKind(x){return /\.(mp4|webm|mov|m4v|mkv)(\?|#|$)/i.test(x)?'video':/\.(mp3|m4a|aac|ogg|wav|opus|amr)(\?|#|$)/i.test(x)?'audio':'video'}
+function capTimeToSec(x){
+ var p=String(x).replace(',','.').split(':').map(Number),v=0;
+ p.forEach(function(n){v=v*60+(n||0)});return v;
+}
+function capLangParts(lines){
+ var out={fr:'',ar:'',en:'',_order:[]},order=['fr','ar','en'],ix=0;
+ lines=lines.map(function(x){return String(x||'').trim()}).filter(Boolean);
+ lines.forEach(function(line){
+  var pieces=line.split(/\s*\|\s*/).map(function(x){return x.trim()}).filter(Boolean);
+  pieces.forEach(function(part){
+   var m=part.match(/^([\u{1F1E6}-\u{1F1FF}]{2})\s*(.*)$/u),lang='';
+   if(m){var txt=(m[2]||'').trim();lang=m[1]==='🇫🇷'?'fr':/[\u0600-\u06FF]/.test(txt)?'ar':(m[1]==='🇺🇸'||m[1]==='🇬🇧')?'en':'';part=txt}
+   if(!lang)lang=/[\u0600-\u06FF]/.test(part)?'ar':order[Math.min(ix,2)];
+   if(!out[lang]){out[lang]=part;if(out._order.indexOf(lang)<0)out._order.push(lang)}
+   ix++;
+  });
+ });
+ return out;
+}
+function parseLoopCaptions(text){
+ text=String(text||'').trim();if(!text)return [];
+ function finish(cues){cues.forEach(function(c,i){if(!c.end||c.end<=c.start)c.end=(cues[i+1]&&cues[i+1].start)||c.start+4});return cues.filter(function(c){return c.fr||c.ar||c.en}).sort(function(a,b){return a.start-b.start})}
+ if(text.indexOf('-->')>=0){
+  var cues=[];
+  text.split(/\n\s*\n/).forEach(function(block){
+   var ls=block.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean),ti=ls.findIndex(function(x){return x.indexOf('-->')>=0});
+   if(ti<0)return;var m=ls[ti].match(/(?:(\d+):)?(\d{1,2}):(\d{1,2})(?:[,.]\d+)?\s*-->\s*(?:(\d+):)?(\d{1,2}):(\d{1,2})(?:[,.]\d+)?/);
+   if(!m)return;var st=(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0),en=(+m[4]||0)*3600+(+m[5]||0)*60+(+m[6]||0),parts=capLangParts(ls.slice(ti+1));
+   cues.push(Object.assign({start:st,end:en},parts));
+  });
+  if(cues.length)return finish(cues);
+ }
+ var cues2=[],cur=null;
+ text.split(/\r?\n/).forEach(function(raw){
+  var line=raw.trim();if(!line)return;
+  var m=line.match(/^[\[\(]?(?:(\d+):)?(\d{1,2}):(\d{1,2})(?:[,.]\d+)?[\]\)]?\s*(.*)$/);
+  if(m){
+   if(cur)cues2.push(cur);
+   cur={start:(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0),body:m[4]?[m[4]]:[]};
+  }else if(cur)cur.body.push(line);
+ });
+ if(cur)cues2.push(cur);
+ return finish(cues2.map(function(c){return Object.assign({start:c.start,end:c.end},capLangParts(c.body||[]))}));
+}
+function lessonMediaHtml(n){
+ var m=n.lesson&&n.lesson.media;if(!m||!m.ref)return '';
+ return '<div class="loopmedia" data-mediaref="'+esc(m.ref)+'" data-kind="'+esc(m.kind||'')+'"><div class="empty">🎬 جاري تجهيز الوسائط...</div></div>';
+}
+function captionCueHtml(c){
+ return ['fr','ar','en'].filter(function(l){return c[l]}).map(function(l){return '<div class="mediacapline '+l+'" dir="'+(l==='ar'?'rtl':'ltr')+'">'+esc(c[l])+'</div>'}).join('');
+}
+function mountLessonMedia(n){
+ var box=document.querySelector('.loopmedia'),m=n.lesson&&n.lesson.media;if(!box||!m)return;
+ loadLoopMediaUrl(m.ref).then(function(url){
+  if(!url||!document.contains(box)||state.lessonId!==n.id)return;
+  var kind=m.kind||guessLoopMediaKind(url),cues=parseLoopCaptions(m.captionText||''),tag=kind==='audio'?'audio':'video';
+  box.innerHTML='<div class="loopmediaplayer '+kind+'"><'+tag+' id="lessonMediaEl" src="'+esc(url)+'" controls playsinline></'+tag+'><button class="mediabtn" id="mediaSegLoop" title="تكرار المقطع الحالي">🔂</button><button class="mediabtn mediaaspect" id="mediaAspect" title="شكل العرض">⤢</button><button class="mediabtn mediaspeed" id="mediaSpeed" title="السرعة">1×</button><div class="mediacap" id="mediaCap"></div></div>'+(cues.length?'<div class="cuecount">'+cues.length+' مقطع مترجم · اضغط 🔂 لتكرار المقطع الحالي</div>':'');
+  var el=document.getElementById('lessonMediaEl'),cap=document.getElementById('mediaCap'),loopBtn=document.getElementById('mediaSegLoop'),segLoop=false,cur=-1,ar=0;
+  function cueIndex(t){for(var i=0;i<cues.length;i++)if(t>=cues[i].start&&t<cues[i].end)return i;return -1}
+  function showCue(i){cap.innerHTML=i>=0?captionCueHtml(cues[i]):''}
+  loopBtn.onclick=function(){segLoop=!segLoop;this.classList.toggle('on',segLoop);if(segLoop&&cur>=0){el.currentTime=cues[cur].start;el.play()}};
+  document.getElementById('mediaAspect').onclick=function(){var cls=['','ar169','ar916','ar11'];ar=(ar+1)%cls.length;box.querySelector('.loopmediaplayer').className='loopmediaplayer '+kind+(cls[ar]?' '+cls[ar]:'');};
+  document.getElementById('mediaSpeed').onclick=function(){var vals=[1,.75,1.25,1.5],i=(vals.indexOf(el.playbackRate)+1)%vals.length;el.playbackRate=vals[i];this.textContent=String(vals[i]).replace('.','٫')+'×';};
+  var timer=setInterval(function(){
+   if(!document.contains(el)){clearInterval(timer);return}
+   var i=cueIndex(el.currentTime||0);
+   if(i!==cur){cur=i;showCue(i)}
+   if(segLoop&&i>=0&&el.currentTime>=cues[i].end-0.04){el.currentTime=cues[i].start;el.play()}
+  },120);
+ });
+}
+
 function renderLesson(n){
  state.mode='lesson';state.lessonId=n.id;
  document.getElementById('place').textContent=breadcrumbText();
@@ -164,9 +260,10 @@ function renderLesson(n){
  var html='<section class="hero" style="'+style+'"><div class="lessonhead"><div class="flagbubble">🇫🇷</div><div><h2>'+esc(n.name)+'</h2><p>'+st.units+' '+uiT('lessonHelp')+'</p></div></div></section>';
  html+='<div class="path">'+pathHtml()+'</div><div class="searchrow"><input class="search" id="q" placeholder="'+uiT('searchLesson')+'" value="'+esc(state.query)+'"><button class="round" data-imgnode="'+n.id+'">🖼</button><span class="countpill">'+st.units+' '+uiT('sentences')+'</span></div>';
 
+ html+=lessonMediaHtml(n);
  html+=items.map(function(x){return renderItem(x,viewLangs)}).join('')||'<div class="empty">'+uiT('noResults')+'</div>';
  document.getElementById('view').innerHTML=html;
- bindCommon();
+ bindCommon();mountLessonMedia(n);
 }
 function renderItem(x,visibleLangs){
  if(x.type==='heading')return '<div class="section">'+esc(x.text)+'</div>';
@@ -355,14 +452,52 @@ function bindLessonTemplate(){
   var ta=document.getElementById(el.dataset.inserttpl);if(!ta)return;var txt=(all[Number(el.dataset.tplidx)||0]||all[0]).text;var old=ta.value.trim();ta.value=(old?old+'\n\n':'')+txt+'\n';ta.focus();showToast(uiT('inserted'));
  })});
 }
+var CAPTION_TEXT_TEMPLATES=[
+ {name:'نموذج وقت بسيط بسطر واحد',text:'00:00 Bonjour, je voudrais une carte SIM. | مرحباً، أريد شريحة هاتف. | Hello, I would like a SIM card.\n00:05 Combien coûte le forfait ? | قديش سعر الباقة؟ | How much does the plan cost?'},
+ {name:'نموذج وقت بثلاثة أسطر',text:'00:00 Bonjour.\nمرحباً.\nHello.\n00:04 Je voudrais comparer les offres.\nبدي قارن العروض.\nI would like to compare the offers.'},
+ {name:'نموذج SRT',text:'1\n00:00:00,000 --> 00:00:04,000\nBonjour. | مرحباً. | Hello.\n\n2\n00:00:04,000 --> 00:00:08,000\nJe voudrais une carte SIM. | بدي شريحة هاتف. | I would like a SIM card.'}
+];
+function mediaEditorHtml(media){
+ media=media||{};var external=media.ref&&media.ref.indexOf('mdb:')!==0?media.ref:'';
+ var caps=esc(media.captionText||'');
+ var tpls=CAPTION_TEXT_TEMPLATES.map(function(t,i){return '<details class="tplbox"><summary>📝 '+esc(t.name)+'</summary><div class="tpltop"><b>📝 '+esc(t.name)+'</b><span class="tplbtns"><button class="tplbtn" data-copycap="'+i+'">'+uiT('copy')+'</button><button class="tplbtn" data-insertcap="'+i+'">'+uiT('insert')+'</button></span></div><pre>'+esc(t.text)+'</pre></details>'}).join('');
+ return '<details class="tplbox capbox"><summary>🎬 فيديو/صوت مع ترجمة متزامنة</summary><div class="mediainputrow"><input class="field" id="lessonMediaUrl" placeholder="رابط فيديو أو صوت https://..." value="'+esc(external)+'"><button class="ghost" id="pickLessonMedia">اختيار ملف</button><input type="file" id="lessonMediaFile" accept="video/*,audio/*" hidden></div>'+(media.ref?'<label style="display:block;margin:5px;color:var(--muted);font-size:13px"><input type="checkbox" id="lessonMediaRemove"> إزالة الوسائط الحالية</label>':'')+'<textarea class="field" id="lessonMediaCaptions" placeholder="00:00 French | Arabic | English">'+caps+'</textarea>'+tpls+'</details>';
+}
+function bindMediaEditor(){
+ var pick=document.getElementById('pickLessonMedia'),file=document.getElementById('lessonMediaFile');
+ if(pick&&file)pick.onclick=function(){file.click()};
+ document.querySelectorAll('[data-copycap]').forEach(function(el){el.onclick=function(){var txt=CAPTION_TEXT_TEMPLATES[Number(el.dataset.copycap)||0].text;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){showToast(uiT('copied'))},function(){copyTextFallback(txt)});else copyTextFallback(txt)}});
+ document.querySelectorAll('[data-insertcap]').forEach(function(el){el.onclick=function(){var ta=document.getElementById('lessonMediaCaptions');if(!ta)return;var txt=CAPTION_TEXT_TEMPLATES[Number(el.dataset.insertcap)||0].text,taOld=ta.value.trim();ta.value=(taOld?taOld+'\n\n':'')+txt+'\n';ta.focus();showToast(uiT('inserted'))}});
+}
+function collectLessonMedia(existing,done){
+ var fileEl=document.getElementById('lessonMediaFile'),file=fileEl&&fileEl.files&&fileEl.files[0];
+ var url=(document.getElementById('lessonMediaUrl')||{}).value||'';url=url.trim();
+ var caps=((document.getElementById('lessonMediaCaptions')||{}).value||'').trim();
+ var remove=document.getElementById('lessonMediaRemove');
+ if(remove&&remove.checked){done(null);return}
+ if(file){
+  var ref='mdb:'+uid(),kind=file.type&&file.type.indexOf('video/')===0?'video':'audio';
+  saveLoopMediaBlob(ref,file).then(function(){done({kind:kind,ref:ref,captionText:caps})},function(){showToast('ما قدرت أحفظ الملف');done(false)});
+  return;
+ }
+ if(url){done({kind:guessLoopMediaKind(url),ref:url,captionText:caps});return}
+ if(existing&&existing.ref){var out=Object.assign({},existing);out.captionText=caps;done(out);return}
+ if(caps){showToast('اختار فيديو/صوت أو حط رابط مع الترجمة');done(false);return}
+ done(null);
+}
+
 function editLessonSheet(id){
  var n=findNode(id);if(!n||n.type!=='lesson')return;
- openSheet('<h3>'+uiT('editLessonTitle')+'</h3><p>'+uiT('editLessonSub')+'</p><input class="field" id="editLessonName" value="'+esc(n.name)+'">'+lessonTemplateHtml('editLessonText')+'<textarea class="field" id="editLessonText">'+esc(lessonText(n))+'</textarea><button class="save" id="saveLessonEdit">'+uiT('saveLesson')+'</button>');
- bindLessonTemplate();
+ openSheet('<h3>'+uiT('editLessonTitle')+'</h3><p>'+uiT('editLessonSub')+'</p><input class="field" id="editLessonName" value="'+esc(n.name)+'">'+lessonTemplateHtml('editLessonText')+'<textarea class="field" id="editLessonText">'+esc(lessonText(n))+'</textarea>'+mediaEditorHtml(n.lesson.media)+'<button class="save" id="saveLessonEdit">'+uiT('saveLesson')+'</button>');
+ bindLessonTemplate();bindMediaEditor();
  document.getElementById('saveLessonEdit').onclick=function(){
   var txt=document.getElementById('editLessonText').value.trim();if(!txt){showToast(uiT('pasteLessonContent'));return}
   var parsed=parseLessonText(txt);var nm=document.getElementById('editLessonName').value.trim()||parsed.title||n.name;
-  parsed.title=nm;n.name=nm;n.lesson=parsed;closeSheet();render();if(lastSaveOk)showToast(uiT('lessonSaved'));
+  collectLessonMedia(n.lesson.media,function(media){
+   if(media===false)return;
+   parsed.title=nm;if(media)parsed.media=media;
+   n.name=nm;n.lesson=parsed;closeSheet();render();if(lastSaveOk)showToast(uiT('lessonSaved'));
+  });
  };
 }
 function folderSheet(){
@@ -370,9 +505,9 @@ function folderSheet(){
  document.getElementById('saveFolder').onclick=function(){var name=document.getElementById('folderName').value.trim();if(!name){showToast('اكتب اسم المجلد');return}var n=currentNode();if(n.type!=='folder')return;insertChildNode(n,{id:uid(),type:'folder',name:name,image:'',children:[]});closeSheet();render();if(lastSaveOk)showToast(uiT('folderAdded'))};
 }
 function lessonSheet(){
- openSheet('<h3>'+uiT('newLessonTitle')+'</h3><p>'+uiT('newLessonSub')+'</p><input class="field" id="lessonName" placeholder="'+uiT('lessonNameOptional')+'">'+lessonTemplateHtml('lessonText')+'<textarea class="field" id="lessonText" placeholder="'+uiT('pasteLessonHere')+'"></textarea><button class="save" id="saveLesson">'+uiT('addLesson')+'</button>');
- bindLessonTemplate();
- document.getElementById('saveLesson').onclick=function(){var txt=document.getElementById('lessonText').value.trim();if(!txt){showToast(uiT('pasteLessonFirst'));return}var parsed=parseLessonText(txt);var nm=document.getElementById('lessonName').value.trim()||parsed.title||uiT('newLesson');parsed.title=nm;var n=currentNode();if(n.type!=='folder')return;insertChildNode(n,{id:uid(),type:'lesson',name:nm,image:'',lesson:parsed});closeSheet();render();if(lastSaveOk)showToast(uiT('lessonAdded'))};
+ openSheet('<h3>'+uiT('newLessonTitle')+'</h3><p>'+uiT('newLessonSub')+'</p><input class="field" id="lessonName" placeholder="'+uiT('lessonNameOptional')+'">'+lessonTemplateHtml('lessonText')+'<textarea class="field" id="lessonText" placeholder="'+uiT('pasteLessonHere')+'"></textarea>'+mediaEditorHtml()+ '<button class="save" id="saveLesson">'+uiT('addLesson')+'</button>');
+ bindLessonTemplate();bindMediaEditor();
+ document.getElementById('saveLesson').onclick=function(){var txt=document.getElementById('lessonText').value.trim();if(!txt){showToast(uiT('pasteLessonFirst'));return}var parsed=parseLessonText(txt);var nm=document.getElementById('lessonName').value.trim()||parsed.title||uiT('newLesson');parsed.title=nm;var n=currentNode();if(n.type!=='folder')return;collectLessonMedia(null,function(media){if(media===false)return;if(media)parsed.media=media;insertChildNode(n,{id:uid(),type:'lesson',name:nm,image:'',lesson:parsed});closeSheet();render();if(lastSaveOk)showToast(uiT('lessonAdded'))})};
 }
 function imageNodeSheet(){
  var n=currentNode();if(!n||n.type!=='folder')return;state.imageMode='node';
