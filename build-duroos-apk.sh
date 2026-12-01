@@ -14,7 +14,6 @@ cp duroos.html www/index.html
 cp conduite/fonts/cairo.ttf conduite/fonts/geeza-pro.ttf www/fonts/
 cp icon-duroos-192.png icon-duroos-512.png www/ 2>/dev/null || true
 cp capacitor.config.json capacitor.config.json.bak
-cp capacitor-duroos.config.json capacitor.config.json
 MANIFEST="$ROOT/android/app/src/main/AndroidManifest.xml"
 MANIFEST_BAK=$(mktemp)
 if [ -f "$MANIFEST" ]; then cp "$MANIFEST" "$MANIFEST_BAK"; fi
@@ -26,6 +25,7 @@ restore_config() {
   rm -f "$MANIFEST_BAK"
 }
 trap 'restore_config' EXIT
+cp capacitor-duroos.config.json capacitor.config.json
 if [ ! -d android ]; then
   npx cap add android
 fi
