@@ -358,6 +358,10 @@ function wssSynth(text, voice, rate){
     cacheOrder.push(key);
     while (cacheOrder.length > CACHE_MAX) {
       var k = cacheOrder.shift();
+      var ev = cache[k];
+      if (ev && ev.url && ev.url.indexOf('blob:') === 0) {
+        try { URL.revokeObjectURL(ev.url); } catch (e) {}
+      }
       delete cache[k];
     }
   }
