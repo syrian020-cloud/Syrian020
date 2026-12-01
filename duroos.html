@@ -286,7 +286,7 @@ function cueListHtml(cues){
   var rows=['fr','ar','en'].filter(function(l){return c[l]&&visible[l]}).map(function(l){
    return '<div class="cueline"><button class="cueflag" data-cueflag="'+l+'" data-cue="'+i+'" title="نطق">'+flags[l]+'</button><div class="cuetext '+l+'" dir="'+(l==='ar'?'rtl':'ltr')+'">'+esc(c[l])+'</div></div>';
   }).join('');
-  return rows?'<div class="cueitem" data-cueitem="'+i+'"><span class="cuetime">'+mediaTimeFmt(c.start)+'</span>'+rows+'</div>':'';
+  return rows?'<div class="cueitem" tabindex="0" role="button" data-cueitem="'+i+'"><span class="cuetime">'+mediaTimeFmt(c.start)+'</span>'+rows+'</div>':'';
  }).join('')+'</div>';
 }
 function mountLessonMedia(n){
@@ -332,7 +332,7 @@ function mountLessonMedia(n){
     speakLoop(c[lang],btn,langCode(lang));
    };
   });
-  box.querySelectorAll('[data-cueitem]').forEach(function(row){row.onclick=function(e){if(e.target.closest('button'))return;var i=Number(row.dataset.cueitem)||0;if(!cues[i])return;if(e.target.closest('.cuetime')){activateCueLoop(i);return}pickedCue=true;manualSeek=true;el.currentTime=cues[i].start+0.02;cur=i;showCue(i);if(segLoop)activeLoopCue=i}});
+  box.querySelectorAll('[data-cueitem]').forEach(function(row){function choose(e){if(e.target.closest('button'))return;var i=Number(row.dataset.cueitem)||0;if(!cues[i])return;if(e.target.closest('.cuetime')){activateCueLoop(i);return}pickedCue=true;manualSeek=true;el.currentTime=cues[i].start+0.02;cur=i;showCue(i);if(segLoop)activeLoopCue=i}row.onclick=choose;row.onkeydown=function(e){if((e.key==='Enter'||e.key===' ')&&!e.target.closest('button')){e.preventDefault();choose(e)}}});
   el.addEventListener('play',function(){stopSpeech(true)});
   el.addEventListener('seeking',function(){if(!rewinding)manualSeek=true});
   var timer=setInterval(function(){
