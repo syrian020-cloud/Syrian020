@@ -295,7 +295,7 @@ function mountLessonMedia(n){
   if(!url||!document.contains(box)||state.lessonId!==n.id)return;
   var kind=m.kind||guessLoopMediaKind(url),cues=parseLoopCaptions(m.captionText||''),tag=kind==='audio'?'audio':'video';
   box.innerHTML='<div class="loopmediaplayer '+kind+'"><'+tag+' id="lessonMediaEl" src="'+esc(url)+'" controls playsinline></'+tag+'><button class="mediabtn" id="mediaSegLoop" title="تكرار المقطع الحالي">🔂</button><button class="mediabtn mediaaspect" id="mediaAspect" title="شكل العرض">⤢</button><button class="mediabtn mediaspeed" id="mediaSpeed" title="السرعة">1×</button><div class="mediacap" id="mediaCap"></div></div>'+(cues.length?'<div class="cuecount">'+cues.length+' مقطع مترجم · 🔂 يكرر مقطع الفيديو الحقيقي الحالي</div>':'')+cueListHtml(cues);
-  var el=document.getElementById('lessonMediaEl'),cap=document.getElementById('mediaCap'),loopBtn=document.getElementById('mediaSegLoop'),segLoop=false,cur=-1,ar=0,manualSeek=false,rewinding=false,activeLoopCue=-1;
+  var el=document.getElementById('lessonMediaEl'),cap=document.getElementById('mediaCap'),loopBtn=document.getElementById('mediaSegLoop'),segLoop=false,cur=-1,ar=0,manualSeek=false,rewinding=false,activeLoopCue=-1,pickedCue=false;
   function cueIndex(t){for(var i=0;i<cues.length;i++)if(t>=cues[i].start&&t<cues[i].end)return i;return -1}
   function markNow(){box.querySelectorAll('[data-cueitem]').forEach(function(x){x.classList.toggle('now',Number(x.dataset.cueitem)===cur)})}
   function markLoop(){
@@ -332,15 +332,15 @@ function mountLessonMedia(n){
     speakLoop(c[lang],btn,langCode(lang));
    };
   });
-  box.querySelectorAll('[data-cueitem]').forEach(function(row){row.onclick=function(e){if(e.target.closest('button'))return;var i=Number(row.dataset.cueitem)||0;if(!cues[i])return;if(e.target.closest('.cuetime')){activateCueLoop(i);return}manualSeek=true;el.currentTime=cues[i].start+0.02;cur=i;showCue(i);if(segLoop)activeLoopCue=i}});
+  box.querySelectorAll('[data-cueitem]').forEach(function(row){row.onclick=function(e){if(e.target.closest('button'))return;var i=Number(row.dataset.cueitem)||0;if(!cues[i])return;if(e.target.closest('.cuetime')){activateCueLoop(i);return}pickedCue=true;manualSeek=true;el.currentTime=cues[i].start+0.02;cur=i;showCue(i);if(segLoop)activeLoopCue=i}});
   el.addEventListener('play',function(){stopSpeech(true)});
   el.addEventListener('seeking',function(){if(!rewinding)manualSeek=true});
   var timer=setInterval(function(){
    if(!document.contains(el)){clearInterval(timer);if(window.loopMediaStop===clearCueLoop)window.loopMediaStop=null;return}
    var i=cueIndex(el.currentTime||0);
    if(segLoop&&cur>=0&&el.currentTime>=cues[cur].end){rewinding=true;el.currentTime=cues[cur].start;el.play();i=cur;setTimeout(function(){rewinding=false},80)}
-   else if(manualSeek){cur=i;manualSeek=false;if(segLoop)activeLoopCue=i;showCue(i);markLoop()}
-   if(i!==cur&&!(segLoop&&cur>=0&&!manualSeek)){cur=i;showCue(i)}
+   else if(manualSeek){if(pickedCue){i=cur;pickedCue=false}else cur=i;manualSeek=false;if(segLoop)activeLoopCue=cur;showCue(cur);markLoop()}
+   if(i!==cur&&!(segLoop&&cur>=0&&!manualSeek)&&!(cur>=0&&cues[cur]&&el.currentTime>=cues[cur].start&&el.currentTime<cues[cur].end)){cur=i;showCue(i)}
   },120);
  });
 }
