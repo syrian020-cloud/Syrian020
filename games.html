@@ -493,6 +493,7 @@ function sentPool() { return catFilter(GAMES_DATA.sentences[LEVEL]); }
 
 // Classify authored content (stories, negotiations, inverse QA) into categories
 function contentCat(txt) {
+  if (/arnaque|escroc|frauduleu|escroquerie|code confidentiel|faux conseiller|usurpation|hameçonnage|ping call|faux livreur|fausse amende|faux gain|faux investissement/i.test(txt)) return 'arnaques';
   if (/France Travail|Pôle emploi|conseiller France|actualisation|inscription.*travail|allocations chômage/i.test(txt)) return 'ft';
   if (/\bCAF\b/.test(txt) || /allocataire|APL|RSA|prime d'activité|trop-perçu|guichet de la CAF|courrier de la CAF|Pajemploi|prestation/i.test(txt)) return 'caf';
   return 'vie';

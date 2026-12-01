@@ -3,7 +3,53 @@ window.GAMES_CONTENT = {
 
 /* ---------- 1. Branching stories ---------- */
 stories: {
-A1: [{
+A1: [
+{
+  title: { fr: "L'appel frauduleux de la banque", ar: "مكالمة البنك الاحتيالية", en: "The fraudulent bank call" },
+  start: 'n1',
+  nodes: {
+    n1: {
+      fr: "Votre téléphone sonne. Un homme dit : « Bonjour, je vous appelle de votre banque. Nous avons détecté une opération suspecte de 850 euros sur votre compte. »",
+      ar: "هاتفك يرن. رجل يقول: «مرحباً، أتصل بك من بنكك. اكتشفنا عملية مشبوهة بقيمة 850 يورو في حسابك».",
+      en: "Your phone rings. A man says: 'Hello, I'm calling from your bank. We detected a suspicious 850-euro transaction on your account.'",
+      choices: [
+        { fr: "« Je ne comprends pas. Quelle opération ? »", ar: "«لا أفهم. أي عملية؟»", en: "'I don't understand. What transaction?'", next: 'n2', ok: true },
+        { fr: "« Oui, c'est moi qui ai payé. »", ar: "«نعم، أنا من دفع».", en: "'Yes, it was me who paid.'", next: 'lose', ok: false }
+      ]
+    },
+    n2: {
+      fr: "L'homme répond vite : « Pour bloquer cette opération, donnez-moi le code que vous venez de recevoir par SMS. » Votre téléphone affiche un code secret de votre banque.",
+      ar: "الرجل يرد بسرعة: «لإيقاف هذه العملية، أعطني الرمز الذي وصلك للتو برسالة نصية». هاتفك يعرض رمزاً سرياً من بنكك.",
+      en: "The man answers quickly: 'To block this transaction, give me the code you just received by text.' Your phone shows a secret code from your bank.",
+      choices: [
+        { fr: "« Je ne communique jamais mes codes par téléphone. »", ar: "«لا أعطي رموزي عبر الهاتف أبداً».", en: "'I never share my codes over the phone.'", next: 'n3', ok: true },
+        { fr: "« D'accord, le code est 483920. »", ar: "«حسناً، الرمز هو 483920».", en: "'OK, the code is 483920.'", next: 'lose', ok: false }
+      ]
+    },
+    n3: {
+      fr: "L'homme insiste : « C'est très urgent, monsieur ! Sinon votre compte sera bloqué ! »",
+      ar: "الرجل يصرّ: «الأمر عاجل جداً سيدي! وإلا سيُغلق حسابك!»",
+      en: "The man insists: 'It's very urgent, sir! Otherwise your account will be blocked!'",
+      choices: [
+        { fr: "« Je raccroche et je contacte ma banque directement. Au revoir. »", ar: "«سأغلق وأتواصل مع بنكي مباشرة. إلى اللقاء».", en: "'I'll hang up and contact my bank directly. Goodbye.'", next: 'win', ok: true },
+        { fr: "« D'accord, attendez, je cherche le code... »", ar: "«حسناً، انتظر، أبحث عن الرمز...»", en: "'OK, wait, I'm looking for the code...'", next: 'lose', ok: false }
+      ]
+    },
+    win: {
+      fr: "Vous raccrochez et vous appelez votre banque au numéro officiel. « Bravo, dit le vrai conseiller, c'était un appel frauduleux. Vous avez bien réagi : la banque ne demande jamais vos codes par téléphone. »",
+      ar: "أغلقت المكالمة واتصلت ببنكك على الرقم الرسمي. «برافو، يقول المستشار الحقيقي، كانت مكالمة احتيالية. تصرفت جيداً: البنك لا يطلب رموزك عبر الهاتف أبداً».",
+      en: "You hang up and call your bank on the official number. 'Well done,' says the real adviser, 'it was a fraudulent call. You reacted well: the bank never asks for your codes by phone.'",
+      end: 'win', choices: []
+    },
+    lose: {
+      fr: "Le lendemain, vous découvrez des paiements inconnus sur votre compte. L'escroc a utilisé votre code ! Vous devez faire opposition et déposer plainte. Ne donnez jamais vos codes par téléphone.",
+      ar: "في اليوم التالي تكتشف مدفوعات مجهولة في حسابك. المحتال استخدم رمزك! يجب أن توقف البطاقة وتقدم شكوى. لا تعطِ رموزك عبر الهاتف أبداً.",
+      en: "The next day, you discover unknown payments on your account. The fraudster used your code! You must block your card and file a complaint. Never give your codes over the phone.",
+      end: 'lose', choices: []
+    }
+  }
+},
+{
   title: { fr: "Le taxi à Paris", ar: "سيارة الأجرة في باريس", en: "The taxi in Paris" },
   start: 'n1',
   nodes: {
@@ -77,6 +123,52 @@ A1: [{
 }
 ],
 A2: [
+{
+  title: { fr: "L'arnaque du faux technicien", ar: "التقني المزيف عند الباب", en: "The fake technician at the door" },
+  start: 'n1',
+  nodes: {
+    n1: {
+      fr: "Quelqu'un frappe à votre porte. Un homme en uniforme dit : « Bonjour, je suis technicien d'EDF. Il y a un problème avec votre compteur. Je dois entrer pour vérifier. »",
+      ar: "شخص يطرق بابك. رجل بزي رسمي يقول: «مرحباً، أنا تقني من شركة الكهرباء. هناك مشكلة في عدادك. يجب أن أدخل للتحقق».",
+      en: "Someone knocks at your door. A man in uniform says: 'Hello, I'm an EDF technician. There's a problem with your meter. I need to come in and check.'",
+      choices: [
+        { fr: "« Avez-vous une carte professionnelle ? Je n'ai pas de rendez-vous. »", ar: "«هل لديك بطاقة مهنية؟ ليس عندي أي موعد».", en: "'Do you have a professional card? I don't have an appointment.'", next: 'n2', ok: true },
+        { fr: "« Ah oui ? Entrez, je vous en prie. »", ar: "«آه نعم؟ تفضل بالدخول».", en: "'Oh yes? Come in, please.'", next: 'lose', ok: false }
+      ]
+    },
+    n2: {
+      fr: "L'homme montre vite un badge sans logo officiel : « C'est urgent, sinon votre électricité sera coupée ce soir ! Vous devez payer une petite somme pour la réparation. »",
+      ar: "الرجل يُظهر بسرعة شارة بلا شعار رسمي: «الأمر عاجل، وإلا ستُقطع الكهرباء الليلة! يجب أن تدفع مبلغاً صغيراً للإصلاح».",
+      en: "The man quickly shows a badge without an official logo: 'It's urgent, otherwise your electricity will be cut tonight! You must pay a small sum for the repair.'",
+      choices: [
+        { fr: "« Je ne paie rien à la porte. Je vais appeler votre société au numéro officiel. »", ar: "«لا أدفع شيئاً عند الباب. سأتصل بشركتكم على الرقم الرسمي».", en: "'I pay nothing at the door. I'll call your company on the official number.'", next: 'n3', ok: true },
+        { fr: "« Combien vous devez-je ? Je peux payer en espèces. »", ar: "«كم أدين لك؟ يمكنني الدفع نقداً».", en: "'How much do I owe you? I can pay in cash.'", next: 'lose', ok: false }
+      ]
+    },
+    n3: {
+      fr: "L'homme devient nerveux : « Offre valable aujourd'hui seulement ! » Il insiste pour entrer.",
+      ar: "الرجل يتوتر: «العرض صالح اليوم فقط!» ويصرّ على الدخول.",
+      en: "The man becomes nervous: 'Offer valid today only!' He insists on entering.",
+      choices: [
+        { fr: "« Partez maintenant ou j'appelle la police. »", ar: "«غادر الآن وإلا اتصلت بالشرطة».", en: "'Leave now or I'm calling the police.'", next: 'win', ok: true },
+        { fr: "« Bon, d'accord, entrez mais rapidement. »", ar: "«حسناً، تفضل لكن بسرعة».", en: "'Fine, come in, but quickly.'", next: 'lose', ok: false }
+      ]
+    },
+    win: {
+      fr: "L'homme part immédiatement. En appelant EDF, on vous confirme : aucun technicien n'était prévu chez vous. « Vous avez bien fait, dit l'opératrice. Un vrai technicien accepte toujours que vous vérifiiez et ne demande jamais d'argent à la porte. »",
+      ar: "غادر الرجل فوراً. عند الاتصال بالشركة أكدوا لك: لم يكن أي تقني مقرراً عندك. «أحسنت، تقول الموظفة. التقني الحقيقي يقبل دائماً أن تتحقق ولا يطلب مالاً عند الباب أبداً».",
+      en: "The man leaves immediately. Calling EDF, they confirm: no technician was scheduled at your home. 'You did well,' says the operator. 'A real technician always accepts verification and never asks for money at the door.'",
+      end: 'win', choices: []
+    },
+    lose: {
+      fr: "Pendant que l'homme « regarde » votre compteur, son complice vole votre sac et vos papiers. Les vrais services n'envoient jamais personne sans rendez-vous et ne demandent jamais de paiement à la porte.",
+      ar: "بينما الرجل «يفحص» عدادك، سرق شريكه حقيبتك وأوراقك. الخدمات الحقيقية لا ترسل أحداً بلا موعد ولا تطلب دفعاً عند الباب أبداً.",
+      en: "While the man 'checks' your meter, his accomplice steals your bag and papers. Real services never send anyone without an appointment and never ask for payment at the door.",
+      end: 'lose', choices: []
+    }
+  }
+},
+
 {
   title: { fr: "Le courrier de la CAF", ar: "رسالة الكاف", en: "The CAF letter" },
   start: 'n1',
@@ -260,7 +352,53 @@ A2: [
     }
   }
 }],
-B1: [{
+B1: [
+{
+  title: { fr: "L'arnaque à la location trop belle", ar: "شقة أجمل من أن تكون حقيقية", en: "The rental too good to be true" },
+  start: 'n1',
+  nodes: {
+    n1: {
+      fr: "Sur un site d'annonces, vous trouvez un grand appartement à 500 euros par mois dans le centre de Lyon — bien moins cher que le marché. Vous écrivez au « propriétaire ». Il répond en dix minutes : « L'appartement est libre, mais il y a beaucoup de demandes ! »",
+      ar: "في موقع إعلانات تجد شقة كبيرة بـ 500 يورو شهرياً في وسط ليون — أرخص بكثير من السوق. تكتب «للمالك». يرد خلال عشر دقائق: «الشقة متاحة، لكن الطلبات كثيرة!»",
+      en: "On a classifieds site, you find a large apartment for 500 euros a month in central Lyon — far cheaper than the market. You write to the 'landlord'. He replies within ten minutes: 'The apartment is available, but there's a lot of demand!'",
+      choices: [
+        { fr: "« Je veux bien visiter l'appartement. Quand puis-je venir ? »", ar: "«أريد زيارة الشقة. متى يمكنني الحضور؟»", en: "'I'd like to visit the apartment. When can I come?'", next: 'n2', ok: true },
+        { fr: "« Je la prends ! Comment vous payer pour la réserver ? »", ar: "«سآخذها! كيف أدفع لك لحجزها؟»", en: "'I'll take it! How do I pay you to reserve it?'", next: 'lose', ok: false }
+      ]
+    },
+    n2: {
+      fr: "« Je suis très occupé et je vis à l'étranger, répond-il. Si vous voulez vraiment la visite, envoyez-moi d'abord un acompte de 300 euros par virement. Je vous enverrai les documents après le paiement. »",
+      ar: "«أنا مشغول جداً وأعيش خارج فرنسا، يرد. إذا أردت الزيارة فعلاً، أرسل لي أولاً عربوناً بقيمة 300 يورو بتحويل بنكي. سأرسل لك الوثائق بعد الدفع».",
+      en: "'I'm very busy and live abroad,' he replies. 'If you really want the visit, first send me a deposit of 300 euros by transfer. I'll send you the documents after payment.'",
+      choices: [
+        { fr: "« Je ne paie jamais avant une visite. Envoyez-moi d'abord une preuve de propriété. »", ar: "«لا أدفع أبداً قبل الزيارة. أرسل لي أولاً إثبات ملكية».", en: "'I never pay before a visit. First send me proof of ownership.'", next: 'n3', ok: true },
+        { fr: "« D'accord, je vous fais le virement demain matin. »", ar: "«حسناً، سأحول لك المبلغ غداً صباحاً».", en: "'OK, I'll make the transfer tomorrow morning.'", next: 'lose', ok: false }
+      ]
+    },
+    n3: {
+      fr: "Le « propriétaire » insiste : « Pas de visite sans garantie ! Vous allez recevoir un e-mail avec un lien de paiement sécurisé. » Le lien imite une plateforme connue, mais son adresse est étrange : location-securisee-info.net.",
+      ar: "«المالك» يصر: «لا زيارة بلا ضمانة! ستصلك رسالة بريدية فيها رابط دفع آمن». الرابط يقلد منصة معروفة، لكن عنوانه غريب: location-securisee-info.net.",
+      en: "The 'landlord' insists: 'No visit without a guarantee! You'll receive an email with a secure payment link.' The link imitates a well-known platform, but its address is strange: location-securisee-info.net.",
+      choices: [
+        { fr: "« Cette adresse n'est pas le site officiel. Je signale cette annonce et je ne paie rien. »", ar: "«هذا العنوان ليس الموقع الرسمي. سأبلّغ عن هذا الإعلان ولن أدفع شيئاً».", en: "'This address is not the official site. I'm reporting this ad and paying nothing.'", next: 'win', ok: true },
+        { fr: "« Ça a l'air officiel, je clique pour payer. »", ar: "«يبدو رسمياً، سأضغط للدفع».", en: "'It looks official, I'll click to pay.'", next: 'lose', ok: false }
+      ]
+    },
+    win: {
+      fr: "Vous signalez l'annonce à la plateforme — elle est supprimée le soir même. Le prix anormalement bas, le « propriétaire à l'étranger » et le paiement avant visite étaient les trois signes classiques de l'arnaque à la location. Vous avez évité le piège !",
+      ar: "بلّغت عن الإعلان في المنصة — حُذف في المساء نفسه. السعر المنخفض بشكل غير طبيعي و«المالك المقيم في الخارج» والدفع قبل الزيارة هي العلامات الثلاث الكلاسيكية لاحتيال الإيجار. لقد تجنبت الفخ!",
+      en: "You report the ad to the platform — it's deleted that same evening. The abnormally low price, the 'landlord abroad' and payment before any visit were the three classic signs of the rental scam. You avoided the trap!",
+      end: 'win', choices: []
+    },
+    lose: {
+      fr: "Après votre virement, le « propriétaire » ne répond plus. L'annonce disparaît et l'argent est perdu. Une vraie location se visite toujours avant tout paiement, et un prix trop bas doit vous alerter.",
+      ar: "بعد تحويلك، لم يعد «المالك» يرد. اختفى الإعلان وضاع المال. الإيجار الحقيقي تتم زيارته دائماً قبل أي دفع، والسعر المنخفض جداً يجب أن ينبهك.",
+      en: "After your transfer, the 'landlord' stops answering. The ad disappears and the money is gone. A real rental is always visited before any payment, and a price that is too low should alert you.",
+      end: 'lose', choices: []
+    }
+  }
+},
+{
   title: { fr: "Le problème à la CAF", ar: "مشكلة في الكاف (CAF)", en: "The problem at the CAF" },
   start: 'n1',
   nodes: {
@@ -626,6 +764,10 @@ B1: [
 /* ---------- 4. Inverse questions (answer -> pick the question) ---------- */
 inverseQA: {
 A1: [
+    { q: { fr: "Que faites-vous si un inconnu demande votre code par SMS ?", ar: "ماذا تفعل إذا طلب مجهول رمزك برسالة نصية؟", en: "What do you do if a stranger asks for your code by text?" }, a: { fr: "Je raccroche et j'appelle ma banque.", ar: "أغلق المكالمة وأتصل ببنكي.", en: "I hang up and call my bank." } },
+    { q: { fr: "Est-ce que vous donnez votre mot de passe au téléphone ?", ar: "هل تعطي كلمة مرورك عبر الهاتف؟", en: "Do you give your password over the phone?" }, a: { fr: "Non, je ne donne jamais mon mot de passe.", ar: "لا، لا أعطي كلمة مروري أبداً.", en: "No, I never give my password." } },
+    { q: { fr: "Comment s'appelle un appel d'escroc ?", ar: "ما اسم مكالمة المحتال؟", en: "What is a fraudster's call called?" }, a: { fr: "C'est un appel frauduleux.", ar: "إنها مكالمة احتيالية.", en: "It is a fraudulent call." } },
+    { q: { fr: "Que faites-vous avec un lien reçu par SMS ?", ar: "ماذا تفعل مع رابط يصلك برسالة نصية؟", en: "What do you do with a link received by text?" }, a: { fr: "Je ne clique pas sur le lien.", ar: "لا أضغط على الرابط.", en: "I don't click on the link." } },
     { q: { fr: "Combien d'enfants est-ce que tu as ?", ar: "كم طفلاً عندك؟", en: "How many children do you have?" }, a: { fr: "J'ai deux enfants.", ar: "عندي طفلان.", en: "I have two children." } },
     { q: { fr: "Quand est-ce que tu vas à la CAF ?", ar: "متى تذهب إلى الكاف؟", en: "When are you going to the CAF?" }, a: { fr: "J'y vais cet après-midi.", ar: "أذهب إليه بعد الظهر.", en: "I am going there this afternoon." } },
     { q: { fr: "Où est-ce que tu vas ?", ar: "إلى أين تذهب؟", en: "Where are you going?" }, a: { fr: "Je vais à France Travail.", ar: "أنا ذاهب إلى فرانس ترافاي.", en: "I am going to France Travail." } },
@@ -644,6 +786,10 @@ A1: [
   { q: { fr: "Pourquoi tu es fatigué ?", ar: "لماذا أنت متعب؟", en: "Why are you tired?" }, a: { fr: "Parce que j'ai travaillé toute la nuit.", ar: "لأني عملت طوال الليل.", en: "Because I worked all night." } }
 ],
 A2: [
+    { q: { fr: "Pourquoi avez-vous raccroché ?", ar: "لماذا أغلقت المكالمة؟", en: "Why did you hang up?" }, a: { fr: "Parce que c'était un appel frauduleux.", ar: "لأنها كانت مكالمة احتيالية.", en: "Because it was a fraudulent call." } },
+    { q: { fr: "Qu'est-ce que le faux conseiller vous a demandé ?", ar: "ماذا طلب منك المستشار المزيف؟", en: "What did the fake adviser ask you?" }, a: { fr: "Il m'a demandé mes coordonnées bancaires.", ar: "طلب مني بياناتي المصرفية.", en: "He asked me for my banking details." } },
+    { q: { fr: "Comment avez-vous vérifié le colis ?", ar: "كيف تحققت من الطرد؟", en: "How did you check the parcel?" }, a: { fr: "J'ai vérifié le numéro de suivi sur le site officiel.", ar: "تحققت من رقم التتبع في الموقع الرسمي.", en: "I checked the tracking number on the official website." } },
+    { q: { fr: "Où peut-on signaler les SMS frauduleux ?", ar: "أين يمكن الإبلاغ عن الرسائل الاحتيالية؟", en: "Where can fraudulent texts be reported?" }, a: { fr: "On peut les signaler au 33700.", ar: "يمكن الإبلاغ عنها على الرقم 33700.", en: "They can be reported to 33700." } },
     { q: { fr: "Qu'est-ce que tu as demandé pour ton appartement ?", ar: "ماذا طلبت لشقتك؟", en: "What did you apply for for your apartment?" }, a: { fr: "J'ai demandé l'APL.", ar: "طلبت مساعدة السكن.", en: "I applied for housing benefit." } },
     { q: { fr: "Qu'est-ce qu'il faut faire tous les trois mois ?", ar: "ماذا يجب فعله كل ثلاثة أشهر؟", en: "What must be done every three months?" }, a: { fr: "Il faut faire la déclaration trimestrielle.", ar: "يجب القيام بالتصريح الفصلي.", en: "You must do the quarterly declaration." } },
     { q: { fr: "Qu'est-ce que tu dois faire chaque mois ?", ar: "ماذا يجب أن تفعل كل شهر؟", en: "What must you do every month?" }, a: { fr: "Je dois m'actualiser chaque mois.", ar: "يجب أن أحدّث وضعيتي كل شهر.", en: "I must update my status every month." } },
@@ -660,6 +806,10 @@ A2: [
   { q: { fr: "Qu'est-ce qui ne va pas ?", ar: "ما المشكلة؟", en: "What's wrong?" }, a: { fr: "J'ai perdu mes clés ce matin.", ar: "أضعت مفاتيحي هذا الصباح.", en: "I lost my keys this morning." } }
 ],
 B1: [
+    { q: { fr: "Que feriez-vous si vous aviez donné vos codes bancaires ?", ar: "ماذا تفعل لو أعطيت رموزك البنكية؟", en: "What would you do if you had given your banking codes?" }, a: { fr: "Je ferais opposition immédiatement et je déposerais plainte.", ar: "أوقف البطاقة فوراً وأقدم شكوى رسمية.", en: "I would block my card immediately and file a complaint." } },
+    { q: { fr: "Pourquoi l'escroc prétend-il être policier ?", ar: "لماذا يدّعي المحتال أنه شرطي؟", en: "Why does the fraudster pretend to be a police officer?" }, a: { fr: "Pour faire peur et obtenir les informations personnelles de la victime.", ar: "لإخافة الضحية والحصول على معلوماتها الشخصية.", en: "To scare the victim and obtain their personal information." } },
+    { q: { fr: "Qu'est-ce qu'une arnaque à l'investissement ?", ar: "ما هو احتيال الاستثمار؟", en: "What is an investment scam?" }, a: { fr: "C'est une escroquerie qui promet des gains rapides et irréalistes.", ar: "هي عملية نصب تعد بأرباح سريعة وغير واقعية.", en: "It is a fraud that promises quick and unrealistic profits." } },
+    { q: { fr: "Comment reconnaît-on une arnaque à la location ?", ar: "كيف نميّز احتيال تأجير الشقق؟", en: "How do you recognize a rental scam?" }, a: { fr: "Le faux propriétaire demande un virement avant toute visite de l'appartement.", ar: "المالك المزيف يطلب تحويلاً بنكياً قبل أي زيارة للشقة.", en: "The fake landlord asks for a transfer before any visit to the apartment." } },
     { q: { fr: "Pourquoi est-ce que la CAF te demande de rembourser ?", ar: "لماذا يطلب منك الكاف إعادة المال؟", en: "Why is the CAF asking you to repay?" }, a: { fr: "Parce qu'elle a détecté un trop-perçu.", ar: "لأنها اكتشفت مبلغاً مدفوعاً زيادة.", en: "Because it detected an overpayment." } },
     { q: { fr: "Comment est-ce qu'on peut contester une décision de la CAF ?", ar: "كيف يمكن الطعن بقرار الكاف؟", en: "How can you contest a CAF decision?" }, a: { fr: "En envoyant un recours par écrit.", ar: "بإرسال طعن مكتوب.", en: "By sending a written appeal." } },
     { q: { fr: "Pourquoi est-ce que tes allocations sont suspendues ?", ar: "لماذا تعويضاتك موقوفة؟", en: "Why are your benefits suspended?" }, a: { fr: "Mes allocations sont suspendues parce que je n'ai pas envoyé le justificatif.", ar: "تعويضاتي موقوفة لأني لم أرسل وثيقة الإثبات.", en: "My benefits are suspended because I didn't send the proof." } },
