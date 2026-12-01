@@ -82,7 +82,8 @@ var state={path:['root'],query:'',mode:'folder',lessonId:null,imageTarget:null,l
 function clone(x){return JSON.parse(JSON.stringify(x))}
 function load(){try{var x=JSON.parse(localStorage.getItem(STORE_KEY));if(x&&x.type==='folder')return x}catch(e){}return clone(DEFAULT_TREE)}
 var db=load();
-function ensureGamesFolder(){db.children=db.children||[];if(!db.children.some(function(x){return x.id==="games-folder"}))db.children.unshift({id:"games-folder",type:"folder",name:"🎮 الألعاب",image:"",children:[],system:true})}
+function ensureGamesFolder(){db.children=db.children||[];var ix=db.children.findIndex(function(x){return x.id==="games-folder"});if(ix<0)db.children.unshift({id:"games-folder",type:"folder",name:"🎮 الألعاب",image:"",children:[],system:true});else if(ix>0)db.children.unshift(db.children.splice(ix,1)[0])}
+function insertChildNode(n,obj){n.children=n.children||[];var at=n.id==='root'&&n.children[0]&&n.children[0].id==='games-folder'?1:0;n.children.splice(at,0,obj)}
 ensureGamesFolder();
 var lastSaveOk=true;
 function save(){
@@ -366,19 +367,19 @@ function editLessonSheet(id){
 }
 function folderSheet(){
  openSheet('<h3>'+uiT('newFolderTitle')+'</h3><p>'+uiT('newFolderSub')+'</p><input class="field" id="folderName" placeholder="'+uiT('folderName')+'"><button class="save" id="saveFolder">'+uiT('addFolder')+'</button>');
- document.getElementById('saveFolder').onclick=function(){var name=document.getElementById('folderName').value.trim();if(!name){showToast('اكتب اسم المجلد');return}var n=currentNode();if(n.type!=='folder')return;n.children=n.children||[];n.children.unshift({id:uid(),type:'folder',name:name,image:'',children:[]});closeSheet();render();if(lastSaveOk)showToast(uiT('folderAdded'))};
+ document.getElementById('saveFolder').onclick=function(){var name=document.getElementById('folderName').value.trim();if(!name){showToast('اكتب اسم المجلد');return}var n=currentNode();if(n.type!=='folder')return;insertChildNode(n,{id:uid(),type:'folder',name:name,image:'',children:[]});closeSheet();render();if(lastSaveOk)showToast(uiT('folderAdded'))};
 }
 function lessonSheet(){
  openSheet('<h3>'+uiT('newLessonTitle')+'</h3><p>'+uiT('newLessonSub')+'</p><input class="field" id="lessonName" placeholder="'+uiT('lessonNameOptional')+'">'+lessonTemplateHtml('lessonText')+'<textarea class="field" id="lessonText" placeholder="'+uiT('pasteLessonHere')+'"></textarea><button class="save" id="saveLesson">'+uiT('addLesson')+'</button>');
  bindLessonTemplate();
- document.getElementById('saveLesson').onclick=function(){var txt=document.getElementById('lessonText').value.trim();if(!txt){showToast(uiT('pasteLessonFirst'));return}var parsed=parseLessonText(txt);var nm=document.getElementById('lessonName').value.trim()||parsed.title||uiT('newLesson');parsed.title=nm;var n=currentNode();if(n.type!=='folder')return;n.children=n.children||[];n.children.unshift({id:uid(),type:'lesson',name:nm,image:'',lesson:parsed});closeSheet();render();if(lastSaveOk)showToast(uiT('lessonAdded'))};
+ document.getElementById('saveLesson').onclick=function(){var txt=document.getElementById('lessonText').value.trim();if(!txt){showToast(uiT('pasteLessonFirst'));return}var parsed=parseLessonText(txt);var nm=document.getElementById('lessonName').value.trim()||parsed.title||uiT('newLesson');parsed.title=nm;var n=currentNode();if(n.type!=='folder')return;insertChildNode(n,{id:uid(),type:'lesson',name:nm,image:'',lesson:parsed});closeSheet();render();if(lastSaveOk)showToast(uiT('lessonAdded'))};
 }
 function imageNodeSheet(){
  var n=currentNode();if(!n||n.type!=='folder')return;state.imageMode='node';
  openSheet('<h3>'+uiT('addImageTitle')+'</h3><p>'+uiT('addImageSub')+'</p><input class="field" id="imgName" placeholder="'+uiT('imageName')+'"><input class="field" id="imgUrl" placeholder="'+uiT('imageUrl')+'"><button class="save" id="saveImageNode">'+uiT('addFromUrl')+'</button><button class="ghost" id="pickFile">'+uiT('pickFile')+'</button>');
  document.getElementById('saveImageNode').onclick=function(){var url=document.getElementById('imgUrl').value.trim();if(!url){showToast(uiT('putImageUrl'));return}addImageNode(url)};
  document.getElementById('pickFile').onclick=function(){document.getElementById('imgFile').click()};
- function addImageNode(src){n.children=n.children||[];n.children.unshift({id:uid(),type:'image',name:document.getElementById('imgName').value.trim()||uiT('newImage'),image:src,children:[]});closeSheet();render();if(lastSaveOk)showToast(uiT('imageAdded'))}
+ function addImageNode(src){insertChildNode(n,{id:uid(),type:'image',name:document.getElementById('imgName').value.trim()||uiT('newImage'),image:src,children:[]});closeSheet();render();if(lastSaveOk)showToast(uiT('imageAdded'))}
  window.__duroosImageData=function(src){addImageNode(src)};
 }
 function viewImage(id){var n=findNode(id);if(!n)return;openSheet('<h3>'+esc(n.name||uiT('imageOnly'))+'</h3><img src="'+esc(n.image)+'" style="width:100%;border-radius:24px;border:1px solid var(--line);display:block;margin-top:10px">')}
