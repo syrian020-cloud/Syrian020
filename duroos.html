@@ -215,7 +215,7 @@ function capLangParts(lines){
   var sep=line.indexOf('|')>=0?/\s*\|\s*/:/\s*(?:=>|->|→)\s*/;var pieces=line.split(sep).map(function(x){return x.trim()}).filter(Boolean);
   pieces.forEach(function(part){
    var m=part.match(/^([\u{1F1E6}-\u{1F1FF}]{2})\s*(.*)$/u),lang='';
-   if(m)part=(m[2]||'').trim();lang=''
+   if(m){var txt=(m[2]||'').trim();lang=m[1]==='🇫🇷'?'fr':m[1]==='🇸🇾'?'ar':(m[1]==='🇺🇸'||m[1]==='🇬🇧')?'en':'';part=txt}
    if(!lang)lang=/[\u0600-\u06FF]/.test(part)?'ar':order[Math.min(ix,2)];
    if(!out[lang]){out[lang]=part;if(out._order.indexOf(lang)<0)out._order.push(lang)}
    ix++;
@@ -248,11 +248,16 @@ function parseLoopCaptions(text){
  if(cur)cues2.push(cur);
  var timed=finish(cues2.map(function(c){return Object.assign({start:c.start,end:c.end},capLangParts(c.body||[]))}));
  if(timed.length)return timed;
- var rawLines=text.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean),loose=[];
- for(var li=0;li<rawLines.length;li+=3){
-  var group=rawLines.slice(li,li+3),parts=capLangParts(group);
-  loose.push(Object.assign({start:li/3*4,end:li/3*4+4},parts));
- }
+ var rawLines=text.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean),loose=[],group=[];
+ function looseParts(lines){return capLangParts(lines)}
+ function looseCount(p){return ['fr','ar','en'].filter(function(l){return p[l]}).length}
+ function flushGroup(){if(!group.length)return;var p=looseParts(group),ix=loose.length;loose.push(Object.assign({start:ix*4,end:ix*4+4},p));group=[]}
+ rawLines.forEach(function(line){
+  var single=looseParts([line]);
+  if(looseCount(single)>=2){flushGroup();var ix=loose.length;loose.push(Object.assign({start:ix*4,end:ix*4+4},single))}
+  else{group.push(line);if(group.length>=3)flushGroup()}
+ });
+ flushGroup();
  return finish(loose);
 }
 function lessonMediaHtml(n){
@@ -553,7 +558,7 @@ function parseLessonOrCaptions(txt,caps){
   var lines=['fr','ar','en'].filter(function(l){return c[l]}).map(function(l){return {type:'line',flag:({fr:'🇫🇷',ar:'🇸🇾',en:'🇺🇸'})[l],lang:l,text:c[l]}});
   return {type:'unit',lines:lines};
  }).filter(function(x){return x.lines.length});
- return {title:parsed.title||'درس وسائط',items:items};
+ return {title:parsed.title||'درس وسائط',items:items,fromCaptions:true};
 }
 function collectLessonMedia(existing,done){
  var fileEl=document.getElementById('lessonMediaFile'),file=fileEl&&fileEl.files&&fileEl.files[0];
