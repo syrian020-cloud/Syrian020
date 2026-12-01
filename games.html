@@ -380,6 +380,11 @@ const UI = {
   catTransport: { ar: '🚌 المواصلات', fr: '🚌 Transports', en: '🚌 Transport' },
   catEcole:   { ar: '🎓 المدرسة', fr: '🎓 École', en: '🎓 School' },
   catArnaques: { ar: '🚨 الاحتيال والنصب', fr: '🚨 Arnaques', en: '🚨 Scams' },
+  catPolice:  { ar: '⚖️ الشرطة والعدالة', fr: '⚖️ Police et justice', en: '⚖️ Police and justice' },
+  catTelecom: { ar: '📱 الهاتف والإنترنت', fr: '📱 Téléphone et internet', en: '📱 Phone and internet' },
+  catResto:   { ar: '🍽️ المطعم والمقهى', fr: '🍽️ Restaurant et café', en: '🍽️ Restaurant and café' },
+  catShopping:{ ar: '🛒 التسوق والمحلات', fr: '🛒 Shopping et magasins', en: '🛒 Shopping and stores' },
+  catPharmacie:{ ar: '💊 الصيدلية والأسنان', fr: '💊 Pharmacie et dents', en: '💊 Pharmacy and dental' },
   noCatContent: { ar: 'لا يوجد محتوى في هذا القسم لهذا المستوى بعد', fr: 'Pas encore de contenu dans cette catégorie à ce niveau', en: 'No content in this category at this level yet' },
   playAllCat: { ar: '📚 العب بكل المحتوى', fr: '📚 Jouer avec tout le contenu', en: '📚 Play with all content' },
   sentSec:    { ar: '💬 الجمل والمواقف', fr: '💬 Phrases et situations', en: '💬 Sentences and situations' },
@@ -479,7 +484,7 @@ function setCat(c) {
   }
 }
 function applyCatLabels() {
-  const map = { all: 'catAll', vie: 'catVie', ft: 'catFt', caf: 'catCaf', sante: 'catSante', logement: 'catLogement', prefecture: 'catPrefecture', banque: 'catBanque', transport: 'catTransport', ecole: 'catEcole', arnaques: 'catArnaques' };
+  const map = { all: 'catAll', vie: 'catVie', ft: 'catFt', caf: 'catCaf', sante: 'catSante', logement: 'catLogement', prefecture: 'catPrefecture', banque: 'catBanque', transport: 'catTransport', ecole: 'catEcole', arnaques: 'catArnaques', police: 'catPolice', telecom: 'catTelecom', resto: 'catResto', shopping: 'catShopping', pharmacie: 'catPharmacie' };
   document.querySelectorAll('[data-catlabel]').forEach(el => { el.textContent = T(map[el.dataset.catlabel]); });
 }
 function catFilter(arr) {
@@ -598,7 +603,7 @@ function renderHome() {
   const c = libCounts();
   const sb = $('#stats-bar');
   if (sb) {
-    const LBLKEYS = { ft:'catFt', caf:'catCaf', vie:'catVie', sante:'catSante', logement:'catLogement', prefecture:'catPrefecture', banque:'catBanque', transport:'catTransport', ecole:'catEcole', arnaques:'catArnaques' };
+    const LBLKEYS = { ft:'catFt', caf:'catCaf', vie:'catVie', sante:'catSante', logement:'catLogement', prefecture:'catPrefecture', banque:'catBanque', transport:'catTransport', ecole:'catEcole', arnaques:'catArnaques', police:'catPolice', telecom:'catTelecom', resto:'catResto', shopping:'catShopping', pharmacie:'catPharmacie' };
     const fnote = CAT !== 'all' ? ` &nbsp;•&nbsp; <span style="color:var(--gold)">${T('filterOn')}${T(LBLKEYS[CAT] || 'catVie')}</span>` : '';
     sb.innerHTML = `${T('libStats')}<b style="color:var(--text-primary)">${c.total}</b>${T('wordsPhrases')} (${c.v}${T('wordUnit')} + ${c.s}${T('phraseUnit')}) &nbsp;•&nbsp; ${T('xpLabel')}<b style="color:var(--gold)">${getXP()}</b>${fnote} &nbsp;•&nbsp; <span style="opacity:0.5;font-size:0.8em">v16</span>`;
   }
@@ -660,6 +665,11 @@ GAME_FNS.lessons = function(root) {
     { id: 'transport', emoji: '🚌', key: 'catTransport' },
     { id: 'ecole', emoji: '🎓', key: 'catEcole' },
     { id: 'arnaques', emoji: '🚨', key: 'catArnaques' },
+    { id: 'police', emoji: '⚖️', key: 'catPolice' },
+    { id: 'telecom', emoji: '📱', key: 'catTelecom' },
+    { id: 'resto', emoji: '🍽️', key: 'catResto' },
+    { id: 'shopping', emoji: '🛒', key: 'catShopping' },
+    { id: 'pharmacie', emoji: '💊', key: 'catPharmacie' },
     { id: 'vie', emoji: '🌞', key: 'catVie' }
   ];
   function countFor(cat, lvl) {
@@ -737,6 +747,11 @@ GAME_FNS.lessons = function(root) {
       transport: { ar: 'موقف في المواصلات', fr: 'Situation de transport', en: 'Transport situation' },
       ecole: { ar: 'موقف في المدرسة', fr: "Situation à l'école", en: 'School situation' },
       arnaques: { ar: 'موقف احتيال', fr: "Situation d'arnaque", en: 'Scam situation' },
+      police: { ar: 'موقف مع الشرطة والعدالة', fr: 'Situation de police ou justice', en: 'Police or justice situation' },
+      telecom: { ar: 'موقف في الهاتف والإنترنت', fr: 'Situation télécom', en: 'Telecom situation' },
+      resto: { ar: 'موقف في المطعم', fr: 'Situation au restaurant', en: 'Restaurant situation' },
+      shopping: { ar: 'موقف في التسوق', fr: 'Situation de magasin', en: 'Shopping situation' },
+      pharmacie: { ar: 'موقف في الصيدلية', fr: 'Situation à la pharmacie', en: 'Pharmacy situation' },
       vie: { ar: 'موقف يومي', fr: 'Situation quotidienne', en: 'Everyday situation' }
     };
     const fallback = FB[cat] || FB.vie;
