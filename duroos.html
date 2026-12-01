@@ -246,7 +246,7 @@ document.getElementById('exportDock').addEventListener('click',function(){
 });
 document.getElementById('importDock').addEventListener('click',function(){
  openSheet('<h3>استرجاع نسخة احتياطية</h3><p>الصق محتوى ملف النسخة الاحتياطية JSON هون.</p><textarea class="field" id="backupText" placeholder="{...}"></textarea><button class="save" id="doImport">استرجاع</button>');
- document.getElementById('doImport').onclick=function(){try{var x=JSON.parse(document.getElementById('backupText').value);if(!x||!validTree(x))throw 0;db=x;state.path=['root'];closeSheet();render();if(lastSaveOk)showToast('رجعت النسخة')}catch(e){showToast('الملف غير صالح')}};
+ document.getElementById('doImport').onclick=function(){try{var x=JSON.parse(document.getElementById('backupText').value);if(!x||x.type!=='folder'||!validTree(x))throw 0;db=x;state.path=['root'];closeSheet();render();if(lastSaveOk)showToast('رجعت النسخة')}catch(e){showToast('الملف غير صالح')}};
 });
 var speechRun = 0;
 var edgeAudio = null;
