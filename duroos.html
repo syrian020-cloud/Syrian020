@@ -493,7 +493,7 @@ function startMatchGame(ov,n){
    stateG.sel=null;updateGameProgress();speakPair(qCard,c);
    if(stateG.doneWave>=stateG.pickCount){
     if(stateG.solved>=stateG.all.length)setTimeout(function(){gameEnd(ov,n,uiT('match'),stateG,function(){renderGame()})},650);
-    else{stateG.wave+=8;setTimeout(renderWave,650)}
+    else{stateG.wave+=8;setTimeout(function(){stopGameSpeech();renderWave()},650)}
    }
   }else{
    stateG.wrong++;gameTone(false);c.classList.add('bad');if(stateG.sel){stateG.sel.classList.remove('sel');stateG.sel=null}setTimeout(function(){c.classList.remove('bad')},520);updateGameProgress();
