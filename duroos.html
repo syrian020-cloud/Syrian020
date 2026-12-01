@@ -242,7 +242,7 @@ function validTree(n,depth){
 }
 /* backup */
 document.getElementById('exportDock').addEventListener('click',async function(){
- var data=JSON.stringify(db,null,2),filename='duroos-backup.json';
+ var data=JSON.stringify(db,null,2),filename='duroos-backup-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
  if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Filesystem){
   try{
    var Filesystem=window.Capacitor.Plugins.Filesystem,Share=window.Capacitor.Plugins.Share;
