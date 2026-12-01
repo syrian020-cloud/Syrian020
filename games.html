@@ -379,6 +379,7 @@ const UI = {
   catBanque:  { ar: '🏦 البنك', fr: '🏦 Banque', en: '🏦 Bank' },
   catTransport: { ar: '🚌 المواصلات', fr: '🚌 Transports', en: '🚌 Transport' },
   catEcole:   { ar: '🎓 المدرسة', fr: '🎓 École', en: '🎓 School' },
+  catArnaques: { ar: '🚨 الاحتيال والنصب', fr: '🚨 Arnaques', en: '🚨 Scams' },
   noCatContent: { ar: 'لا يوجد محتوى في هذا القسم لهذا المستوى بعد', fr: 'Pas encore de contenu dans cette catégorie à ce niveau', en: 'No content in this category at this level yet' },
   playAllCat: { ar: '📚 العب بكل المحتوى', fr: '📚 Jouer avec tout le contenu', en: '📚 Play with all content' },
   sentSec:    { ar: '💬 الجمل والمواقف', fr: '💬 Phrases et situations', en: '💬 Sentences and situations' },
@@ -478,7 +479,7 @@ function setCat(c) {
   }
 }
 function applyCatLabels() {
-  const map = { all: 'catAll', vie: 'catVie', ft: 'catFt', caf: 'catCaf', sante: 'catSante', logement: 'catLogement', prefecture: 'catPrefecture', banque: 'catBanque', transport: 'catTransport', ecole: 'catEcole' };
+  const map = { all: 'catAll', vie: 'catVie', ft: 'catFt', caf: 'catCaf', sante: 'catSante', logement: 'catLogement', prefecture: 'catPrefecture', banque: 'catBanque', transport: 'catTransport', ecole: 'catEcole', arnaques: 'catArnaques' };
   document.querySelectorAll('[data-catlabel]').forEach(el => { el.textContent = T(map[el.dataset.catlabel]); });
 }
 function catFilter(arr) {
@@ -596,9 +597,9 @@ function renderHome() {
   const c = libCounts();
   const sb = $('#stats-bar');
   if (sb) {
-    const LBLKEYS = { ft:'catFt', caf:'catCaf', vie:'catVie', sante:'catSante', logement:'catLogement', prefecture:'catPrefecture', banque:'catBanque', transport:'catTransport', ecole:'catEcole' };
+    const LBLKEYS = { ft:'catFt', caf:'catCaf', vie:'catVie', sante:'catSante', logement:'catLogement', prefecture:'catPrefecture', banque:'catBanque', transport:'catTransport', ecole:'catEcole', arnaques:'catArnaques' };
     const fnote = CAT !== 'all' ? ` &nbsp;•&nbsp; <span style="color:var(--gold)">${T('filterOn')}${T(LBLKEYS[CAT] || 'catVie')}</span>` : '';
-    sb.innerHTML = `${T('libStats')}<b style="color:var(--text-primary)">${c.total}</b>${T('wordsPhrases')} (${c.v}${T('wordUnit')} + ${c.s}${T('phraseUnit')}) &nbsp;•&nbsp; ${T('xpLabel')}<b style="color:var(--gold)">${getXP()}</b>${fnote} &nbsp;•&nbsp; <span style="opacity:0.5;font-size:0.8em">v15</span>`;
+    sb.innerHTML = `${T('libStats')}<b style="color:var(--text-primary)">${c.total}</b>${T('wordsPhrases')} (${c.v}${T('wordUnit')} + ${c.s}${T('phraseUnit')}) &nbsp;•&nbsp; ${T('xpLabel')}<b style="color:var(--gold)">${getXP()}</b>${fnote} &nbsp;•&nbsp; <span style="opacity:0.5;font-size:0.8em">v16</span>`;
   }
   const grid = $('#home-grid');
   grid.innerHTML = GAMES.map(g =>
@@ -657,6 +658,7 @@ GAME_FNS.lessons = function(root) {
     { id: 'banque', emoji: '🏦', key: 'catBanque' },
     { id: 'transport', emoji: '🚌', key: 'catTransport' },
     { id: 'ecole', emoji: '🎓', key: 'catEcole' },
+    { id: 'arnaques', emoji: '🚨', key: 'catArnaques' },
     { id: 'vie', emoji: '🌞', key: 'catVie' }
   ];
   function countFor(cat, lvl) {
@@ -688,6 +690,9 @@ GAME_FNS.lessons = function(root) {
     });
   }
   const TOPICS = [
+    [/je vous appelle de|nous vous contactons de|opération suspecte|votre compte va être|amende impayée|colis n'a pas pu|tirage au sort/i, '📞', { ar: 'مكالمة المحتال', fr: "Appel de l'arnaqueur", en: 'Scammer call' }],
+    [/je ne communique|je vais raccrocher|je ne donne pas|je vais vérifier|je préfère vérifier|je ne clique pas|je ne paie rien|je ne paie jamais|numéro officiel|site officiel/i, '🛡️', { ar: 'الرد الصحيح للحماية', fr: 'Bonne réponse', en: 'Correct response' }],
+    [/arnaque|fraude|frauduleux|usurpation|hameçonnage|phishing/i, '🚨', { ar: 'الاحتيال والنصب', fr: 'Arnaque', en: 'Scam' }],
     [/\bAPL\b|\blogement\b|\bloyer\b|propriétaire|\bchambre\b|\bstudio\b/i, '🏠', { ar: 'مساعدة السكن', fr: 'Aide au logement', en: 'Housing benefit' }],
     [/\bRSA\b|revenu de solidarité|contrat d'engagement|revenus?\b|salaires?\b|bulletins? de salaire|chiffre d'affaires|abattement/i, '💶', { ar: 'دخل التضامن والعمل', fr: 'RSA et revenus', en: 'RSA and income' }],
     [/prime d'activité/i, '⭐', { ar: 'علاوة النشاط', fr: "Prime d'activité", en: 'Activity bonus' }],
@@ -730,6 +735,7 @@ GAME_FNS.lessons = function(root) {
       banque: { ar: 'موقف في البنك', fr: 'Situation à la banque', en: 'Bank situation' },
       transport: { ar: 'موقف في المواصلات', fr: 'Situation de transport', en: 'Transport situation' },
       ecole: { ar: 'موقف في المدرسة', fr: "Situation à l'école", en: 'School situation' },
+      arnaques: { ar: 'موقف احتيال', fr: "Situation d'arnaque", en: 'Scam situation' },
       vie: { ar: 'موقف يومي', fr: 'Situation quotidienne', en: 'Everyday situation' }
     };
     const fallback = FB[cat] || FB.vie;
