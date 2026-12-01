@@ -917,7 +917,7 @@ function parsePhrases(text, userOrder = 'auto') {
 }
 
 const SEC_SEP_RE = /^\s*(?:-{3,}|—+|_{3,}|\*{3,}|={3,})\s*$/;
-const SEC_HEAD_RE = /^#{1,6}\s*\d*\.?\s*(.+)$|^النموذج\s*\d*[:\-]?\s*(.*)$/;
+const SEC_HEAD_RE = /^#{1,6}\s*(.+)$|^النموذج\s*\d*[:\-]?\s*(.*)$/;
 const EMOJI_START_RE = /^[\p{Emoji_Presentation}\p{Extended_Pictographic}]/u;
 const SEC_WORD_RE = /(موقف|مشهد|situation|sc[eè]ne|section|قسم)/i;
 function parsePhrasesWithSections(text, userOrder = 'auto') {
@@ -945,7 +945,7 @@ function parsePhrasesWithSections(text, userOrder = 'auto') {
     if (SEC_HEAD_RE.test(s)) return true;
     if (isPhraseLine(s)) return false;
     if (EMOJI_START_RE.test(s) || SEC_WORD_RE.test(s)) return true;
-    return !cur.title && !cur.buf.some(b => b.trim());
+    return false;
   };
   for (const raw of lines) {
     if (SEC_SEP_RE.test(raw)) { flushSec(); cur = newSec(); continue; }
@@ -953,7 +953,7 @@ function parsePhrasesWithSections(text, userOrder = 'auto') {
     if (!s) { cur.buf.push(raw); continue; }
     if (isTitleLine(s)) {
       if (cur.buf.some(b => b.trim())) { flushSec(); cur = newSec(); }
-      if (!cur.title) { cur.title = parseTitle(s.replace(/^📌\s*/, '').replace(/^#{1,6}\s*\d*\.?\s*/, '').replace(/^النموذج\s*\d*[:\-]?\s*/, '')); continue; }
+      if (!cur.title) { cur.title = parseTitle(s.replace(/^📌\s*/, '').replace(/^#{1,6}\s*/, '').replace(/^النموذج\s*\d*[:\-]?\s*/, '')); continue; }
     }
     cur.buf.push(raw);
   }
