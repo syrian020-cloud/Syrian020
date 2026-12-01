@@ -55,6 +55,7 @@ button{border:0;cursor:pointer}
 
 .cuelist{display:flex;flex-direction:column;gap:9px;margin:10px 0 16px}.cueitem{border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#11152dcc,#0b0e22cc);padding:9px;box-shadow:0 8px 20px #0003}.cueitem.playing{border-color:#58f0c9aa;box-shadow:0 0 0 2px #58f0c922,0 0 22px #58f0c933}.cueitem.now{border-color:#ffd16666}.cuetime{display:inline-block;margin:0 4px 6px;color:var(--amber);font-weight:900;font-size:12px;background:#ffd16614;border:1px solid #ffd16633;border-radius:999px;padding:2px 8px}.cueline{display:flex;align-items:flex-start;gap:9px;padding:6px 2px}.cueline+.cueline{border-top:1px solid #ffffff0c}.cueflag{width:38px;height:38px;flex:0 0 38px;border-radius:14px;background:#ffffff0d;border:1px solid var(--line);font-size:1.2rem;display:grid;place-items:center}.cueflag.looping,.cueflag.medialooping,.cueflag.speaking{background:linear-gradient(135deg,var(--mint),#49b8ff);box-shadow:0 0 0 3px #58f0c822}.cuetext{flex:1;line-height:1.8;font-size:.98rem;padding-top:6px}.cuetext.ar{text-align:right}.cuetext.fr,.cuetext.en{text-align:left}
 
+.mediacapline{display:flex;align-items:flex-start;gap:8px;padding:2px 0}.capflag{flex:0 0 auto;font-size:.9em;line-height:1.4;padding:1px 5px;border-radius:9px;background:#ffffff14;border:1px solid #ffffff20}.mediacapline span:last-child{flex:1}
 </style>
 </head>
 <body>
@@ -268,7 +269,8 @@ function lessonMediaHtml(n){
  return '<div class="loopmedia" data-mediaref="'+esc(m.ref)+'" data-kind="'+esc(m.kind||'')+'"><div class="empty">🎬 جاري تجهيز الوسائط...</div></div>';
 }
 function captionCueHtml(c){
- return ['fr','ar','en'].filter(function(l){return c[l]}).map(function(l){return '<div class="mediacapline '+l+'" dir="'+(l==='ar'?'rtl':'ltr')+'">'+esc(c[l])+'</div>'}).join('');
+ var flags={fr:'🇫🇷',ar:'🇸🇾',en:'🇺🇸'};
+ return ['fr','ar','en'].filter(function(l){return c[l]}).map(function(l){return '<div class="mediacapline '+l+'" dir="'+(l==='ar'?'rtl':'ltr')+'"><span class="capflag">'+flags[l]+'</span><span>'+esc(c[l])+'</span></div>'}).join('');
 }
 function mediaTimeFmt(sec){
  sec=Math.max(0,Math.floor(sec||0));var m=Math.floor(sec/60),ss=sec%60;return (m<10?'0':'')+m+':'+(ss<10?'0':'')+ss;
@@ -281,7 +283,7 @@ function cueListHtml(cues){
  return '<div class="cuelist">'+cues.map(function(c,i){
   if(q&&[c.fr,c.ar,c.en].filter(Boolean).join('\n').toLowerCase().indexOf(q)<0)return '';
   var rows=['fr','ar','en'].filter(function(l){return c[l]&&visible[l]}).map(function(l){
-   return '<div class="cueline"><button class="cueflag" data-cueflag="'+l+'" data-cue="'+i+'" title="'+(l==='fr'?'تشغيل صوت الفيديو الحقيقي loop':'نطق '+l)+'">'+flags[l]+'</button><div class="cuetext '+l+'" dir="'+(l==='ar'?'rtl':'ltr')+'">'+esc(c[l])+'</div></div>';
+   return '<div class="cueline"><button class="cueflag" data-cueflag="'+l+'" data-cue="'+i+'" title="نطق">'+flags[l]+'</button><div class="cuetext '+l+'" dir="'+(l==='ar'?'rtl':'ltr')+'">'+esc(c[l])+'</div></div>';
   }).join('');
   return rows?'<div class="cueitem" data-cueitem="'+i+'"><span class="cuetime">'+mediaTimeFmt(c.start)+'</span>'+rows+'</div>':'';
  }).join('')+'</div>';
@@ -291,14 +293,13 @@ function mountLessonMedia(n){
  loadLoopMediaUrl(m.ref).then(function(url){
   if(!url||!document.contains(box)||state.lessonId!==n.id)return;
   var kind=m.kind||guessLoopMediaKind(url),cues=parseLoopCaptions(m.captionText||''),tag=kind==='audio'?'audio':'video';
-  box.innerHTML='<div class="loopmediaplayer '+kind+'"><'+tag+' id="lessonMediaEl" src="'+esc(url)+'" controls playsinline></'+tag+'><button class="mediabtn" id="mediaSegLoop" title="تكرار المقطع الحالي">🔂</button><button class="mediabtn mediaaspect" id="mediaAspect" title="شكل العرض">⤢</button><button class="mediabtn mediaspeed" id="mediaSpeed" title="السرعة">1×</button><div class="mediacap" id="mediaCap"></div></div>'+(cues.length?'<div class="cuecount">'+cues.length+' مقطع مترجم · 🇫🇷 يشغّل صوت الفيديو الحقيقي loop</div>':'')+cueListHtml(cues);
+  box.innerHTML='<div class="loopmediaplayer '+kind+'"><'+tag+' id="lessonMediaEl" src="'+esc(url)+'" controls playsinline></'+tag+'><button class="mediabtn" id="mediaSegLoop" title="تكرار المقطع الحالي">🔂</button><button class="mediabtn mediaaspect" id="mediaAspect" title="شكل العرض">⤢</button><button class="mediabtn mediaspeed" id="mediaSpeed" title="السرعة">1×</button><div class="mediacap" id="mediaCap"></div></div>'+(cues.length?'<div class="cuecount">'+cues.length+' مقطع مترجم · 🔂 يكرر مقطع الفيديو الحقيقي الحالي</div>':'')+cueListHtml(cues);
   var el=document.getElementById('lessonMediaEl'),cap=document.getElementById('mediaCap'),loopBtn=document.getElementById('mediaSegLoop'),segLoop=false,cur=-1,ar=0,manualSeek=false,rewinding=false,activeLoopCue=-1;
   function cueIndex(t){for(var i=0;i<cues.length;i++)if(t>=cues[i].start&&t<cues[i].end)return i;return -1}
   function markNow(){box.querySelectorAll('[data-cueitem]').forEach(function(x){x.classList.toggle('now',Number(x.dataset.cueitem)===cur)})}
   function markLoop(){
    loopBtn.classList.toggle('on',segLoop);
    box.querySelectorAll('[data-cueitem]').forEach(function(x){x.classList.toggle('playing',segLoop&&Number(x.dataset.cueitem)===activeLoopCue)});
-   box.querySelectorAll('[data-cueflag="fr"]').forEach(function(x){x.classList.toggle('medialooping',segLoop&&Number(x.dataset.cue)===activeLoopCue)});
   }
   function showCue(i){cap.innerHTML=i>=0?captionCueHtml(cues[i]):'';markNow()}
   function clearCueLoop(){segLoop=false;activeLoopCue=-1;markLoop()}
@@ -318,12 +319,10 @@ function mountLessonMedia(n){
    btn.onclick=function(e){
     e.stopPropagation();
     var i=Number(btn.dataset.cue)||0,lang=btn.dataset.cueflag,c=cues[i];if(!c||!c[lang])return;
-    if(lang==='fr'){
-     if(segLoop&&activeLoopCue===i){clearCueLoop();return}
-     activateCueLoop(i);
-    }else speakLoop(c[lang],btn,langCode(lang));
+    speakLoop(c[lang],btn,langCode(lang));
    };
   });
+  box.querySelectorAll('[data-cueitem]').forEach(function(row){row.onclick=function(e){if(e.target.closest('button'))return;var i=Number(row.dataset.cueitem)||0;if(cues[i]){manualSeek=true;el.currentTime=cues[i].start+0.02;cur=i;showCue(i);if(segLoop)activeLoopCue=i}}});
   el.addEventListener('play',function(){stopSpeech(true)});
   el.addEventListener('seeking',function(){if(!rewinding)manualSeek=true});
   var timer=setInterval(function(){
