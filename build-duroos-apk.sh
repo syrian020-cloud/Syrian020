@@ -58,33 +58,20 @@ rm -rf "$ROOT/android/app/src/main/java/com/getcapacitor"
 # those components only for this build; the trap above restores the manifest.
 if [ -f "$MANIFEST" ]; then
   python3 - "$MANIFEST" <<'PYEOF'
-import re, sys
+import sys
+import xml.etree.ElementTree as ET
 path = sys.argv[1]
-lines = open(path, encoding='utf-8').read().splitlines(True)
-targets = ('.AlarmActivity', '.AlarmReceiver', '.BootReceiver', '.AlarmRingService', '.HourlySpeakService', '.ClockWallpaperService')
-out = []
-i = 0
-while i < len(lines):
-    line = lines[i]
-    m = re.match(r'\s*<(activity|receiver|service)', line)
-    if not m:
-        out.append(line); i += 1; continue
-    tag = m.group(1)
-    end = i
-    if '/>' not in line:
-        j = i + 1
-        while j < len(lines):
-            stripped = lines[j].strip()
-            closing_self = stripped.endswith('/>') and not stripped.startswith('<')
-            if closing_self or ('</' + tag + '>') in lines[j]:
-                end = j
-                break
-            j += 1
-    block = ''.join(lines[i:end + 1])
-    if not any(t in block for t in targets):
-        out.append(block)
-    i = end + 1
-open(path, 'w', encoding='utf-8').write(''.join(out))
+android = 'http://schemas.android.com/apk/res/android'
+ET.register_namespace('android', android)
+tree = ET.parse(path)
+root = tree.getroot()
+app = root.find('application')
+targets = {'.AlarmActivity', '.AlarmReceiver', '.BootReceiver', '.AlarmRingService', '.HourlySpeakService', '.ClockWallpaperService'}
+if app is not None:
+    for elem in list(app):
+        if elem.attrib.get('{' + android + '}name') in targets:
+            app.remove(elem)
+tree.write(path, encoding='utf-8', xml_declaration=True)
 PYEOF
 fi
 STRINGS="$ROOT/android/app/src/main/res/values/strings.xml"
