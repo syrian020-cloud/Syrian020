@@ -548,7 +548,7 @@ function startListenGame(ov,n){
   seen[gameNorm(p[lz.a])]=true;
   others.forEach(function(x){var k=gameNorm(x[lz.a]);if(opts.length<4&&!seen[k]){seen[k]=true;opts.push(x)}});
   opts=gameShuffle(opts);
-  body.innerHTML='<div class="lz-stage"><div class="lz-hero '+lzHero.size+'" id="lzHero">'+lzHeroInner()+'</div><button class="lz-loop" id="lzReplay">🔊</button><div class="lz-opts">'+opts.map(function(x){return '<div class="lz-tile" dir="'+(lz.a==='ar'?'rtl':'ltr')+'" data-ok="'+(x.id===p.id?1:0)+'">'+esc(x[lz.a])+'</div>'}).join('')+'</div><div class="lz-nav"><button id="lzNextBtn">⏭</button><button id="lzAutoBtn" class="'+(lz.auto?'on':'')+'">🔁 AUTO</button></div><input type="file" id="lzImgInput" accept="image/*" style="display:none"></div>';
+  body.innerHTML='<div class="lz-stage"><div class="lz-hero '+lzHero.size+'" id="lzHero">'+lzHeroInner()+'</div><button class="lz-loop" id="lzReplay">🔊</button><div class="lz-opts">'+opts.map(function(x){return '<button type="button" class="lz-tile" dir="'+(lz.a==='ar'?'rtl':'ltr')+'" data-ok="'+(x.id===p.id?1:0)+'">'+esc(x[lz.a])+'</button>'}).join('')+'</div><div class="lz-nav"><button id="lzNextBtn">⏭</button><button id="lzAutoBtn" class="'+(lz.auto?'on':'')+'">🔁 AUTO</button></div><input type="file" id="lzImgInput" accept="image/*" style="display:none"></div>';
   updateLzProgress();lzWireHeroTools();
   var rp=document.getElementById('lzReplay');rp.onclick=function(){lzSpeak(p[lz.q],rp,lz.q)};
   body.querySelectorAll('.lz-tile').forEach(function(el){el.onclick=function(){answer(el,p)}});
