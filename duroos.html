@@ -553,7 +553,7 @@ function startListenGame(ov,n){
   var rp=document.getElementById('lzReplay');rp.onclick=function(){lzSpeak(p[lz.q],rp,lz.q)};
   body.querySelectorAll('.lz-tile').forEach(function(el){el.onclick=function(){answer(el,p)}});
   document.getElementById('lzNextBtn').onclick=next;
-  document.getElementById('lzAutoBtn').onclick=function(){lz.auto=!lz.auto;this.classList.toggle('on',lz.auto);if(lz.auto&&lz.answered)next()};
+  document.getElementById('lzAutoBtn').onclick=function(){lz.auto=!lz.auto;this.classList.toggle('on',lz.auto);if(!lz.auto)clearTimeout(lz.timer);if(lz.auto&&lz.answered)next()};
   setTimeout(function(){if(document.getElementById('gameOverlay')&&!lz.answered)lzSpeak(p[lz.q],rp,lz.q)},250);
  }
  function updateLzProgress(){var el=ov.querySelector('#gameProgress');if(el)el.textContent=(Math.min(lz.idx+1,lz.pool.length))+'/'+lz.pool.length+' · ✅'+lz.correct+' ❌'+lz.wrong}
