@@ -53,7 +53,7 @@ button{border:0;cursor:pointer}
 .sectionnote{position:absolute;inset-inline-end:0;top:-5px;width:39px;height:39px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#1c163d,#102a3a);border:1px solid #ffd16677;box-shadow:0 7px 18px #0008,0 0 14px #ffd16622;font-size:1.15rem;z-index:2}.sectionnote:active{transform:scale(.9)}.noteoverlay{position:fixed;inset:0;z-index:120;background:#02030add;display:none}.noteoverlay.open{display:block}.notepanel{position:absolute;inset:10px;margin:auto;max-width:850px;background:linear-gradient(180deg,#191c38,#0d1025);border:1px solid var(--line);border-radius:24px;display:flex;flex-direction:column;overflow:hidden;box-shadow:var(--shadow)}.notetop{display:flex;align-items:center;gap:6px;padding:8px;overflow-x:auto;border-bottom:1px solid var(--line);background:#11142bdd}.notetop b{white-space:nowrap;margin-inline:5px}.notebtn{min-width:36px;height:36px;border-radius:12px;background:#ffffff0c;border:1px solid var(--line);display:grid;place-items:center;color:#fff}.notebtn.on{background:linear-gradient(135deg,var(--mint),#49b8ff);color:#07101d}.notepalette{display:flex;gap:6px;padding:7px;border-bottom:1px solid var(--line);overflow-x:auto}.notepalette button{width:27px;height:27px;border-radius:50%;border:2px solid #ffffff44}.notepalette button.on{box-shadow:0 0 0 3px var(--mint)}.notecanvaswrap{flex:1;min-height:330px;background:#fffdf5;position:relative}.notecanvaswrap.lined{background-image:linear-gradient(to left,transparent 0,transparent 42px,#f4a3a3 42px,#f4a3a3 44px,transparent 44px),repeating-linear-gradient(to bottom,transparent 0,transparent 34px,#9fc5e8 34px,#9fc5e8 35px)}#sectionNoteCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.notehint{padding:6px 10px;color:#bbb;font-size:12px;background:#0d1025}
 
 
-.cuelist{display:flex;flex-direction:column;gap:9px;margin:10px 0 16px}.cueitem{border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#11152dcc,#0b0e22cc);padding:9px;box-shadow:0 8px 20px #0003}.cueitem.playing{border-color:#58f0c9aa;box-shadow:0 0 0 2px #58f0c922,0 0 22px #58f0c933}.cueitem.now{border-color:#ffd16666}.cuetime{display:inline-block;margin:0 4px 6px;color:var(--amber);font-weight:900;font-size:12px;background:#ffd16614;border:1px solid #ffd16633;border-radius:999px;padding:2px 8px;cursor:pointer}.cueline{display:flex;align-items:flex-start;gap:9px;padding:6px 2px}.cueline+.cueline{border-top:1px solid #ffffff0c}.cueflag{width:38px;height:38px;flex:0 0 38px;border-radius:14px;background:#ffffff0d;border:1px solid var(--line);font-size:1.2rem;display:grid;place-items:center}.cueflag.looping,.cueflag.medialooping,.cueflag.speaking{background:linear-gradient(135deg,var(--mint),#49b8ff);box-shadow:0 0 0 3px #58f0c822}.cuetext{flex:1;line-height:1.8;font-size:.98rem;padding-top:6px}.cuetext.ar{text-align:right}.cuetext.fr,.cuetext.en{text-align:left}
+.cuelist{display:flex;flex-direction:column;gap:9px;margin:10px 0 16px}.cueitem{border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#11152dcc,#0b0e22cc);padding:9px;box-shadow:0 8px 20px #0003}.cueitem.playing{border-color:#58f0c9aa;box-shadow:0 0 0 2px #58f0c922,0 0 22px #58f0c933}.cueitem.now{border-color:#ffd16666}.cuetools{display:inline-flex;gap:6px;vertical-align:top}.cuetools button{width:32px;height:32px;border-radius:12px;background:#ffffff0d;border:1px solid var(--line);display:grid;place-items:center;font-size:1rem}.cuetime{display:inline-block;margin:0 4px 6px;color:var(--amber);font-weight:900;font-size:12px;background:#ffd16614;border:1px solid #ffd16633;border-radius:999px;padding:2px 8px;cursor:pointer}.cueline{display:flex;align-items:flex-start;gap:9px;padding:6px 2px}.cueline+.cueline{border-top:1px solid #ffffff0c}.cueflag{width:38px;height:38px;flex:0 0 38px;border-radius:14px;background:#ffffff0d;border:1px solid var(--line);font-size:1.2rem;display:grid;place-items:center}.cueflag.looping,.cueflag.medialooping,.cueflag.speaking{background:linear-gradient(135deg,var(--mint),#49b8ff);box-shadow:0 0 0 3px #58f0c822}.cuetext{flex:1;line-height:1.8;font-size:.98rem;padding-top:6px}.cuetext.ar{text-align:right}.cuetext.fr,.cuetext.en{text-align:left}
 
 .mediacapline{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;margin:5px 0;border-radius:16px;background:linear-gradient(135deg,#ffffff14,#ffffff08);border:1px solid #ffffff22;border-inline-start:4px solid #58f0c9aa;box-shadow:0 5px 14px #0005}.mediacapline.fr{border-inline-start-color:#49b8ff}.mediacapline.ar{border-inline-start-color:#58f0c9}.mediacapline.en{border-inline-start-color:#ffd166}.capflag{flex:0 0 auto;font-size:.9em;line-height:1.4;padding:1px 5px;border-radius:9px;background:#ffffff14;border:1px solid #ffffff20;pointer-events:auto;cursor:pointer;color:inherit}.mediacapline span:last-child{flex:1}
 @media(max-width:380px){.mediacap{left:6px;right:6px;bottom:6px;padding:6px;font-size:.84rem}.mediacapline{padding:5px 7px;margin:3px 0}.capflag{font-size:.82em}}
@@ -273,6 +273,17 @@ function captionCueHtml(c){
  var flags={fr:'🇫🇷',ar:'🇸🇾',en:'🇺🇸'};
  return ['fr','ar','en'].filter(function(l){return c[l]}).map(function(l){return '<div class="mediacapline '+l+'" dir="'+(l==='ar'?'rtl':'ltr')+'"><button type="button" class="capflag" data-caplang="'+l+'" title="نطق">'+flags[l]+'</button><span>'+wordsHtml(c[l],l)+'</span></div>'}).join('');
 }
+function captionAiUrl(c){
+ var names={fr:'French',ar:'Arabic',en:'English'},langs=['fr','ar','en'].filter(function(l){return c[l]}),main=langs[0]||'fr';
+ var list=langs.map(function(l){return names[l]}).join(', ').replace(/, ([^,]*)$/,' and $1');
+ var trans=langs.slice(1).map(function(l){return names[l]+' translation: "'+c[l]+'"'}).join('\n');
+ var q=names[main]+' phrase: "'+(c[main]||'')+'"\n'+(trans?trans+'\n':'')+
+  '1) Translate each individual word ('+langs.map(function(l){return names[l]}).join(' → ')+').\n'+
+  '2) Explain the '+names[main]+' grammar rule (verb conjugation, structure, or expression) used in this phrase.\n'+
+  '3) Provide a short practical conversation in '+list+' using this phrase so it can be memorized as a conversation.\n'+
+  'Output in '+list+'.';
+ return 'https://www.google.com/search?q='+encodeURIComponent(q)+'&udm=50&hl='+(state.uiLang||'ar');
+}
 function mediaTimeFmt(sec){
  sec=Math.max(0,Math.floor(sec||0));var m=Math.floor(sec/60),ss=sec%60;return (m<10?'0':'')+m+':'+(ss<10?'0':'')+ss;
 }
@@ -286,7 +297,7 @@ function cueListHtml(cues){
   var rows=['fr','ar','en'].filter(function(l){return c[l]&&visible[l]}).map(function(l){
    return '<div class="cueline"><button class="cueflag" data-cueflag="'+l+'" data-cue="'+i+'" title="نطق">'+flags[l]+'</button><div class="cuetext '+l+'" dir="'+(l==='ar'?'rtl':'ltr')+'">'+wordsHtml(c[l],l)+'</div></div>';
   }).join('');
-  return rows?'<div class="cueitem" tabindex="0" role="button" data-cueitem="'+i+'"><span class="cuetime">'+mediaTimeFmt(c.start)+'</span>'+rows+'</div>':'';
+  return rows?'<div class="cueitem" tabindex="0" role="button" data-cueitem="'+i+'"><span class="cuetime">'+mediaTimeFmt(c.start)+'</span><span class="cuetools"><button type="button" data-cuenote="'+i+'" title="دفتر المقطع">📓</button><button type="button" data-cueai="'+i+'" title="شرح Google AI">✨</button></span>'+rows+'</div>':'';
  }).join('')+'</div>';
 }
 function mountLessonMedia(n){
@@ -334,6 +345,8 @@ function mountLessonMedia(n){
     activateCueLoop(cur);
    }else if(c[lang])speakLoop(c[lang],b,langCode(lang));
   });
+  box.querySelectorAll('[data-cuenote]').forEach(function(btn){btn.onclick=function(e){e.stopPropagation();var i=Number(btn.dataset.cuenote)||0,c=cues[i];if(!c)return;openSectionNote(n.id+':cue:'+sectionNoteHash((c.fr||c.ar||c.en||'')+':'+i)+':'+i,'مقطع '+mediaTimeFmt(c.start))}});
+  box.querySelectorAll('[data-cueai]').forEach(function(btn){btn.onclick=function(e){e.stopPropagation();var c=cues[Number(btn.dataset.cueai)||0];if(c)openExternal(captionAiUrl(c))}});
   box.querySelectorAll('[data-cueflag]').forEach(function(btn){
    btn.onclick=function(e){
     e.stopPropagation();
