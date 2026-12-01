@@ -667,7 +667,7 @@ function gameEnd(ov,n,title,st,replay){
 }
 /* ---------------- zeelang parser ported for LOOP ---------------- */
 function cleanPhrasePart(s) {
-  let r = String(s).trim();
+  let r = String(s).trim().replace(/\s+/g, ' ');
   const trim = '*–—-:=;|';
   while (r && trim.includes(r[0])) r = r.slice(1).trim();
   while (r && trim.includes(r[r.length - 1])) r = r.slice(0, -1).trim();
