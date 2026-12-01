@@ -261,16 +261,18 @@ function mountLessonMedia(n){
   if(!url||!document.contains(box)||state.lessonId!==n.id)return;
   var kind=m.kind||guessLoopMediaKind(url),cues=parseLoopCaptions(m.captionText||''),tag=kind==='audio'?'audio':'video';
   box.innerHTML='<div class="loopmediaplayer '+kind+'"><'+tag+' id="lessonMediaEl" src="'+esc(url)+'" controls playsinline></'+tag+'><button class="mediabtn" id="mediaSegLoop" title="تكرار المقطع الحالي">🔂</button><button class="mediabtn mediaaspect" id="mediaAspect" title="شكل العرض">⤢</button><button class="mediabtn mediaspeed" id="mediaSpeed" title="السرعة">1×</button><div class="mediacap" id="mediaCap"></div></div>'+(cues.length?'<div class="cuecount">'+cues.length+' مقطع مترجم · اضغط 🔂 لتكرار المقطع الحالي</div>':'');
-  var el=document.getElementById('lessonMediaEl'),cap=document.getElementById('mediaCap'),loopBtn=document.getElementById('mediaSegLoop'),segLoop=false,cur=-1,ar=0;
+  var el=document.getElementById('lessonMediaEl'),cap=document.getElementById('mediaCap'),loopBtn=document.getElementById('mediaSegLoop'),segLoop=false,cur=-1,ar=0,manualSeek=false,rewinding=false;
   function cueIndex(t){for(var i=0;i<cues.length;i++)if(t>=cues[i].start&&t<cues[i].end)return i;return -1}
   function showCue(i){cap.innerHTML=i>=0?captionCueHtml(cues[i]):''}
   loopBtn.onclick=function(){segLoop=!segLoop;this.classList.toggle('on',segLoop);if(segLoop&&cur>=0){el.currentTime=cues[cur].start;el.play()}};
   document.getElementById('mediaAspect').onclick=function(){var cls=['','ar169','ar916','ar11'];ar=(ar+1)%cls.length;box.querySelector('.loopmediaplayer').className='loopmediaplayer '+kind+(cls[ar]?' '+cls[ar]:'');};
   document.getElementById('mediaSpeed').onclick=function(){var vals=[1,.75,1.25,1.5],i=(vals.indexOf(el.playbackRate)+1)%vals.length;el.playbackRate=vals[i];this.textContent=String(vals[i]).replace('.','٫')+'×';};
+  el.addEventListener('seeking',function(){if(!rewinding)manualSeek=true});
   var timer=setInterval(function(){
    if(!document.contains(el)){clearInterval(timer);return}
    var i=cueIndex(el.currentTime||0);
-   if(segLoop&&cur>=0&&el.currentTime>=cues[cur].end){el.currentTime=cues[cur].start;el.play();i=cur}
+   if(segLoop&&cur>=0&&el.currentTime>=cues[cur].end){rewinding=true;el.currentTime=cues[cur].start;el.play();i=cur;setTimeout(function(){rewinding=false},80)}
+   else if(manualSeek){cur=i;showCue(i);manualSeek=false}
    if(i!==cur){cur=i;showCue(i)}
   },120);
  });
