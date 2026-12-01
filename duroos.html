@@ -271,7 +271,7 @@ function lessonMediaHtml(n){
 }
 function captionCueHtml(c){
  var flags={fr:'🇫🇷',ar:'🇸🇾',en:'🇺🇸'};
- return ['fr','ar','en'].filter(function(l){return c[l]}).map(function(l){return '<div class="mediacapline '+l+'" dir="'+(l==='ar'?'rtl':'ltr')+'"><button type="button" class="capflag" data-caplang="'+l+'" title="نطق">'+flags[l]+'</button><span>'+esc(c[l])+'</span></div>'}).join('');
+ return ['fr','ar','en'].filter(function(l){return c[l]}).map(function(l){return '<div class="mediacapline '+l+'" dir="'+(l==='ar'?'rtl':'ltr')+'"><button type="button" class="capflag" data-caplang="'+l+'" title="نطق">'+flags[l]+'</button><span>'+wordsHtml(c[l],l)+'</span></div>'}).join('');
 }
 function mediaTimeFmt(sec){
  sec=Math.max(0,Math.floor(sec||0));var m=Math.floor(sec/60),ss=sec%60;return (m<10?'0':'')+m+':'+(ss<10?'0':'')+ss;
@@ -284,7 +284,7 @@ function cueListHtml(cues){
  return '<div class="cuelist">'+cues.map(function(c,i){
   if(q&&[c.fr,c.ar,c.en].filter(Boolean).join('\n').toLowerCase().indexOf(q)<0)return '';
   var rows=['fr','ar','en'].filter(function(l){return c[l]&&visible[l]}).map(function(l){
-   return '<div class="cueline"><button class="cueflag" data-cueflag="'+l+'" data-cue="'+i+'" title="نطق">'+flags[l]+'</button><div class="cuetext '+l+'" dir="'+(l==='ar'?'rtl':'ltr')+'">'+esc(c[l])+'</div></div>';
+   return '<div class="cueline"><button class="cueflag" data-cueflag="'+l+'" data-cue="'+i+'" title="نطق">'+flags[l]+'</button><div class="cuetext '+l+'" dir="'+(l==='ar'?'rtl':'ltr')+'">'+wordsHtml(c[l],l)+'</div></div>';
   }).join('');
   return rows?'<div class="cueitem" tabindex="0" role="button" data-cueitem="'+i+'"><span class="cuetime">'+mediaTimeFmt(c.start)+'</span>'+rows+'</div>':'';
  }).join('')+'</div>';
@@ -317,6 +317,15 @@ function mountLessonMedia(n){
   loopBtn.onclick=function(){if(segLoop)clearCueLoop();else if(cur>=0)activateCueLoop(cur)};
   document.getElementById('mediaAspect').onclick=function(){var cls=['','ar169','ar916','ar11'];ar=(ar+1)%cls.length;box.querySelector('.loopmediaplayer').className='loopmediaplayer '+kind+(cls[ar]?' '+cls[ar]:'');};
   document.getElementById('mediaSpeed').onclick=function(){var vals=[1,.75,1.25,1.5],i=(vals.indexOf(el.playbackRate)+1)%vals.length;el.playbackRate=vals[i];this.textContent=String(vals[i]).replace('.','٫')+'×';};
+  var captionWordTimer=null;
+  box.addEventListener('click',function(e){
+   var w=e.target.closest('.word');if(!w)return;e.stopPropagation();clearTimeout(captionWordTimer);
+   captionWordTimer=setTimeout(function(){speakLoop(w.dataset.word,w,langCode(w.dataset.lang));updateFloat()},260);
+  },true);
+  box.addEventListener('dblclick',function(e){
+   var w=e.target.closest('.word');if(!w)return;e.preventDefault();e.stopPropagation();clearTimeout(captionWordTimer);stopSpeech();updateFloat();
+   window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent((w.dataset.word||w.textContent)+' clipart'),'_blank');
+  },true);
   cap.addEventListener('click',function(e){
    var b=e.target.closest('[data-caplang]');if(!b)return;e.stopPropagation();
    var c=cues[cur],lang=b.dataset.caplang;if(!c)return;
