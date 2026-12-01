@@ -674,17 +674,26 @@ function cleanPhrasePart(s) {
 function extractRawParts(line) {
   const cleanLine = String(line).trim();
   if (!cleanLine) return null;
-  const delims = /\s*(?:\|{1,2}|,|;|=>|->|→|=|:|\s+-\s+|\s+)\s*/;
-  const tokens = cleanLine.split(delims).map(s => s.trim()).filter(Boolean);
-  if (tokens.length < 3) return null;
   const isAr = s => /[\u0600-\u06FF]/.test(s);
-  const firstAr = tokens.findIndex(isAr);
-  if (firstAr === -1) return null;
-  const lastAr = tokens.length - 1 - [...tokens].reverse().findIndex(isAr);
+  if (cleanLine.includes('|')) {
+    const pieces = cleanLine.split(/\s*\|{1,2}\s*/).map(x => x.trim()).filter(Boolean);
+    const arIndex = pieces.findIndex(isAr);
+    if (pieces.length >= 3 && arIndex > 0 && arIndex < pieces.length - 1) {
+      return {
+        first: pieces.slice(0, arIndex).join(' '),
+        ar: pieces[arIndex],
+        last: pieces.slice(arIndex + 1).join(' ')
+      };
+    }
+  }
+  const arabic = [...cleanLine.matchAll(/[\u0600-\u06FF]/g)];
+  if (!arabic.length) return null;
+  const firstAr = arabic[0].index;
+  const lastAr = arabic[arabic.length - 1].index;
   return {
-    first: tokens.slice(0, firstAr).join(' '),
-    ar: tokens.slice(firstAr, lastAr + 1).join(' '),
-    last: tokens.slice(lastAr + 1).join(' ')
+    first: cleanLine.slice(0, firstAr).trim(),
+    ar: cleanLine.slice(firstAr, lastAr + 1).trim(),
+    last: cleanLine.slice(lastAr + 1).trim()
   };
 }
 
