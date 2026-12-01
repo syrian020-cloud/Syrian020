@@ -929,9 +929,11 @@ function parsePhrasesWithSections(text, userOrder = 'auto') {
     cur.buf = [];
   };
   const FLAG = new RegExp(FLAG_RE.source, FLAG_RE.flags);
+  const stripListPrefix = s => String(s || '').trim().replace(/^[-*•]\s*/, '').replace(/^\d+\s*[.)]\s+/, '').trim();
   const isPhraseLine = s => {
-    if (FLAG.test(s)) return true;
-    const rp = extractRawParts(s);
+    const x = stripListPrefix(s);
+    if (FLAG.test(x)) return true;
+    const rp = extractRawParts(x);
     return !!(rp && cleanPhrasePart(rp.ar) && cleanPhrasePart(rp.first) && cleanPhrasePart(rp.last));
   };
   const isTitleLine = s => {
