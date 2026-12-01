@@ -328,7 +328,7 @@ function mountLessonMedia(n){
    var i=cueIndex(el.currentTime||0);
    if(segLoop&&cur>=0&&el.currentTime>=cues[cur].end){rewinding=true;el.currentTime=cues[cur].start;el.play();i=cur;setTimeout(function(){rewinding=false},80)}
    else if(manualSeek){cur=i;manualSeek=false;if(segLoop)activeLoopCue=i;showCue(i);markLoop()}
-   if(i!==cur){cur=i;showCue(i)}
+   if(i!==cur&&!(segLoop&&cur>=0&&!manualSeek)){cur=i;showCue(i)}
   },120);
  });
 }
