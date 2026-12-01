@@ -887,11 +887,11 @@ function parsePhrases(text, userOrder = 'auto') {
       }
       flush();
       const parts = extractRawParts(seg);
-      if (!parts) return;
+      if (!parts) { phrases.push({ note: cleanPhrasePart(seg) }); return; }
       const ar = cleanPhrasePart(parts.ar);
       const first = cleanPhrasePart(parts.first);
       const last = cleanPhrasePart(parts.last);
-      if (!ar || !first || !last) return;
+      if (!ar || !first || !last) { phrases.push({ note: cleanPhrasePart(seg) }); return; }
       const lineOrder = getLineOrder(first, last, blockOrder);
       let fr, en;
       if (lineOrder === 'en-ar-fr') { en = first; fr = last; }
