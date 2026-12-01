@@ -482,9 +482,10 @@ function gameEnd(ov,n,title,st,replay){
 }
 /* parser: accepts pasted text in every shape it can understand, and keeps unknown lines instead of rejecting them */
 function parseLessonText(txt){
- var lines=String(txt||'').replace(/\r/g,'').split('\n').map(function(x){return x.trim().replace(/\s+/g,' ')}).filter(Boolean);
+ var lines=String(txt||'').replace(/\r/g,'').split('\n').map(function(x){return x.trim().replace(/\s+/g,' ')});
  var flags=[['🇫🇷','fr'],['🇸🇾','ar'],['🇺🇸','en']],flat=[];
  lines.forEach(function(line){
+  if(!line){flat.push({type:'blank'});return}
   if(line.indexOf('###')===0){flat.push({type:'heading',text:line.replace(/^#+\s*/,'')});return}
   var hit=null;flags.forEach(function(f){if(line.indexOf(f[0])===0)hit={type:'line',flag:f[0],lang:f[1],text:line.slice(f[0].length).trim()}});
   if(hit)flat.push(hit);else flat.push({type:'note',text:line});
@@ -496,7 +497,8 @@ function parseLessonText(txt){
    while(j<flat.length&&flat[j].type==='line'&&group.length<3&&!group.some(function(l){return l.lang===flat[j].lang})){group.push(flat[j]);j++}
    items.push({type:'unit',lines:group});i=j;
   }
-  else{items.push(x);i++}
+  else if(x.type!=='blank'){items.push(x);i++}
+  else{i++}
  }
  var hs=flat.filter(function(x){return x.type==='heading'});
  return {title:hs.length?hs[0].text:'درس جديد',items:items};
