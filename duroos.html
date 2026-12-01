@@ -767,7 +767,7 @@ function parseTitle(text) {
   const hasDelimiter = s.includes('|');
   if (!hasDelimiter) return { fr: s, ar: s, en: s };
   const p = parsePhrases(s, 'auto');
-  if (p && p[0]) return p[0];
+  if (p && p[0] && (p[0].fr || p[0].ar || p[0].en)) return p[0];
   const tokens = s.split(delims).map(x => x.trim()).filter(Boolean);
   if (!tokens.length) return null;
   if (tokens.length === 1) {
