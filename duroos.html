@@ -1142,8 +1142,10 @@ function zeeRvUrl(text,lang){
 }
 function zeePlugin(){return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.EdgeTTS}
 function zeeFileUrl(path){return window.Capacitor&&window.Capacitor.convertFileSrc?window.Capacitor.convertFileSrc('file://'+path):'file://'+path}
-function zeePlayUrl(url){
+function zeePlayUrl(url,run){
  return new Promise(function(resolve,reject){
+  if(run!=null&&run!==speechRun){reject(new Error('speech stopped'));return}
+  if(edgeAudio){try{edgeAudio.pause();edgeAudio.src=''}catch(e){}edgeAudio=null}
   var a=new Audio(),settled=false,timer;
   edgeAudio=a;
   function fin(ok,err){if(settled)return;settled=true;clearTimeout(timer);if(edgeAudio===a)edgeAudio=null;ok?resolve():reject(err||new Error('audio error'))}
@@ -1156,12 +1158,12 @@ function zeePlayUrl(url){
   if(pr&&pr.catch)pr.catch(function(e){fin(false,e)});
  });
 }
-function zeePlay(text,lang){
+function zeePlay(text,lang,run){
  var p=zeePlugin(),voice=ttsVoiceFor(lang),short=zeeLangShort(lang);
- function rv(){return zeePlayUrl(zeeRvUrl(text,lang))}
+ function rv(){if(run!=null&&run!==speechRun)return Promise.reject(new Error('speech stopped'));return zeePlayUrl(zeeRvUrl(text,lang),run)}
  if(p&&voice!=='device'){
   try{
-   return p.speak({text:text,voice:voice,rate:short==='fr'?'-8%':'+0%'}).then(function(r){return zeePlayUrl(zeeFileUrl(r.path))},rv);
+   return p.speak({text:text,voice:voice,rate:short==='fr'?'-8%':'+0%'}).then(function(r){if(run!=null&&run!==speechRun)throw new Error('speech stopped');return zeePlayUrl(zeeFileUrl(r.path),run)},rv);
   }catch(e){return rv()}
  }
  return rv();
@@ -1196,7 +1198,7 @@ function deviceSpeakPromise(text,lang){
 function speakPromise(text,lang){
  lang=lang||'fr-FR';
  if(!text)return Promise.resolve();
- if(ttsVoiceFor(lang)!=='device'){var runAtStart=speechRun;return zeePlay(text,lang).catch(function(){return speechRun===runAtStart?deviceSpeakPromise(text,lang):Promise.resolve()})}
+ if(ttsVoiceFor(lang)!=='device'){var runAtStart=speechRun;return zeePlay(text,lang,runAtStart).catch(function(){return speechRun===runAtStart?deviceSpeakPromise(text,lang):Promise.resolve()})}
  return deviceSpeakPromise(text,lang);
 }
 function speakLoop(text, btn, lang){
@@ -1230,7 +1232,7 @@ function speakLoop(text, btn, lang){
   }
   function zeeNext(){
     if(run !== speechRun){done();return}
-    zeePlay(text,lang).then(function(){
+    zeePlay(text,lang,run).then(function(){
       if(run===speechRun)setTimeout(zeeNext,180)
     },function(){
       if(run===speechRun)nativePlay()
@@ -1259,7 +1261,7 @@ function speakOnce(text, btn, lang){
     u.onerror = done;
     window.speechSynthesis.speak(u);
   }
-  if(ttsVoiceFor(lang)!=='device')zeePlay(text,lang).then(done,function(){if(run===speechRun)deviceOnce()});else deviceOnce();
+  if(ttsVoiceFor(lang)!=='device')zeePlay(text,lang,run).then(done,function(){if(run===speechRun)deviceOnce()});else deviceOnce();
 }
 
 
