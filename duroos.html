@@ -612,6 +612,7 @@ function startRepeatGame(ov,n){
 function startOrderGame(ov,n){
  var g=prepSimpleGame(ov,n,'🔤 رتّب الكلمات');if(!g)return;
  function start(){var q=g.cur.split(':')[0],a=g.cur.split(':')[1],pool=gameShuffle(g.pairs.filter(function(p){return p[q]&&p[a]&&p[q].split(/\s+/).length>2})),i=0,correct=0;
+  if(!pool.length){g.body.innerHTML='<div class="empty">'+uiT('notEnough')+'</div>';return}
   function show(){if(i>=pool.length){simpleEnd(ov,g.body,'✅ '+correct+'/'+pool.length,start);return}var p=pool[i],words=gameShuffle(p[q].split(/\s+/)),chosen=[];g.body.innerHTML='<div class="listenbox"><p>'+(i+1)+'/'+pool.length+'</p><div class="listenhero"><b>'+esc(p[a]||p[q])+'</b></div><div id="woOut" style="min-height:40px"></div><div id="woWords">'+words.map(function(w,x){return '<button class="wordbtn" data-w="'+esc(w)+'">'+esc(w)+'</button>'}).join('')+'</div><button class="ghost" id="woReset">↩</button><button class="save" id="woNext">التالي</button></div>';
    g.body.querySelectorAll('.wordbtn').forEach(function(b){b.onclick=function(){if(b.disabled)return;b.disabled=true;chosen.push(b.dataset.w);document.getElementById('woOut').textContent=chosen.join(' ');if(chosen.join(' ')===p[q]){correct++;gameTone(true);setTimeout(function(){i++;show()},500)}}});
    document.getElementById('woReset').onclick=show;document.getElementById('woNext').onclick=function(){i++;show()}}
