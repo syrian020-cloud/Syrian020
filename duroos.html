@@ -136,6 +136,11 @@ function pathHtml(){
  return out.join('')
 }
 function breadcrumbText(){if(state.path.length===1)return 'مكتبة المواقف الذكية';return state.path.map(function(id){var n=findNode(id);return n?n.name:''}).filter(Boolean).join(' / ')}
+function presentLessonLangs(n){
+ var out={fr:false,ar:false,en:false};
+ ((n.lesson&&n.lesson.items)||[]).forEach(function(x){if(x.type==='unit')(x.lines||[]).forEach(function(l){out[l.lang]=true})});
+ return ['fr','ar','en'].filter(function(l){return out[l]});
+}
 function renderLesson(n){
  state.mode='lesson';state.lessonId=n.id;
  document.getElementById('place').textContent=breadcrumbText();
@@ -143,6 +148,8 @@ function renderLesson(n){
  var q=state.query.trim().toLowerCase();
  if(q) items=items.filter(function(x){return JSON.stringify(x).toLowerCase().indexOf(q)>=0});
  var st=lessonStats(n);
+ var presentLangs=presentLessonLangs(n);
+ if(presentLangs.length&&!presentLangs.some(function(l){return state.langs[l]!==false})){state.langs[presentLangs[0]]=true;saveLangs()}
  var style=n.image?'background-image:linear-gradient(180deg,#07081630,#101326f2),url(\''+cssUrl(n.image)+'\');background-size:cover;background-position:center':'';
  var html='<section class="hero" style="'+style+'"><div class="lessonhead"><div class="flagbubble">🇫🇷</div><div><h2>'+esc(n.name)+'</h2><p>'+st.units+' جملة · اضغط العلم لتكرار الجملة، واضغط كلمة لتكرارها، وضغطتين على الكلمة للبحث عن صورة Clipart.</p></div></div></section>';
  html+='<div class="path">'+pathHtml()+'</div><div class="searchrow"><input class="search" id="q" placeholder="دور داخل الدرس..." value="'+esc(state.query)+'"><button class="round" data-imgnode="'+n.id+'">🖼</button><span class="countpill">'+st.units+' جملة</span></div>';
@@ -154,12 +161,15 @@ function renderLesson(n){
 function renderItem(x){
  if(x.type==='heading')return '<div class="section">'+esc(x.text)+'</div>';
  if(x.type==='note')return '<div class="note '+(x.text.indexOf('السؤال')===0?'quiz':'')+'">'+esc(x.text)+'</div>';
- if(x.type==='unit')return '<div class="unit">'+x.lines.filter(function(l){return state.langs[l.lang]!==false}).map(function(l){return '<div class="line"><button class="flagbtn" data-say="'+esc(l.text)+'" data-langcode="'+langCode(l.lang)+'" title="تكرار مستمر">'+l.flag+'</button><div class="txt '+l.lang+'">'+wordsHtml(l.text,l.lang)+'</div></div>'}).join('')+'</div>';
+ if(x.type==='unit'){var visibleLines=x.lines.filter(function(l){return state.langs[l.lang]!==false});return visibleLines.length?'<div class="unit">'+visibleLines.map(function(l){return '<div class="line"><button class="flagbtn" data-say="'+esc(l.text)+'" data-langcode="'+langCode(l.lang)+'" title="تكرار مستمر">'+l.flag+'</button><div class="txt '+l.lang+'">'+wordsHtml(l.text,l.lang)+'</div></div>'}).join('')+'</div>':''}
  return '';
 }
 function toggleLessonLang(lang){
- var visible=['fr','ar','en'].filter(function(x){return state.langs[x]!==false});
- if(state.langs[lang]!==false&&visible.length===1){showToast('لازم تضل لغة واحدة ظاهرة');return}
+ var n=currentNode();
+ var present=n&&n.type==='lesson'?presentLessonLangs(n):['fr','ar','en'];
+ if(!present.length)present=['fr','ar','en'];
+ var visible=present.filter(function(x){return state.langs[x]!==false});
+ if(state.langs[lang]!==false&&visible.length===1&&visible[0]===lang){showToast('لازم تضل لغة واحدة ظاهرة');return}
  state.langs[lang]=state.langs[lang]===false;
  saveLangs();
  var y=window.scrollY;render();window.scrollTo(0,y);
