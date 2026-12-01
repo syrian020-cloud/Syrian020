@@ -360,7 +360,7 @@ function collectLessons(node,out){
 function openGamePicker(type){
  var lessons=collectLessons();
  if(!lessons.length){showToast('ضيف درس فيه جمل أولاً');return}
- openSheet('<h3>اختار درس اللعبة</h3><p>'+(type==='match'?'لعبة التوصيل':'لعبة الاستماع')+' بتستخدم جمل الدرس مباشرة.</p>'+lessons.map(function(n){var st=lessonStats(n);return '<button class="ghost" data-gamelesson="'+n.id+'" style="text-align:right">'+esc(n.name)+' · '+st.units+' جملة</button>'}).join(''));
+ openSheet('<h3>اختار درس اللعبة</h3><p>'+(type==='match'?'لعبة التوصيل':'لعبة الاستماع')+' بتستخدم جمل الدرس مباشرة.</p>'+lessons.map(function(n){var st=lessonStats(n);return '<button class="ghost" data-gamelesson="'+esc(n.id)+'" style="text-align:right">'+esc(n.name)+' · '+st.units+' جملة</button>'}).join(''));
  document.querySelectorAll('[data-gamelesson]').forEach(function(el){el.addEventListener('click',function(){closeSheet();openGame(type,el.dataset.gamelesson)})});
 }
 function gamePairs(n){
@@ -476,11 +476,8 @@ function parseLessonText(txt){
  });
  var items=[],i=0;
  while(i<flat.length){var x=flat[i];
-  if(x.type==='line'){
-   var group=[x],j=i+1;
-   while(j<flat.length&&flat[j].type==='line'&&group.length<3&&!group.some(function(l){return l.lang===flat[j].lang})){group.push(flat[j]);j++}
-   items.push({type:'unit',lines:group});i=j;
-  }
+  if(x.type==='line'&&x.lang==='fr'&&flat[i+1]&&flat[i+1].lang==='ar'&&flat[i+2]&&flat[i+2].lang==='en'){items.push({type:'unit',lines:[x,flat[i+1],flat[i+2]]});i+=3}
+  else if(x.type==='line'){items.push({type:'unit',lines:[x]});i++}
   else{items.push(x);i++}
  }
  var hs=flat.filter(function(x){return x.type==='heading'});
