@@ -307,6 +307,7 @@ function renderItem(x,visibleLangs,noteKey){
 var NOTES_KEY='duroos_notes_v1';
 function loadSectionNotes(){try{return JSON.parse(localStorage.getItem(NOTES_KEY)||'{}')}catch(e){return {}}}
 function saveSectionNotes(v){try{localStorage.setItem(NOTES_KEY,JSON.stringify(v||{}));return true}catch(e){showToast('مساحة الدفتر ممتلئة');return false}}
+function sanitizeImportedNotes(notes){var out={};Object.keys(notes||{}).forEach(function(k){var v=notes[k];if(typeof v==='string'&&v.indexOf('data:image/png;base64,')===0)out[k]=v});return out}
 var noteDraw={key:'',ctx:null,drawing:false,color:'#111827',size:3,tool:'pen',undo:[],redo:[],notes:loadSectionNotes()};
 function noteCanvas(){return document.getElementById('sectionNoteCanvas')}
 function ensureSectionNoteOverlay(){
@@ -1310,7 +1311,19 @@ document.getElementById('exportDock').addEventListener('click',async function(){
 });
 document.getElementById('importDock').addEventListener('click',function(){
  openSheet('<h3>'+uiT('restoreTitle')+'</h3><p>'+uiT('restoreSub')+'</p><textarea class="field" id="backupText" placeholder="{...}"></textarea><button class="ghost" id="pickBackup">📥 اختيار ملف من الجهاز</button><button class="save" id="doImport">'+uiT('restore')+'</button>');
- window.importBackupText=function(txt){try{var x=JSON.parse(txt);if(!x||x.type!=='folder'||!validTree(x))throw 0;var media=x.loopMedia||{},notes=x.loopNotes||null;delete x.loopMedia;delete x.loopNotes;db=x;if(notes&&typeof notes==='object'){noteDraw.notes=notes;saveSectionNotes(notes)}ensureGamesFolder();save();state.path=['root'];closeSheet();render();importLoopMediaData(media).then(function(res){if(lastSaveOk)showToast(res&&res.failed?('تم الاسترجاع، لكن تعذر حفظ '+res.failed+' ملف وسائط'):uiT('restored'))})}catch(e){showToast(uiT('invalidFile'))}}
+ window.importBackupText=function(txt){try{
+  var x=JSON.parse(txt);if(!x||x.type!=='folder'||!validTree(x))throw 0;
+  var media=x.loopMedia||{},notes=x.loopNotes||null,oldDb=db,oldNotes=noteDraw.notes;
+  delete x.loopMedia;delete x.loopNotes;
+  if(notes&&typeof notes==='object'){
+   noteDraw.notes=sanitizeImportedNotes(notes);
+   if(!saveSectionNotes(noteDraw.notes)){noteDraw.notes=oldNotes;saveSectionNotes(oldNotes);showToast('مساحة الدفتر ممتلئة');return}
+  }
+  db=x;ensureGamesFolder();
+  if(!save()){noteDraw.notes=oldNotes;saveSectionNotes(oldNotes);db=oldDb;return}
+  state.path=['root'];closeSheet();render();
+  importLoopMediaData(media).then(function(res){if(lastSaveOk)showToast(res&&res.failed?('تم الاسترجاع، لكن تعذر حفظ '+res.failed+' ملف وسائط'):uiT('restored'))})
+ }catch(e){showToast(uiT('invalidFile'))}}
  document.getElementById('doImport').onclick=function(){importBackupText(document.getElementById('backupText').value)};
  document.getElementById('pickBackup').onclick=function(){document.getElementById('backupFile').click()};
 });
