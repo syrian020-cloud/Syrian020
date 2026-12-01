@@ -684,8 +684,9 @@ function extractRawParts(line) {
     const latin = (String(s).match(/[A-Za-zÀ-ÖØ-öø-ÿ]/g) || []).length;
     return arabic > 0 && arabic >= latin;
   };
-  if (/\|{1,2}|=>|->|→/.test(cleanLine)) {
-    const pieces = cleanLine.split(/\s*(?:\|{1,2}|=>|->|→)\s*/).map(x => x.trim()).filter(Boolean);
+  const explicitSep = cleanLine.includes('|') ? /\s*\|{1,2}\s*/ : /\s*(?:=>|->|→)\s*/;
+  if (explicitSep.test(cleanLine)) {
+    const pieces = cleanLine.split(explicitSep).map(x => x.trim()).filter(Boolean);
     const arIndex = pieces.findIndex(isArDominant);
     if (pieces.length >= 3 && arIndex > 0 && arIndex < pieces.length - 1) {
       let arEnd = arIndex;
