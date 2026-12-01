@@ -360,7 +360,7 @@ function collectLessons(node,out){
 function openGamePicker(type){
  var lessons=collectLessons();
  if(!lessons.length){showToast('ضيف درس فيه جمل أولاً');return}
- openSheet('<h3>اختار درس اللعبة</h3><p>'+(type==='match'?'لعبة التوصيل':'لعبة الاستماع')+' بتستخدم جمل الدرس مباشرة.</p>'+lessons.map(function(n){var st=lessonStats(n);return '<button class="ghost" data-gamelesson="'+esc(n.id)+'" style="text-align:right">'+esc(n.name)+' · '+st.units+' جملة</button>'}).join(''));
+ openSheet('<h3>اختار درس اللعبة</h3><p>'+(type==='match'?'لعبة التوصيل':'لعبة الاستماع')+' بتستخدم جمل الدرس مباشرة.</p>'+lessons.map(function(n){var st=lessonStats(n);return '<button class="ghost" data-gamelesson="'+n.id+'" style="text-align:right">'+esc(n.name)+' · '+st.units+' جملة</button>'}).join(''));
  document.querySelectorAll('[data-gamelesson]').forEach(function(el){el.addEventListener('click',function(){closeSheet();openGame(type,el.dataset.gamelesson)})});
 }
 function gamePairs(n){
@@ -369,6 +369,7 @@ function gamePairs(n){
  }).filter(function(p){return (p.fr&&p.ar)||(p.fr&&p.en)||(p.ar&&p.en)});
 }
 function gameShuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function gameNorm(x){return String(x||'').trim().replace(/\s+/g,' ').toLowerCase()}
 function closeGame(){var ov=document.getElementById('gameOverlay');if(!ov)return false;stopSpeech();ov.remove();return true}
 function openGame(type,id){
  closeGame();
@@ -415,9 +416,20 @@ function startMatchGame(ov,n){
   speakOnce(c.dataset.text,null,langCode(c.dataset.lang));
   if(c.dataset.side==='q'){if(stateG.sel)stateG.sel.classList.remove('sel');stateG.sel=c;c.classList.add('sel');return}
   if(!stateG.sel){c.classList.add('sel');setTimeout(function(){c.classList.remove('sel')},350);return}
-  if(stateG.sel.dataset.id===c.dataset.id){
-   stateG.correct++;stateG.solved++;stateG.doneWave++;stateG.sel.classList.add('done');c.classList.add('done');stateG.sel.classList.remove('sel');stateG.sel=null;updateGameProgress();
-   if(stateG.doneWave===stateG.pickCount){
+  var correctPair=stateG.all.filter(function(p){return String(p.id)===stateG.sel.dataset.id})[0];
+  var expected=correctPair?gameNorm(correctPair[stateG.a]):'';
+  if(expected&&gameNorm(c.dataset.text)===expected){
+   var grid=ov.querySelector('#matchGrid'),qdone=[],adone=[];
+   grid.querySelectorAll('.matchcard[data-side="q"]:not(.done)').forEach(function(x){
+    var pp=stateG.all.filter(function(p){return String(p.id)===x.dataset.id})[0];
+    if(pp&&gameNorm(pp[stateG.a])===expected)qdone.push(x);
+   });
+   grid.querySelectorAll('.matchcard[data-side="a"]:not(.done)').forEach(function(x){if(gameNorm(x.dataset.text)===expected)adone.push(x)});
+   var count=qdone.length||1;
+   stateG.correct+=count;stateG.solved+=count;stateG.doneWave+=count;
+   qdone.concat(adone).forEach(function(x){x.classList.add('done');x.classList.remove('sel')});
+   stateG.sel=null;updateGameProgress();
+   if(stateG.doneWave>=stateG.pickCount){
     if(stateG.solved>=stateG.all.length)setTimeout(function(){gameEnd(ov,n,'لعبة التوصيل',stateG,function(){renderGame()})},550);
     else{stateG.wave+=6;setTimeout(renderWave,550)}
    }
@@ -443,7 +455,10 @@ function startListenGame(ov,n){
   var box=ov.querySelector('#listenBox');if(!box)return;
   if(st.idx>=st.all.length){gameEnd(ov,n,'لعبة الاستماع',st,start);return}
   st.locked=false;
-  var p=st.all[st.idx],others=st.all.filter(function(x){return x.id!==p.id}),opts=gameShuffle([p].concat(gameShuffle(others).slice(0,3)));
+  var p=st.all[st.idx],others=gameShuffle(st.all.filter(function(x){return x.id!==p.id})),opts=[p],seen={};
+  seen[gameNorm(p[st.a])]=true;
+  others.forEach(function(x){var k=gameNorm(x[st.a]);if(opts.length<4&&!seen[k]){seen[k]=true;opts.push(x)}});
+  opts=gameShuffle(opts);
   box.innerHTML='<div class="listenhero"><div style="font-size:2.2rem">🎧</div><b>اسمع واختار المعنى الصحيح</b><button class="listenplay" id="listenReplay">🔊</button></div>'+opts.map(function(x){return '<button class="listenopt" data-ok="'+(x.id===p.id?1:0)+'">'+esc(x[st.a])+'</button>'}).join('');
   var el=ov.querySelector('#gameProgress');if(el)el.textContent=(st.idx+1)+'/'+st.all.length+' · ✅'+st.correct+' ❌'+st.wrong;
   function play(){speakOnce(p[st.q],null,langCode(st.q))}
