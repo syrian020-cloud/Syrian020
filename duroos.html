@@ -176,6 +176,32 @@ function loadLoopMediaUrl(ref){
  if(ref.indexOf('mdb:')!==0)return Promise.resolve(ref);
  return openLoopMediaDb().then(function(db){return new Promise(function(resolve,reject){var rq=db.transaction('media').objectStore('media').get(ref);rq.onsuccess=function(){if(rq.result){var u=URL.createObjectURL(rq.result);loopMediaUrls[ref]=u;resolve(u)}else resolve('')};rq.onerror=function(){reject(rq.error)}})}).catch(function(){return ''});
 }
+function loadLoopMediaBlob(ref){
+ if(!ref||ref.indexOf('mdb:')!==0)return Promise.resolve(null);
+ return openLoopMediaDb().then(function(db){return new Promise(function(resolve,reject){var rq=db.transaction('media').objectStore('media').get(ref);rq.onsuccess=function(){resolve(rq.result||null)};rq.onerror=function(){reject(rq.error)}})}).catch(function(){return null});
+}
+function blobToDataUrl(blob){return new Promise(function(resolve,reject){var r=new FileReader();r.onload=function(){resolve(String(r.result||''))};r.onerror=function(){reject(r.error)};r.readAsDataURL(blob)})}
+function collectLoopMediaRefs(node,out){
+ out=out||[];node=node||db;
+ if(node.type==='lesson'&&node.lesson&&node.lesson.media&&node.lesson.media.ref&&node.lesson.media.ref.indexOf('mdb:')===0&&out.indexOf(node.lesson.media.ref)<0)out.push(node.lesson.media.ref);
+ (node.children||[]).forEach(function(c){collectLoopMediaRefs(c,out)});
+ return out;
+}
+async function exportLoopMediaData(){
+ var refs=collectLoopMediaRefs(),out={};
+ for(var i=0;i<refs.length;i++){
+  try{var b=await loadLoopMediaBlob(refs[i]);if(b)out[refs[i]]={type:b.type||'',data:await blobToDataUrl(b)}}catch(e){}
+ }
+ return out;
+}
+async function importLoopMediaData(media){
+ if(!media||typeof media!=='object')return;
+ var ks=Object.keys(media);
+ for(var i=0;i<ks.length;i++){
+  try{var item=media[ks[i]];if(!item||!item.data)continue;var b=await (await fetch(item.data)).blob();await saveLoopMediaBlob(ks[i],b)}catch(e){}
+ }
+}
+
 function guessLoopMediaKind(x){return /\.(mp4|webm|mov|m4v|mkv)(\?|#|$)/i.test(x)?'video':/\.(mp3|m4a|aac|ogg|wav|opus|amr)(\?|#|$)/i.test(x)?'audio':'video'}
 function capTimeToSec(x){
  var p=String(x).replace(',','.').split(':').map(Number),v=0;
@@ -1260,7 +1286,8 @@ function validTree(n,depth){
 }
 /* backup */
 document.getElementById('exportDock').addEventListener('click',async function(){
- var data=JSON.stringify(db,null,2),filename='loop-backup-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
+ var payload=JSON.parse(JSON.stringify(db));try{payload.loopMedia=await exportLoopMediaData()}catch(e){payload.loopMedia={}}
+ var data=JSON.stringify(payload,null,2),filename='loop-backup-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
  if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Filesystem){
   try{
    var Filesystem=window.Capacitor.Plugins.Filesystem,Share=window.Capacitor.Plugins.Share;
@@ -1280,7 +1307,7 @@ document.getElementById('exportDock').addEventListener('click',async function(){
 });
 document.getElementById('importDock').addEventListener('click',function(){
  openSheet('<h3>'+uiT('restoreTitle')+'</h3><p>'+uiT('restoreSub')+'</p><textarea class="field" id="backupText" placeholder="{...}"></textarea><button class="ghost" id="pickBackup">📥 اختيار ملف من الجهاز</button><button class="save" id="doImport">'+uiT('restore')+'</button>');
- window.importBackupText=function(txt){try{var x=JSON.parse(txt);if(!x||x.type!=='folder'||!validTree(x))throw 0;db=x;ensureGamesFolder();save();state.path=['root'];closeSheet();render();if(lastSaveOk)showToast(uiT('restored'))}catch(e){showToast(uiT('invalidFile'))}}
+ window.importBackupText=function(txt){try{var x=JSON.parse(txt);if(!x||x.type!=='folder'||!validTree(x))throw 0;var media=x.loopMedia||{};delete x.loopMedia;db=x;ensureGamesFolder();save();state.path=['root'];closeSheet();render();importLoopMediaData(media).then(function(){if(lastSaveOk)showToast(uiT('restored'))})}catch(e){showToast(uiT('invalidFile'))}}
  document.getElementById('doImport').onclick=function(){importBackupText(document.getElementById('backupText').value)};
  document.getElementById('pickBackup').onclick=function(){document.getElementById('backupFile').click()};
 });
