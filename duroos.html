@@ -1288,7 +1288,7 @@ function validTree(n,depth){
 }
 /* backup */
 document.getElementById('exportDock').addEventListener('click',async function(){
- var payload=JSON.parse(JSON.stringify(db));try{payload.loopMedia=await exportLoopMediaData()}catch(e){payload.loopMedia={}}
+ var payload=JSON.parse(JSON.stringify(db));try{payload.loopMedia=await exportLoopMediaData()}catch(e){payload.loopMedia={}}payload.loopNotes=loadSectionNotes();
  var data=JSON.stringify(payload,null,2),filename='loop-backup-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
  if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Filesystem){
   try{
@@ -1309,7 +1309,7 @@ document.getElementById('exportDock').addEventListener('click',async function(){
 });
 document.getElementById('importDock').addEventListener('click',function(){
  openSheet('<h3>'+uiT('restoreTitle')+'</h3><p>'+uiT('restoreSub')+'</p><textarea class="field" id="backupText" placeholder="{...}"></textarea><button class="ghost" id="pickBackup">📥 اختيار ملف من الجهاز</button><button class="save" id="doImport">'+uiT('restore')+'</button>');
- window.importBackupText=function(txt){try{var x=JSON.parse(txt);if(!x||x.type!=='folder'||!validTree(x))throw 0;var media=x.loopMedia||{};delete x.loopMedia;db=x;ensureGamesFolder();save();state.path=['root'];closeSheet();render();importLoopMediaData(media).then(function(){if(lastSaveOk)showToast(uiT('restored'))})}catch(e){showToast(uiT('invalidFile'))}}
+ window.importBackupText=function(txt){try{var x=JSON.parse(txt);if(!x||x.type!=='folder'||!validTree(x))throw 0;var media=x.loopMedia||{},notes=x.loopNotes||null;delete x.loopMedia;delete x.loopNotes;db=x;if(notes&&typeof notes==='object'){noteDraw.notes=notes;saveSectionNotes(notes)}ensureGamesFolder();save();state.path=['root'];closeSheet();render();importLoopMediaData(media).then(function(){if(lastSaveOk)showToast(uiT('restored'))})}catch(e){showToast(uiT('invalidFile'))}}
  document.getElementById('doImport').onclick=function(){importBackupText(document.getElementById('backupText').value)};
  document.getElementById('pickBackup').onclick=function(){document.getElementById('backupFile').click()};
 });
