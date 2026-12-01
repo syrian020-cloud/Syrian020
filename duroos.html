@@ -314,7 +314,11 @@ function mountLessonMedia(n){
    box.querySelectorAll('[data-cueitem]').forEach(function(x){x.classList.toggle('playing',segLoop&&Number(x.dataset.cueitem)===activeLoopCue)});
    cap.querySelectorAll('[data-caplang="fr"]').forEach(function(x){x.classList.toggle('medialooping',segLoop&&activeLoopCue===cur)});
   }
-  function showCue(i){cap.innerHTML=i>=0?captionCueHtml(cues[i]):'';markNow()}
+  function fitCapText(){
+   cap.style.fontSize='';var size=parseFloat(getComputedStyle(cap).fontSize)||14,guard=0;
+   while(cap.scrollHeight>cap.clientHeight&&size>9&&guard++<18){size-=.55;cap.style.fontSize=size+'px'}
+  }
+  function showCue(i){cap.innerHTML=i>=0?captionCueHtml(cues[i]):'';markNow();if(i>=0)requestAnimationFrame(fitCapText)}
   function clearCueLoop(){segLoop=false;activeLoopCue=-1;markLoop()}
   window.loopMediaStop=clearCueLoop;
   function activateCueLoop(i){
