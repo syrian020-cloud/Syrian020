@@ -72,9 +72,11 @@ while i < len(lines):
     tag = m.group(1)
     end = i
     if '/>' not in line:
+        indent = len(line) - len(line.lstrip())
         j = i + 1
         while j < len(lines):
-            if ('</' + tag + '>') in lines[j]:
+            closing_self = re.match(r'\s{0,' + str(indent) + r'}/>\s*$', lines[j])
+            if closing_self or ('</' + tag + '>') in lines[j]:
                 end = j
                 break
             j += 1
