@@ -1487,6 +1487,7 @@ function stopSpeech(skipMedia){
   if(nativeTTS()) nativeTTS().stop();
   if('speechSynthesis' in window) window.speechSynthesis.cancel();
   document.querySelectorAll('.speaking,.looping').forEach(function(b){ b.classList.remove('speaking'); b.classList.remove('looping'); });
+  updateFloat();
 }
 function deviceSpeakPromise(text,lang){
  return new Promise(function(resolve){
