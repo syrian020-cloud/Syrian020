@@ -649,7 +649,8 @@ function startTypeGame(ov,n){
 }
 function startRescueGame(ov,n){
  var g=prepSimpleGame(ov,n,'🎯 إنقاذ الكلمات');if(!g)return;
- function start(){var q=g.cur.split(':')[0],a=g.cur.split(':')[1],pool=gameShuffle(g.pairs.filter(function(p){return p[q]&&p[a]})),i=0,correct=0,timer=null;
+ var timer=null;
+ function start(){var q=g.cur.split(':')[0],a=g.cur.split(':')[1],pool=gameShuffle(g.pairs.filter(function(p){return p[q]&&p[a]})),i=0,correct=0;
   function show(){clearTimeout(timer);if(i>=pool.length){simpleEnd(ov,g.body,'✅ '+correct+'/'+pool.length,start);return}var p=pool[i],opts=gameShuffle(pool.filter(function(x){return x.id!==p.id})).slice(0,3);opts.push(p);opts=gameShuffle(opts);g.body.innerHTML='<div class="fallzone"><div class="fallitem" id="fallItem">🔊 '+esc(p[q].split(/\s+/).slice(0,5).join(' '))+'</div></div><div>'+opts.map(function(x){return '<button class="listenopt" data-ok="'+(x.id===p.id?1:0)+'">'+esc(x[a])+'</button>'}).join('')+'</div>';speakLoop(p[q],document.getElementById('fallItem'),langCode(q));var it=document.getElementById('fallItem'),startT=Date.now(),dur=6500;
    function fall(){if(!document.getElementById('fallItem'))return;var r=(Date.now()-startT)/dur;it.style.top=Math.min(260,r*260)+'px';if(r>=1){gameTone(false);i++;show();return}timer=setTimeout(fall,80)}fall();
    g.body.querySelectorAll('.listenopt').forEach(function(x){x.onclick=function(){stopSpeech();clearTimeout(timer);if(x.dataset.ok==='1'){correct++;gameTone(true)}else gameTone(false);i++;show()}})}
