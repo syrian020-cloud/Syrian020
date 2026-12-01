@@ -598,7 +598,7 @@ function prepSimpleGame(ov,n,title){
  if(!av.length){ov.innerHTML=gameTop(n,title)+'<div class="empty">'+uiT('notEnough')+'</div>';wireGameClose(ov);return null}
  var cur=av[0].q+':'+av[0].a;
  ov.innerHTML=gameTop(n,title);wireGameClose(ov);
- ov.querySelector('#gamePanel').innerHTML=gamePairButtons(av,cur)+'<div id="simpleBody"></div>';
+ ov.querySelector('#gamePanel').innerHTML=gamePairButtons(av,cur)+'<div id="simpleBody"><div class="empty" style="margin-top:20px">'+uiT('chooseLesson')+'</div></div>';
  return {pairs:pairs,av:av,cur:cur,body:ov.querySelector('#simpleBody')};
 }
 function simpleEnd(ov,body,txt,replay){stopSpeech();body.innerHTML='<div class="gameend"><h2>'+txt+'</h2><button class="save" id="sgAgain">🔁 '+uiT('replay')+'</button><button class="ghost" data-gameclose="1">✕ '+uiT('exit')+'</button></div>';document.getElementById('sgAgain').onclick=replay;wireGameClose(ov)}
@@ -607,7 +607,7 @@ function startRepeatGame(ov,n){
  function start(){var q=g.cur.split(':')[0],a=g.cur.split(':')[1],pool=gameShuffle(g.pairs.filter(function(p){return p[q]})),i=0;
   function show(){if(i>=pool.length){simpleEnd(ov,g.body,'🎉 أحسنت',start);return}var p=pool[i];g.body.innerHTML='<div class="listenbox"><div class="listenhero"><b dir="'+(q==='ar'?'rtl':'ltr')+'">'+esc(p[q])+'</b><div>'+(i+1)+'/'+pool.length+'</div></div><button class="listenplay" id="rpPlay">🔊 LOOP</button><button class="save" id="rpDone">🎤 انطقت · التالي</button></div>';var b=document.getElementById('rpPlay');b.onclick=function(){speakLoop(p[q],b,langCode(q))};b.click();document.getElementById('rpDone').onclick=function(){stopSpeech();i++;show()}}
   show()}
- ov.querySelectorAll('[data-gpair]').forEach(function(b){b.onclick=function(){g.cur=b.dataset.gpair;start()}});start();
+ ov.querySelectorAll('[data-gpair]').forEach(function(b){b.onclick=function(){g.cur=b.dataset.gpair;start()}});
 }
 function startOrderGame(ov,n){
  var g=prepSimpleGame(ov,n,'🔤 رتّب الكلمات');if(!g)return;
@@ -617,14 +617,14 @@ function startOrderGame(ov,n){
    g.body.querySelectorAll('.wordbtn').forEach(function(b){b.onclick=function(){if(b.disabled)return;b.disabled=true;chosen.push(b.dataset.w);document.getElementById('woOut').textContent=chosen.join(' ');if(chosen.join(' ')===p[q]){correct++;gameTone(true);setTimeout(function(){i++;show()},500)}}});
    document.getElementById('woReset').onclick=show;document.getElementById('woNext').onclick=function(){i++;show()}}
   show()}
- ov.querySelectorAll('[data-gpair]').forEach(function(b){b.onclick=function(){g.cur=b.dataset.gpair;start()}});start();
+ ov.querySelectorAll('[data-gpair]').forEach(function(b){b.onclick=function(){g.cur=b.dataset.gpair;start()}});
 }
 function startPickGame(ov,n){
  var g=prepSimpleGame(ov,n,'👂 استمع واكتشف');if(!g)return;
  function start(){var q=g.cur.split(':')[0],pool=gameShuffle(g.pairs.filter(function(p){return p[q]})),i=0,correct=0;
   function show(){if(i>=pool.length){simpleEnd(ov,g.body,'✅ '+correct+'/'+pool.length,start);return}var p=pool[i],opts=gameShuffle(pool.filter(function(x){return x.id!==p.id})).slice(0,3);opts.push(p);opts=gameShuffle(opts);g.body.innerHTML='<div class="listenbox"><button class="listenplay" id="hpPlay">🔊 LOOP</button>'+opts.map(function(x){return '<button class="listenopt" data-ok="'+(x.id===p.id?1:0)+'">'+esc(x[q])+'</button>'}).join('')+'</div>';var b=document.getElementById('hpPlay');b.onclick=function(){speakLoop(p[q],b,langCode(q))};b.click();g.body.querySelectorAll('.listenopt').forEach(function(x){x.onclick=function(){stopSpeech();if(x.dataset.ok==='1'){correct++;gameTone(true);x.classList.add('ok')}else{gameTone(false);x.classList.add('bad')}setTimeout(function(){i++;show()},650)}})}
   show()}
- ov.querySelectorAll('[data-gpair]').forEach(function(b){b.onclick=function(){g.cur=b.dataset.gpair;start()}});start();
+ ov.querySelectorAll('[data-gpair]').forEach(function(b){b.onclick=function(){g.cur=b.dataset.gpair;start()}});
 }
 function startTypeGame(ov,n){
  var g=prepSimpleGame(ov,n,'✍️ اسمع واكتب');if(!g)return;
@@ -632,7 +632,7 @@ function startTypeGame(ov,n){
   function norm(x){return gameNorm(x).replace(/[.!?؟،,;:'’`-]/g,'')}
   function show(){if(i>=pool.length){simpleEnd(ov,g.body,'✅ '+correct+'/'+pool.length,start);return}var p=pool[i];g.body.innerHTML='<div class="listenbox"><button class="listenplay" id="lwPlay">🔊 LOOP</button><input class="gameinput" id="lwIn" placeholder="✍️ اكتب اللي سمعته"><button class="save" id="lwCheck">تحقق</button><div id="lwOut"></div></div>';var b=document.getElementById('lwPlay');b.onclick=function(){speakLoop(p[q],b,langCode(q))};b.click();document.getElementById('lwCheck').onclick=function(){this.disabled=true;stopSpeech();var ok=norm(document.getElementById('lwIn').value)===norm(p[q]);if(ok)correct++;gameTone(ok);document.getElementById('lwOut').innerHTML='<div class="lz-verdict '+(ok?'ok':'bad')+'"><div class="lz-face">'+(ok?'😄':'😢')+'</div><b>'+esc(p[q])+'</b><button class="save" id="lwNext">التالي</button></div>';document.getElementById('lwNext').onclick=function(){i++;show()}}}
   show()}
- ov.querySelectorAll('[data-gpair]').forEach(function(b){b.onclick=function(){g.cur=b.dataset.gpair;start()}});start();
+ ov.querySelectorAll('[data-gpair]').forEach(function(b){b.onclick=function(){g.cur=b.dataset.gpair;start()}});
 }
 function startRescueGame(ov,n){
  var g=prepSimpleGame(ov,n,'🎯 إنقاذ الكلمات');if(!g)return;
@@ -641,7 +641,7 @@ function startRescueGame(ov,n){
    function fall(){if(!document.getElementById('fallItem'))return;var r=(Date.now()-startT)/dur;it.style.top=Math.min(260,r*260)+'px';if(r>=1){gameTone(false);i++;show();return}timer=setTimeout(fall,80)}fall();
    g.body.querySelectorAll('.listenopt').forEach(function(x){x.onclick=function(){stopSpeech();clearTimeout(timer);if(x.dataset.ok==='1'){correct++;gameTone(true)}else gameTone(false);i++;show()}})}
   show()}
- ov.querySelectorAll('[data-gpair]').forEach(function(b){b.onclick=function(){stopSpeech();clearTimeout(timer);g.cur=b.dataset.gpair;start()}});start();
+ ov.querySelectorAll('[data-gpair]').forEach(function(b){b.onclick=function(){stopSpeech();clearTimeout(timer);g.cur=b.dataset.gpair;start()}});
 }
 function gameEnd(ov,n,title,st,replay){
  stopSpeech();
