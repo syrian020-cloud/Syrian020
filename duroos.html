@@ -270,8 +270,8 @@ function mountLessonMedia(n){
   var timer=setInterval(function(){
    if(!document.contains(el)){clearInterval(timer);return}
    var i=cueIndex(el.currentTime||0);
+   if(segLoop&&cur>=0&&el.currentTime>=cues[cur].end){el.currentTime=cues[cur].start;el.play();i=cur}
    if(i!==cur){cur=i;showCue(i)}
-   if(segLoop&&i>=0&&el.currentTime>=cues[i].end-0.04){el.currentTime=cues[i].start;el.play()}
   },120);
  });
 }
