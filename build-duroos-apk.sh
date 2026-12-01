@@ -17,9 +17,33 @@ cp capacitor.config.json capacitor.config.json.bak
 cp capacitor-duroos.config.json capacitor.config.json
 restore_config() { cd "$ROOT"; cp capacitor.config.json.bak capacitor.config.json; rm -f capacitor.config.json.bak; }
 trap 'restore_config' EXIT
-if [ ! -d android ]; then npx cap add android; fi
+if [ ! -d android ]; then
+  npx cap add android
+fi
+# Repo checkouts can contain only the few tracked Android customisation files.
+# Fill in the missing Capacitor template without overwriting those files.
+if [ ! -x android/gradlew ]; then
+  echo "Repairing partial Android platform from the Capacitor template..."
+  mkdir -p android
+  tar --keep-old-files -xzf node_modules/@capacitor/cli/assets/android-template.tar.gz -C android 2>/dev/null || true
+fi
 npx cap sync android
 sed -i 's/namespace "com[^"]*"/namespace "com.syrian020.duroos"/; s/applicationId "com[^"]*"/applicationId "com.syrian020.duroos"/' "$ROOT/android/app/build.gradle"
+# The shared Android directory is reused by several app build scripts, so make
+# sure MainActivity exists in this app's package before changing applicationId.
+JAVA_DIR="$ROOT/android/app/src/main/java/com/syrian020/duroos"
+mkdir -p "$JAVA_DIR"
+MAIN_TEMPLATE="$ROOT/android/app/src/main/java/com/getcapacitor/myapp/MainActivity.java"
+if [ ! -f "$MAIN_TEMPLATE" ]; then
+  MAIN_TEMPLATE=$(find "$ROOT/android/app/src/main/java" -name MainActivity.java 2>/dev/null | head -1)
+fi
+if [ -n "$MAIN_TEMPLATE" ] && [ "$MAIN_TEMPLATE" != "$JAVA_DIR/MainActivity.java" ]; then
+  cp "$MAIN_TEMPLATE" "$JAVA_DIR/MainActivity.java"
+fi
+if [ -f "$JAVA_DIR/MainActivity.java" ]; then
+  sed -i 's/package [^;]*/package com.syrian020.duroos/' "$JAVA_DIR/MainActivity.java"
+fi
+rm -rf "$ROOT/android/app/src/main/java/com/getcapacitor"
 STRINGS="$ROOT/android/app/src/main/res/values/strings.xml"
 if [ -f "$STRINGS" ]; then
   sed -i 's|<string name="app_name">.*</string>|<string name="app_name">دروسي</string>|' "$STRINGS"
