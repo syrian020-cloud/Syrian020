@@ -679,12 +679,17 @@ function extractRawParts(line) {
   const cleanLine = String(line).trim();
   if (!cleanLine) return null;
   const isAr = s => /[\u0600-\u06FF]/.test(s);
+  const isArDominant = s => {
+    const arabic = (String(s).match(/[\u0600-\u06FF]/g) || []).length;
+    const latin = (String(s).match(/[A-Za-zÀ-ÖØ-öø-ÿ]/g) || []).length;
+    return arabic > 0 && arabic >= latin;
+  };
   if (/\|{1,2}|=>|->|→/.test(cleanLine)) {
     const pieces = cleanLine.split(/\s*(?:\|{1,2}|=>|->|→)\s*/).map(x => x.trim()).filter(Boolean);
-    const arIndex = pieces.findIndex(isAr);
+    const arIndex = pieces.findIndex(isArDominant);
     if (pieces.length >= 3 && arIndex > 0 && arIndex < pieces.length - 1) {
       let arEnd = arIndex;
-      while (arEnd + 1 < pieces.length && isAr(pieces[arEnd + 1])) arEnd++;
+      while (arEnd + 1 < pieces.length && isArDominant(pieces[arEnd + 1])) arEnd++;
       return {
         first: pieces.slice(0, arIndex).join(' '),
         ar: pieces.slice(arIndex, arEnd + 1).join(' '),
