@@ -125,7 +125,7 @@ function renderFolder(n){
  var html='';
  if(n.id==='games-folder')html+=gamesFolderHtml();else if(n.id!=='root')html+='<section class="hero"><h2>'+esc(n.name)+'</h2><p>'+uiT('folderHelp')+'</p></section>';
  html+='<div class="path">'+pathHtml()+'</div>';
- html+='<div class="searchrow"><input class="search" id="q" placeholder="'+uiT('searchFolder')+'" value="'+esc(state.query)+'"><span class="countpill">'+'🗂'+counts.folders+' · 📚'+counts.lessons+' · 🖼'+counts.images+'</span></div>';
+ html+='<div class="searchrow"><input class="search" id="q" placeholder="'+uiT('searchFolder')+'" value="'+esc(state.query)+'"><span class="countpill">'+'🗂'+counts.folders+' · 📚'+counts.lessons+'</span></div>';
  if(!all.length){html+='<div class="empty"><b>'+uiT('emptyFolder')+'</b><br>'+uiT('emptyFolderHelp')+'</div>'}
  else{
   if(folders.length){html+='<div class="grid">'+folders.map(folderCard).join('')+'</div>'}
