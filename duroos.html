@@ -55,7 +55,7 @@ button{border:0;cursor:pointer}
 
 .cuelist{display:flex;flex-direction:column;gap:9px;margin:10px 0 16px}.cueitem{border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#11152dcc,#0b0e22cc);padding:9px;box-shadow:0 8px 20px #0003}.cueitem.playing{border-color:#58f0c9aa;box-shadow:0 0 0 2px #58f0c922,0 0 22px #58f0c933}.cueitem.now{border-color:#ffd16666}.cuetime{display:inline-block;margin:0 4px 6px;color:var(--amber);font-weight:900;font-size:12px;background:#ffd16614;border:1px solid #ffd16633;border-radius:999px;padding:2px 8px}.cueline{display:flex;align-items:flex-start;gap:9px;padding:6px 2px}.cueline+.cueline{border-top:1px solid #ffffff0c}.cueflag{width:38px;height:38px;flex:0 0 38px;border-radius:14px;background:#ffffff0d;border:1px solid var(--line);font-size:1.2rem;display:grid;place-items:center}.cueflag.looping,.cueflag.medialooping,.cueflag.speaking{background:linear-gradient(135deg,var(--mint),#49b8ff);box-shadow:0 0 0 3px #58f0c822}.cuetext{flex:1;line-height:1.8;font-size:.98rem;padding-top:6px}.cuetext.ar{text-align:right}.cuetext.fr,.cuetext.en{text-align:left}
 
-.mediacapline{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;margin:5px 0;border-radius:16px;background:linear-gradient(135deg,#ffffff14,#ffffff08);border:1px solid #ffffff22;border-inline-start:4px solid #58f0c9aa;box-shadow:0 5px 14px #0005}.mediacapline.fr{border-inline-start-color:#49b8ff}.mediacapline.ar{border-inline-start-color:#58f0c9}.mediacapline.en{border-inline-start-color:#ffd166}.capflag{flex:0 0 auto;font-size:.9em;line-height:1.4;padding:1px 5px;border-radius:9px;background:#ffffff14;border:1px solid #ffffff20}.mediacapline span:last-child{flex:1}
+.mediacapline{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;margin:5px 0;border-radius:16px;background:linear-gradient(135deg,#ffffff14,#ffffff08);border:1px solid #ffffff22;border-inline-start:4px solid #58f0c9aa;box-shadow:0 5px 14px #0005}.mediacapline.fr{border-inline-start-color:#49b8ff}.mediacapline.ar{border-inline-start-color:#58f0c9}.mediacapline.en{border-inline-start-color:#ffd166}.capflag{flex:0 0 auto;font-size:.9em;line-height:1.4;padding:1px 5px;border-radius:9px;background:#ffffff14;border:1px solid #ffffff20;pointer-events:auto;cursor:pointer;color:inherit}.mediacapline span:last-child{flex:1}
 </style>
 </head>
 <body>
@@ -270,7 +270,7 @@ function lessonMediaHtml(n){
 }
 function captionCueHtml(c){
  var flags={fr:'🇫🇷',ar:'🇸🇾',en:'🇺🇸'};
- return ['fr','ar','en'].filter(function(l){return c[l]}).map(function(l){return '<div class="mediacapline '+l+'" dir="'+(l==='ar'?'rtl':'ltr')+'"><span class="capflag">'+flags[l]+'</span><span>'+esc(c[l])+'</span></div>'}).join('');
+ return ['fr','ar','en'].filter(function(l){return c[l]}).map(function(l){return '<div class="mediacapline '+l+'" dir="'+(l==='ar'?'rtl':'ltr')+'"><button type="button" class="capflag" data-caplang="'+l+'" title="نطق">'+flags[l]+'</button><span>'+esc(c[l])+'</span></div>'}).join('');
 }
 function mediaTimeFmt(sec){
  sec=Math.max(0,Math.floor(sec||0));var m=Math.floor(sec/60),ss=sec%60;return (m<10?'0':'')+m+':'+(ss<10?'0':'')+ss;
@@ -315,6 +315,10 @@ function mountLessonMedia(n){
   loopBtn.onclick=function(){if(segLoop)clearCueLoop();else if(cur>=0)activateCueLoop(cur)};
   document.getElementById('mediaAspect').onclick=function(){var cls=['','ar169','ar916','ar11'];ar=(ar+1)%cls.length;box.querySelector('.loopmediaplayer').className='loopmediaplayer '+kind+(cls[ar]?' '+cls[ar]:'');};
   document.getElementById('mediaSpeed').onclick=function(){var vals=[1,.75,1.25,1.5],i=(vals.indexOf(el.playbackRate)+1)%vals.length;el.playbackRate=vals[i];this.textContent=String(vals[i]).replace('.','٫')+'×';};
+  cap.addEventListener('click',function(e){
+   var b=e.target.closest('[data-caplang]');if(!b)return;e.stopPropagation();
+   var c=cues[cur],lang=b.dataset.caplang;if(c&&c[lang])speakLoop(c[lang],b,langCode(lang));
+  });
   box.querySelectorAll('[data-cueflag]').forEach(function(btn){
    btn.onclick=function(e){
     e.stopPropagation();
