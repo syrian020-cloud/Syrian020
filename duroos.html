@@ -216,7 +216,7 @@ function capLangParts(lines){
   pieces.forEach(function(part){
    var m=part.match(/^([\u{1F1E6}-\u{1F1FF}]{2})\s*(.*)$/u),lang='';
    if(m){var txt=(m[2]||'').trim();lang=m[1]==='🇫🇷'?'fr':m[1]==='🇸🇾'?'ar':(m[1]==='🇺🇸'||m[1]==='🇬🇧')?'en':'';part=txt}
-   if(!lang)lang=/[\u0600-\u06FF]/.test(part)?'ar':order[Math.min(ix,2)];
+   if(!lang)lang=/[\u0600-\u06FF]/.test(part)?'ar':(order.filter(function(l){return !out[l]})[0]||order[Math.min(ix,2)]);
    if(!out[lang]){out[lang]=part;if(out._order.indexOf(lang)<0)out._order.push(lang)}
    ix++;
   });
@@ -254,7 +254,7 @@ function parseLoopCaptions(text){
  function flushGroup(){if(!group.length)return;var p=looseParts(group),ix=loose.length;loose.push(Object.assign({start:ix*4,end:ix*4+4},p));group=[]}
  rawLines.forEach(function(line){
   var single=looseParts([line]);
-  if(looseCount(single)>=2){flushGroup();var ix=loose.length;loose.push(Object.assign({start:ix*4,end:ix*4+4},single))}
+  if(looseCount(single)>=2){if(group.length){group.push(line);flushGroup()}else{var ix=loose.length;loose.push(Object.assign({start:ix*4,end:ix*4+4},single))}}
   else{group.push(line);if(group.length>=3)flushGroup()}
  });
  flushGroup();
