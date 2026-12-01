@@ -87,7 +87,8 @@ function wordsHtml(text,lang){
  var parts=String(text).split(/(\s+)/);
  return parts.map(function(p){if(!p)return '';if(/^\s+$/.test(p))return p;var clean=p.replace(/[.,!?;:،؟«»"()\[\]{}]/g,'').trim();return '<span class="word" data-word="'+esc(clean||p)+'" data-lang="'+lang+'">'+esc(p)+'</span>'}).join('')
 }
-function cardBg(n){return n.image?'background-image:url('+JSON.stringify(n.image)+')':''}
+function cssUrl(u){return esc(String(u||'').replace(/[\r\n<>"']/g,''))}
+function cardBg(n){return n.image?'background-image:url("'+cssUrl(n.image)+'")':''}
 function render(){
  save();
  var n=currentNode();
@@ -130,7 +131,7 @@ function renderLesson(n){
  var q=state.query.trim().toLowerCase();
  if(q) items=items.filter(function(x){return JSON.stringify(x).toLowerCase().indexOf(q)>=0});
  var st=lessonStats(n);
- var style=n.image?'background-image:linear-gradient(180deg,#07081630,#101326f2),url('+JSON.stringify(n.image)+');background-size:cover;background-position:center':'';
+ var style=n.image?'background-image:linear-gradient(180deg,#07081630,#101326f2),url("'+cssUrl(n.image)+'");background-size:cover;background-position:center':'';
  var html='<section class="hero" style="'+style+'"><div class="lessonhead"><div class="flagbubble">🇫🇷</div><div><h2>'+esc(n.name)+'</h2><p>'+st.units+' جملة · اضغط العلم لتكرار الجملة، واضغط كلمة لتكرارها، وضغطتين على الكلمة للبحث عن صورة Clipart.</p></div></div></section>';
  html+='<div class="path">'+pathHtml()+'</div><div class="searchrow"><input class="search" id="q" placeholder="دور داخل الدرس..." value="'+esc(state.query)+'"><button class="round" data-imgnode="'+n.id+'">🖼</button><span class="countpill">'+st.units+' جملة</span></div>';
  html+=items.map(renderItem).join('')||'<div class="empty">ما في نتائج بهالبحث</div>';
