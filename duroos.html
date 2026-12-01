@@ -376,7 +376,7 @@ function openImageSheet(id){
  document.getElementById('clearImg').onclick=function(){n.image='';closeSheet();render()};
  document.getElementById('pickFile').onclick=function(){document.getElementById('imgFile').click()};
 }
-document.getElementById('backupFile').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){importBackupText(String(r.result||''))};r.readAsText(f);this.value=''});
+document.getElementById('backupFile').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){window.importBackupText(String(r.result||''))};r.readAsText(f);this.value=''});
 document.getElementById('imgFile').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var src=String(r.result||'');if(state.imageMode==='node'&&window.__duroosImageData){window.__duroosImageData(src);window.__duroosImageData=null}else{var n=findNode(state.imageTarget);if(n){n.image=src;closeSheet();render();if(lastSaveOk)showToast(uiT('imageSaved'))}}};r.readAsDataURL(f);this.value=''});
 /* ---------------- Zeelang games folder ---------------- */
 function gameHubHtml(){return ''}
@@ -604,7 +604,7 @@ function prepSimpleGame(ov,n,title){
 function simpleEnd(ov,body,txt,replay){stopSpeech();body.innerHTML='<div class="gameend"><h2>'+txt+'</h2><button class="save" id="sgAgain">🔁 '+uiT('replay')+'</button><button class="ghost" data-gameclose="1">✕ '+uiT('exit')+'</button></div>';document.getElementById('sgAgain').onclick=replay;wireGameClose(ov)}
 function startRepeatGame(ov,n){
  var g=prepSimpleGame(ov,n,'🗣 اقرأ وانطق');if(!g)return;
- function start(){var q=g.cur.split(':')[0],pool=gameShuffle(g.pairs.filter(function(p){return p[q]})),i=0;
+ function start(){var q=g.cur.split(':')[0],a=g.cur.split(':')[1],pool=gameShuffle(g.pairs.filter(function(p){return p[q]})),i=0;
   function show(){if(i>=pool.length){simpleEnd(ov,g.body,'🎉 أحسنت',start);return}var p=pool[i];g.body.innerHTML='<div class="listenbox"><div class="listenhero"><b dir="'+(q==='ar'?'rtl':'ltr')+'">'+esc(p[q])+'</b><div>'+(i+1)+'/'+pool.length+'</div></div><button class="listenplay" id="rpPlay">🔊 LOOP</button><button class="save" id="rpDone">🎤 انطقت · التالي</button></div>';var b=document.getElementById('rpPlay');b.onclick=function(){speakLoop(p[q],b,langCode(q))};b.click();document.getElementById('rpDone').onclick=function(){stopSpeech();i++;show()}}
   show()}
  ov.querySelectorAll('[data-gpair]').forEach(function(b){b.onclick=function(){g.cur=b.dataset.gpair;start()}});start();
@@ -612,7 +612,7 @@ function startRepeatGame(ov,n){
 function startOrderGame(ov,n){
  var g=prepSimpleGame(ov,n,'🔤 رتّب الكلمات');if(!g)return;
  function start(){var q=g.cur.split(':')[0],pool=gameShuffle(g.pairs.filter(function(p){return p[q]&&p[q].split(/\s+/).length>2})),i=0,correct=0;
-  function show(){if(i>=pool.length){simpleEnd(ov,g.body,'✅ '+correct+'/'+pool.length,start);return}var p=pool[i],words=gameShuffle(p[q].split(/\s+/)),chosen=[];g.body.innerHTML='<div class="listenbox"><p>'+(i+1)+'/'+pool.length+'</p><div class="listenhero"><b>'+esc(p.ar||p.en||'')+'</b></div><div id="woOut" style="min-height:40px"></div><div id="woWords">'+words.map(function(w,x){return '<button class="wordbtn" data-w="'+esc(w)+'">'+esc(w)+'</button>'}).join('')+'</div><button class="ghost" id="woReset">↩</button><button class="save" id="woNext">التالي</button></div>';
+  function show(){if(i>=pool.length){simpleEnd(ov,g.body,'✅ '+correct+'/'+pool.length,start);return}var p=pool[i],words=gameShuffle(p[q].split(/\s+/)),chosen=[];g.body.innerHTML='<div class="listenbox"><p>'+(i+1)+'/'+pool.length+'</p><div class="listenhero"><b>'+esc(p[a]||p[q])+'</b></div><div id="woOut" style="min-height:40px"></div><div id="woWords">'+words.map(function(w,x){return '<button class="wordbtn" data-w="'+esc(w)+'">'+esc(w)+'</button>'}).join('')+'</div><button class="ghost" id="woReset">↩</button><button class="save" id="woNext">التالي</button></div>';
    g.body.querySelectorAll('.wordbtn').forEach(function(b){b.onclick=function(){if(b.disabled)return;b.disabled=true;chosen.push(b.dataset.w);document.getElementById('woOut').textContent=chosen.join(' ');if(chosen.join(' ')===p[q]){correct++;gameTone(true);setTimeout(function(){i++;show()},500)}}});
    document.getElementById('woReset').onclick=show;document.getElementById('woNext').onclick=function(){i++;show()}}
   show()}
@@ -629,7 +629,7 @@ function startTypeGame(ov,n){
  var g=prepSimpleGame(ov,n,'✍️ اسمع واكتب');if(!g)return;
  function start(){var q=g.cur.split(':')[0],pool=gameShuffle(g.pairs.filter(function(p){return p[q]})),i=0,correct=0;
   function norm(x){return gameNorm(x).replace(/[.!?؟،,;:'’`-]/g,'')}
-  function show(){if(i>=pool.length){simpleEnd(ov,g.body,'✅ '+correct+'/'+pool.length,start);return}var p=pool[i];g.body.innerHTML='<div class="listenbox"><button class="listenplay" id="lwPlay">🔊 LOOP</button><input class="gameinput" id="lwIn" placeholder="✍️ اكتب اللي سمعته"><button class="save" id="lwCheck">تحقق</button><div id="lwOut"></div></div>';var b=document.getElementById('lwPlay');b.onclick=function(){speakLoop(p[q],b,langCode(q))};b.click();document.getElementById('lwCheck').onclick=function(){stopSpeech();var ok=norm(document.getElementById('lwIn').value)===norm(p[q]);if(ok)correct++;gameTone(ok);document.getElementById('lwOut').innerHTML='<div class="lz-verdict '+(ok?'ok':'bad')+'"><div class="lz-face">'+(ok?'😄':'😢')+'</div><b>'+esc(p[q])+'</b><button class="save" id="lwNext">التالي</button></div>';document.getElementById('lwNext').onclick=function(){i++;show()}}}
+  function show(){if(i>=pool.length){simpleEnd(ov,g.body,'✅ '+correct+'/'+pool.length,start);return}var p=pool[i];g.body.innerHTML='<div class="listenbox"><button class="listenplay" id="lwPlay">🔊 LOOP</button><input class="gameinput" id="lwIn" placeholder="✍️ اكتب اللي سمعته"><button class="save" id="lwCheck">تحقق</button><div id="lwOut"></div></div>';var b=document.getElementById('lwPlay');b.onclick=function(){speakLoop(p[q],b,langCode(q))};b.click();document.getElementById('lwCheck').onclick=function(){this.disabled=true;stopSpeech();var ok=norm(document.getElementById('lwIn').value)===norm(p[q]);if(ok)correct++;gameTone(ok);document.getElementById('lwOut').innerHTML='<div class="lz-verdict '+(ok?'ok':'bad')+'"><div class="lz-face">'+(ok?'😄':'😢')+'</div><b>'+esc(p[q])+'</b><button class="save" id="lwNext">التالي</button></div>';document.getElementById('lwNext').onclick=function(){i++;show()}}}
   show()}
  ov.querySelectorAll('[data-gpair]').forEach(function(b){b.onclick=function(){g.cur=b.dataset.gpair;start()}});start();
 }
@@ -711,7 +711,7 @@ document.getElementById('exportDock').addEventListener('click',async function(){
 });
 document.getElementById('importDock').addEventListener('click',function(){
  openSheet('<h3>'+uiT('restoreTitle')+'</h3><p>'+uiT('restoreSub')+'</p><textarea class="field" id="backupText" placeholder="{...}"></textarea><button class="ghost" id="pickBackup">📥 اختيار ملف من الجهاز</button><button class="save" id="doImport">'+uiT('restore')+'</button>');
- function importBackupText(txt){try{var x=JSON.parse(txt);if(!x||x.type!=='folder'||!validTree(x))throw 0;db=x;ensureGamesFolder();save();state.path=['root'];closeSheet();render();if(lastSaveOk)showToast(uiT('restored'))}catch(e){showToast(uiT('invalidFile'))}}
+ window.importBackupText=function(txt){try{var x=JSON.parse(txt);if(!x||x.type!=='folder'||!validTree(x))throw 0;db=x;ensureGamesFolder();save();state.path=['root'];closeSheet();render();if(lastSaveOk)showToast(uiT('restored'))}catch(e){showToast(uiT('invalidFile'))}}
  document.getElementById('doImport').onclick=function(){importBackupText(document.getElementById('backupText').value)};
  document.getElementById('pickBackup').onclick=function(){document.getElementById('backupFile').click()};
 });
