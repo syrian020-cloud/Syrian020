@@ -176,8 +176,10 @@ function openNode(id){var n=findNode(id);if(!n)return;if(n.type==='folder'){stat
 function delNode(id){var n=findNode(id);if(!n)return;if(!confirm('حذف "'+n.name+'" مع كل محتواه؟'))return;var p=findParent(id);if(!p)return;p.children=(p.children||[]).filter(function(x){return x.id!==id});state.path=state.path.filter(function(x){return x!==id});save();render();if(lastSaveOk)showToast('انحذف')}
 function goHome(){state.path=['root'];state.query='';render()}
 function confirmExit(){
+ var app=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
+ if(!(app&&app.exitApp)){showToast('الخروج بتأكيد بيشتغل داخل تطبيق أندرويد');return}
  openSheet('<h3>بتريد تطلع من دروسي؟</h3><p>إذا خرجت، دروسك وصورك بيضلّوا محفوظين على الجهاز.</p><button class="save" id="exitYes">نعم، اخرج</button><button class="ghost" id="exitNo">إلغاء</button>');
- document.getElementById('exitYes').onclick=function(){closeSheet();var app=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(app&&app.exitApp)app.exitApp();else window.close()};
+ document.getElementById('exitYes').onclick=function(){closeSheet();app.exitApp()};
  document.getElementById('exitNo').onclick=closeSheet;
 }
 function goBackOrExit(){
@@ -208,7 +210,7 @@ function openNodeMenu(id){
  openSheet('<h3>خيارات '+esc(n.name)+'</h3><p>اختار شو بدك تعمل بهال'+(isLesson?'درس':'مجلد')+'.</p><div class="actions3" style="grid-template-columns:1fr"><button class="bigact" id="menuEdit"><b>✏️</b>تعديل</button><button class="bigact" id="menuImage"><b>🖼</b>تغيير الصورة</button><button class="bigact" id="menuDelete"><b>🗑</b>حذف</button></div>');
  document.getElementById('menuEdit').onclick=function(){if(isLesson)editLessonSheet(id);else renameFolderSheet(id)};
  document.getElementById('menuImage').onclick=function(){openImageSheet(id)};
- document.getElementById('menuDelete').onclick=function(){delNode(id)};
+ document.getElementById('menuDelete').onclick=function(){closeSheet();delNode(id)};
 }
 function renameFolderSheet(id){
  var n=findNode(id);if(!n||n.type!=='folder')return;
