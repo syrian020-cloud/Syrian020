@@ -508,14 +508,14 @@ function contentCat(txt) {
   if (/forfait|opérateur|carte SIM|\bbox\b|internet mobile|fibre optique/i.test(txt)) return 'telecom';
   if (/restaurant|serveur|l'addition|carte des plats|réserver une table|café crème/i.test(txt)) return 'resto';
   if (/pharmacie|médicament|ordonnance|comprimé|dentiste/i.test(txt)) return 'pharmacie';
+  if (/France Travail|Pôle emploi|conseiller France|actualisation|inscription.*travail|allocations chômage/i.test(txt)) return 'ft';
+  if (/\bCAF\b/.test(txt) || /allocataire|APL|RSA|prime d'activité|trop-perçu|guichet de la CAF|courrier de la CAF|Pajemploi|prestation/i.test(txt)) return 'caf';
   if (/bulletin de paie|licenciement|congés payés|préavis|CDI|CDD|SMIC|prud'hommes|rupture conventionnelle|entretien annuel|arrêt maladie/i.test(txt)) return 'travail';
   if (/bibliothèque|médiathèque|cinéma|musée|concert|théâtre|randonnée|fête des voisins|conservatoire/i.test(txt)) return 'culture';
   if (/recommandé|accusé de réception|formule de politesse|mise en demeure|courrier|recours gracieux|lettre de motivation|objet:|ci-joint/i.test(txt)) return 'courrier';
   if (/billet d'avion|embarquement|aéroport|valise|vol direct|escale|douane|hôtel|visa de retour|bagage/i.test(txt)) return 'voyage';
   if (/naturalisation|bénévolat|association|élections|vote|laïcité|République|service civique|journées du patrimoine/i.test(txt)) return 'citoyennete';
   if (/arnaque|escroc|frauduleu|escroquerie|code confidentiel|faux conseiller|usurpation|hameçonnage|ping call|faux livreur|fausse amende|faux gain|faux investissement|raccroch|\b33700\b|mot de passe au téléphone|inconnu demande|opposition immédiatement|ne clique pas/i.test(txt)) return 'arnaques';
-  if (/France Travail|Pôle emploi|conseiller France|actualisation|inscription.*travail|allocations chômage/i.test(txt)) return 'ft';
-  if (/\bCAF\b/.test(txt) || /allocataire|APL|RSA|prime d'activité|trop-perçu|guichet de la CAF|courrier de la CAF|Pajemploi|prestation/i.test(txt)) return 'caf';
   return 'vie';
 }
 function contentFilter(arr, txtGetter) {
