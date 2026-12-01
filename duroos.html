@@ -741,7 +741,7 @@ function deviceSpeakPromise(text,lang){
 function speakPromise(text,lang){
  lang=lang||'fr-FR';
  if(!text)return Promise.resolve();
- if(ttsVoiceFor(lang)!=='device')return zeePlay(text,lang).catch(function(){return deviceSpeakPromise(text,lang)});
+ if(ttsVoiceFor(lang)!=='device'){var runAtStart=speechRun;return zeePlay(text,lang).catch(function(){return speechRun===runAtStart?deviceSpeakPromise(text,lang):Promise.resolve()})}
  return deviceSpeakPromise(text,lang);
 }
 function speakLoop(text, btn, lang){
