@@ -329,7 +329,8 @@ function speak(text, rate, lang) {
   stopSpeechAudio();
   if (window.EdgeTTS && EdgeTTS.supported()) {
     EdgeTTS.stop();
-    EdgeTTS.play(text, lang).catch(function(){ speakNativeFallback(text, rate, lang); });
+    if (typeof rate === 'number') EdgeTTS.rates[lang] = (Math.round((rate - 1) * 100) >= 0 ? '+' : '') + Math.round((rate - 1) * 100) + '%';
+    EdgeTTS.play(text, lang).catch(function(e){ if (e && e.stopped) return; speakNativeFallback(text, rate, lang); });
     return;
   }
   speakNativeFallback(text, rate, lang);
@@ -582,10 +583,10 @@ function openVoiceSettings() {
 }
 function closeVoiceSettings() { $('#voice-modal').style.display = 'none'; }
 function previewVoice(l) {
-  if (!window.EdgeTTS) { speak(EDGE_SAMPLES[l], 0.92, l); return; }
   loadVoicePrefs();
   stopSpeechAudio();
-  EdgeTTS.play(EDGE_SAMPLES[l], l).catch(function(){ speakNativeFallback(EDGE_SAMPLES[l], 0.92, l); });
+  if (!window.EdgeTTS || !EdgeTTS.supported()) { speakNativeFallback(EDGE_SAMPLES[l], 0.92, l); return; }
+  EdgeTTS.play(EDGE_SAMPLES[l], l).catch(function(e){ if (e && e.stopped) return; speakNativeFallback(EDGE_SAMPLES[l], 0.92, l); });
 }
 loadVoicePrefs();
 
@@ -1370,6 +1371,8 @@ renderHome();
     const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
     if (!capApp || !capApp.addListener) return;
     capApp.addListener('backButton', () => {
+      const vm = document.getElementById('voice-modal');
+      if (vm && vm.style.display !== 'none') { closeVoiceSettings(); return; }
       if (typeof window._customBack === 'function' && window._customBack()) return;
       const inGame = document.getElementById('home-grid').classList.contains('hidden');
       if (inGame) { goHome(); return; }
