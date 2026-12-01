@@ -494,7 +494,17 @@ function parseLessonText(txt){
  while(i<flat.length){var x=flat[i];
   if(x.type==='line'){
    var group=[x],j=i+1;
-   while(j<flat.length&&flat[j].type==='line'&&group.length<3&&!group.some(function(l){return l.lang===flat[j].lang})){group.push(flat[j]);j++}
+   var rank={fr:0,ar:1,en:2};
+   while(j<flat.length&&group.length<3){
+    if(flat[j].type==='blank'){
+     var k=j;while(k<flat.length&&flat[k].type==='blank')k++;
+     var nx=flat[k],last=group[group.length-1];
+     if(!(nx&&nx.type==='line'&&!group.some(function(l){return l.lang===nx.lang})&&rank[nx.lang]>rank[last.lang]))break;
+     j=k;
+    }
+    if(flat[j].type!=='line'||group.some(function(l){return l.lang===flat[j].lang}))break;
+    group.push(flat[j]);j++;
+   }
    items.push({type:'unit',lines:group});i=j;
   }
   else if(x.type!=='blank'){items.push(x);i++}
