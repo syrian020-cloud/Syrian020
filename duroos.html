@@ -258,7 +258,7 @@ function voiceSettingsSheet(){
  function group(lang,flag,title,langCode){var cur=storedEdgeVoice(langCode);return '<div class="voicegroup"><b>'+flag+' '+title+'</b><select class="field" id="voice_'+lang+'">'+EDGE_VOICE_OPTIONS[lang].map(function(x){return '<option value="'+x[0]+'" '+(cur===x[0]?'selected':'')+'>'+x[1]+'</option>'}).join('')+'</select><button class="ghost" data-testvoice="'+lang+'">تجربة الصوت</button></div>'}
  openSheet('<h3>إعدادات أصوات zeelang</h3><p>اختار صوت كل لغة مثل zeelang. إذا صوت الإنترنت ما اشتغل، التطبيق بيرجع تلقائياً لصوت الجهاز.</p>'+group('fr','🇫🇷','الفرنسي','fr-FR')+group('ar','🇸🇾','العربي','ar-SY')+group('en','🇺🇸','الإنكليزي','en-US'));
  [['fr','fr-FR'],['ar','ar-SY'],['en','en-US']].forEach(function(pair){
-  document.getElementById('voice_'+pair[0]).addEventListener('change',function(){localStorage.setItem(voiceKey(pair[0]),this.value);edgeCache={};stopSpeech();showToast('انحفظ الصوت')});
+  document.getElementById('voice_'+pair[0]).addEventListener('change',function(){localStorage.setItem(voiceKey(pair[0]),this.value);stopSpeech();showToast('انحفظ الصوت')});
  });
  document.querySelectorAll('[data-testvoice]').forEach(function(el){el.addEventListener('click',function(){
   var lang=el.dataset.testvoice,sample=lang==='ar'?'مرحباً، هذا اختبار للصوت العربي.':lang==='en'?'Hello, this is an English voice test.':'Bonjour, ceci est un test de voix française.';
@@ -403,7 +403,26 @@ function edgeVoice(lang){return storedEdgeVoice(lang||"fr-FR")}
 function ttsVoiceFor(lang){return edgeVoice(lang)}
 function zeeLangShort(lang){return (lang||'fr-FR').indexOf('ar')===0?'ar':(lang||'').indexOf('en')===0?'en':'fr'}
 function zeeTL(lang){var l=zeeLangShort(lang);return l==='ar'?'ar':l==='en'?'en-US':'fr'}
-function zeeRvUrl(text,lang){return 'https://responsivevoice.org/responsivevoice/getvoice.php?text='+encodeURIComponent(text)+'&tl='+zeeTL(lang)+'&sv=g1&vn=&pitch=0.5&rate=0.47&vol=1&gender=female'}
+function zeeRvProfile(lang){
+ var id=ttsVoiceFor(lang),short=zeeLangShort(lang),male=false,vn='',pitch=0.5;
+ if(short==='fr'){
+  male=/Henri|Jean|Thierry|Gerard|Fabrice/.test(id);
+  vn=male?'':'French Female';
+ }else if(short==='en'){
+  male=/Guy|Christopher|Ryan|William|Liam/.test(id);
+  vn=/en-GB|en-AU/.test(id)?'UK English Female':'US English Female';
+ }else{
+  male=/Laith|Shakir|Hamed|Rami|Taim/.test(id);
+  vn='';
+ }
+ var opts=(EDGE_VOICE_OPTIONS[short]||[]).map(function(x){return x[0]}),idx=opts.indexOf(id);
+ pitch=Math.max(.28,Math.min(.74,.5+(idx>=0?(idx%5-2)*.055:0)));
+ return {vn:vn,gender:male?'male':'female',pitch:pitch.toFixed(2)};
+}
+function zeeRvUrl(text,lang){
+ var p=zeeRvProfile(lang);
+ return 'https://responsivevoice.org/responsivevoice/getvoice.php?text='+encodeURIComponent(text)+'&tl='+zeeTL(lang)+'&sv=g1&vn='+encodeURIComponent(p.vn)+'&pitch='+p.pitch+'&rate=0.47&vol=1&gender='+p.gender
+}
 function zeePlugin(){return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.EdgeTTS}
 function zeeFileUrl(path){return window.Capacitor&&window.Capacitor.convertFileSrc?window.Capacitor.convertFileSrc('file://'+path):'file://'+path}
 function zeePlayUrl(url){
