@@ -275,12 +275,15 @@ function mediaTimeFmt(sec){
 }
 function cueListHtml(cues){
  if(!cues.length)return '';
- var flags={fr:'🇫🇷',ar:'🇸🇾',en:'🇺🇸'};
+ var flags={fr:'🇫🇷',ar:'🇸🇾',en:'🇺🇸'},visible={fr:state.langs.fr!==false,ar:state.langs.ar!==false,en:state.langs.en!==false},present=['fr','ar','en'].filter(function(l){return cues.some(function(c){return c[l]})});
+ if(present.length&&!present.some(function(l){return visible[l]}))visible[present[0]]=true;
+ var q=(state.query||'').trim().toLowerCase();
  return '<div class="cuelist">'+cues.map(function(c,i){
-  var rows=['fr','ar','en'].filter(function(l){return c[l]}).map(function(l){
+  if(q&&JSON.stringify(c).toLowerCase().indexOf(q)<0)return '';
+  var rows=['fr','ar','en'].filter(function(l){return c[l]&&visible[l]}).map(function(l){
    return '<div class="cueline"><button class="cueflag" data-cueflag="'+l+'" data-cue="'+i+'" title="'+(l==='fr'?'تشغيل صوت الفيديو الحقيقي loop':'نطق '+l)+'">'+flags[l]+'</button><div class="cuetext '+l+'" dir="'+(l==='ar'?'rtl':'ltr')+'">'+esc(c[l])+'</div></div>';
   }).join('');
-  return '<div class="cueitem" data-cueitem="'+i+'"><span class="cuetime">'+mediaTimeFmt(c.start)+'</span>'+rows+'</div>';
+  return rows?'<div class="cueitem" data-cueitem="'+i+'"><span class="cuetime">'+mediaTimeFmt(c.start)+'</span>'+rows+'</div>':'';
  }).join('')+'</div>';
 }
 function mountLessonMedia(n){
