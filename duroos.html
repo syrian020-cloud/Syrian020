@@ -732,7 +732,7 @@ function stripGameTimingText(x){
 }
 function gamePairs(n){
  return (((n.lesson||{}).items)||[]).filter(function(x){return x.type==='unit'}).map(function(x,i){
-  var p={id:i};(x.lines||[]).forEach(function(l){p[l.lang]=stripGameTimingText(l.text)});return p;
+  var p={id:i},captionLesson=!!(n.lesson&&n.lesson.fromCaptions);(x.lines||[]).forEach(function(l){p[l.lang]=captionLesson?stripGameTimingText(l.text):String(l.text||'')});return p;
  }).filter(function(p){return (p.fr&&p.ar)||(p.fr&&p.en)||(p.ar&&p.en)});
 }
 function gameShuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
