@@ -251,8 +251,10 @@ document.getElementById('exportDock').addEventListener('click',async function(){
    var written=await Filesystem.writeFile({path:filename,data:data,directory:dir,encoding:encoding,recursive:true});
    var uri=written&&written.uri;
    if(!uri&&Filesystem.getUri){var got=await Filesystem.getUri({path:filename,directory:dir});uri=got&&got.uri}
-   if(Share&&Share.share&&uri)await Share.share({title:'نسخة دروسي الاحتياطية',files:[uri],dialogTitle:'حفظ أو مشاركة نسخة دروسي'});
-   showToast('جهزت النسخة الاحتياطية');
+   if(Share&&Share.share&&uri){
+    try{await Share.share({title:'نسخة دروسي الاحتياطية',files:[uri],dialogTitle:'حفظ أو مشاركة نسخة دروسي'});showToast('جهزت النسخة الاحتياطية')}
+    catch(e){showToast('انحفظت النسخة، بس ما انشاركت')}
+   }else showToast('انحفظت النسخة الاحتياطية');
    return;
   }catch(e){showToast('تعذر تجهيز النسخة الاحتياطية');return}
  }
