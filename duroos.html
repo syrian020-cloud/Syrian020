@@ -640,7 +640,7 @@ function startRescueGame(ov,n){
    function fall(){if(!document.getElementById('fallItem'))return;var r=(Date.now()-startT)/dur;it.style.top=Math.min(260,r*260)+'px';if(r>=1){gameTone(false);i++;show();return}timer=setTimeout(fall,80)}fall();
    g.body.querySelectorAll('.listenopt').forEach(function(x){x.onclick=function(){stopSpeech();clearTimeout(timer);if(x.dataset.ok==='1'){correct++;gameTone(true)}else gameTone(false);i++;show()}})}
   show()}
- ov.querySelectorAll('[data-gpair]').forEach(function(b){b.onclick=function(){stopSpeech();g.cur=b.dataset.gpair;start()}});start();
+ ov.querySelectorAll('[data-gpair]').forEach(function(b){b.onclick=function(){stopSpeech();clearTimeout(timer);g.cur=b.dataset.gpair;start()}});start();
 }
 function gameEnd(ov,n,title,st,replay){
  stopSpeech();
