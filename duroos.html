@@ -275,6 +275,7 @@ function mountLessonMedia(n){
  });
 }
 
+function sectionNoteHash(x){x=String(x||'');var h=0;for(var i=0;i<x.length;i++)h=((h*31)+x.charCodeAt(i))>>>0;return h.toString(36)}
 function renderLesson(n){
  state.mode='lesson';state.lessonId=n.id;
  document.getElementById('place').textContent=breadcrumbText();
@@ -290,7 +291,8 @@ function renderLesson(n){
  html+='<div class="path">'+pathHtml()+'</div><div class="searchrow"><input class="search" id="q" placeholder="'+uiT('searchLesson')+'" value="'+esc(state.query)+'"><button class="round" data-imgnode="'+n.id+'">🖼</button><span class="countpill">'+st.units+' '+uiT('sentences')+'</span></div>';
 
  html+=lessonMediaHtml(n);
- html+=items.map(function(x,ix){return renderItem(x,viewLangs,n.id+':sec'+ix)}).join('')||'<div class="empty">'+uiT('noResults')+'</div>';
+ var secSeen={};
+ html+=items.map(function(x){var key='';if(x.type==='heading'){var base=(x.text||'').trim();secSeen[base]=(secSeen[base]||0)+1;key=n.id+':sec:'+sectionNoteHash(base)+':'+secSeen[base]}return renderItem(x,viewLangs,key)}).join('')||'<div class="empty">'+uiT('noResults')+'</div>';
  document.getElementById('view').innerHTML=html;
  bindCommon();mountLessonMedia(n);
 }
