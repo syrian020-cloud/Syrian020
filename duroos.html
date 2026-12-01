@@ -124,8 +124,8 @@ function renderFolder(n){
  document.getElementById('view').innerHTML=html;
  bindCommon();
 }
-function folderCard(x){var c=nodeCounts(x);return '<article class="card folder '+(x.image?'hasimg':'')+'" style="'+cardBg(x)+'" data-open="'+x.id+'"><div class="cardtools"><button class="mini" data-imgnode="'+x.id+'">🖼</button><button class="mini" data-del="'+x.id+'">🗑</button></div><div class="cardicon">🗂</div><h3>'+esc(x.name)+'</h3><p>'+c.folders+' مجلد داخلي · '+c.lessons+' درس · '+c.images+' صورة</p></article>'}
-function lessonCard(x){var s=lessonStats(x);return '<article class="card lesson '+(x.image?'hasimg':'')+'" style="'+cardBg(x)+'" data-open="'+x.id+'"><div class="cardtools"><button class="mini" data-imgnode="'+x.id+'">🖼</button><button class="mini" data-del="'+x.id+'">🗑</button></div><div class="cardicon">🇫🇷</div><h3>'+esc(x.name)+'</h3><p>'+s.units+' جملة ثلاثية · '+s.sections+' محور</p></article>'}
+function folderCard(x){var c=nodeCounts(x);return '<article class="card folder '+(x.image?'hasimg':'')+'" style="'+cardBg(x)+'" data-open="'+x.id+'"><div class="cardtools"><button class="mini" data-menu="'+x.id+'">⋮</button></div><div class="cardicon">🗂</div><h3>'+esc(x.name)+'</h3><p>'+c.folders+' مجلد داخلي · '+c.lessons+' درس · '+c.images+' صورة</p></article>'}
+function lessonCard(x){var s=lessonStats(x);return '<article class="card lesson '+(x.image?'hasimg':'')+'" style="'+cardBg(x)+'" data-open="'+x.id+'"><div class="cardtools"><button class="mini" data-menu="'+x.id+'">⋮</button></div><div class="cardicon">🇫🇷</div><h3>'+esc(x.name)+'</h3><p>'+s.units+' جملة ثلاثية · '+s.sections+' محور</p></article>'}
 function imageCard(x){return '<article class="card image hasimg" style="'+cardBg(x)+'" data-viewimg="'+x.id+'"><div class="cardtools"><button class="mini" data-del="'+x.id+'">🗑</button></div><div class="cardicon">🖼</div><h3>'+esc(x.name||'صورة')+'</h3><p>اضغط لعرض الصورة بحجم كبير</p></article>'}
 function pathHtml(){
  var out=['<button class="crumb" data-root="1">الرئيسية</button>'];
@@ -159,6 +159,7 @@ function bindCommon(){
  document.querySelectorAll('[data-viewimg]').forEach(function(el){el.addEventListener('click',function(e){if(e.target.closest('.mini'))return;viewImage(el.dataset.viewimg)})});
  document.querySelectorAll('[data-del]').forEach(function(el){el.addEventListener('click',function(e){e.stopPropagation();delNode(el.dataset.del)})});
  document.querySelectorAll('[data-imgnode]').forEach(function(el){el.addEventListener('click',function(e){e.stopPropagation();openImageSheet(el.dataset.imgnode)})});
+ document.querySelectorAll('[data-menu]').forEach(function(el){el.addEventListener('click',function(e){e.stopPropagation();openNodeMenu(el.dataset.menu)})});
  document.querySelectorAll('[data-root]').forEach(function(el){el.addEventListener('click',goHome)});
  document.querySelectorAll('[data-crumb]').forEach(function(el){el.addEventListener('click',function(){state.path=state.path.slice(0,Number(el.dataset.crumb)+1);state.query='';render()})});
  document.querySelectorAll('.flagbtn').forEach(function(el){el.addEventListener('click',function(){speakLoop(el.dataset.say,el,el.dataset.langcode);updateFloat()})});
@@ -174,8 +175,20 @@ function bindWords(){
 function openNode(id){var n=findNode(id);if(!n)return;if(n.type==='folder'){state.path.push(id)}else{state.path.push(id)}state.query='';render()}
 function delNode(id){var n=findNode(id);if(!n)return;if(!confirm('حذف "'+n.name+'" مع كل محتواه؟'))return;var p=findParent(id);if(!p)return;p.children=(p.children||[]).filter(function(x){return x.id!==id});state.path=state.path.filter(function(x){return x!==id});save();render();if(lastSaveOk)showToast('انحذف')}
 function goHome(){state.path=['root'];state.query='';render()}
-document.getElementById('backBtn').addEventListener('click',function(){if(state.path.length>1){state.path.pop();state.query='';render()}else goHome()});
+function confirmExit(){
+ openSheet('<h3>بتريد تطلع من دروسي؟</h3><p>إذا خرجت، دروسك وصورك بيضلّوا محفوظين على الجهاز.</p><button class="save" id="exitYes">نعم، اخرج</button><button class="ghost" id="exitNo">إلغاء</button>');
+ document.getElementById('exitYes').onclick=function(){closeSheet();var app=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(app&&app.exitApp)app.exitApp();else window.close()};
+ document.getElementById('exitNo').onclick=closeSheet;
+}
+function goBackOrExit(){
+ if(shade.classList.contains('open')){closeSheet();return}
+ if(state.path.length>1){state.path.pop();state.query='';render();return}
+ confirmExit();
+}
+document.getElementById('backBtn').addEventListener('click',goBackOrExit);
 document.getElementById('homeDock').addEventListener('click',goHome);
+var DuroosAppPlugin=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
+if(DuroosAppPlugin&&DuroosAppPlugin.addListener)DuroosAppPlugin.addListener('backButton',goBackOrExit);
 function updateFloat(){setTimeout(function(){document.getElementById('floatStop').classList.toggle('on',!!document.querySelector('.speaking'))},80)}
 function halt(){stopSpeech();document.querySelectorAll('.speaking').forEach(function(x){x.classList.remove('speaking')});updateFloat()}
 document.getElementById('floatStop').addEventListener('click',halt);
@@ -189,6 +202,37 @@ document.getElementById('addBtn').addEventListener('click',function(){
  openSheet('<h3>شو بدك تضيف؟</h3><p>كلشي بينحفظ على جهازك، والمجلدات بتضل مفتوحة لجوّا بعضها.</p><div class="actions3"><button class="bigact" id="addFolder"><b>🗂</b>مجلد جديد</button><button class="bigact" id="addLesson"><b>📚</b>درس جديد</button><button class="bigact" id="addImage"><b>🖼</b>صورة</button></div>');
  document.getElementById('addFolder').onclick=folderSheet;document.getElementById('addLesson').onclick=lessonSheet;document.getElementById('addImage').onclick=imageNodeSheet;
 });
+function openNodeMenu(id){
+ var n=findNode(id);if(!n)return;
+ var isLesson=n.type==='lesson';
+ openSheet('<h3>خيارات '+esc(n.name)+'</h3><p>اختار شو بدك تعمل بهال'+(isLesson?'درس':'مجلد')+'.</p><div class="actions3" style="grid-template-columns:1fr"><button class="bigact" id="menuEdit"><b>✏️</b>تعديل</button><button class="bigact" id="menuImage"><b>🖼</b>تغيير الصورة</button><button class="bigact" id="menuDelete"><b>🗑</b>حذف</button></div>');
+ document.getElementById('menuEdit').onclick=function(){if(isLesson)editLessonSheet(id);else renameFolderSheet(id)};
+ document.getElementById('menuImage').onclick=function(){openImageSheet(id)};
+ document.getElementById('menuDelete').onclick=function(){delNode(id)};
+}
+function renameFolderSheet(id){
+ var n=findNode(id);if(!n||n.type!=='folder')return;
+ openSheet('<h3>تعديل المجلد</h3><p>غيّر اسم المجلد بدون ما يتأثر محتواه.</p><input class="field" id="editFolderName" value="'+esc(n.name)+'"><button class="save" id="saveFolderEdit">حفظ التعديل</button>');
+ document.getElementById('saveFolderEdit').onclick=function(){var name=document.getElementById('editFolderName').value.trim();if(!name){showToast('اكتب اسم المجلد');return}n.name=name;closeSheet();render();if(lastSaveOk)showToast('انحفظ التعديل')};
+}
+function lessonText(n){
+ var items=(n.lesson&&n.lesson.items)||[];
+ return items.map(function(x){
+  if(x.type==='heading')return '### '+x.text;
+  if(x.type==='note')return x.text;
+  if(x.type==='unit')return x.lines.map(function(l){return l.flag+' '+l.text}).join('\n');
+  return '';
+ }).filter(Boolean).join('\n\n');
+}
+function editLessonSheet(id){
+ var n=findNode(id);if(!n||n.type!=='lesson')return;
+ openSheet('<h3>تعديل الدرس</h3><p>عدّل الاسم أو المحتوى بنفس صيغة الأعلام، والتطبيق بيرتبها من جديد.</p><input class="field" id="editLessonName" value="'+esc(n.name)+'"><textarea class="field" id="editLessonText">'+esc(lessonText(n))+'</textarea><button class="save" id="saveLessonEdit">حفظ الدرس</button>');
+ document.getElementById('saveLessonEdit').onclick=function(){
+  var txt=document.getElementById('editLessonText').value.trim();if(!txt){showToast('الصق محتوى الدرس');return}
+  var parsed=parseLessonText(txt);var nm=document.getElementById('editLessonName').value.trim()||parsed.title||n.name;
+  parsed.title=nm;n.name=nm;n.lesson=parsed;closeSheet();render();if(lastSaveOk)showToast('انحفظ الدرس');
+ };
+}
 function folderSheet(){
  openSheet('<h3>مجلد جديد</h3><p>مثلاً: المشاوير، الصحة، الشغل، المعاملات.</p><input class="field" id="folderName" placeholder="اسم المجلد"><button class="save" id="saveFolder">إضافة المجلد</button>');
  document.getElementById('saveFolder').onclick=function(){var name=document.getElementById('folderName').value.trim();if(!name){showToast('اكتب اسم المجلد');return}var n=currentNode();if(n.type!=='folder')return;n.children=n.children||[];n.children.unshift({id:uid(),type:'folder',name:name,image:'',children:[]});closeSheet();render();if(lastSaveOk)showToast('انضاف المجلد')};
