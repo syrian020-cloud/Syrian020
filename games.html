@@ -329,8 +329,10 @@ function speak(text, rate, lang) {
   stopSpeechAudio();
   if (window.EdgeTTS && EdgeTTS.supported()) {
     EdgeTTS.stop();
+    var prevRate = EdgeTTS.rates[lang];
     if (typeof rate === 'number') EdgeTTS.rates[lang] = (Math.round((rate - 1) * 100) >= 0 ? '+' : '') + Math.round((rate - 1) * 100) + '%';
     EdgeTTS.play(text, lang).catch(function(e){ if (e && e.stopped) return; speakNativeFallback(text, rate, lang); });
+    EdgeTTS.rates[lang] = prevRate;
     return;
   }
   speakNativeFallback(text, rate, lang);
