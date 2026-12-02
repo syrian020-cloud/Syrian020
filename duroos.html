@@ -3748,14 +3748,17 @@ document.getElementById('exportDock').addEventListener('click',async function(){
    try{await Filesystem.writeFile({path:'backups/.probe',data:'',directory:extDir,encoding:encoding,recursive:true})}catch(pe){outDir=dir;outPath=filename}
    var written=null,firstWrite=true,visiblePath=outDir===extDir?('Android/data/com.syrian020.loop/files/backups/'+filename):'';
    async function writePart(str){
-    str=String(str||'');var chunkSize=384*1024;
-    for(var at=0;at<str.length;at+=chunkSize){
-     var chunk=str.slice(at,at+chunkSize),args={path:outPath,data:chunk,directory:outDir,encoding:encoding,recursive:true};
+    str=String(str||'');var chunkSize=4*1024*1024;
+    for(var at=0;at<str.length;){
+     var endi=Math.min(at+chunkSize,str.length);
+     while(endi<str.length&&endi>at){var cc=str.charCodeAt(endi-1);if(cc>=0xD800&&cc<=0xDBFF)endi--;else break}
+     if(endi<=at)endi=Math.min(at+chunkSize,str.length);
+     var chunk=str.slice(at,endi),args={path:outPath,data:chunk,directory:outDir,encoding:encoding,recursive:true};
      if(firstWrite)await Filesystem.writeFile(args);else await Filesystem.appendFile(args);
-     firstWrite=false;
+     firstWrite=false;at=endi;
     }
    }
-   var treeJson=JSON.stringify(payload,null,2),refs=collectLoopMediaRefs();
+   var treeJson=JSON.stringify(payload),refs=collectLoopMediaRefs();
    await writePart(treeJson.slice(0,-1)+',"loopMedia":{');
    for(var mi=0,writtenMedia=0;mi<refs.length;mi++){
     var blob=await loadLoopMediaBlob(refs[mi]);if(!blob)continue;
