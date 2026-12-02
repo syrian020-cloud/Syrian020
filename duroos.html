@@ -2407,17 +2407,9 @@ function mountLessonMedia(n){
       var buf=await blob.arrayBuffer();
       if(ext==='webm'){try{buf=patchWebmDuration(buf,durMs||0)}catch(e){}}
       blob=new Blob([buf],{type:mimeType});
-      await probe();
-      var CHUNK=1024*1024,first=true;
-      for(var off=0;off<buf.byteLength;off+=CHUNK){
-       var slice=buf.slice(off,Math.min(off+CHUNK,buf.byteLength));
-       var b64=await toB64(new Blob([slice]));
-       if(first){first=false;await Filesystem.writeFile({path:path,data:b64,directory:dir,recursive:true})}
-       else await Filesystem.appendFile({path:path,data:b64,directory:dir});
-      }
-      var got=await Filesystem.getUri({path:path,directory:dir}),uri=got&&got.uri;
+      var saved=await saveRecBuffer(buf,ext,mimeType,fn);
       showToast('انحفظ التسجيل');
-      showRecPreview(blob,uri,fn);
+      showRecPreview(blob,saved.uri,saved.fn);
      }catch(e){showToast('تعذر حفظ التسجيل: '+String((e&&e.message)||e).slice(0,90))}
     }
    };
