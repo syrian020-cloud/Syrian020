@@ -404,7 +404,7 @@ function mountLessonMedia(n){
    var c=cur>=0?cues[cur]:null;if(!c)return;
    var lines=['fr','ar','en'].filter(function(l){return c[l]}).map(function(l){return{txt:c[l],lang:l,dir:l==='ar'?'rtl':'ltr',flag:({fr:'🇫🇷',ar:'🇸🇾',en:'🇺🇸'})[l]}});
    var sec=cueSection(c,sections);if(sec)lines.unshift({txt:sec,lang:'sec',dir:'rtl',flag:''});
-   var base=Math.min(W,H),fs=Math.round(base*.052*Math.min(1.2,Math.max(.8,capScale||1)));
+   var base=Math.min(W,H),fs=Math.round(base*.068*Math.min(1.4,Math.max(1,capScale||1)));
    function layout(){
     var maxW=W*.86;
     var blocks=lines.map(function(ln){
