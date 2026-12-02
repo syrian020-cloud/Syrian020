@@ -426,41 +426,53 @@ function mountLessonMedia(n){
     y+=bh+gap;
    });
   }
-  async function saveRecording(blob){
-   var ext=(blob.type||'').includes('mp4')?'mp4':'webm',fn='loop-clip-'+new Date().toISOString().replace(/[:.]/g,'-')+'.'+ext;
-   if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Filesystem){
-    try{
-     var Filesystem=window.Capacitor.Plugins.Filesystem,Share=window.Capacitor.Plugins.Share;
-     var extDir=(Filesystem.Directory&&(Filesystem.Directory.External||Filesystem.Directory.EXTERNAL))||'EXTERNAL';
-     var du=await blobToDataUrl(blob),b64=String(du).split(',')[1]||'',chunkSize=384*1024,first=true;
-     for(var at=0;at<b64.length;at+=chunkSize){
-      var args={path:'recordings/'+fn,data:b64.slice(at,at+chunkSize),directory:extDir,recursive:true};
-      if(first)await Filesystem.writeFile(args);else await Filesystem.appendFile(args);
-      first=false;
-     }
-     var uri='',got=await Filesystem.getUri({path:'recordings/'+fn,directory:extDir});uri=got&&got.uri;
-     showToast('انحفظ التسجيل في ملفات التطبيق: Android/data/com.syrian020.loop/files/recordings/'+fn);
-     if(Share&&Share.share&&uri)Share.share({files:[uri],dialogTitle:fn}).catch(function(){});
-     return;
-    }catch(e){
-     try{
-      var Filesystem2=window.Capacitor.Plugins.Filesystem,Share2=window.Capacitor.Plugins.Share;
-      var dir2=(Filesystem2.Directory&&(Filesystem2.Directory.Cache||Filesystem2.Directory.CACHE))||'CACHE';
-      var du2=await blobToDataUrl(blob),b642=String(du2).split(',')[1]||'',first2=true;
-      for(var at2=0;at2<b642.length;at2+=384*1024){
-       var args2={path:fn,data:b642.slice(at2,at2+384*1024),directory:dir2,recursive:true};
-       if(first2)await Filesystem2.writeFile(args2);else await Filesystem2.appendFile(args2);
-       first2=false;
-      }
-      var got2=await Filesystem2.getUri({path:fn,directory:dir2}),uri2=got2&&got2.uri;
-      showToast('انحفظ التسجيل: '+fn);
-      if(Share2&&Share2.share&&uri2)Share2.share({files:[uri2],dialogTitle:fn}).catch(function(){});
-      return;
-     }catch(e2){showToast('تعذر حفظ التسجيل: '+String((e2&&e2.message)||e2).slice(0,90));return}
-    }
+  function createRecSink(ext,mimeType){
+   var fn='loop-clip-'+new Date().toISOString().replace(/[:.]/g,'-')+'.'+ext;
+   var native=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Filesystem;
+   var toB64=function(part){return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(String(fr.result).split(',')[1]||'')};fr.onerror=rej;fr.readAsDataURL(part)})};
+   if(!native){
+    var chunks=[];
+    return{push:function(b){chunks.push(b)},finish:async function(){
+     var blob=new Blob(chunks,{type:mimeType}),url=URL.createObjectURL(blob),a=document.createElement('a');
+     a.href=url;a.download=fn;a.style.display='none';document.body.appendChild(a);a.click();a.remove();
+     setTimeout(function(){URL.revokeObjectURL(url)},2000);showToast('نزل التسجيل');
+    }};
    }
-   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();
-   showToast('نزل التسجيل');
+   var Filesystem=window.Capacitor.Plugins.Filesystem,Share=window.Capacitor.Plugins.Share;
+   var extDir=(Filesystem.Directory&&(Filesystem.Directory.External||Filesystem.Directory.EXTERNAL))||'EXTERNAL';
+   var cacheDir=(Filesystem.Directory&&(Filesystem.Directory.Cache||Filesystem.Directory.CACHE))||'CACHE';
+   var dir=extDir,path='recordings/'+fn,visiblePath='Android/data/com.syrian020.loop/files/recordings/'+fn;
+   var queue=Promise.resolve(),started=false,failed=null,pending=[],pendingSize=0,FLUSH=512*1024,probed=false;
+   async function probe(){
+    if(probed)return;probed=true;
+    try{await Filesystem.writeFile({path:'recordings/.probe',data:'',directory:extDir,recursive:true})}
+    catch(e){dir=cacheDir;path=fn;visiblePath=''}
+   }
+   function writePart(part){
+    queue=queue.then(async function(){
+     if(failed)return;
+     await probe();
+     var b64=await toB64(part);
+     if(!started){started=true;await Filesystem.writeFile({path:path,data:b64,directory:dir,recursive:true})}
+     else await Filesystem.appendFile({path:path,data:b64,directory:dir});
+    }).catch(function(e){failed=e});
+   }
+   function flush(){if(!pending.length)return;writePart(new Blob(pending,{type:mimeType}));pending=[];pendingSize=0}
+   return{
+    push:function(b){pending.push(b);pendingSize+=b.size;if(pendingSize>=FLUSH)flush()},
+    finish:async function(){
+     flush();
+     showToast('جاري حفظ التسجيل...');
+     await queue;
+     if(failed){showToast('تعذر حفظ التسجيل: '+String((failed&&failed.message)||failed).slice(0,90));return}
+     if(!started){showToast('التسجيل فارغ — تأكد أن الفيديو يعمل أثناء التسجيل');return}
+     try{
+      var got=await Filesystem.getUri({path:path,directory:dir}),uri=got&&got.uri;
+      showToast(visiblePath?'انحفظ التسجيل في ملفات التطبيق: '+visiblePath:'انحفظ التسجيل');
+      if(Share&&Share.share&&uri)Share.share({files:[uri],dialogTitle:fn}).catch(function(){});
+     }catch(e){showToast('تعذر حفظ التسجيل: '+String((e&&e.message)||e).slice(0,90))}
+    }
+   };
   }
   function stopRec(){if(!recSt)return;var rs=recSt;recSt=null;recBtn.classList.remove('recording');recBtn.textContent='⏺';cancelAnimationFrame(rs.raf);try{rs.rec.stop()}catch(e){}}
   async function toggleRec(){
@@ -474,9 +486,10 @@ function mountLessonMedia(n){
    var mime=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].filter(function(m){return MediaRecorder.isTypeSupported(m)})[0]||'';
    var rec;
    try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:Math.min(6000000,Math.max(2500000,Math.round(W*H*4))),audioBitsPerSecond:128000}:{})}catch(e){try{rec=new MediaRecorder(stream)}catch(e2){showToast('تعذر بدء التسجيل: '+String((e2&&e2.message)||e2).slice(0,90));return}}
-   var chunks=[];
-   rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
-   rec.onstop=function(){var blob=new Blob(chunks,{type:rec.mimeType||mime||'video/webm'});if(blob.size<200){showToast('التسجيل فارغ — تأكد أن الفيديو يعمل أثناء التسجيل');return}saveRecording(blob)};
+   var outMime=(rec.mimeType||mime||'video/webm').split(';')[0];
+   var sink=createRecSink(outMime.indexOf('mp4')>=0?'mp4':'webm',outMime);
+   rec.ondataavailable=function(e){if(e.data&&e.data.size)sink.push(e.data)};
+   rec.onstop=function(){sink.finish()};
    try{drawRecFrame(ctx,cv);if(vtrack&&vtrack.requestFrame)vtrack.requestFrame()}catch(e){}
    var started=false;
    rec.onstart=function(){started=true};
@@ -487,7 +500,7 @@ function mountLessonMedia(n){
     var done=false,t=setTimeout(function(){if(!done){done=true;res()}},900);
     el.addEventListener('playing',function h(){if(!done){done=true;clearTimeout(t);el.removeEventListener('playing',h);res()}});
    });
-   rec.start(500);
+   rec.start(250);
    recSt={rec:rec,raf:0};
    recBtn.classList.add('recording');recBtn.textContent='⏹';
    (function loop(){if(!recSt)return;try{drawRecFrame(ctx,cv)}catch(e){}recSt.raf=requestAnimationFrame(loop)})();
