@@ -505,12 +505,14 @@ function mountLessonMedia(n){
    var started=false;
    rec.onstart=function(){started=true};
    rec.onerror=function(e){showToast('خطأ التسجيل: '+String((e&&e.error&&e.error.name)||'').slice(0,60));stopRec()};
+   if(segLoop)clearCueLoop();
+   try{el.loop=false}catch(e){}
    if(cues.length){
     var tNow=el.currentTime||0,si=cueIndex(tNow);
     if(si<0){for(var q=0;q<cues.length;q++)if(cues[q].start>=tNow-.15){si=q;break}}
     if(si>=0){
      try{el.pause()}catch(e){}
-     el.currentTime=cues[si].start+0.02;cur=si;showCue(si);if(segLoop)activeLoopCue=si;
+     el.currentTime=cues[si].start+0.02;cur=si;showCue(si);
      await new Promise(function(res){var done=false,tm=setTimeout(function(){if(!done){done=true;res()}},800);el.addEventListener('seeked',function h(){if(!done){done=true;clearTimeout(tm);el.removeEventListener('seeked',h);res()}})});
      try{drawRecFrame(ctx,cv);if(vtrack&&vtrack.requestFrame)vtrack.requestFrame()}catch(e){}
     }
