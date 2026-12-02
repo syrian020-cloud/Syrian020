@@ -650,19 +650,34 @@ function bindMediaEditor(){
  document.querySelectorAll('[data-copycap]').forEach(function(el){el.onclick=function(){var txt=CAPTION_TEXT_TEMPLATES[Number(el.dataset.copycap)||0].text;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){showToast(uiT('copied'))},function(){copyTextFallback(txt)});else copyTextFallback(txt)}});
  document.querySelectorAll('[data-insertcap]').forEach(function(el){el.onclick=function(){var ta=document.getElementById('lessonMediaCaptions');if(!ta)return;var txt=CAPTION_TEXT_TEMPLATES[Number(el.dataset.insertcap)||0].text,taOld=ta.value.trim();ta.value=(taOld?taOld+'\n\n':'')+txt+'\n';ta.focus();showToast(uiT('inserted'))}});
 }
+function explicitCaptionTimingCount(txt){
+ return String(txt||'').split(/\r?\n/).filter(function(line){return /^\s*[\[\(]?(?:\d+:)?\d{1,2}:\d{2}(?:[,.]\d+)?[\]\)]?(?:\s+\S|\s*$)/.test(line)}).length;
+}
+function looksLikeTimedCaptions(txt){
+ return explicitCaptionTimingCount(txt)>=2&&parseLoopCaptions(txt).length>=2;
+}
 function parseLessonOrCaptions(txt,caps){
+ var capSource=(caps||'').trim()||(looksLikeTimedCaptions(txt)?txt:'');
+ var cues=parseLoopCaptions(capSource);
+ if(cues.length&&(!caps||looksLikeTimedCaptions(caps)||looksLikeTimedCaptions(txt))){
+  var capItems=cues.map(function(c){
+   var lines=['fr','ar','en'].filter(function(l){return c[l]}).map(function(l){return {type:'line',flag:({fr:'🇫🇷',ar:'🇸🇾',en:'🇺🇸'})[l],lang:l,text:c[l]}});
+   return {type:'unit',lines:lines};
+  }).filter(function(x){return x.lines.length});
+  if(capItems.length)return {title:(parseLessonText(txt||'').title)||'درس وسائط',items:capItems,fromCaptions:true};
+ }
  var parsed=parseLessonText(txt||'');
  if(parsed.items&&parsed.items.length)return parsed;
- var cues=parseLoopCaptions(caps||''),items=cues.map(function(c){
+ var cues=parseLoopCaptions(capSource),items=cues.map(function(c){
   var lines=['fr','ar','en'].filter(function(l){return c[l]}).map(function(l){return {type:'line',flag:({fr:'🇫🇷',ar:'🇸🇾',en:'🇺🇸'})[l],lang:l,text:c[l]}});
   return {type:'unit',lines:lines};
  }).filter(function(x){return x.lines.length});
  return {title:parsed.title||'درس وسائط',items:items,fromCaptions:true};
 }
-function collectLessonMedia(existing,done){
+function collectLessonMedia(existing,done,captionOverride){
  var fileEl=document.getElementById('lessonMediaFile'),file=fileEl&&fileEl.files&&fileEl.files[0];
  var url=(document.getElementById('lessonMediaUrl')||{}).value||'';url=url.trim();
- var caps=((document.getElementById('lessonMediaCaptions')||{}).value||'').trim();
+ var caps=captionOverride!=null?String(captionOverride||''):(((document.getElementById('lessonMediaCaptions')||{}).value||'').trim());
  var remove=document.getElementById('lessonMediaRemove');
  if(remove&&remove.checked){done(null);return}
  if(file){
@@ -681,7 +696,7 @@ function editLessonSheet(id){
  openSheet('<h3>'+uiT('editLessonTitle')+'</h3><p>'+uiT('editLessonSub')+'</p><input class="field" id="editLessonName" value="'+esc(n.name)+'">'+lessonTemplateHtml('editLessonText')+'<textarea class="field" id="editLessonText">'+esc(lessonText(n))+'</textarea>'+mediaEditorHtml(n.lesson.media)+'<button class="save" id="saveLessonEdit">'+uiT('saveLesson')+'</button>');
  bindLessonTemplate();bindMediaEditor();
  document.getElementById('saveLessonEdit').onclick=function(){
-  var txt=document.getElementById('editLessonText').value.trim(),caps=((document.getElementById('lessonMediaCaptions')||{}).value||'').trim();if(!txt&&!caps){showToast(uiT('pasteLessonContent'));return}
+  var txt=document.getElementById('editLessonText').value.trim(),caps=((document.getElementById('lessonMediaCaptions')||{}).value||'').trim();if(!caps&&looksLikeTimedCaptions(txt))caps=txt;if(!txt&&!caps){showToast(uiT('pasteLessonContent'));return}
   var regenerate=n.lesson&&n.lesson.fromCaptions&&txt===originalLessonText.trim()&&caps;
   var parsed=regenerate?parseLessonOrCaptions('',caps):parseLessonOrCaptions(txt,caps);if(!parsed.items.length){showToast(uiT('pasteLessonContent'));return}
   var nm=document.getElementById('editLessonName').value.trim()||parsed.title||n.name;
@@ -689,7 +704,7 @@ function editLessonSheet(id){
    if(media===false)return;
    parsed.title=nm;if(media)parsed.media=media;
    n.name=nm;n.lesson=parsed;closeSheet();render();if(lastSaveOk)showToast(uiT('lessonSaved'));
-  });
+  },caps);
  };
 }
 function folderSheet(){
@@ -699,7 +714,7 @@ function folderSheet(){
 function lessonSheet(){
  openSheet('<h3>'+uiT('newLessonTitle')+'</h3><p>'+uiT('newLessonSub')+'</p><input class="field" id="lessonName" placeholder="'+uiT('lessonNameOptional')+'">'+lessonTemplateHtml('lessonText')+'<textarea class="field" id="lessonText" placeholder="'+uiT('pasteLessonHere')+'"></textarea>'+mediaEditorHtml()+ '<button class="save" id="saveLesson">'+uiT('addLesson')+'</button>');
  bindLessonTemplate();bindMediaEditor();
- document.getElementById('saveLesson').onclick=function(){var txt=document.getElementById('lessonText').value.trim(),caps=((document.getElementById('lessonMediaCaptions')||{}).value||'').trim();if(!txt&&!caps){showToast(uiT('pasteLessonFirst'));return}var parsed=parseLessonOrCaptions(txt,caps);if(!parsed.items.length){showToast(uiT('pasteLessonFirst'));return}var nm=document.getElementById('lessonName').value.trim()||parsed.title||uiT('newLesson');parsed.title=nm;var n=currentNode();if(n.type!=='folder')return;collectLessonMedia(null,function(media){if(media===false)return;if(media)parsed.media=media;insertChildNode(n,{id:uid(),type:'lesson',name:nm,image:'',lesson:parsed});closeSheet();render();if(lastSaveOk)showToast(uiT('lessonAdded'))})};
+ document.getElementById('saveLesson').onclick=function(){var txt=document.getElementById('lessonText').value.trim(),caps=((document.getElementById('lessonMediaCaptions')||{}).value||'').trim();if(!caps&&looksLikeTimedCaptions(txt))caps=txt;if(!txt&&!caps){showToast(uiT('pasteLessonFirst'));return}var parsed=parseLessonOrCaptions(txt,caps);if(!parsed.items.length){showToast(uiT('pasteLessonFirst'));return}var nm=document.getElementById('lessonName').value.trim()||parsed.title||uiT('newLesson');parsed.title=nm;var n=currentNode();if(n.type!=='folder')return;collectLessonMedia(null,function(media){if(media===false)return;if(media)parsed.media=media;insertChildNode(n,{id:uid(),type:'lesson',name:nm,image:'',lesson:parsed});closeSheet();render();if(lastSaveOk)showToast(uiT('lessonAdded'))},caps)};
 }
 function imageNodeSheet(){
  var n=currentNode();if(!n||n.type!=='folder')return;state.imageMode='node';
