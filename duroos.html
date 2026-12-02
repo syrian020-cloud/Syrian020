@@ -485,7 +485,7 @@ function mountLessonMedia(n){
     }
    };
   }
-  function stopRec(){if(!recSt)return;var rs=recSt;recSt=null;recBtn.classList.remove('recording');recBtn.textContent='⏺';cancelAnimationFrame(rs.raf);try{rs.rec.stop()}catch(e){}}
+  function stopRec(){if(!recSt)return;var rs=recSt;recSt=null;recBtn.classList.remove('recording');recBtn.textContent='⏺';if(rs.onEnded)el.removeEventListener('ended',rs.onEnded);cancelAnimationFrame(rs.raf);try{rs.rec.stop()}catch(e){}}
   async function toggleRec(){
    if(recSt){stopRec();return}
    if(typeof MediaRecorder==='undefined'){showToast('التسجيل غير مدعوم');return}
@@ -513,6 +513,8 @@ function mountLessonMedia(n){
    });
    rec.start(250);
    recSt={rec:rec,raf:0};
+   recSt.onEnded=function(){stopRec()};
+   el.addEventListener('ended',recSt.onEnded);
    recBtn.classList.add('recording');recBtn.textContent='⏹';
    (function loop(){if(!recSt)return;try{drawRecFrame(ctx,cv)}catch(e){}recSt.raf=requestAnimationFrame(loop)})();
    showToast('بدأ التسجيل — اضغط ⏹ للإيقاف');
