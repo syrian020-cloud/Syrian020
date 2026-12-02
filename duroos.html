@@ -2503,7 +2503,9 @@ function mountLessonMedia(n){
      aproc.onaudioprocess=function(ev2){
       if(closed)return;
       try{
+       var outp=ev2.outputBuffer.getChannelData(0);
        var inp=ev2.inputBuffer.getChannelData(0);
+       outp.fill(0);
        var copy=new Float32Array(inp.length);
        copy.set(inp);
        var ts=Math.round(totalSamples/sr*1000000);
@@ -2512,6 +2514,7 @@ function mountLessonMedia(n){
        aenc.encode(ad);ad.close();audioChunks++;
       }catch(e){}
      };
+     asrc.connect(actx.destination);
      asrc.connect(aproc);aproc.connect(actx.destination);
     }catch(e){}
    }
