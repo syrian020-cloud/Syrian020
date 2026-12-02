@@ -2829,6 +2829,47 @@ Object.assign(UI_TEXT.ar,{addWhat:'شو بدك تضيف؟',addSub:'كلشي بي
 Object.assign(UI_TEXT.en,{addWhat:'What do you want to add?',addSub:'Everything is saved on your device, and folders stay nested inside each other.',folder:'Folder',imageOnly:'Image'});
 Object.assign(UI_TEXT.fr,{addWhat:'Que veux-tu ajouter ?',addSub:'Tout est enregistré sur ton appareil, et les dossiers restent imbriqués les uns dans les autres.',folder:'Dossier',imageOnly:'Image'});
 function uiT(k){var x=UI_TEXT[state.uiLang]||UI_TEXT.ar;return x[k]||UI_TEXT.ar[k]||k}
+
+var UI_XLAT={
+en:{'الرئيسية':'Home','إيقاف النطق':'Stop speech','نسخة احتياطية':'Backup','استرجاع':'Restore','إزالة الوسائط الحالية':'Remove current media','اختار فيديو/صوت أو حط رابط مع الترجمة':'Choose video/audio or paste a link with captions','اختيار ملف':'Choose file','ارسم بالقلم أو التحديد، وكل قسم يحفظ دفتره الخاص تلقائياً.':'Draw with the pen; each section saves its own notebook automatically.','اكتب اسم المجلد':'Type the folder name','التالي':'Next','التسجيل غير مدعوم':'Recording not supported','التسجيل فارغ — تأكد أن الفيديو يعمل أثناء التسجيل':'Empty recording — make sure the video is playing while recording','السرعة':'Speed','انحفظ التسجيل':'Recording saved','انحفظ الدفتر':'Notebook saved','بدأ التسجيل — اضغط ⏹ للإيقاف':'Recording started — press ⏹ to stop','تحقق':'Check','ترجيع':'Back','تسجيل المقطع مع الترجمة':'Record clip with captions','تصغير الترجمة':'Smaller captions','تقديم':'Forward','تكبير الترجمة':'Bigger captions','تكرار المقطع الحالي':'Repeat current segment','تكرار مستمر':'Continuous loop','ثيم الترجمة':'Caption theme','جاري حفظ التسجيل...':'Saving recording...','حذف كل الرسم':'Clear all drawing','دفتر القسم':'Section notebook','دفتر اللعبة':'Game notebook','دفتر المقطع':'Clip notebook','سيُحفظ في المعرض: Movies/LOOP':'Will be saved to gallery: Movies/LOOP','شرح Google AI':'Google AI explanation','شكل العرض':'Display aspect','ما قدرت أحفظ الملف':'Could not save the file','مساحة الدفتر ممتلئة':'Notebook storage is full','نزل التسجيل':'Recording downloaded','نطق':'Speak','🎤 انطقت · التالي':'🎤 Done · Next','🎬 جاري تجهيز الوسائط...':'🎬 Preparing media...','🎬 فيديو/صوت مع ترجمة متزامنة':'🎬 Video/audio with synced captions','📓 دفتر القسم':'📓 Section notebook','📥 اختيار ملف من الجهاز':'📥 Choose file from device','مشاركة ↗':'Share ↗','إغلاق ✕':'Close ✕','ليلي':'Night','غابة':'Forest','بني دافئ':'Warm brown','أزرق هادئ':'Calm blue','بنفسجي':'Purple','رمادي':'Gray','نعناعي':'Mint','وردي داكن':'Dark rose','سماوي':'Sky','ورقي':'Paper','السؤال':'Question','تعذر حفظ التسجيل: ':'Could not save recording: ','تعذر بدء التسجيل: ':'Could not start recording: ','خطأ التسجيل: ':'Recording error: ','ثيم الترجمة: ':'Caption theme: ','مقدار التقديم والترجيع: ':'Seek step: ','جاري استرجاع الوسائط... ':'Restoring media... ','جاري تجهيز النسخة... ':'Preparing backup... ','جاري تجهيز النسخة الاحتياطية...':'Preparing backup...'},
+fr:{'الرئيسية':'Accueil','إيقاف النطق':'Arrêter la voix','نسخة احتياطية':'Sauvegarde','استرجاع':'Restaurer','إزالة الوسائط الحالية':'Retirer le média actuel','اختار فيديو/صوت أو حط رابط مع الترجمة':'Choisis une vidéo/un audio ou mets un lien avec sous-titres','اختيار ملف':'Choisir un fichier','ارسم بالقلم أو التحديد، وكل قسم يحفظ دفتره الخاص تلقائياً.':'Dessine au stylo ; chaque section garde son carnet automatiquement.','اكتب اسم المجلد':'Écris le nom du dossier','التالي':'Suivant','التسجيل غير مدعوم':'Enregistrement non pris en charge','التسجيل فارغ — تأكد أن الفيديو يعمل أثناء التسجيل':'Enregistrement vide — vérifie que la vidéo joue pendant l’enregistrement','السرعة':'Vitesse','انحفظ التسجيل':'Enregistrement sauvegardé','انحفظ الدفتر':'Carnet enregistré','بدأ التسجيل — اضغط ⏹ للإيقاف':'Enregistrement lancé — touche ⏹ pour arrêter','تحقق':'Vérifier','ترجيع':'Retour','تسجيل المقطع مع الترجمة':'Enregistrer l’extrait avec sous-titres','تصغير الترجمة':'Réduire les sous-titres','تقديم':'Avancer','تكبير الترجمة':'Agrandir les sous-titres','تكرار المقطع الحالي':'Répéter le segment actuel','تكرار مستمر':'Boucle continue','ثيم الترجمة':'Thème des sous-titres','جاري حفظ التسجيل...':'Sauvegarde de l’enregistrement...','حذف كل الرسم':'Tout effacer','دفتر القسم':'Carnet de section','دفتر اللعبة':'Carnet de jeu','دفتر المقطع':'Carnet d’extrait','سيُحفظ في المعرض: Movies/LOOP':'Sera sauvegardé dans la galerie : Movies/LOOP','شرح Google AI':'Explication Google AI','شكل العرض':'Format d’affichage','ما قدرت أحفظ الملف':'Impossible d’enregistrer le fichier','مساحة الدفتر ممتلئة':'Carnet plein','نزل التسجيل':'Enregistrement téléchargé','نطق':'Prononcer','🎤 انطقت · التالي':'🎤 Lu · Suivant','🎬 جاري تجهيز الوسائط...':'🎬 Préparation du média...','🎬 فيديو/صوت مع ترجمة متزامنة':'🎬 Vidéo/audio avec sous-titres synchronisés','📓 دفتر القسم':'📓 Carnet de section','📥 اختيار ملف من الجهاز':'📥 Choisir un fichier de l’appareil','مشاركة ↗':'Partager ↗','إغلاق ✕':'Fermer ✕','ليلي':'Nuit','غابة':'Forêt','بني دافئ':'Brun chaud','أزرق هادئ':'Bleu calme','بنفسجي':'Violet','رمادي':'Gris','نعناعي':'Menthe','وردي داكن':'Rose foncé','سماوي':'Ciel','ورقي':'Papier','السؤال':'Question','تعذر حفظ التسجيل: ':'Impossible de sauvegarder : ','تعذر بدء التسجيل: ':'Impossible de démarrer : ','خطأ التسجيل: ':'Erreur d’enregistrement : ','ثيم الترجمة: ':'Thème des sous-titres : ','مقدار التقديم والترجيع: ':'Pas de navigation : ','جاري استرجاع الوسائط... ':'Restauration des médias... ','جاري تجهيز النسخة... ':'Préparation de la sauvegarde... ','جاري تجهيز النسخة الاحتياطية...':'Préparation de la sauvegarde...'}
+};
+function xlatStr(s){
+ if(state.uiLang==='ar'||!s)return s;
+ var d=UI_XLAT[state.uiLang];if(!d)return s;
+ if(d[s])return d[s];
+ var best='';
+ for(var k in d){if((k.slice(-1)===':'||k.slice(-1)===' ')&&s.indexOf(k)===0&&k.length>best.length)best=k}
+ if(best)return d[best]+s.slice(best.length).replace(' ثانية',' s');
+ return s;
+}
+function xlatDom(root){
+ if(state.uiLang==='ar')return;
+ var d=UI_XLAT[state.uiLang];if(!d)return;
+ root=root||document.body;
+ var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),node,batch=[];
+ while(node=walker.nextNode())batch.push(node);
+ batch.forEach(function(t){
+  var v=t.nodeValue;
+  if(!v)return;
+  var trimmed=v.replace(/^\s+|\s+$/g,'');
+  if(trimmed&&d[trimmed]&&v!==d[trimmed])t.nodeValue=v.replace(trimmed,d[trimmed]);
+ });
+ if(root.querySelectorAll)root.querySelectorAll('[title],[placeholder]').forEach(function(elm){
+  ['title','placeholder'].forEach(function(a){var val=elm.getAttribute(a);if(val&&d[val])elm.setAttribute(a,d[val])});
+ });
+}
+var _xlatObs=new MutationObserver(function(muts){
+ if(state.uiLang==='ar')return;
+ muts.forEach(function(mu){
+  mu.addedNodes&&mu.addedNodes.forEach(function(n){
+   if(n.nodeType===1)xlatDom(n);
+   else if(n.nodeType===3&&n.parentElement)xlatDom(n.parentElement);
+  });
+ });
+});
+window.addEventListener('DOMContentLoaded',function(){_xlatObs.observe(document.body,{childList:true,subtree:true})});
+
 function applyUiLang(){
  document.documentElement.lang=state.uiLang;document.documentElement.dir=state.uiLang==='ar'?'rtl':'ltr';
  document.querySelectorAll('.uilang').forEach(function(b){b.classList.toggle('on',b.dataset.uilang===state.uiLang)});
@@ -3850,7 +3891,7 @@ document.getElementById('importDock').addEventListener('click',function(){
 var speechRun = 0;
 var edgeAudio = null;
 var toast = document.getElementById('toast');
-function showToast(m){ toast.textContent = m; toast.classList.add('show'); setTimeout(function(){ toast.classList.remove('show'); }, 2000); }
+function showToast(m){ toast.textContent = xlatStr(m); toast.classList.add('show'); setTimeout(function(){ toast.classList.remove('show'); }, 2000); }
 /* ---------------- Zeelang-style internet TTS ---------------- */
 function edgeVoice(lang){return storedEdgeVoice(lang||"fr-FR")}
 function ttsVoiceFor(lang){return edgeVoice(lang)}
@@ -4010,7 +4051,7 @@ if(wantedLesson){
  while(found){chain.unshift(found.id);var parent=findParent(found.id);found=parent&&parent.id!=='root'?parent:null}
  if(chain.length&&findNode(chain[chain.length-1]).type==='lesson')state.path=['root'].concat(chain);
 }
-render();updateLangBtn();applyUiLang();
+render();updateLangBtn();applyUiLang();xlatDom();
 if('speechSynthesis' in window)speechSynthesis.getVoices();
 </script>
 </body>
