@@ -453,7 +453,7 @@ function mountLessonMedia(n){
    var extDir=(Filesystem.Directory&&(Filesystem.Directory.External||Filesystem.Directory.EXTERNAL))||'EXTERNAL';
    var cacheDir=(Filesystem.Directory&&(Filesystem.Directory.Cache||Filesystem.Directory.CACHE))||'CACHE';
    var dir=extDir,path='recordings/'+fn,visiblePath='Android/data/com.syrian020.loop/files/recordings/'+fn;
-   var queue=Promise.resolve(),started=false,failed=null,pending=[],pendingSize=0,FLUSH=512*1024,probed=false;
+   var queue=Promise.resolve(),started=false,failed=null,pending=[],pendingSize=0,FLUSH=512*1024,probed=false,all=[];
    async function probe(){
     if(probed)return;probed=true;
     try{await Filesystem.writeFile({path:'recordings/.probe',data:'',directory:extDir,recursive:true})}
@@ -470,7 +470,7 @@ function mountLessonMedia(n){
    }
    function flush(){if(!pending.length)return;writePart(new Blob(pending,{type:mimeType}));pending=[];pendingSize=0}
    return{
-    push:function(b){pending.push(b);pendingSize+=b.size;if(pendingSize>=FLUSH)flush()},
+    push:function(b){all.push(b);pending.push(b);pendingSize+=b.size;if(pendingSize>=FLUSH)flush()},
     finish:async function(){
      flush();
      showToast('جاري حفظ التسجيل...');
@@ -479,11 +479,24 @@ function mountLessonMedia(n){
      if(!started){showToast('التسجيل فارغ — تأكد أن الفيديو يعمل أثناء التسجيل');return}
      try{
       var got=await Filesystem.getUri({path:path,directory:dir}),uri=got&&got.uri;
-      showToast(visiblePath?'انحفظ التسجيل في ملفات التطبيق: '+visiblePath:'انحفظ التسجيل');
-      if(Share&&Share.share&&uri)Share.share({files:[uri],dialogTitle:fn}).catch(function(){});
+      showToast('انحفظ التسجيل');
+      showRecPreview(new Blob(all,{type:mimeType}),uri,fn);
      }catch(e){showToast('تعذر حفظ التسجيل: '+String((e&&e.message)||e).slice(0,90))}
     }
    };
+  }
+  function showRecPreview(blob,uri,fn){
+   var old=document.getElementById('recPreview');if(old)old.remove();
+   var ov=document.createElement('div');ov.id='recPreview';
+   ov.style.cssText='position:fixed;inset:0;z-index:999;background:rgba(5,6,18,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px';
+   var v=document.createElement('video');v.controls=true;v.autoplay=true;v.playsInline=true;v.src=URL.createObjectURL(blob);
+   v.style.cssText='max-width:100%;max-height:72vh;border-radius:18px;background:#000';
+   var row=document.createElement('div');row.style.cssText='display:flex;gap:10px';
+   function mk(t){var b=document.createElement('button');b.textContent=t;b.style.cssText='padding:12px 22px;border-radius:14px;border:1px solid #ffffff30;background:#ffffff12;color:#fff;font-weight:800;font-size:1rem;cursor:pointer;font-family:inherit';return b}
+   var sh=mk('مشاركة ↗'),cl=mk('إغلاق ✕');
+   sh.onclick=function(){var Share=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share;if(Share&&Share.share&&uri)Share.share({files:[uri],dialogTitle:fn}).catch(function(){})};
+   cl.onclick=function(){try{v.pause()}catch(e){}URL.revokeObjectURL(v.src);ov.remove()};
+   row.appendChild(sh);row.appendChild(cl);ov.appendChild(v);ov.appendChild(row);document.body.appendChild(ov);
   }
   function stopRec(){if(!recSt)return;var rs=recSt;recSt=null;recBtn.classList.remove('recording');recBtn.textContent='⏺';if(rs.onEnded)el.removeEventListener('ended',rs.onEnded);cancelAnimationFrame(rs.raf);try{rs.rec.stop()}catch(e){}}
   async function toggleRec(){
