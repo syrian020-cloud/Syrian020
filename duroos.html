@@ -373,9 +373,25 @@ function mountLessonMedia(n){
   var seekStep=Number(localStorage.getItem('loop_seek_step')||10);
   function cycleSeekStep(){var vals=[5,10,15,30,60],i=(vals.indexOf(seekStep)+1)%vals.length;seekStep=vals[i];localStorage.setItem('loop_seek_step',seekStep);showToast('مقدار التقديم والترجيع: '+seekStep+' ثانية')}
   function seekBy(x){var d=el.duration||0;el.currentTime=Math.max(0,d?Math.min(d-.05,el.currentTime+x):el.currentTime+x);var pr=el.play();if(pr&&pr.catch)pr.catch(function(){})}
+  function jumpCue(dirn){
+   if(!cues.length){seekBy(dirn*seekStep);return}
+   var t=el.currentTime,idx=cueIndex(t),j=-1;
+   if(dirn>0){
+    if(idx>=0)j=idx+1;
+    else for(var a=0;a<cues.length;a++)if(cues[a].start>t+.15){j=a;break}
+    if(j>=cues.length)j=cues.length-1;
+   }else{
+    if(idx>=0)j=(t-cues[idx].start<1&&idx>0)?idx-1:idx;
+    else for(var b=cues.length-1;b>=0;b--)if(cues[b].start<t-.15){j=b;break}
+    if(j<0)j=0;
+   }
+   if(j<0||j>=cues.length)return;
+   el.currentTime=cues[j].start+0.02;
+   var pr=el.play();if(pr&&pr.catch)pr.catch(function(){});
+  }
   ['mediaSeekBack','mediaSeekFwd'].forEach(function(id){
    var b=document.getElementById(id),dirn=id==='mediaSeekBack'?-1:1,lpT=0,lpFired=false;
-   b.onclick=function(){if(lpFired){lpFired=false;return}seekBy(dirn*seekStep)};
+   b.onclick=function(){if(lpFired){lpFired=false;return}jumpCue(dirn)};
    b.addEventListener('touchstart',function(){lpFired=false;lpT=setTimeout(function(){lpFired=true;cycleSeekStep()},550)},{passive:true});
    ['touchend','touchcancel'].forEach(function(ev){b.addEventListener(ev,function(){clearTimeout(lpT)})});
    b.oncontextmenu=function(e){e.preventDefault();cycleSeekStep()};
@@ -426,7 +442,22 @@ function mountLessonMedia(n){
      showToast('انحفظ التسجيل في ملفات التطبيق: Android/data/com.syrian020.loop/files/recordings/'+fn);
      if(Share&&Share.share&&uri)Share.share({files:[uri],dialogTitle:fn}).catch(function(){});
      return;
-    }catch(e){showToast('تعذر حفظ التسجيل');return}
+    }catch(e){
+     try{
+      var Filesystem2=window.Capacitor.Plugins.Filesystem,Share2=window.Capacitor.Plugins.Share;
+      var dir2=(Filesystem2.Directory&&(Filesystem2.Directory.Cache||Filesystem2.Directory.CACHE))||'CACHE';
+      var du2=await blobToDataUrl(blob),b642=String(du2).split(',')[1]||'',first2=true;
+      for(var at2=0;at2<b642.length;at2+=384*1024){
+       var args2={path:fn,data:b642.slice(at2,at2+384*1024),directory:dir2,recursive:true};
+       if(first2)await Filesystem2.writeFile(args2);else await Filesystem2.appendFile(args2);
+       first2=false;
+      }
+      var got2=await Filesystem2.getUri({path:fn,directory:dir2}),uri2=got2&&got2.uri;
+      showToast('انحفظ التسجيل: '+fn);
+      if(Share2&&Share2.share&&uri2)Share2.share({files:[uri2],dialogTitle:fn}).catch(function(){});
+      return;
+     }catch(e2){showToast('تعذر حفظ التسجيل: '+String((e2&&e2.message)||e2).slice(0,90));return}
+    }
    }
    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();
    showToast('نزل التسجيل');
@@ -442,7 +473,7 @@ function mountLessonMedia(n){
    try{var vs=el.captureStream?el.captureStream():(el.mozCaptureStream?el.mozCaptureStream():null);if(vs)vs.getAudioTracks().forEach(function(tr){stream.addTrack(tr)})}catch(e){}
    var mime=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].filter(function(m){return MediaRecorder.isTypeSupported(m)})[0]||'';
    var rec;
-   try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:4000000}:{videoBitsPerSecond:4000000})}catch(e){showToast('التسجيل غير مدعوم');return}
+   try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:4000000}:{videoBitsPerSecond:4000000})}catch(e){try{rec=new MediaRecorder(stream)}catch(e2){showToast('تعذر بدء التسجيل: '+String((e2&&e2.message)||e2).slice(0,90));return}}
    var chunks=[];
    rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
    rec.onstop=function(){var blob=new Blob(chunks,{type:rec.mimeType||mime||'video/webm'});saveRecording(blob)};
