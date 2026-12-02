@@ -656,22 +656,18 @@ function explicitCaptionTimingCount(txt){
 function looksLikeTimedCaptions(txt){
  return explicitCaptionTimingCount(txt)>=2&&parseLoopCaptions(txt).length>=2;
 }
-function parseLessonOrCaptions(txt,caps){
- var capSource=(caps||'').trim()||(looksLikeTimedCaptions(txt)?txt:'');
- var cues=parseLoopCaptions(capSource);
- if(cues.length&&(!caps||looksLikeTimedCaptions(caps)||looksLikeTimedCaptions(txt))){
-  var capItems=cues.map(function(c){
-   var lines=['fr','ar','en'].filter(function(l){return c[l]}).map(function(l){return {type:'line',flag:({fr:'🇫🇷',ar:'🇸🇾',en:'🇺🇸'})[l],lang:l,text:c[l]}});
-   return {type:'unit',lines:lines};
-  }).filter(function(x){return x.lines.length});
-  if(capItems.length)return {title:(parseLessonText(txt||'').title)||'درس وسائط',items:capItems,fromCaptions:true};
- }
- var parsed=parseLessonText(txt||'');
- if(parsed.items&&parsed.items.length)return parsed;
- var cues=parseLoopCaptions(capSource),items=cues.map(function(c){
+function captionLessonItems(cues){
+ return (cues||[]).map(function(c){
   var lines=['fr','ar','en'].filter(function(l){return c[l]}).map(function(l){return {type:'line',flag:({fr:'🇫🇷',ar:'🇸🇾',en:'🇺🇸'})[l],lang:l,text:c[l]}});
   return {type:'unit',lines:lines};
  }).filter(function(x){return x.lines.length});
+}
+function parseLessonOrCaptions(txt,caps){
+ var text=(txt||'').trim(),capText=(caps||'').trim(),textIsCaptions=looksLikeTimedCaptions(text);
+ var parsed=parseLessonText(text);
+ if(text&&!textIsCaptions&&parsed.items&&parsed.items.length)return parsed;
+ var capSource=capText||(textIsCaptions?text:'');
+ var items=captionLessonItems(parseLoopCaptions(capSource));
  return {title:parsed.title||'درس وسائط',items:items,fromCaptions:true};
 }
 function collectLessonMedia(existing,done,captionOverride){
