@@ -1477,12 +1477,15 @@ document.getElementById('exportDock').addEventListener('click',async function(){
   try{
    var Filesystem=window.Capacitor.Plugins.Filesystem,Share=window.Capacitor.Plugins.Share;
    var dir=(Filesystem.Directory&&(Filesystem.Directory.Cache||Filesystem.Directory.CACHE))||'CACHE';
+   var extDir=(Filesystem.Directory&&(Filesystem.Directory.External||Filesystem.Directory.EXTERNAL))||'EXTERNAL';
    var encoding=(Filesystem.Encoding&&(Filesystem.Encoding.UTF8||Filesystem.Encoding.utf8))||'utf8';
-   var written=null,firstWrite=true;
+   var outDir=extDir,outPath='backups/'+filename;
+   try{await Filesystem.writeFile({path:'backups/.probe',data:'',directory:extDir,encoding:encoding,recursive:true})}catch(pe){outDir=dir;outPath=filename}
+   var written=null,firstWrite=true,visiblePath=outDir===extDir?('Android/data/com.syrian020.loop/files/backups/'+filename):'';
    async function writePart(str){
     str=String(str||'');var chunkSize=384*1024;
     for(var at=0;at<str.length;at+=chunkSize){
-     var chunk=str.slice(at,at+chunkSize),args={path:filename,data:chunk,directory:dir,encoding:encoding,recursive:true};
+     var chunk=str.slice(at,at+chunkSize),args={path:outPath,data:chunk,directory:outDir,encoding:encoding,recursive:true};
      if(firstWrite)await Filesystem.writeFile(args);else await Filesystem.appendFile(args);
      firstWrite=false;
     }
@@ -1491,17 +1494,16 @@ document.getElementById('exportDock').addEventListener('click',async function(){
    await writePart(treeJson.slice(0,-1)+',"loopMedia":{');
    for(var mi=0,writtenMedia=0;mi<refs.length;mi++){
     var blob=await loadLoopMediaBlob(refs[mi]);if(!blob)continue;
+    showToast('جاري تجهيز النسخة... '+(mi+1)+'/'+refs.length);
     await writePart((writtenMedia++?',':'')+JSON.stringify(refs[mi])+':{"type":'+JSON.stringify(blob.type||'')+',"data":');
     await writePart(JSON.stringify(await blobToDataUrl(blob)));
     await writePart('}');
    }
    await writePart('},"loopNotes":'+JSON.stringify(loadSectionNotes())+'}');
-   if(Filesystem.getUri){var got=await Filesystem.getUri({path:filename,directory:dir});written=got&&got.uri}
-   if(!written&&Filesystem.stat){var st=await Filesystem.stat({path:filename,directory:dir});written=st&&st.uri}
-   if(Share&&Share.share&&written){
-    try{await Share.share({title:uiT('backup'),files:[written],dialogTitle:uiT('backup')});showToast(uiT('backupReady'))}
-    catch(e){showToast(uiT('backupSavedNotShared'))}
-   }else showToast(uiT('backupSaved'));
+   if(Filesystem.getUri){var got=await Filesystem.getUri({path:outPath,directory:outDir});written=got&&got.uri}
+   if(!written&&Filesystem.stat){var st=await Filesystem.stat({path:outPath,directory:outDir});written=st&&st.uri}
+   showToast(visiblePath?'انحفظت النسخة في ملفات التطبيق: '+visiblePath:uiT('backupReady'));
+   if(Share&&Share.share&&written){Share.share({title:uiT('backup'),files:[written],dialogTitle:uiT('backup')}).catch(function(){})}
    return;
   }catch(e){showToast(uiT('backupError'));return}
  }
