@@ -469,19 +469,28 @@ function mountLessonMedia(n){
    var W=el.videoWidth||720,H=el.videoHeight||1280,maxSide=1920;
    if(Math.max(W,H)>maxSide){var k=maxSide/Math.max(W,H);W=Math.round(W*k/2)*2;H=Math.round(H*k/2)*2}
    var cv=document.createElement('canvas');cv.width=W;cv.height=H;var ctx=cv.getContext('2d');
-   var stream=cv.captureStream(30);
+   var stream=cv.captureStream(30),vtrack=stream.getVideoTracks()[0];
    try{var vs=el.captureStream?el.captureStream():(el.mozCaptureStream?el.mozCaptureStream():null);if(vs)vs.getAudioTracks().forEach(function(tr){stream.addTrack(tr)})}catch(e){}
    var mime=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].filter(function(m){return MediaRecorder.isTypeSupported(m)})[0]||'';
    var rec;
-   try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:4000000}:{videoBitsPerSecond:4000000})}catch(e){try{rec=new MediaRecorder(stream)}catch(e2){showToast('تعذر بدء التسجيل: '+String((e2&&e2.message)||e2).slice(0,90));return}}
+   try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:Math.min(6000000,Math.max(2500000,Math.round(W*H*4))),audioBitsPerSecond:128000}:{})}catch(e){try{rec=new MediaRecorder(stream)}catch(e2){showToast('تعذر بدء التسجيل: '+String((e2&&e2.message)||e2).slice(0,90));return}}
    var chunks=[];
    rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
-   rec.onstop=function(){var blob=new Blob(chunks,{type:rec.mimeType||mime||'video/webm'});saveRecording(blob)};
+   rec.onstop=function(){var blob=new Blob(chunks,{type:rec.mimeType||mime||'video/webm'});if(blob.size<200){showToast('التسجيل فارغ — تأكد أن الفيديو يعمل أثناء التسجيل');return}saveRecording(blob)};
+   try{drawRecFrame(ctx,cv);if(vtrack&&vtrack.requestFrame)vtrack.requestFrame()}catch(e){}
+   var started=false;
+   rec.onstart=function(){started=true};
+   rec.onerror=function(e){showToast('خطأ التسجيل: '+String((e&&e.error&&e.error.name)||'').slice(0,60));stopRec()};
+   var pr=el.play();if(pr&&pr.catch)pr.catch(function(){});
+   await new Promise(function(res){
+    if(!el.paused&&el.currentTime>0)return res();
+    var done=false,t=setTimeout(function(){if(!done){done=true;res()}},900);
+    el.addEventListener('playing',function h(){if(!done){done=true;clearTimeout(t);el.removeEventListener('playing',h);res()}});
+   });
    rec.start(500);
    recSt={rec:rec,raf:0};
    recBtn.classList.add('recording');recBtn.textContent='⏹';
    (function loop(){if(!recSt)return;try{drawRecFrame(ctx,cv)}catch(e){}recSt.raf=requestAnimationFrame(loop)})();
-   var pr=el.play();if(pr&&pr.catch)pr.catch(function(){});
    showToast('بدأ التسجيل — اضغط ⏹ للإيقاف');
   }
   recBtn.onclick=toggleRec;
