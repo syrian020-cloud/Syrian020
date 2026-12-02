@@ -676,9 +676,11 @@ function captionLessonItems(cues){
 function parseLessonOrCaptions(txt,caps){
  var text=(txt||'').trim(),capText=(caps||'').trim(),textIsCaptions=looksLikeTimedCaptions(text);
  var parsed=parseLessonText(text);
- if(text&&!textIsCaptions&&parsed.items&&parsed.items.length)return parsed;
+ var hasUnits=(parsed.items||[]).some(function(x){return x.type==='unit'});
+ if(text&&!textIsCaptions&&hasUnits)return parsed;
  var capSource=capText||(textIsCaptions?text:'');
  var items=captionLessonItems(parseLoopCaptions(capSource));
+ if(items.length&&text&&!textIsCaptions&&(parsed.items||[]).length)items=parsed.items.concat(items);
  return {title:parsed.title||'درس وسائط',items:items,fromCaptions:true};
 }
 function collectLessonMedia(existing,done,captionOverride){
