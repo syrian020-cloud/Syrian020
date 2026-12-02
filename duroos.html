@@ -245,8 +245,8 @@ function parseLoopCaptions(text){
   var cues=[];
   text.split(/\n\s*\n/).forEach(function(block){
    var ls=block.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean),ti=ls.findIndex(function(x){return x.indexOf('-->')>=0});
-   if(ti<0)return;var m=ls[ti].match(/(?:(\d+):)?(\d{1,2}):(\d{1,2})(?:[,.]\d+)?\s*-->\s*(?:(\d+):)?(\d{1,2}):(\d{1,2})(?:[,.]\d+)?/);
-   if(!m)return;var st=(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0),en=(+m[4]||0)*3600+(+m[5]||0)*60+(+m[6]||0),parts=capLangParts(ls.slice(ti+1));
+   if(ti<0)return;var m=ls[ti].match(/((?:\d+:)?\d{1,2}:\d{1,2}(?:[,.]\d+)?)\s*-->\s*((?:\d+:)?\d{1,2}:\d{1,2}(?:[,.]\d+)?)/);
+   if(!m)return;var st=capTimeToSec(m[1]),en=capTimeToSec(m[2]),parts=capLangParts(ls.slice(ti+1));
    cues.push(Object.assign({start:st,end:en},parts));
   });
   if(cues.length)return finish(cues);
@@ -254,10 +254,10 @@ function parseLoopCaptions(text){
  var cues2=[],cur=null;
  text.split(/\r?\n/).forEach(function(raw){
   var line=raw.trim();if(!line)return;
-  var m=line.match(/^[\[\(]?(?:(\d+):)?(\d{1,2}):(\d{1,2})(?:[,.]\d+)?[\]\)]?\s*(.*)$/);
+  var m=line.match(/^[\[\(]?((?:\d+:)?\d{1,2}:\d{1,2}(?:[,.]\d+)?)[\]\)]?\s*(.*)$/);
   if(m){
    if(cur)cues2.push(cur);
-   cur={start:(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0),body:m[4]?[m[4]]:[]};
+   cur={start:capTimeToSec(m[1]),body:m[2]?[m[2]]:[]};
   }else if(cur)cur.body.push(line);
  });
  if(cur)cues2.push(cur);
