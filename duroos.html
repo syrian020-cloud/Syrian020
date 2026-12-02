@@ -663,7 +663,9 @@ function explicitCaptionTimingCount(txt){
 function looksLikeTimedCaptions(txt){
  txt=String(txt||'');
  var flags=(txt.match(/🇫🇷|🇸🇾|🇺🇸|🇬🇧/g)||[]).length;
- return explicitCaptionTimingCount(txt)>=2&&parseLoopCaptions(txt).length>=2&&(flags>=2||txt.indexOf('|')>=0);
+ var standalone=txt.split(/\r?\n/).filter(function(line){return /^\s*[\[\(]?(?:\d+:)?\d{1,2}:\d{2}(?:[,.]\d+)?[\]\)]?\s*$/.test(line)}).length;
+ var strongEvidence=flags>=2||txt.indexOf('|')>=0;
+ return parseLoopCaptions(txt).length>=2&&(strongEvidence?explicitCaptionTimingCount(txt)>=2:standalone>=2);
 }
 function captionLessonItems(cues){
  return (cues||[]).map(function(c){
