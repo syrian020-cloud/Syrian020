@@ -365,10 +365,12 @@ function mountLessonMedia(n){
    }else if(c[lang])speakLoop(c[lang],b,langCode(lang));
   });
   function cueNotebookKey(c,i){
-   var key=n.id+':cue:'+Math.round(c.start*1000)+'-'+Math.round(c.end*1000);
+   var key=n.id+':cue:'+i;
    if(noteDraw.notes[key])return key;
+   var timingKey=n.id+':cue:'+Math.round(c.start*1000)+'-'+Math.round(c.end*1000);
    var legacy=n.id+':cue:'+sectionNoteHash((c.fr||c.ar||c.en||'')+':'+i)+':'+i;
-   if(noteDraw.notes[legacy]){noteDraw.notes[key]=noteDraw.notes[legacy];delete noteDraw.notes[legacy];saveSectionNotes(noteDraw.notes)}
+   var oldKey=noteDraw.notes[timingKey]?timingKey:(noteDraw.notes[legacy]?legacy:'');
+   if(oldKey){noteDraw.notes[key]=noteDraw.notes[oldKey];delete noteDraw.notes[oldKey];saveSectionNotes(noteDraw.notes)}
    return key;
   }
   box.querySelectorAll('[data-cuenote]').forEach(function(btn){btn.onclick=function(e){e.stopPropagation();var i=Number(btn.dataset.cuenote)||0,c=cues[i];if(!c)return;openSectionNote(cueNotebookKey(c,i),(c.fr||c.ar||c.en||('مقطع '+mediaTimeFmt(c.start))))}});
