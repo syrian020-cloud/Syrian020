@@ -261,7 +261,12 @@ function parseLoopCaptions(text){
   }else if(cur)cur.body.push(line);
  });
  if(cur)cues2.push(cur);
- var timed=finish(cues2.map(function(c){return Object.assign({start:c.start,end:c.end},capLangParts(c.body||[]))}));
+ var normalized=[];
+ cues2.forEach(function(c){
+  if(!(c.body||[]).length&&normalized.length&&!normalized[normalized.length-1].end)normalized[normalized.length-1].end=c.start;
+  else normalized.push(c);
+ });
+ var timed=finish(normalized.map(function(c){return Object.assign({start:c.start,end:c.end},capLangParts(c.body||[]))}));
  if(timed.length)return timed;
  var rawLines=text.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean),loose=[],group=[];
  function looseParts(lines){return capLangParts(lines)}
