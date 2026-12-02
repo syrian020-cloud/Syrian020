@@ -1463,23 +1463,42 @@ function validTree(n,depth){
 }
 /* backup */
 document.getElementById('exportDock').addEventListener('click',async function(){
- var payload=JSON.parse(JSON.stringify(db));try{payload.loopMedia=await exportLoopMediaData()}catch(e){payload.loopMedia={}}payload.loopNotes=loadSectionNotes();
- var data=JSON.stringify(payload,null,2),filename='loop-backup-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
+ showToast('جاري تجهيز النسخة الاحتياطية...');
+ var payload=JSON.parse(JSON.stringify(db)),filename='loop-backup-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
  if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Filesystem){
   try{
    var Filesystem=window.Capacitor.Plugins.Filesystem,Share=window.Capacitor.Plugins.Share;
    var dir=(Filesystem.Directory&&(Filesystem.Directory.Cache||Filesystem.Directory.CACHE))||'CACHE';
    var encoding=(Filesystem.Encoding&&(Filesystem.Encoding.UTF8||Filesystem.Encoding.utf8))||'utf8';
-   var written=await Filesystem.writeFile({path:filename,data:data,directory:dir,encoding:encoding,recursive:true});
-   var uri=written&&written.uri;
-   if(!uri&&Filesystem.getUri){var got=await Filesystem.getUri({path:filename,directory:dir});uri=got&&got.uri}
-   if(Share&&Share.share&&uri){
-    try{await Share.share({title:uiT('backup'),files:[uri],dialogTitle:uiT('backup')});showToast(uiT('backupReady'))}
+   var written=null,firstWrite=true;
+   async function writePart(str){
+    str=String(str||'');var chunkSize=384*1024;
+    for(var at=0;at<str.length;at+=chunkSize){
+     var chunk=str.slice(at,at+chunkSize),args={path:filename,data:chunk,directory:dir,encoding:encoding,recursive:true};
+     if(firstWrite)await Filesystem.writeFile(args);else await Filesystem.appendFile(args);
+     firstWrite=false;
+    }
+   }
+   var treeJson=JSON.stringify(payload,null,2),refs=collectLoopMediaRefs();
+   await writePart(treeJson.slice(0,-1)+',"loopMedia":{');
+   for(var mi=0,writtenMedia=0;mi<refs.length;mi++){
+    var blob=await loadLoopMediaBlob(refs[mi]);if(!blob)continue;
+    await writePart((writtenMedia++?',':'')+JSON.stringify(refs[mi])+':{"type":'+JSON.stringify(blob.type||'')+',"data":');
+    await writePart(JSON.stringify(await blobToDataUrl(blob)));
+    await writePart('}');
+   }
+   await writePart('},"loopNotes":'+JSON.stringify(loadSectionNotes())+'}');
+   if(Filesystem.getUri){var got=await Filesystem.getUri({path:filename,directory:dir});written=got&&got.uri}
+   if(!written&&Filesystem.stat){var st=await Filesystem.stat({path:filename,directory:dir});written=st&&st.uri}
+   if(Share&&Share.share&&written){
+    try{await Share.share({title:uiT('backup'),files:[written],dialogTitle:uiT('backup')});showToast(uiT('backupReady'))}
     catch(e){showToast(uiT('backupSavedNotShared'))}
    }else showToast(uiT('backupSaved'));
    return;
   }catch(e){showToast(uiT('backupError'));return}
  }
+ try{payload.loopMedia=await exportLoopMediaData()}catch(e){payload.loopMedia={}}payload.loopNotes=loadSectionNotes();
+ var data=JSON.stringify(payload,null,2);
  var blob=new Blob([data],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);showToast(uiT('backupDownloaded'));
 });
 document.getElementById('importDock').addEventListener('click',function(){
