@@ -83,7 +83,7 @@ button{border:0;cursor:pointer}
 <div id="shade"><div class="sheet"><button class="close" id="closeSheet">✕</button><div id="sheetBody"></div></div></div>
 <div id="toast"></div>
 <input type="file" id="imgFile" accept="image/*" hidden>
-<input type="file" id="backupFile" accept="application/json,.json" hidden>
+<input type="file" id="backupFile" accept=".json,.loop,application/json,application/octet-stream" hidden>
 <script>/* mp4-muxer v5.2.2 (MIT) */
 "use strict";
 var Mp4Muxer = (() => {
@@ -3031,7 +3031,14 @@ function openImageSheet(id){
  document.getElementById('clearImg').onclick=function(){n.image='';closeSheet();render()};
  document.getElementById('pickFile').onclick=function(){document.getElementById('imgFile').click()};
 }
-document.getElementById('backupFile').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){window.importBackupText(String(r.result||''))};r.readAsText(f);this.value=''});
+document.getElementById('backupFile').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){
+ var buf=r.result;
+ if(buf&&buf.byteLength>8){
+  var u8=new Uint8Array(buf);
+  if(u8[0]===0x4C&&u8[1]===0x50&&u8[2]===0x4B&&u8[3]===0x31){window.importBackupBin(buf);return}
+ }
+ window.importBackupText(new TextDecoder().decode(buf||new ArrayBuffer(0)));
+};r.readAsArrayBuffer(f);this.value=''});
 document.getElementById('imgFile').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var src=String(r.result||'');if(state.imageMode==='node'&&window.__duroosImageData){window.__duroosImageData(src);window.__duroosImageData=null}else{var n=findNode(state.imageTarget);if(n){n.image=src;closeSheet();render();if(lastSaveOk)showToast(uiT('imageSaved'))}}};r.readAsDataURL(f);this.value=''});
 /* ---------------- Zeelang games folder ---------------- */
 function gameHubHtml(){return ''}
@@ -3737,39 +3744,53 @@ function validTree(n,depth){
 /* backup */
 document.getElementById('exportDock').addEventListener('click',async function(){
  showToast('جاري تجهيز النسخة الاحتياطية...');
- var payload=JSON.parse(JSON.stringify(db)),filename='loop-backup-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
+ var payload=JSON.parse(JSON.stringify(db)),filename='loop-backup-'+new Date().toISOString().replace(/[:.]/g,'-')+'.loop';
  if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Filesystem){
   try{
    var Filesystem=window.Capacitor.Plugins.Filesystem,Share=window.Capacitor.Plugins.Share;
    var dir=(Filesystem.Directory&&(Filesystem.Directory.Cache||Filesystem.Directory.CACHE))||'CACHE';
    var extDir=(Filesystem.Directory&&(Filesystem.Directory.External||Filesystem.Directory.EXTERNAL))||'EXTERNAL';
-   var encoding=(Filesystem.Encoding&&(Filesystem.Encoding.UTF8||Filesystem.Encoding.utf8))||'utf8';
    var outDir=extDir,outPath='backups/'+filename;
-   try{await Filesystem.writeFile({path:'backups/.probe',data:'',directory:extDir,encoding:encoding,recursive:true})}catch(pe){outDir=dir;outPath=filename}
-   var written=null,firstWrite=true,visiblePath=outDir===extDir?('Android/data/com.syrian020.loop/files/backups/'+filename):'';
-   async function writePart(str){
-    str=String(str||'');var chunkSize=4*1024*1024;
-    for(var at=0;at<str.length;){
-     var endi=Math.min(at+chunkSize,str.length);
-     while(endi<str.length&&endi>at){var cc=str.charCodeAt(endi-1);if(cc>=0xD800&&cc<=0xDBFF)endi--;else break}
-     if(endi<=at)endi=Math.min(at+chunkSize,str.length);
-     var chunk=str.slice(at,endi),args={path:outPath,data:chunk,directory:outDir,encoding:encoding,recursive:true};
-     if(firstWrite)await Filesystem.writeFile(args);else await Filesystem.appendFile(args);
-     firstWrite=false;at=endi;
+   try{await Filesystem.writeFile({path:'backups/.probe',data:'',directory:extDir,recursive:true})}catch(pe){outDir=dir;outPath=filename}
+   var visiblePath=outDir===extDir?('Android/data/com.syrian020.loop/files/backups/'+filename):'';
+   var refs=collectLoopMediaRefs(),blobs=[];
+   for(var li=0;li<refs.length;li++){var lb=await loadLoopMediaBlob(refs[li]);if(lb&&lb.size)blobs.push({ref:refs[li],blob:lb})}
+   var mediaIndex={},off=0;
+   blobs.forEach(function(b){mediaIndex[b.ref]={type:b.blob.type||'',offset:off,len:b.blob.size};off+=b.blob.size});
+   payload.loopMediaBin=mediaIndex;
+   payload.loopNotes=loadSectionNotes();
+   var jsonStr=JSON.stringify(payload);
+   var jsonBytes=new TextEncoder().encode(jsonStr);
+   var head=new Uint8Array(8+jsonBytes.length);
+   head[0]=0x4C;head[1]=0x50;head[2]=0x4B;head[3]=0x31;
+   var jl=jsonBytes.length;
+   head[4]=jl&255;head[5]=(jl>>>8)&255;head[6]=(jl>>>16)&255;head[7]=(jl>>>24)&255;
+   head.set(jsonBytes,8);
+   function bytesToB64(bytes){
+    var bin='',step=32768;
+    for(var i=0;i<bytes.length;i+=step)bin+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(i+step,bytes.length)));
+    return btoa(bin);
+   }
+   function blobSliceB64(blob){
+    return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){res(String(fr.result).split(',')[1]||'')};fr.onerror=rej;fr.readAsDataURL(blob)});
+   }
+   await Filesystem.writeFile({path:outPath,data:bytesToB64(head),directory:outDir,recursive:true});
+   var totalBytes=off,doneBytes=0,lastPct=-1;
+   for(var bi2=0;bi2<blobs.length;bi2++){
+    var bl=blobs[bi2].blob,CH=1024*1024;
+    var nextConv=blobSliceB64(bl.slice(0,Math.min(CH,bl.size)));
+    for(var pos=0;pos<bl.size;pos+=CH){
+     var b64=await nextConv;
+     var npos=pos+CH;
+     if(npos<bl.size)nextConv=blobSliceB64(bl.slice(npos,Math.min(npos+CH,bl.size)));
+     await Filesystem.appendFile({path:outPath,data:b64,directory:outDir});
+     doneBytes+=Math.min(CH,bl.size-pos);
+     var pct=totalBytes?Math.round(doneBytes/totalBytes*100):100;
+     if(pct!==lastPct&&pct%10===0){lastPct=pct;showToast('جاري تجهيز النسخة... '+pct+'%')}
     }
    }
-   var treeJson=JSON.stringify(payload),refs=collectLoopMediaRefs();
-   await writePart(treeJson.slice(0,-1)+',"loopMedia":{');
-   for(var mi=0,writtenMedia=0;mi<refs.length;mi++){
-    var blob=await loadLoopMediaBlob(refs[mi]);if(!blob)continue;
-    showToast('جاري تجهيز النسخة... '+(mi+1)+'/'+refs.length);
-    await writePart((writtenMedia++?',':'')+JSON.stringify(refs[mi])+':{"type":'+JSON.stringify(blob.type||'')+',"data":');
-    await writePart(JSON.stringify(await blobToDataUrl(blob)));
-    await writePart('}');
-   }
-   await writePart('},"loopNotes":'+JSON.stringify(loadSectionNotes())+'}');
+   var written=null;
    if(Filesystem.getUri){var got=await Filesystem.getUri({path:outPath,directory:outDir});written=got&&got.uri}
-   if(!written&&Filesystem.stat){var st=await Filesystem.stat({path:outPath,directory:outDir});written=st&&st.uri}
    showToast(visiblePath?'انحفظت النسخة في ملفات التطبيق: '+visiblePath:uiT('backupReady'));
    if(Share&&Share.share&&written){Share.share({title:uiT('backup'),files:[written],dialogTitle:uiT('backup')}).catch(function(){})}
    return;
@@ -3781,6 +3802,35 @@ document.getElementById('exportDock').addEventListener('click',async function(){
 });
 document.getElementById('importDock').addEventListener('click',function(){
  openSheet('<h3>'+uiT('restoreTitle')+'</h3><p>'+uiT('restoreSub')+'</p><textarea class="field" id="backupText" placeholder="{...}"></textarea><button class="ghost" id="pickBackup">📥 اختيار ملف من الجهاز</button><button class="save" id="doImport">'+uiT('restore')+'</button>');
+ window.importBackupBin=function(buf){try{
+  var u8=new Uint8Array(buf);
+  var jl=u8[4]|(u8[5]<<8)|(u8[6]<<16)|(u8[7]<<24);
+  var jsonStr=new TextDecoder().decode(u8.subarray(8,8+jl));
+  var x=JSON.parse(jsonStr);
+  if(!x||x.type!=='folder'||!validTree(x))throw 0;
+  var mediaIndex=x.loopMediaBin||{},notes=x.loopNotes||null,oldDb=db,oldNotes=noteDraw.notes;
+  delete x.loopMediaBin;delete x.loopNotes;
+  if(notes&&typeof notes==='object'){
+   noteDraw.notes=sanitizeImportedNotes(notes);
+   if(!saveSectionNotes(noteDraw.notes)){noteDraw.notes=oldNotes;saveSectionNotes(oldNotes);showToast('مساحة الدفتر ممتلئة');return}
+  }
+  db=x;ensureGamesFolder();
+  if(!save()){noteDraw.notes=oldNotes;saveSectionNotes(oldNotes);db=oldDb;return}
+  state.path=['root'];closeSheet();render();
+  var mediaStart=8+jl;
+  (async function(){
+   var refs2=Object.keys(mediaIndex),failed=0;
+   for(var ri=0;ri<refs2.length;ri++){
+    try{
+     var mi2=mediaIndex[refs2[ri]];
+     var slice=buf.slice(mediaStart+mi2.offset,mediaStart+mi2.offset+mi2.len);
+     await saveLoopMediaBlob(refs2[ri],new Blob([slice],{type:mi2.type||''}));
+    }catch(e){failed++}
+    if(refs2.length>1)showToast('جاري استرجاع الوسائط... '+(ri+1)+'/'+refs2.length);
+   }
+   if(lastSaveOk)showToast(failed?('تم الاسترجاع، لكن تعذر حفظ '+failed+' ملف وسائط'):uiT('restored'));
+  })();
+ }catch(e){showToast(uiT('invalidFile'))}}
  window.importBackupText=function(txt){try{
   var x=JSON.parse(txt);if(!x||x.type!=='folder'||!validTree(x))throw 0;
   var media=x.loopMedia||{},notes=x.loopNotes||null,oldDb=db,oldNotes=noteDraw.notes;
