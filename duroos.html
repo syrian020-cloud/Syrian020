@@ -2560,7 +2560,7 @@ function mountLessonMedia(n){
   async function toggleRec(){
    if(recSt){stopRec();return}
    if(typeof MediaRecorder==='undefined'){showToast('التسجيل غير مدعوم');return}
-   var highQ=recQuality==='high';
+   var highQ=true;
    var W=el.videoWidth||720,H=el.videoHeight||1280,maxSide=highQ?1920:640;
    if(Math.max(W,H)>maxSide){var k=maxSide/Math.max(W,H);W=Math.round(W*k/2)*2;H=Math.round(H*k/2)*2}
    var fps=highQ?30:15;
@@ -2636,14 +2636,6 @@ function mountLessonMedia(n){
    showToast('بدأ التسجيل — اضغط ⏹ للإيقاف');
   }
   recBtn.onclick=toggleRec;
-  (function(){
-   var pressT=null,longFired=false;
-   recBtn.addEventListener('touchstart',function(){longFired=false;pressT=setTimeout(function(){longFired=true;recQuality=recQuality==='high'?'low':'high';localStorage.setItem('loop_rec_quality',recQuality);showToast(recQuality==='high'?'جودة التسجيل: عالية':'جودة التسجيل: حجم صغير')},550)},{passive:true});
-   recBtn.addEventListener('touchend',function(){clearTimeout(pressT);if(longFired){recBtn.onclick=function(){};setTimeout(function(){recBtn.onclick=toggleRec},350)}});
-   recBtn.addEventListener('touchcancel',function(){clearTimeout(pressT)});
-   recBtn.addEventListener('mousedown',function(){pressT=setTimeout(function(){longFired=true;recQuality=recQuality==='high'?'low':'high';localStorage.setItem('loop_rec_quality',recQuality);showToast(recQuality==='high'?'جودة التسجيل: عالية':'جودة التسجيل: حجم صغير')},550)});
-   recBtn.addEventListener('mouseup',function(){clearTimeout(pressT)});
-  })();
   document.getElementById('mediaCapTheme').onclick=function(){var names=['ليلي','غابة','بني دافئ','أزرق هادئ','بنفسجي','رمادي','نعناعي','وردي داكن','سماوي','ورقي'];capTheme=(capTheme+1)%10;localStorage.setItem('loop_cap_theme',capTheme);applyCapPrefs();showToast('ثيم الترجمة: '+names[capTheme])};
   document.getElementById('mediaCapPlus').onclick=function(){capScale=Math.min(1.6,Math.round((capScale+.1)*10)/10);localStorage.setItem('loop_cap_font_scale',capScale);cap.style.fontSize='';applyCapPrefs()};
   document.getElementById('mediaCapMinus').onclick=function(){capScale=Math.max(.7,Math.round((capScale-.1)*10)/10);localStorage.setItem('loop_cap_font_scale',capScale);cap.style.fontSize='';applyCapPrefs()};
