@@ -231,7 +231,16 @@ function capLangParts(lines){
 }
 function parseLoopCaptions(text){
  text=String(text||'').trim();if(!text)return [];
- function finish(cues){cues.forEach(function(c,i){if(!c.end||c.end<=c.start)c.end=(cues[i+1]&&cues[i+1].start)||c.start+4});return cues.filter(function(c){return c.fr||c.ar||c.en}).sort(function(a,b){return a.start-b.start})}
+ function finish(cues){
+  cues=cues.filter(function(c){return c.fr||c.ar||c.en}).sort(function(a,b){return a.start-b.start});
+  cues.forEach(function(c,i){
+   if(!c.end||c.end<=c.start){
+    var next=0;for(var j=i+1;j<cues.length;j++)if(cues[j].start>c.start){next=cues[j].start;break}
+    c.end=next||c.start+4;
+   }
+  });
+  return cues;
+ }
  if(text.indexOf('-->')>=0){
   var cues=[];
   text.split(/\n\s*\n/).forEach(function(block){
