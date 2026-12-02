@@ -55,7 +55,7 @@ button{border:0;cursor:pointer}
 
 .cuelist{display:flex;flex-direction:column;gap:9px;margin:10px 0 16px}.cueitem{border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#11152dcc,#0b0e22cc);padding:9px;box-shadow:0 8px 20px #0003}.cueitem.playing{border-color:#58f0c9aa;box-shadow:0 0 0 2px #58f0c922,0 0 22px #58f0c933}.cueitem.now{border-color:#ffd16666}.cuetools{display:inline-flex;gap:6px;vertical-align:top}.cuetools button{width:32px;height:32px;border-radius:12px;background:#ffffff0d;border:1px solid var(--line);display:grid;place-items:center;font-size:1rem}.cuetime{display:inline-block;margin:0 4px 6px;color:var(--amber);font-weight:900;font-size:12px;background:#ffd16614;border:1px solid #ffd16633;border-radius:999px;padding:2px 8px;cursor:pointer}.cueline{display:flex;align-items:flex-start;gap:9px;padding:6px 2px}.cueline+.cueline{border-top:1px solid #ffffff0c}.cueflag{width:38px;height:38px;flex:0 0 38px;border-radius:14px;background:#ffffff0d;border:1px solid var(--line);font-size:1.2rem;display:grid;place-items:center}.cueflag.looping,.cueflag.medialooping,.cueflag.speaking{background:linear-gradient(135deg,var(--mint),#49b8ff);box-shadow:0 0 0 3px #58f0c822}.cuetext{flex:1;line-height:1.8;font-size:.98rem;padding-top:6px}.cuetext.ar{text-align:right}.cuetext.fr,.cuetext.en{text-align:left}
 
-.mediacapline{display:flex;align-items:flex-start;gap:7px;padding:4px 7px;margin:2px 0;line-height:1.34;border-radius:13px;background:linear-gradient(135deg,#ffffff14,#ffffff08);border:1px solid #ffffff22;border-inline-start:4px solid #58f0c9aa;box-shadow:0 5px 14px #0005}.mediacapline.fr{border-inline-start-color:#49b8ff}.mediacapline.ar{border-inline-start-color:#58f0c9}.mediacapline.en{border-inline-start-color:#ffd166}.capflag{flex:0 0 auto;font-size:.84em;line-height:1.3;padding:0 4px;border-radius:8px;background:#ffffff14;border:1px solid #ffffff20;pointer-events:auto;cursor:pointer;color:inherit}.mediacapline span:last-child{flex:1}
+.mediacapsection{margin:0 0 4px;padding:3px 8px;border-radius:999px;background:linear-gradient(135deg,#a855f755,#49b8ff33);border:1px solid #ffffff28;color:#fff;font-size:.78em;font-weight:900;line-height:1.25;text-align:center}.cuesection{margin:4px 0 6px;padding:6px 10px;border-radius:14px;background:#a855f722;border:1px solid #a855f755;color:#e9ddff;font-weight:900;font-size:.86rem;text-align:center}.mediacapline{display:flex;align-items:flex-start;gap:7px;padding:4px 7px;margin:2px 0;line-height:1.34;border-radius:13px;background:linear-gradient(135deg,#ffffff14,#ffffff08);border:1px solid #ffffff22;border-inline-start:4px solid #58f0c9aa;box-shadow:0 5px 14px #0005}.mediacapline.fr{border-inline-start-color:#49b8ff}.mediacapline.ar{border-inline-start-color:#58f0c9}.mediacapline.en{border-inline-start-color:#ffd166}.capflag{flex:0 0 auto;font-size:.84em;line-height:1.3;padding:0 4px;border-radius:8px;background:#ffffff14;border:1px solid #ffffff20;pointer-events:auto;cursor:pointer;color:inherit}.mediacapline span:last-child{flex:1}
 @media(max-width:380px){.mediacap{left:6px;right:6px;bottom:32px;max-height:calc(100% - 42px);padding:5px;font-size:.88rem}.mediacapline{padding:3px 6px;margin:2px 0}.capflag{font-size:.82em}}
 .gamenotebtn{position:fixed;inset-inline-end:14px;top:82px;z-index:86;width:48px;height:48px;border-radius:18px;background:linear-gradient(135deg,#1c163d,#102a3a);border:1px solid #ffd16677;box-shadow:0 8px 20px #0009,0 0 16px #ffd16622;font-size:1.3rem;display:grid;place-items:center;color:#fff}
 </style>
@@ -254,6 +254,7 @@ function parseLoopCaptions(text){
  var cues2=[],cur=null;
  text.split(/\r?\n/).forEach(function(raw){
   var line=raw.trim();if(!line)return;
+  if(/^#{1,6}\s+/.test(line))return;
   var m=line.match(/^[\[\(]?((?:\d+:)?\d{1,2}:\d{1,2}(?:[,.]\d+)?)[\]\)]?\s*(.*)$/);
   if(m){
    if(cur)cues2.push(cur);
@@ -268,7 +269,7 @@ function parseLoopCaptions(text){
  });
  var timed=finish(normalized.map(function(c){return Object.assign({start:c.start,end:c.end},capLangParts(c.body||[]))}));
  if(timed.length)return timed;
- var rawLines=text.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean),loose=[],group=[];
+ var rawLines=text.split(/\r?\n/).map(function(x){return x.trim()}).filter(function(x){return x&&!/^#{1,6}\s+/.test(x)}),loose=[],group=[];
  function looseParts(lines){return capLangParts(lines)}
  function looseCount(p){return ['fr','ar','en'].filter(function(l){return p[l]}).length}
  function flushGroup(){if(!group.length)return;var p=looseParts(group),ix=loose.length;loose.push(Object.assign({start:ix*4,end:ix*4+4},p));group=[]}
@@ -284,9 +285,23 @@ function lessonMediaHtml(n){
  var m=n.lesson&&n.lesson.media;if(!m||!m.ref)return '';
  return '<div class="loopmedia" data-mediaref="'+esc(m.ref)+'" data-kind="'+esc(m.kind||'')+'"><div class="empty">🎬 جاري تجهيز الوسائط...</div></div>';
 }
-function captionCueHtml(c){
+function captionSections(text){
+ var sections=[],pending=[];
+ String(text||'').split(/\r?\n/).forEach(function(raw){
+  var line=String(raw||'').trim();if(!line)return;
+  var h=line.match(/^#{1,6}\s+(.+)$/);
+  if(h){pending.push(h[1].trim());return}
+  var t=line.match(/^[\[\(]?((?:\d+:)?\d{1,2}:\d{1,2}(?:[,.]\d+)?)[\]\)]?/);
+  if(t&&pending.length){sections.push({start:capTimeToSec(t[1]),title:pending.join(' · ')});pending=[]}
+ });
+ return sections.sort(function(a,b){return a.start-b.start});
+}
+function cueSection(c,sections){
+ var out='';(sections||[]).forEach(function(x){if(c&&c.start>=x.start)out=x.title});return out;
+}
+function captionCueHtml(c,section){
  var flags={fr:'🇫🇷',ar:'🇸🇾',en:'🇺🇸'};
- return ['fr','ar','en'].filter(function(l){return c[l]}).map(function(l){return '<div class="mediacapline '+l+'" dir="'+(l==='ar'?'rtl':'ltr')+'"><button type="button" class="capflag" data-caplang="'+l+'" title="نطق">'+flags[l]+'</button><span>'+wordsHtml(c[l],l)+'</span></div>'}).join('');
+ return (section?'<div class="mediacapsection">'+esc(section)+'</div>':'')+['fr','ar','en'].filter(function(l){return c[l]}).map(function(l){return '<div class="mediacapline '+l+'" dir="'+(l==='ar'?'rtl':'ltr')+'"><button type="button" class="capflag" data-caplang="'+l+'" title="نطق">'+flags[l]+'</button><span>'+wordsHtml(c[l],l)+'</span></div>'}).join('');
 }
 function captionAiUrl(c){
  var names={fr:'French',ar:'Arabic',en:'English'},langs=['fr','ar','en'].filter(function(l){return c[l]}),main=langs[0]||'fr';
@@ -302,25 +317,29 @@ function captionAiUrl(c){
 function mediaTimeFmt(sec){
  sec=Math.max(0,Math.floor(sec||0));var m=Math.floor(sec/60),ss=sec%60;return (m<10?'0':'')+m+':'+(ss<10?'0':'')+ss;
 }
-function cueListHtml(cues){
+function cueListHtml(cues,sections){
  if(!cues.length)return '';
  var flags={fr:'🇫🇷',ar:'🇸🇾',en:'🇺🇸'},visible={fr:state.langs.fr!==false,ar:state.langs.ar!==false,en:state.langs.en!==false},present=['fr','ar','en'].filter(function(l){return cues.some(function(c){return c[l]})});
  if(present.length&&!present.some(function(l){return visible[l]}))visible[present[0]]=true;
  var q=(state.query||'').trim().toLowerCase();
+ var lastSection='';
  return '<div class="cuelist">'+cues.map(function(c,i){
   if(q&&[c.fr,c.ar,c.en].filter(Boolean).join('\n').toLowerCase().indexOf(q)<0)return '';
   var rows=['fr','ar','en'].filter(function(l){return c[l]&&visible[l]}).map(function(l){
    return '<div class="cueline"><button class="cueflag" data-cueflag="'+l+'" data-cue="'+i+'" title="نطق">'+flags[l]+'</button><div class="cuetext '+l+'" dir="'+(l==='ar'?'rtl':'ltr')+'">'+wordsHtml(c[l],l)+'</div></div>';
   }).join('');
-  return rows?'<div class="cueitem" tabindex="0" role="button" data-cueitem="'+i+'"><span class="cuetime">'+mediaTimeFmt(c.start)+'</span><span class="cuetools"><button type="button" data-cuenote="'+i+'" title="دفتر المقطع">📓</button><button type="button" data-cueai="'+i+'" title="شرح Google AI">✨</button></span>'+rows+'</div>':'';
+  var sec=cueSection(c,sections),secHtml='';
+  if(sec&&sec!==lastSection)secHtml='<div class="cuesection">'+esc(sec)+'</div>';
+  if(sec)lastSection=sec;
+  return rows?'<div class="cueitem" tabindex="0" role="button" data-cueitem="'+i+'"><span class="cuetime">'+mediaTimeFmt(c.start)+'</span><span class="cuetools"><button type="button" data-cuenote="'+i+'" title="دفتر المقطع">📓</button><button type="button" data-cueai="'+i+'" title="شرح Google AI">✨</button></span>'+secHtml+rows+'</div>':'';
  }).join('')+'</div>';
 }
 function mountLessonMedia(n){
  var box=document.querySelector('.loopmedia'),m=n.lesson&&n.lesson.media;if(!box||!m)return;
  loadLoopMediaUrl(m.ref).then(function(url){
   if(!url||!document.contains(box)||state.lessonId!==n.id)return;
-  var kind=m.kind||guessLoopMediaKind(url),cues=parseLoopCaptions(m.captionText||''),tag=kind==='audio'?'audio':'video';
-  box.innerHTML='<div class="loopmediaplayer '+kind+'"><'+tag+' id="lessonMediaEl" src="'+esc(url)+'" controls playsinline></'+tag+'><button class="mediabtn" id="mediaSegLoop" title="تكرار المقطع الحالي">🔂</button><button class="mediabtn mediaaspect" id="mediaAspect" title="شكل العرض">⤢</button><button class="mediabtn mediaspeed" id="mediaSpeed" title="السرعة">1×</button><div class="mediacap" id="mediaCap"></div></div>'+(cues.length?'<div class="cuecount">'+cues.length+' مقطع مترجم · 🔂 يكرر مقطع الفيديو الحقيقي الحالي</div>':'')+cueListHtml(cues);
+  var kind=m.kind||guessLoopMediaKind(url),cues=parseLoopCaptions(m.captionText||''),sections=captionSections(m.captionText||''),tag=kind==='audio'?'audio':'video';
+  box.innerHTML='<div class="loopmediaplayer '+kind+'"><'+tag+' id="lessonMediaEl" src="'+esc(url)+'" controls playsinline></'+tag+'><button class="mediabtn" id="mediaSegLoop" title="تكرار المقطع الحالي">🔂</button><button class="mediabtn mediaaspect" id="mediaAspect" title="شكل العرض">⤢</button><button class="mediabtn mediaspeed" id="mediaSpeed" title="السرعة">1×</button><div class="mediacap" id="mediaCap"></div></div>'+(cues.length?'<div class="cuecount">'+cues.length+' مقطع مترجم · 🔂 يكرر مقطع الفيديو الحقيقي الحالي</div>':'')+cueListHtml(cues,sections);
   var el=document.getElementById('lessonMediaEl'),cap=document.getElementById('mediaCap'),loopBtn=document.getElementById('mediaSegLoop'),segLoop=false,cur=-1,ar=0,manualSeek=false,rewinding=false,activeLoopCue=-1,pickedCue=false,mediaReady=kind==='audio';
   function cueIndex(t){for(var i=0;i<cues.length;i++)if(t>=cues[i].start&&t<cues[i].end)return i;return -1}
   function markNow(){box.querySelectorAll('[data-cueitem]').forEach(function(x){x.classList.toggle('now',Number(x.dataset.cueitem)===cur)})}
@@ -333,7 +352,7 @@ function mountLessonMedia(n){
    cap.style.fontSize='';var size=parseFloat(getComputedStyle(cap).fontSize)||14,guard=0;
    while(cap.scrollHeight>cap.clientHeight+1&&size>8.2&&guard++<35){size-=.35;cap.style.fontSize=size+'px'}
   }
-  function showCue(i){cap.innerHTML=i>=0?captionCueHtml(cues[i]):'';markNow();if(i>=0)requestAnimationFrame(fitCapText)}
+  function showCue(i){cap.innerHTML=i>=0?captionCueHtml(cues[i],cueSection(cues[i],sections)):'';markNow();if(i>=0)requestAnimationFrame(fitCapText)}
   function clearCueLoop(){segLoop=false;activeLoopCue=-1;markLoop()}
   window.loopMediaStop=clearCueLoop;
   function activateCueLoop(i){
