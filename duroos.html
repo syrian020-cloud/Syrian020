@@ -401,7 +401,7 @@ function mountLessonMedia(n){
    var W=cv.width,H=cv.height;
    if(el.tagName==='VIDEO'&&el.videoWidth){ctx.drawImage(el,0,0,W,H)}
    else{var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#151030');g.addColorStop(1,'#070816');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
-   var c=cur>=0?cues[cur]:null;if(!c)return;
+   var ci=cueIndex(el.currentTime||0),c=ci>=0?cues[ci]:null;if(!c)return;
    var lines=['fr','ar','en'].filter(function(l){return c[l]}).map(function(l){return{txt:c[l],lang:l,dir:l==='ar'?'rtl':'ltr',flag:({fr:'🇫🇷',ar:'🇸🇾',en:'🇺🇸'})[l]}});
    var sec=cueSection(c,sections);if(sec)lines.unshift({txt:sec,lang:'sec',dir:'rtl',flag:''});
    var base=Math.min(W,H),fs=Math.round(base*.068*Math.min(1.4,Math.max(1,capScale||1)));
@@ -505,6 +505,16 @@ function mountLessonMedia(n){
    var started=false;
    rec.onstart=function(){started=true};
    rec.onerror=function(e){showToast('خطأ التسجيل: '+String((e&&e.error&&e.error.name)||'').slice(0,60));stopRec()};
+   if(cues.length){
+    var tNow=el.currentTime||0,si=cueIndex(tNow);
+    if(si<0){for(var q=0;q<cues.length;q++)if(cues[q].start>=tNow-.15){si=q;break}}
+    if(si>=0){
+     try{el.pause()}catch(e){}
+     el.currentTime=cues[si].start+0.02;cur=si;showCue(si);if(segLoop)activeLoopCue=si;
+     await new Promise(function(res){var done=false,tm=setTimeout(function(){if(!done){done=true;res()}},800);el.addEventListener('seeked',function h(){if(!done){done=true;clearTimeout(tm);el.removeEventListener('seeked',h);res()}})});
+     try{drawRecFrame(ctx,cv);if(vtrack&&vtrack.requestFrame)vtrack.requestFrame()}catch(e){}
+    }
+   }
    var pr=el.play();if(pr&&pr.catch)pr.catch(function(){});
    await new Promise(function(res){
     if(!el.paused&&el.currentTime>0)return res();
