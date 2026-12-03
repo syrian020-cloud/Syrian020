@@ -248,9 +248,14 @@ function speakEx(tk,i){
 /* ---------- smart table exercise ---------- */
 let exState = null;
 function startExercise(tk){
-  const pool = [...tb(tk).examples].sort(()=>Math.random()-0.5);
-  // progressive difficulty: pick a mix, then sort ascending by difficulty
-  const qs = pool.slice(0, 30).sort((a,b)=>a.diff-b.diff).slice(0, 10);
+  const sorted = [...tb(tk).examples].sort((a,b)=>a.diff-b.diff);
+  // progressive difficulty: one random question per decile of the difficulty range
+  const qs = [];
+  for(let d=0; d<10; d++){
+    const lo = Math.floor(d*sorted.length/10), hi = Math.floor((d+1)*sorted.length/10);
+    const slice = sorted.slice(lo, hi);
+    qs.push(slice[Math.floor(Math.random()*slice.length)]);
+  }
   exState = {tk, qs, idx:0, score:0, grid:{}, comma:null, sel:null, answered:false, results:[], showHelp:false};
   renderEx();
 }
@@ -357,13 +362,23 @@ function checkAnswer(){
     s.results.push({q, ok:true});
     s.fb = `✅ <b>${T('correct')}</b><br>${ansLine}<br><span style="font-size:.85rem">${q.expl[LANG]}</span>`;
     s.fbCls='ok';
-  } else if(numOk && targetHasDigit && !commaOk){
-    // correct digits, missing comma → accepted with pedagogical note
+  } else if(numOk && targetHasDigit && s.comma === null){
+    // correct digits, comma not placed → accepted with pedagogical note
     s.score++; s.answered = true;
     s.results.push({q, ok:true, note:'comma'});
     s.comma = corrComma;
     s.fb = `✅ <b>${T('correct')}</b> ${ansLine}<br><span style="font-size:.85rem">${T('commaNote')} <b>${q.dstUnit}</b> — ${LANG==='ar'?'عرضناها لك في الجدول':LANG==='fr'?'on l\'affiche dans le tableau':'shown in the table'}</span>`;
     s.fbCls='ok';
+  } else if(numOk && targetHasDigit && !commaOk){
+    // correct digits but comma deliberately in the wrong column → warning, no point
+    s.answered = true;
+    s.results.push({q, ok:false, why:'comma'});
+    const wc = {ar:`الأرقام صحيحة لكن الفاصلة في العمود الخطأ — يجب أن تكون في عمود <b>${q.dstUnit}</b>.`,
+                fr:`Les chiffres sont bons mais la virgule est dans la mauvaise colonne — elle doit être dans <b>${q.dstUnit}</b>.`,
+                en:`The digits are correct but the decimal point is in the wrong column — it must be in <b>${q.dstUnit}</b>.`};
+    s.fb = `⚠️ ${wc[LANG]}<br>${ansLine}`;
+    s.fbCls='warn';
+    s.comma = corrComma;
   } else if(numOk && !targetHasDigit){
     s.answered = true;
     s.results.push({q, ok:false, why:'zero'});
