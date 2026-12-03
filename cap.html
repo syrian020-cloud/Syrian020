@@ -278,40 +278,42 @@ function clearGrid(){ const s=exState; if(s.answered)return; s.grid={}; s.comma=
 function checkAnswer(){
   const s = exState; if(s.answered) return;
   const q = s.qs[s.idx];
-  // canonical correct grid
   const corr = {}; Object.keys(q.grid).forEach(k=>corr[+k]=+q.grid[k]);
   const corrComma = UPOW[q.dstUnit];
-  // compare digits exactly
-  const keys = new Set([...Object.keys(s.grid).map(Number), ...Object.keys(corr).map(Number)]);
-  let digitsOk = true, anyDigit = false;
-  keys.forEach(k=>{
-    const u = s.grid[k], c = corr[k];
-    if(u !== undefined) anyDigit = true;
-    if((u===undefined?null:u) !== (c===undefined?null:c)) digitsOk = false;
+  // numeric value of the user grid in litres (columns are powers of the litre)
+  let userVal = 0, anyDigit = false, userCells = 0;
+  Object.keys(s.grid).forEach(k=>{
+    const p = +k;
+    userVal += s.grid[k] * Math.pow(10, p);
+    anyDigit = true; userCells++;
   });
-  // treat missing extra trailing zeros typed by user beyond canonical as error only if non-zero or in wrong place — covered above since undefined vs 0 mismatch
+  const correctVal = q.liters;
+  const numOk = Math.abs(userVal - correctVal) < 1e-9 && anyDigit;
   const commaOk = s.comma === corrComma;
+  const targetHasDigit = s.grid[corrComma] !== undefined;
   if(!anyDigit){
     s.fb = '✍️ ضع الأرقام في الجدول أولاً — Écris les chiffres dans le tableau.'; s.fbCls='warn';
-  } else if(digitsOk && commaOk){
+  } else if(numOk && commaOk && targetHasDigit){
     s.score++;
     s.answered = true;
     s.fb = `✅ <b>صحيح! Correct!</b><br>${q.pb} = <b>${q.ans} ${q.dstUnit}</b><br><span style="font-size:.85rem">${q.expl.ar}</span>`;
     s.fbCls='ok';
-  } else if(digitsOk && !commaOk){
+  } else if(numOk && (!commaOk || !targetHasDigit)){
     s.answered = true;
-    s.fb = `⚠️ الأرقام صحيحة لكن الفاصلة يجب أن تكون في عمود <b>${q.dstUnit}</b> — Les chiffres sont bons mais la virgule doit être dans la colonne <b>${q.dstUnit}</b>.<br>${q.pb} = <b>${q.ans} ${q.dstUnit}</b>`;
+    let why;
+    if(!targetHasDigit && commaOk){
+      why = `الفاصلة في المكان الصحيح لكن يجب كتابة صفر في عمود <b>${q.dstUnit}</b> تحتها — il faut écrire un zéro dans la colonne <b>${q.dstUnit}</b>.`;
+    } else if(!commaOk && targetHasDigit){
+      why = `الأرقام صحيحة لكن الفاصلة يجب أن تكون في عمود <b>${q.dstUnit}</b> — les chiffres sont bons mais la virgule doit être dans la colonne <b>${q.dstUnit}</b>.`;
+    } else {
+      why = `الأرقام صحيحة لكن الفاصلة والصفر يجب أن يكونا في عمود <b>${q.dstUnit}</b>.`;
+    }
+    s.fb = `⚠️ ${why}<br>${q.pb} = <b>${q.ans} ${q.dstUnit}</b>`;
     s.fbCls='warn';
   } else {
     s.answered = true;
-    const missing = [], extra = [];
-    keys.forEach(k=>{
-      const u=s.grid[k], c=corr[k];
-      if(c!==undefined && u!==c) missing.push(`${c||0} في عمود ${Object.keys(UPOW).find(x=>UPOW[x]===k)}`);
-    });
     s.fb = `❌ خطأ — Faux.<br>الصحيح: ${q.pb} = <b>${q.ans} ${q.dstUnit}</b><br><span style="font-size:.85rem">💡 نصيحة: ضع رقم الوحدات في عمود ${q.srcUnit} ثم انقل الفاصلة إلى عمود ${q.dstUnit} واملأ بالأصفار.</span><br><span style="font-size:.8rem;color:var(--text2)">${q.expl.ar}</span>`;
     s.fbCls='bad';
-    // show correct placement
     s.grid = {...corr};
     s.comma = corrComma;
   }
