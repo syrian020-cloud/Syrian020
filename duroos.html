@@ -2690,7 +2690,6 @@ function mountLessonMedia(n){
   }
   var paintBtn=document.getElementById('mediaCapPaint');
   if(paintBtn)paintBtn.onclick=function(){openCuePainter(cur>=0?cur:0)};
-  var npcPrev=document.getElementById('noteCuePrev'),npcNext=document.getElementById('noteCueNext'),npcLoop=document.getElementById('noteCueLoop');
   function cuePainterNav(d){
    var p=window.__cuePainter;if(!p)return;
    var ni=Math.max(0,Math.min(cues.length-1,p.idx+d));
@@ -2708,9 +2707,8 @@ function mountLessonMedia(n){
    renderCuePainterLines(ni);
    activateCueLoop(ni);
   }
-  if(npcPrev)npcPrev.onclick=function(){cuePainterNav(-1)};
-  if(npcNext)npcNext.onclick=function(){cuePainterNav(1)};
-  if(npcLoop)npcLoop.onclick=function(){
+  window.__cuePainterNavFn=cuePainterNav;
+  window.__cuePainterLoopFn=function(){
    var p=window.__cuePainter;if(!p)return;
    if(segLoop){clearCueLoop()}else{activateCueLoop(p.idx)}
   };
@@ -2789,6 +2787,10 @@ function openSectionNote(key,title){if(!key)return;ensureSectionNoteOverlay();no
 function bindSectionNotePainter(){
  var c=noteCanvas();c.addEventListener('pointerdown',noteBegin);c.addEventListener('pointermove',noteMove);c.addEventListener('pointerup',noteEnd);c.addEventListener('pointercancel',noteEnd);
  document.getElementById('noteClose').onclick=closeSectionNote;document.getElementById('noteSave').onclick=persistCurrentNote;
+ document.getElementById('noteCuePrev').onclick=function(){if(window.__cuePainterNavFn)window.__cuePainterNavFn(-1)};
+ document.getElementById('noteCueNext').onclick=function(){if(window.__cuePainterNavFn)window.__cuePainterNavFn(1)};
+ document.getElementById('noteCueLoop').onclick=function(){if(window.__cuePainterLoopFn)window.__cuePainterLoopFn()};
+ 
  document.getElementById('notePen').onclick=function(){setNoteTool('pen')};document.getElementById('noteHl').onclick=function(){if(noteDraw.ctx){noteSnapshot();var c=noteCanvas();noteDraw.ctx.clearRect(0,0,c.width,c.height)}};document.getElementById('noteErase').onclick=function(){setNoteTool('erase')};
  document.getElementById('notePaper').onclick=function(){var w=document.getElementById('noteCanvasWrap');w.classList.toggle('lined');this.classList.toggle('on',w.classList.contains('lined'))};
  document.getElementById('noteSize').oninput=function(){noteDraw.size=Number(this.value)||3};
