@@ -334,11 +334,13 @@ function hasNonZeroBelow(grid, commaPow){
   return Object.keys(grid).some(k=> +k < commaPow && +grid[k] !== 0);
 }
 function arExplHTML(ar){
-  // leading isolate block = the equation → own LTR line; strip stray trailing period
+  // leading isolate block = the equation → own LTR line; strip stray trailing period;
+  // every remaining isolated latin/digit run becomes a real dir=ltr span
   const m = ar.match(/^\u2066([^\u2069]*)\u2069\s*/);
   let rest = ar, eq = '';
   if(m){ eq = m[1]; rest = ar.slice(m[0].length); }
   rest = rest.replace(/\s*\.\s*$/, '');
+  rest = rest.replace(/\u2066([^\u2069]*)\u2069/g, '<span dir="ltr" style="unicode-bidi:isolate;display:inline-block">$1</span>');
   const eqHtml = eq ? '<div dir="ltr" style="text-align:left;font-weight:600;margin-bottom:2px">'+eq+'</div>' : '';
   return eqHtml + '<div>'+rest+'</div>';
 }
