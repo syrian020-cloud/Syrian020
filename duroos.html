@@ -2672,10 +2672,22 @@ function mountLessonMedia(n){
    var c=cues[i];if(!c)return;
    var lines=document.getElementById('noteCueLines');
    var html='';
-   if(c.fr)html+='<div style="direction:ltr;text-align:left;color:#fff;font-weight:800;line-height:1.4">🇫🇷 '+esc(c.fr)+'</div>';
-   if(c.ar)html+='<div style="direction:rtl;text-align:right;color:#ffd166;line-height:1.4">'+esc(c.ar)+' 🇸🇾</div>';
-   if(c.en)html+='<div style="direction:ltr;text-align:left;color:#9fd8ff;line-height:1.4">🇬🇧 '+esc(c.en)+'</div>';
+   if(c.fr)html+='<div style="direction:ltr;text-align:left;color:#fff;font-weight:800;line-height:1.7">🇫🇷 '+wordsHtml(c.fr,'fr')+'</div>';
+   if(c.ar)html+='<div style="direction:rtl;text-align:right;color:#ffd166;line-height:1.7">'+wordsHtml(c.ar,'ar')+' 🇸🇾</div>';
+   if(c.en)html+='<div style="direction:ltr;text-align:left;color:#9fd8ff;line-height:1.7">🇬🇧 '+wordsHtml(c.en,'en')+'</div>';
    lines.innerHTML=html;
+   if(!lines.__wordswired){
+    lines.__wordswired=1;
+    var pwTimer=null;
+    lines.addEventListener('click',function(e){
+     var w=e.target.closest('.word');if(!w)return;e.stopPropagation();e.preventDefault();clearTimeout(pwTimer);
+     pwTimer=setTimeout(function(){speakLoop(w.dataset.word,w,langCode(w.dataset.lang))},260);
+    });
+    lines.addEventListener('dblclick',function(e){
+     var w=e.target.closest('.word');if(!w)return;e.preventDefault();e.stopPropagation();clearTimeout(pwTimer);stopSpeech();
+     window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent((w.dataset.word||w.textContent)+' clipart'),'_blank');
+    });
+   }
    var t=document.getElementById('noteCueTime');if(t)t.textContent=mediaTimeFmt(c.start)+' — '+(i+1)+'/'+cues.length;
   }
   function openCuePainter(i){
