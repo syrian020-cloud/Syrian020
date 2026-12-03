@@ -2672,14 +2672,21 @@ function mountLessonMedia(n){
    var c=cues[i];if(!c)return;
    var lines=document.getElementById('noteCueLines');
    var html='';
-   if(c.fr)html+='<div style="direction:ltr;text-align:left;color:#fff;font-weight:800;line-height:1.7">🇫🇷 '+wordsHtml(c.fr,'fr')+'</div>';
-   if(c.ar)html+='<div style="direction:rtl;text-align:right;color:#ffd166;line-height:1.7">'+wordsHtml(c.ar,'ar')+' 🇸🇾</div>';
-   if(c.en)html+='<div style="direction:ltr;text-align:left;color:#9fd8ff;line-height:1.7">🇬🇧 '+wordsHtml(c.en,'en')+'</div>';
+   if(c.fr)html+='<div style="direction:ltr;text-align:left;color:#fff;font-weight:800;line-height:1.7"><span class="pflag" data-plang="fr" style="cursor:pointer;padding:0 3px">🇫🇷</span> '+wordsHtml(c.fr,'fr')+'</div>';
+   if(c.ar)html+='<div style="direction:rtl;text-align:right;color:#ffd166;line-height:1.7">'+wordsHtml(c.ar,'ar')+' <span class="pflag" data-plang="ar" style="cursor:pointer;padding:0 3px">🇸🇾</span></div>';
+   if(c.en)html+='<div style="direction:ltr;text-align:left;color:#9fd8ff;line-height:1.7"><span class="pflag" data-plang="en" style="cursor:pointer;padding:0 3px">🇬🇧</span> '+wordsHtml(c.en,'en')+'</div>';
    lines.innerHTML=html;
    if(!lines.__wordswired){
     lines.__wordswired=1;
     var pwTimer=null;
     lines.addEventListener('click',function(e){
+     var f=e.target.closest('.pflag');
+     if(f){
+      e.stopPropagation();e.preventDefault();
+      var p=window.__cuePainter,cc=p&&p.cues[p.idx];
+      if(cc&&cc[f.dataset.plang])speakLoop(cc[f.dataset.plang],f,langCode(f.dataset.plang));
+      return;
+     }
      var w=e.target.closest('.word');if(!w)return;e.stopPropagation();e.preventDefault();clearTimeout(pwTimer);
      pwTimer=setTimeout(function(){speakLoop(w.dataset.word,w,langCode(w.dataset.lang))},260);
     });
