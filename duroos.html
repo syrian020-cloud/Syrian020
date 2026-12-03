@@ -2693,6 +2693,8 @@ function mountLessonMedia(n){
   function cuePainterNav(d){
    var p=window.__cuePainter;if(!p)return;
    var ni=Math.max(0,Math.min(cues.length-1,p.idx+d));
+   if(ni===p.idx)return;
+   persistCurrentNote();
    p.idx=ni;
    cur=ni;manualSeek=true;pickedCue=true;el.currentTime=cues[ni].start+0.02;
    showCue(ni);
@@ -2700,10 +2702,12 @@ function mountLessonMedia(n){
    noteDraw.key=key;
    document.getElementById('noteTitle').textContent='📓 '+(cues[ni].fr||cues[ni].ar||cues[ni].en||('مقطع '+mediaTimeFmt(cues[ni].start)));
    var cnv=noteCanvas();
-   noteDraw.undo=[];noteDraw.redo=[];
-   noteDraw.ctx.clearRect(0,0,cnv.width,cnv.height);
-   var data=noteDraw.notes[key];
-   if(data){var img=new Image();img.onload=function(){if(noteDraw.ctx&&noteDraw.key===key)noteDraw.ctx.drawImage(img,0,0,cnv.width,cnv.height)};img.src=data}
+   if(noteDraw.ctx){
+    noteDraw.undo=[];noteDraw.redo=[];
+    noteDraw.ctx.clearRect(0,0,cnv.width,cnv.height);
+    var data=noteDraw.notes[key];
+    if(data){var img=new Image();img.onload=function(){if(noteDraw.ctx&&noteDraw.key===key)noteDraw.ctx.drawImage(img,0,0,cnv.width,cnv.height)};img.src=data}
+   }
    renderCuePainterLines(ni);
    activateCueLoop(ni);
   }
