@@ -41,13 +41,13 @@ table.conv{border-collapse:collapse;width:100%;direction:ltr;margin:10px 0}
 table.conv th{background:var(--card2);border:2px solid var(--line);padding:8px 4px;font-size:1rem;width:14.28%}
 table.conv td{border:1px solid var(--line);height:38px;text-align:center;font-size:1.2rem;font-weight:700;position:relative;background:#f8fafc;color:#0f172a;padding:0;transition:box-shadow .15s}
 table.conv td.sel{box-shadow:inset 0 0 0 3px var(--accent);background:#bae6fd}
-table.conv td .cm{position:absolute;bottom:-4px;right:3px;font-size:2rem;color:#dc2626;font-weight:900;line-height:1}
-table.conv td .cmu{color:#d97706;font-size:2.2rem;text-shadow:0 0 3px #fff}
+table.conv td .cm{position:absolute;bottom:-5px;right:3px;font-size:2.3rem;color:#dc2626;font-weight:900;line-height:1}
+table.conv td .cmu{color:#d97706;font-size:2.5rem;text-shadow:0 0 3px #fff}
 .demo-note{font-size:.8rem;color:var(--text2);text-align:center;margin-top:4px}
 table.mini{border-collapse:collapse;width:100%;direction:ltr;margin:8px 0 2px}
 table.mini th{background:var(--card2);border:1px solid var(--line);padding:3px 2px;font-size:.72rem;font-weight:600;color:var(--text2)}
 table.mini td{border:1px solid var(--line);height:24px;text-align:center;font-size:.95rem;font-weight:700;position:relative;background:#f8fafc;color:#0f172a;padding:0}
-table.mini td .cm{position:absolute;bottom:-3px;right:2px;font-size:1.5rem;color:#dc2626;font-weight:900;line-height:1}
+table.mini td .cm{position:absolute;bottom:-5px;right:2px;font-size:1.9rem;color:#dc2626;font-weight:900;line-height:1}
 .ex-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
 .ex-q{font-size:1.05rem;font-weight:700;color:var(--gold);direction:ltr;text-align:left}
 .expl{margin-top:8px;font-size:.85rem;line-height:1.7}
@@ -333,6 +333,15 @@ function hasNonZeroBelow(grid, commaPow){
   if(!grid) return false;
   return Object.keys(grid).some(k=> +k < commaPow && +grid[k] !== 0);
 }
+function arExplHTML(ar){
+  // leading isolate block = the equation → own LTR line; strip stray trailing period
+  const m = ar.match(/^\u2066([^\u2069]*)\u2069\s*/);
+  let rest = ar, eq = '';
+  if(m){ eq = m[1]; rest = ar.slice(m[0].length); }
+  rest = rest.replace(/\s*\.\s*$/, '');
+  const eqHtml = eq ? '<div dir="ltr" style="text-align:left;font-weight:600;margin-bottom:2px">'+eq+'</div>' : '';
+  return eqHtml + '<div>'+rest+'</div>';
+}
 function miniTableHTML(tk, grid, commaPow){
   const UP = upow(tk);
   let ths='', tds='';
@@ -401,7 +410,7 @@ function viewExamples(tk){
       ${miniTableHTML(tk, g, UP2[ex.dstUnit])}
       <div class="expl">
         <div class="fr-t"><span class="fl" onclick="speakExLang('${tk}',${i},'fr')">🇫🇷</span> ${ex.expl.fr}</div>
-        <div class="ar-l" style="font-size:.85rem;line-height:1.7"><span class="fl" onclick="speakExLang('${tk}',${i},'ar')">🇸🇾</span> ${ex.expl.ar}</div>
+        <div class="ar-l" style="font-size:.85rem;line-height:1.7"><span class="fl" onclick="speakExLang('${tk}',${i},'ar')">🇸🇾</span> ${LANG==='ar'||true ? arExplHTML(ex.expl.ar) : ex.expl.ar}</div>
         <div class="en-t"><span class="fl" onclick="speakExLang('${tk}',${i},'en')">🇬🇧</span> ${ex.expl.en}</div>
       </div>
     </div>`;
@@ -534,7 +543,7 @@ function checkAnswer(){
   } else if(numOk && targetHasDigit && commaOk){
     s.score++; s.answered = true;
     s.results.push({q, ok:true});
-    s.fb = `✅ <b>${T('correct')}</b><br>${ansLine}<br><span style="font-size:.85rem"><span class="fl" onclick="speakQ()">${({ar:'🇸🇾 ',fr:'🇫🇷 ',en:'🇬🇧 '})[LANG]}</span> ${q.expl[LANG]}</span>`;
+    s.fb = `✅ <b>${T('correct')}</b><br>${ansLine}<br><span style="font-size:.85rem"><span class="fl" onclick="speakQ()">${({ar:'🇸🇾 ',fr:'🇫🇷 ',en:'🇬🇧 '})[LANG]}</span> ${LANG==='ar' ? arExplHTML(q.expl.ar) : q.expl[LANG]}</span>`;
     s.fbCls='ok';
     sndCorrect();
   } else if(numOk && targetHasDigit && s.comma === null && !isInt){
