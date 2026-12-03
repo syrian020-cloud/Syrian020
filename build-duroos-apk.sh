@@ -53,6 +53,9 @@ if [ -f "$JAVA_DIR/MainActivity.java" ]; then
   sed -i 's/package [^;]*/package com.syrian020.loop/' "$JAVA_DIR/MainActivity.java"
 fi
 rm -rf "$ROOT/android/app/src/main/java/com/getcapacitor"
+# Copy LOOP alarm system (ported from sa3a/tokwik) into the app package.
+cp "$ROOT/loop-alarm/AlarmActivity.java" "$ROOT/loop-alarm/AlarmReceiver.java" "$ROOT/loop-alarm/AlarmScheduler.java" "$ROOT/loop-alarm/AlarmWakePlugin.java" "$ROOT/loop-alarm/BootReceiver.java" "$ROOT/loop-alarm/AlarmRingService.java" "$JAVA_DIR/" 2>/dev/null || true
+cp "$ROOT/loop-alarm/MainActivity.java" "$JAVA_DIR/MainActivity.java" 2>/dev/null || true
 # The shared manifest belongs to other apps in this repository and registers
 # alarm/wallpaper components whose Java classes are not part of Duroos. Strip
 # those components only for this build; the trap above restores the manifest.
@@ -66,7 +69,7 @@ ET.register_namespace('android', android)
 tree = ET.parse(path)
 root = tree.getroot()
 app = root.find('application')
-targets = {'.AlarmActivity', '.AlarmReceiver', '.BootReceiver', '.AlarmRingService', '.HourlySpeakService', '.ClockWallpaperService'}
+targets = {'.HourlySpeakService', '.ClockWallpaperService'}
 if app is not None:
     for elem in list(app):
         if elem.attrib.get('{' + android + '}name') in targets:

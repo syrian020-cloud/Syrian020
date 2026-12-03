@@ -2702,7 +2702,7 @@ function renderLesson(n){
  if(presentLangs.length&&!presentLangs.some(function(l){return viewLangs[l]}))viewLangs[presentLangs[0]]=true;
  var style=n.image?'background-image:linear-gradient(180deg,#07081630,#101326f2),url(\''+cssUrl(n.image)+'\');background-size:cover;background-position:center':'';
  var html='<section class="hero" style="'+style+'"><div class="lessonhead"><div class="flagbubble">🇫🇷</div><div><h2>'+esc(n.name)+'</h2><p>'+st.units+' '+uiT('lessonHelp')+'</p></div></div></section>';
- html+='<div class="path">'+pathHtml()+'</div><div class="searchrow"><input class="search" id="q" placeholder="'+uiT('searchLesson')+'" value="'+esc(state.query)+'"><button class="round" data-imgnode="'+n.id+'">🖼</button><span class="countpill">'+st.units+' '+uiT('sentences')+'</span></div>';
+ html+='<div class="path">'+pathHtml()+'</div><div class="searchrow"><button class="round" data-alarmlesson="'+n.id+'" title="منبه المراجعة" style="font-size:1.2rem">'+(lessonAlarmOn(n.id)?'🔔':'🔕')+'</button><span class="countpill">'+st.units+' '+uiT('sentences')+'</span></div>';
 
  html+=lessonMediaHtml(n);
  var secSeen={};
@@ -3298,7 +3298,7 @@ function startListenGame(ov,n){
  function finish(){
   lzStop();clearTimeout(lz.timer);
   var total=lz.correct+lz.wrong,pct=total?Math.round(lz.correct*100/total):100,color=pct>=70?'#1f9d55':pct>=40?'#f59e0b':'#e0245e';
-  ov.querySelector('#lzBody').innerHTML='<div class="gameend"><div class="gamepct" style="color:'+color+'">'+pct+'%</div><div style="font-size:1.25rem;margin:.7rem 0 1.4rem">✅ '+lz.correct+' &nbsp; ❌ '+lz.wrong+'</div><button class="save" id="lzAgain">🔁 '+uiT('replay')+'</button><button class="ghost" data-gameclose="1">✕ '+uiT('exit')+'</button></div>';
+  alarmReviewDone(ov.dataset.lessonId,pct);  ov.querySelector('#lzBody').innerHTML='<div class="gameend"><div class="gamepct" style="color:'+color+'">'+pct+'%</div><div style="font-size:1.25rem;margin:.7rem 0 1.4rem">✅ '+lz.correct+' &nbsp; ❌ '+lz.wrong+'</div><button class="save" id="lzAgain">🔁 '+uiT('replay')+'</button><button class="ghost" data-gameclose="1">✕ '+uiT('exit')+'</button></div>';
   var el=ov.querySelector('#gameProgress');if(el)el.textContent=pct+'%';
   document.getElementById('lzAgain').onclick=start;wireGameClose(ov);
  }
@@ -3361,7 +3361,7 @@ function startRescueGame(ov,n){
 function gameEnd(ov,n,title,st,replay){
  stopSpeech();
  var total=st.correct+st.wrong,pct=total?Math.round(st.correct*100/total):100,color=pct>=70?'#1f9d55':pct>=40?'#f59e0b':'#e0245e';
- ov.querySelector('#gamePanel').innerHTML='<div class="gameend"><div class="gamepct" style="color:'+color+'">'+pct+'%</div><h2>'+(pct>=70?uiT('great'):uiT('good'))+'</h2><p>✅ '+st.correct+' '+uiT('correct')+' · ❌ '+st.wrong+' '+uiT('wrong')+'</p><button class="save" id="gameReplay">🔁 '+uiT('replay')+'</button><button class="ghost" data-gameclose="1">✕ '+uiT('exit')+'</button></div>';
+ alarmReviewDone(ov.dataset.lessonId,pct);ov.querySelector('#gamePanel').innerHTML='<div class="gameend"><div class="gamepct" style="color:'+color+'">'+pct+'%</div><h2>'+(pct>=70?uiT('great'):uiT('good'))+'</h2><p>✅ '+st.correct+' '+uiT('correct')+' · ❌ '+st.wrong+' '+uiT('wrong')+'</p><button class="save" id="gameReplay">🔁 '+uiT('replay')+'</button><button class="ghost" data-gameclose="1">✕ '+uiT('exit')+'</button></div>';
  ov.querySelector('#gameReplay').onclick=replay;wireGameClose(ov);
 }
 /* ---------------- zeelang parser ported for LOOP ---------------- */
@@ -3782,6 +3782,160 @@ function validTree(n,depth){
  if(n.type==='lesson')return !!(n.lesson&&typeof n.lesson==='object'&&Array.isArray(n.lesson.items));
  return false;
 }
+
+/* lesson review alarms — ported from sa3a/tokwik */
+var LOOP_ALARMS_KEY='loop_alarms_v1';
+function loadLoopAlarms(){try{return JSON.parse(localStorage.getItem(LOOP_ALARMS_KEY)||'{}')}catch(e){return{}}}
+function saveLoopAlarms(v){try{localStorage.setItem(LOOP_ALARMS_KEY,JSON.stringify(v||{}))}catch(e){}}
+function lessonAlarmOn(id){var a=loadLoopAlarms()[id];return !!(a&&a.on)}
+function nextOccurrenceLoop(hh,mm){
+ var d=new Date(),at=new Date(d);
+ at.setHours(hh,mm,0,0);
+ if(at<=d)at.setDate(at.getDate()+1);
+ return at;
+}
+async function loopAlarmPerms(){
+ try{
+  var AW=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AlarmWake;
+  if(!AW||!AW.check)return;
+  var st=await AW.check();
+  if(!st.exact){
+   showToast('⚠️ فعّل «المنبهات والتذكيرات» حتى يرن والشاشة مطفأة');
+   setTimeout(function(){try{AW.openExactSettings()}catch(e){}},1200);
+  }else if(!st.battery){
+   showToast('⚠️ اختر «السماح» حتى لا يقيّد النظام المنبه');
+   setTimeout(function(){try{AW.openBatterySettings()}catch(e){}},1200);
+  }
+ }catch(e){}
+}
+async function scheduleLoopAlarmNative(a,lessonName){
+ try{
+  var AW=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AlarmWake;
+  if(AW){
+   var parts=a.time.split(':'),hh=+parts[0],mm=+parts[1];
+   var wid=(a.id%2000000000)+1;
+   await AW.schedule({id:wid,hour:hh,minute:mm,days:'',text:'⏰ حان وقت مراجعة الدرس',label:lessonName||'',lang:state.uiLang||'ar'});
+   return true;
+  }
+ }catch(e){}
+ try{
+  var LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
+  if(!LN)return false;
+  var perm=await LN.requestPermissions();
+  if(perm.display!=='granted')return false;
+  var pp=a.time.split(':'),h2=+pp[0],m2=+pp[1];
+  await LN.schedule({notifications:[{id:(a.id%2000000000)+1,title:'⏰ LOOP',body:'حان وقت مراجعة الدرس'+(lessonName?' — '+lessonName:''),schedule:{at:nextOccurrenceLoop(h2,m2),every:'day',allowWhileIdle:true},channelId:'loop_alarm',smallIcon:'ic_stat_notify'}]});
+  return true;
+ }catch(e){}
+ return false;
+}
+async function cancelLoopAlarmNative(a){
+ try{var AW=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AlarmWake;if(AW)await AW.cancel({id:(a.id%2000000000)+1})}catch(e){}
+ try{var LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(LN)await LN.cancel({notifications:[{id:(a.id%2000000000)+1}]})}catch(e){}
+ if(a.rid){try{var AW2=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AlarmWake;if(AW2)await AW2.cancel({id:(a.rid%2000000000)+1})}catch(e){}
+ try{var LN2=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(LN2)await LN2.cancel({notifications:[{id:(a.rid%2000000000)+1}]})}catch(e){}}
+}
+function openLessonAlarmSheet(lessonId){
+ var n=findNode(lessonId);if(!n)return;
+ var alarms=loadLoopAlarms(),cur=alarms[lessonId]||null;
+ var curTime=cur?cur.time:'08:00';
+ openSheet('<h3>⏰ منبه مراجعة الدرس</h3><p>حدد وقتًا يوميًا يرن فيه المنبه لمراجعة «'+esc(n.name)+'» بلعبة عشوائية. إذا لم تحصل على 100% يرن مرة أخرى بعد ساعة، وإذا حصلت على 100% يتوقف المنبه نهائيًا لأنك أتقنت الدرس.</p><input type="time" class="field" id="alarmTimeInp" value="'+curTime+'" style="font-size:1.4rem;text-align:center"><button class="save" id="saveLessonAlarm">'+(cur&&cur.on?'تحديث المنبه':'تفعيل المنبه')+'</button>'+(cur&&cur.on?'<button class="ghost" id="disableLessonAlarm">🔕 إيقاف المنبه</button>':'')+'<button class="ghost" id="cancelAlarmSheet">إلغاء</button>');
+ document.getElementById('cancelAlarmSheet').onclick=closeSheet;
+ document.getElementById('saveLessonAlarm').onclick=async function(){
+  var v=document.getElementById('alarmTimeInp').value;
+  if(!v){showToast('اختر الوقت أولاً');return}
+  var all2=loadLoopAlarms();
+  var aa=all2[lessonId]||{id:Math.floor(Math.random()*2000000000)};
+  aa.time=v;aa.on=true;delete aa.rid;delete aa.doneDate;
+  all2[lessonId]=aa;saveLoopAlarms(all2);
+  closeSheet();render();
+  var okn=await scheduleLoopAlarmNative(aa,n.name);
+  loopAlarmPerms();
+  var pp=v.split(':'),at=nextOccurrenceLoop(+pp[0],+pp[1]),mins=Math.round((at-new Date())/60000),hh=Math.floor(mins/60),mm=mins%60;
+  showToast(okn?('تم ضبط المنبه ✓ — يرن بعد '+(hh?hh+' ساعة و':'')+mm+' دقيقة'):'حُفظ المنبه داخل التطبيق');
+ };
+ var dis=document.getElementById('disableLessonAlarm');
+ if(dis)dis.onclick=async function(){
+  var all3=loadLoopAlarms(),aa=all3[lessonId];
+  if(aa){aa.on=false;all3[lessonId]=aa;saveLoopAlarms(all3);await cancelLoopAlarmNative(aa)}
+  closeSheet();render();showToast('توقف منبه هذا الدرس');
+ };
+}
+document.addEventListener('click',function(e){
+ var b=e.target.closest('[data-alarmlesson]');if(!b)return;
+ e.stopPropagation();openLessonAlarmSheet(b.dataset.alarmlesson);
+});
+/* random review game */
+var ALARM_GAME_TYPES=['match','listen'];
+function startRandomReviewGame(lessonId){
+ var n=findNode(lessonId);if(!n){showToast('الدرس غير موجود');return}
+ state.alarmReview=lessonId;
+ var type=ALARM_GAME_TYPES[Math.floor(Math.random()*ALARM_GAME_TYPES.length)];
+ state.path=state.path.slice(0,1);render();
+ openGame(type,lessonId);
+}
+function alarmReviewDone(lessonId,pct){
+ if(state.alarmReview!==lessonId)return;
+ state.alarmReview=null;
+ var all4=loadLoopAlarms(),aa=all4[lessonId];
+ if(!aa)return;
+ if(pct>=100){
+  aa.on=false;aa.doneDate=new Date().toISOString().slice(0,10);delete aa.rid;
+  all4[lessonId]=aa;saveLoopAlarms(all4);
+  cancelLoopAlarmNative(aa);
+  showToast('🎉 أتقنت الدرس بـ 100% — توقف المنبه');
+ }else{
+  showToast('النتيجة '+pct+'% — سيرن المنبه مرة أخرى بعد ساعة');
+  var inHour=new Date(Date.now()+3600000);
+  aa.rid=Math.floor(Math.random()*2000000000);
+  all4[lessonId]=aa;saveLoopAlarms(all4);
+  try{
+   var AW=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AlarmWake;
+   if(AW)AW.schedule({id:(aa.rid%2000000000)+1,hour:inHour.getHours(),minute:inHour.getMinutes(),days:'',text:'⏰ أعد محاولة الدرس لتحصل على 100%',label:(findNode(lessonId)||{}).name||'',lang:state.uiLang||'ar'});
+  }catch(e){}
+ }
+}
+/* in-app ring check: if an enabled alarm time hits while app is open */
+setInterval(function(){
+ var now=new Date(),hhmm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+ if(now.getSeconds()>20)return;
+ var all5=loadLoopAlarms(),today=new Date().toISOString().slice(0,10);
+ for(var lid in all5){
+  var aa=all5[lid];
+  if(!aa.on||aa.time!==hhmm)continue;
+  if(aa.doneDate===today)continue;
+  if(aa._inappRung===today+hhmm)continue;
+  aa._inappRung=today+hhmm;all5[lid]=aa;saveLoopAlarms(all5);
+  if(document.getElementById('gameOverlay'))continue;
+  if(!findNode(lid))continue;
+  showToast('⏰ حان وقت مراجعة الدرس!');
+  startRandomReviewGame(lid);
+ }
+},15000);
+/* on app start/resume: prompt review for alarms that rang recently and are not mastered today */
+function checkDueLoopAlarms(){
+ var all6=loadLoopAlarms(),today=new Date().toISOString().slice(0,10),now=new Date();
+ for(var lid in all6){
+  var aa=all6[lid];
+  if(!aa.on||aa.doneDate===today)continue;
+  var pp=(aa.time||'').split(':');if(pp.length<2)continue;
+  var at=new Date();at.setHours(+pp[0],+pp[1],0,0);
+  var diff=(now-at)/60000;
+  if(diff>=0&&diff<180&&findNode(lid)&&!document.getElementById('gameOverlay')&&!document.getElementById('alarmReviewPrompt')){
+   var n=findNode(lid);
+   var card=document.createElement('div');card.id='alarmReviewPrompt';
+   card.style.cssText='position:fixed;inset-inline:14px;bottom:86px;z-index:995;background:linear-gradient(135deg,#1c163d,#102a3a);border:1.5px solid #ffd16688;border-radius:22px;padding:14px 16px;box-shadow:0 10px 30px #000a;display:flex;align-items:center;gap:12px';
+   card.innerHTML='<span style="font-size:2rem">⏰</span><div style="flex:1"><b style="color:#ffd166">حان وقت المراجعة</b><div style="color:#fff;font-size:.85rem;margin-top:2px">'+esc(n.name)+'</div></div><button id="startReviewBtn" style="padding:10px 16px;border-radius:14px;border:none;background:linear-gradient(135deg,#58f0c9,#49b8ff);color:#07101d;font-weight:900;cursor:pointer;font-family:inherit">ابدأ اللعبة</button><button id="dismissReviewBtn" style="padding:10px;border-radius:14px;border:1px solid #ffffff30;background:transparent;color:#fff;cursor:pointer">✕</button>';
+   document.body.appendChild(card);
+   document.getElementById('startReviewBtn').onclick=function(){card.remove();startRandomReviewGame(lid)};
+   document.getElementById('dismissReviewBtn').onclick=function(){card.remove()};
+   break;
+  }
+ }
+}
+setInterval(checkDueLoopAlarms,30000);
+document.addEventListener('resume',function(){setTimeout(checkDueLoopAlarms,800)},false);
+
 /* backup */
 document.getElementById('exportDock').addEventListener('click',async function(){
  showToast('جاري تجهيز النسخة الاحتياطية...');
@@ -4051,7 +4205,7 @@ if(wantedLesson){
  while(found){chain.unshift(found.id);var parent=findParent(found.id);found=parent&&parent.id!=='root'?parent:null}
  if(chain.length&&findNode(chain[chain.length-1]).type==='lesson')state.path=['root'].concat(chain);
 }
-render();updateLangBtn();applyUiLang();xlatDom();
+render();updateLangBtn();applyUiLang();xlatDom();setTimeout(checkDueLoopAlarms,1500);
 if('speechSynthesis' in window)speechSynthesis.getVoices();
 </script>
 </body>
