@@ -11,7 +11,7 @@ body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:var(--bg);colo
 body.rtl{direction:rtl}
 body.ltr{direction:ltr}
 header{padding:12px 14px;display:flex;align-items:center;gap:10px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
-header h1{font-size:1.05rem;margin:0;flex:1;text-align:center}
+header h1{font-size:1rem;margin:0;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hbtn{background:var(--card2);border:1px solid var(--line);color:var(--text-primary);border-radius:10px;padding:7px 12px;font-size:.95rem;cursor:pointer;font-family:inherit}
 main{padding:14px;max-width:640px;margin:0 auto}
 .folder{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px;cursor:pointer;display:flex;align-items:center;gap:14px}
@@ -27,6 +27,16 @@ main{padding:14px;max-width:640px;margin:0 auto}
 .ar-t{font-size:1rem;line-height:1.8}
 .fr-t{direction:ltr;text-align:left;font-size:.95rem;color:#c4b5fd;line-height:1.6}
 .en-t{direction:ltr;text-align:left;font-size:.85rem;color:var(--text2);line-height:1.5}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:640px;padding:18px;max-height:85vh;overflow-y:auto}
+.modal h2{font-size:1.05rem;margin:0 0 12px}
+.msec{margin-bottom:16px}
+.msec .mt{font-size:.9rem;font-weight:700;margin-bottom:8px;color:var(--gold)}
+.mrow{display:flex;gap:8px;flex-wrap:wrap}
+.mbtn{background:var(--card2);border:2px solid var(--line);color:var(--text-primary);border-radius:10px;padding:9px 14px;font-size:.9rem;cursor:pointer;font-family:inherit}
+.mbtn.on{border-color:var(--accent);background:#164e63}
+.mclose{width:100%;padding:12px;font-size:1rem;margin-top:6px}
 table.conv{border-collapse:collapse;width:100%;direction:ltr;margin:10px 0}
 table.conv th{background:var(--card2);border:2px solid var(--line);padding:8px 4px;font-size:1rem;width:14.28%}
 table.conv td{border:1px solid var(--line);height:38px;text-align:center;font-size:1.2rem;font-weight:700;position:relative;background:#f8fafc;color:#0f172a;padding:0;transition:box-shadow .15s}
@@ -73,10 +83,29 @@ table.mini td .cm{position:absolute;bottom:-3px;right:2px;font-size:1.5rem;color
   <button class="hbtn" id="backBtn" style="visibility:hidden" onclick="goBack()">→</button>
   <h1 id="hdr">🎓 CAP</h1>
   <button class="hbtn" id="muteBtn" onclick="toggleMute()">🔊</button>
-  <button class="hbtn" onclick="cycleLang()" id="langBtn">🌐 ع</button>
+  <button class="hbtn" onclick="openSettings()" id="langBtn">🌐 ع</button>
   <button class="hbtn" onclick="goHome()">🏠</button>
 </header>
 <main id="root"></main>
+<div class="modal-overlay" id="settingsModal" style="display:none" onclick="if(event.target===this)closeSettings()">
+  <div class="modal">
+    <h2 id="setTitle">⚙️</h2>
+    <div class="msec">
+      <div class="mt" id="setLangT"></div>
+      <div class="mrow">
+        <button class="mbtn" id="lng-ar" onclick="setLang('ar')">العربية</button>
+        <button class="mbtn" id="lng-fr" onclick="setLang('fr')">Français</button>
+        <button class="mbtn" id="lng-en" onclick="setLang('en')">English</button>
+      </div>
+    </div>
+    <div class="msec">
+      <div class="mt" id="setVoiceT"></div>
+      <div id="voiceRows"></div>
+    </div>
+    <button class="mbtn mclose" id="setClose" onclick="closeSettings()">✔</button>
+  </div>
+</div>
+
 <script src="edge-tts.js"></script>
 <script src="data/capdata.js"></script>
 <script>
@@ -85,7 +114,7 @@ const R = document.getElementById('root');
 const LANGS = ['ar','fr','en'];
 let LANG = localStorage.getItem('caplang') || 'ar';
 const STR = {
-  homeTitle: {ar:'🎓 CAP — دروس مهنية', fr:'🎓 CAP — Leçons pro', en:'🎓 CAP — Pro lessons'},
+  homeTitle: {ar:'🎓 CAP دروس مهنية', fr:'🎓 CAP Leçons pro', en:'🎓 CAP Pro lessons'},
   mathFolder: {ar:'الرياضيات — Mathématiques', fr:'Mathématiques', en:'Mathematics'},
   lessonsAvail: {ar:'دروس متاحة — اضغط للدخول', fr:'leçons disponibles', en:'lessons available'},
   capLesson: {ar:'وحدات السعة', fr:'Les unités de capacité', en:'Units of capacity'},
@@ -122,6 +151,77 @@ const STR = {
   noErrors: {ar:'بلا أخطاء — عمل نظيف! ✨', fr:'Sans erreur — travail parfait ! ✨', en:'No errors — clean work! ✨'},
 };
 function T(k){ return (STR[k] && STR[k][LANG]) || (STR[k] && STR[k].ar) || k; }
+
+var VOICES_CFG = {
+  fr: [
+    {id:'fr-FR-DeniseNeural', label:'Denise ♀'},
+    {id:'fr-FR-HenriNeural', label:'Henri ♂'}
+  ],
+  ar: [
+    {id:'ar-SY-AmanyNeural', label:'أماني ♀'},
+    {id:'ar-SY-LaithNeural', label:'ليث ♂'}
+  ],
+  en: [
+    {id:'en-US-JennyNeural', label:'Jenny ♀ US'},
+    {id:'en-US-GuyNeural', label:'Guy ♂ US'},
+    {id:'en-GB-SoniaNeural', label:'Sonia ♀ UK'}
+  ]
+};
+var VOICE_SAMPLE = {fr:'Bonjour, bienvenue !', ar:'مرحباً بك في دروس CAP', en:'Hello, welcome!'};
+function getVoicePrefs(){
+  try{ return JSON.parse(localStorage.getItem('capvoices')||'{}'); }catch(e){ return {}; }
+}
+function applyVoicePrefs(){
+  if(!window.EdgeTTS) return;
+  var p = getVoicePrefs();
+  ['fr','ar','en'].forEach(function(l){ if(p[l]) EdgeTTS.voices[l] = p[l]; });
+}
+function setVoicePref(lang, vid){
+  var p = getVoicePrefs(); p[lang] = vid;
+  try{ localStorage.setItem('capvoices', JSON.stringify(p)); }catch(e){}
+  applyVoicePrefs();
+  if(window.EdgeTTS) EdgeTTS.play(VOICE_SAMPLE[lang], lang).catch(function(){});
+  renderVoiceRows();
+}
+function renderVoiceRows(){
+  var p = getVoicePrefs();
+  var cur = {};
+  ['fr','ar','en'].forEach(function(l){ cur[l] = p[l] || (window.EdgeTTS ? EdgeTTS.voices[l] : ''); });
+  var flags = {fr:'🇫🇷', ar:'🇸🇾', en:'🇬🇧'};
+  var html = '';
+  ['fr','ar','en'].forEach(function(l){
+    html += '<div class="mrow" style="margin-bottom:8px;align-items:center"><span style="font-size:1.1rem">' + flags[l] + '</span>';
+    VOICES_CFG[l].forEach(function(v){
+      var on = cur[l] === v.id ? ' on' : '';
+      html += '<button class="mbtn' + on + '" onclick="setVoicePref(\''+l+'\',\''+v.id+'\')">🔊 ' + v.label + '</button>';
+    });
+    html += '</div>';
+  });
+  document.getElementById('voiceRows').innerHTML = html;
+}
+function openSettings(){
+  applyVoicePrefs();
+  var st = document.getElementById('setTitle');
+  st.textContent = {ar:'⚙️ إعدادات اللغة والصوت', fr:'⚙️ Langue et voix', en:'⚙️ Language & voice'}[LANG];
+  document.getElementById('setLangT').textContent = {ar:'لغة الواجهة', fr:"Langue de l'interface", en:'Interface language'}[LANG];
+  document.getElementById('setVoiceT').textContent = {ar:'الأصوات (اضغط للتجربة والاختيار)', fr:'Voix (toucher pour écouter et choisir)', en:'Voices (tap to hear and choose)'}[LANG];
+  document.getElementById('setClose').textContent = {ar:'✔ إغلاق', fr:'✔ Fermer', en:'✔ Close'}[LANG];
+  ['ar','fr','en'].forEach(function(l){
+    document.getElementById('lng-'+l).className = 'mbtn' + (LANG===l?' on':'');
+  });
+  renderVoiceRows();
+  document.getElementById('settingsModal').style.display = 'flex';
+}
+function closeSettings(){
+  document.getElementById('settingsModal').style.display = 'none';
+}
+function setLang(l){
+  LANG = l;
+  try{ localStorage.setItem('caplang', l); }catch(e){}
+  applyLang();
+  openSettings();
+}
+
 function cycleLang(){
   const i = LANGS.indexOf(LANG);
   LANG = LANGS[(i+1)%LANGS.length];
@@ -162,7 +262,8 @@ function sndWarn(){ tone(392, 0, 0.15); tone(392, 0.2, 0.2); }
 function toggleMute(){
   MUTED = !MUTED;
   localStorage.setItem('capmute', MUTED ? '1' : '0');
-  document.getElementById('muteBtn').textContent = MUTED ? '🔇' : '🔊';
+  applyVoicePrefs();
+document.getElementById('muteBtn').textContent = MUTED ? '🔇' : '🔊';
   if(!MUTED) sndCorrect();
 }
 function speak(text, lang){ if(window.EdgeTTS){ EdgeTTS.play(text, lang||'fr').catch(()=>{}); } }
@@ -503,6 +604,7 @@ function renderScore(){
    <button class="bigbtn ghost" onclick="nav(viewExamples,['${s.tk}'],'📝')">${T('reviewEx')}</button>`);
 }
 applyLang();
+applyVoicePrefs();
 document.getElementById('muteBtn').textContent = MUTED ? '🔇' : '🔊';
 viewFolders();
 </script>
