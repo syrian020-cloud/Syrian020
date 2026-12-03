@@ -2248,7 +2248,7 @@ function mountLessonMedia(n){
  loadLoopMediaUrl(m.ref).then(function(url){
   if(!url||!document.contains(box)||state.lessonId!==n.id)return;
   var kind=m.kind||guessLoopMediaKind(url),cues=parseLoopCaptions(m.captionText||''),sections=captionSections(m.captionText||''),tag=kind==='audio'?'audio':'video';
-  box.innerHTML='<div class="loopmediaplayer '+kind+'"><'+tag+' id="lessonMediaEl" src="'+esc(url)+'" controls playsinline></'+tag+'><button class="mediabtn capthemectl" id="mediaCapTheme" title="ثيم الترجمة">🎨</button><button class="mediabtn capfontminus" id="mediaCapMinus" title="تصغير الترجمة">A-</button><button class="mediabtn capfontplus" id="mediaCapPlus" title="تكبير الترجمة">A+</button><button class="mediabtn seekback" id="mediaSeekBack" title="ترجيع">⏪</button><button class="mediabtn seekstepbtn" id="mediaRec" title="تسجيل المقطع مع الترجمة">⏺</button><button class="mediabtn seekfwd" id="mediaSeekFwd" title="تقديم">⏩</button><button class="mediabtn" id="mediaSegLoop" title="تكرار المقطع الحالي">🔂</button><button class="mediabtn mediaaspect" id="mediaAspect" title="شكل العرض">⤢</button><button class="mediabtn mediaspeed" id="mediaSpeed" title="السرعة">1×</button><div class="mediacap" id="mediaCap"></div></div>'+(cues.length?'<div class="cuecount">'+cues.length+' مقطع مترجم · 🔂 يكرر مقطع الفيديو الحقيقي الحالي</div>':'')+cueListHtml(cues,sections);
+  box.innerHTML='<div class="loopmediaplayer '+kind+'"><'+tag+' id="lessonMediaEl" src="'+esc(url)+'" controls playsinline></'+tag+'><button class="mediabtn capthemectl" id="mediaCapTheme" title="ثيم الترجمة">🎨</button><button class="mediabtn capfontminus" id="mediaCapMinus" title="تصغير الترجمة">A-</button><button class="mediabtn capfontplus" id="mediaCapPlus" title="تكبير الترجمة">A+</button><button class="mediabtn seekback" id="mediaSeekBack" title="ترجيع">⏪</button><button class="mediabtn seekstepbtn" id="mediaRec" title="تسجيل المقطع مع الترجمة">⏺</button><button class="mediabtn seekfwd" id="mediaSeekFwd" title="تقديم">⏩</button><button class="mediabtn" id="mediaCapPaint" title="رسام العبارات" style="top:58px;right:10px">🖌</button><button class="mediabtn" id="mediaSegLoop" title="تكرار المقطع الحالي">🔂</button><button class="mediabtn mediaaspect" id="mediaAspect" title="شكل العرض">⤢</button><button class="mediabtn mediaspeed" id="mediaSpeed" title="السرعة">1×</button><div class="mediacap" id="mediaCap"></div></div>'+(cues.length?'<div class="cuecount">'+cues.length+' مقطع مترجم · 🔂 يكرر مقطع الفيديو الحقيقي الحالي</div>':'')+cueListHtml(cues,sections);
   var el=document.getElementById('lessonMediaEl'),cap=document.getElementById('mediaCap'),loopBtn=document.getElementById('mediaSegLoop'),segLoop=false,cur=-1,ar=0,manualSeek=false,rewinding=false,activeLoopCue=-1,pickedCue=false,mediaReady=kind==='audio';
   var capTheme=Number(localStorage.getItem('loop_cap_theme')||0),capScale=Number(localStorage.getItem('loop_cap_font_scale')||1);
   function applyCapPrefs(){cap.className='mediacap captheme-'+capTheme;cap.style.setProperty('--capfontscale',capScale);requestAnimationFrame(fitCapText)}
@@ -2667,6 +2667,53 @@ function mountLessonMedia(n){
    return key;
   }
   box.querySelectorAll('[data-cuenote]').forEach(function(btn){btn.onclick=function(e){e.stopPropagation();var i=Number(btn.dataset.cuenote)||0,c=cues[i];if(!c)return;openSectionNote(cueNotebookKey(c,i),(c.fr||c.ar||c.en||('مقطع '+mediaTimeFmt(c.start))))}});
+  function renderCuePainterLines(i){
+   var bar=document.getElementById('noteCueBar');if(!bar)return;
+   var c=cues[i];if(!c)return;
+   var lines=document.getElementById('noteCueLines');
+   var html='';
+   if(c.fr)html+='<div style="direction:ltr;text-align:left;color:#fff;font-weight:800;line-height:1.4">🇫🇷 '+esc(c.fr)+'</div>';
+   if(c.ar)html+='<div style="direction:rtl;text-align:right;color:#ffd166;line-height:1.4">'+esc(c.ar)+' 🇸🇾</div>';
+   if(c.en)html+='<div style="direction:ltr;text-align:left;color:#9fd8ff;line-height:1.4">🇬🇧 '+esc(c.en)+'</div>';
+   lines.innerHTML=html;
+   var t=document.getElementById('noteCueTime');if(t)t.textContent=mediaTimeFmt(c.start)+' — '+(i+1)+'/'+cues.length;
+  }
+  function openCuePainter(i){
+   if(!cues[i])return;
+   cur=i;manualSeek=true;pickedCue=true;el.currentTime=cues[i].start+0.02;
+   showCue(i);
+   window.__cuePainter={idx:i,cues:cues};
+   openSectionNote(cueNotebookKey(cues[i],i),(cues[i].fr||cues[i].ar||cues[i].en||('مقطع '+mediaTimeFmt(cues[i].start))));
+   var bar=document.getElementById('noteCueBar');if(bar)bar.style.display='block';
+   renderCuePainterLines(i);
+   activateCueLoop(i);
+  }
+  var paintBtn=document.getElementById('mediaCapPaint');
+  if(paintBtn)paintBtn.onclick=function(){openCuePainter(cur>=0?cur:0)};
+  var npcPrev=document.getElementById('noteCuePrev'),npcNext=document.getElementById('noteCueNext'),npcLoop=document.getElementById('noteCueLoop');
+  function cuePainterNav(d){
+   var p=window.__cuePainter;if(!p)return;
+   var ni=Math.max(0,Math.min(cues.length-1,p.idx+d));
+   p.idx=ni;
+   cur=ni;manualSeek=true;pickedCue=true;el.currentTime=cues[ni].start+0.02;
+   showCue(ni);
+   var key=cueNotebookKey(cues[ni],ni);
+   noteDraw.key=key;
+   document.getElementById('noteTitle').textContent='📓 '+(cues[ni].fr||cues[ni].ar||cues[ni].en||('مقطع '+mediaTimeFmt(cues[ni].start)));
+   var cnv=noteCanvas();
+   noteDraw.undo=[];noteDraw.redo=[];
+   noteDraw.ctx.clearRect(0,0,cnv.width,cnv.height);
+   var data=noteDraw.notes[key];
+   if(data){var img=new Image();img.onload=function(){if(noteDraw.ctx&&noteDraw.key===key)noteDraw.ctx.drawImage(img,0,0,cnv.width,cnv.height)};img.src=data}
+   renderCuePainterLines(ni);
+   activateCueLoop(ni);
+  }
+  if(npcPrev)npcPrev.onclick=function(){cuePainterNav(-1)};
+  if(npcNext)npcNext.onclick=function(){cuePainterNav(1)};
+  if(npcLoop)npcLoop.onclick=function(){
+   var p=window.__cuePainter;if(!p)return;
+   if(segLoop){clearCueLoop()}else{activateCueLoop(p.idx)}
+  };
   box.querySelectorAll('[data-cueai]').forEach(function(btn){btn.onclick=function(e){e.stopPropagation();var c=cues[Number(btn.dataset.cueai)||0];if(c)openExternal(captionAiUrl(c))}});
   box.querySelectorAll('[data-cueflag]').forEach(function(btn){
    btn.onclick=function(e){
@@ -2726,7 +2773,7 @@ function noteCanvas(){return document.getElementById('sectionNoteCanvas')}
 function ensureSectionNoteOverlay(){
  if(document.getElementById('sectionNoteOverlay'))return;
  var d=document.createElement('div');d.id='sectionNoteOverlay';d.className='noteoverlay';
- d.innerHTML='<div class="notepanel"><div class="notetop"><button class="notebtn" id="noteClose">←</button><b id="noteTitle">📓 دفتر القسم</b><button class="notebtn on" id="notePen">✏️</button><button class="notebtn" id="noteHl" title="حذف كل الرسم">🗑</button><button class="notebtn" id="noteErase">⌫</button><button class="notebtn" id="notePaper">📓</button><input type="range" id="noteSize" min="1" max="16" value="3" style="width:76px"><button class="notebtn" id="noteUndo">↶</button><button class="notebtn" id="noteRedo">↷</button><button class="notebtn" id="noteSave">⬇</button></div><div class="notepalette">'+['#111827','#e53935','#fb8c00','#43a047','#00acc1','#1e88e5','#8e24aa','#d81b60','#6d4c41'].map(function(c,i){return '<button data-ncolor="'+c+'" class="'+(i?'':'on')+'" style="background:'+c+'"></button>'}).join('')+'</div><div class="notecanvaswrap lined" id="noteCanvasWrap"><canvas id="sectionNoteCanvas" width="1100" height="680"></canvas></div><div class="notehint">ارسم بالقلم أو التحديد، وكل قسم يحفظ دفتره الخاص تلقائياً.</div></div>';
+ d.innerHTML='<div class="notepanel"><div class="notetop"><button class="notebtn" id="noteClose">←</button><b id="noteTitle">📓 دفتر القسم</b><button class="notebtn on" id="notePen">✏️</button><button class="notebtn" id="noteHl" title="حذف كل الرسم">🗑</button><button class="notebtn" id="noteErase">⌫</button><button class="notebtn" id="notePaper">📓</button><input type="range" id="noteSize" min="1" max="16" value="3" style="width:76px"><button class="notebtn" id="noteUndo">↶</button><button class="notebtn" id="noteRedo">↷</button><button class="notebtn" id="noteSave">⬇</button></div><div class="notepalette">'+['#111827','#e53935','#fb8c00','#43a047','#00acc1','#1e88e5','#8e24aa','#d81b60','#6d4c41'].map(function(c,i){return '<button data-ncolor="'+c+'" class="'+(i?'':'on')+'" style="background:'+c+'"></button>'}).join('')+'</div><div id="noteCueBar" style="display:none;padding:8px;border-bottom:1px solid var(--line);background:#101331ee"><div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><button class="notebtn" id="noteCuePrev" title="العبارة السابقة">⏪</button><button class="notebtn" id="noteCueNext" title="العبارة التالية">⏩</button><button class="notebtn" id="noteCueLoop" title="تكرار صوت الفيديو للمقطع" style="flex:none">🔂</button><span id="noteCueTime" style="color:var(--amber);font-size:.75rem;font-weight:900"></span></div><div id="noteCueLines" style="display:flex;flex-direction:column;gap:4px"></div></div><div class="notecanvaswrap lined" id="noteCanvasWrap"><canvas id="sectionNoteCanvas" width="1100" height="680"></canvas></div><div class="notehint">ارسم بالقلم أو التحديد، وكل قسم يحفظ دفتره الخاص تلقائياً.</div></div>';
  document.body.appendChild(d);bindSectionNotePainter();
 }
 function noteSnapshot(){if(!noteDraw.ctx)return;var c=noteCanvas();noteDraw.undo.push(noteDraw.ctx.getImageData(0,0,c.width,c.height));if(noteDraw.undo.length>30)noteDraw.undo.shift();noteDraw.redo=[]}
@@ -2737,8 +2784,8 @@ function noteMove(e){if(!noteDraw.drawing||!noteDraw.ctx)return;e.preventDefault
 function noteEnd(){if(noteDraw.ctx){noteDraw.drawing=false;noteDraw.ctx.closePath()}}
 function setNoteTool(t){noteDraw.tool=t;document.getElementById('notePen').classList.toggle('on',t==='pen');var _hlB=document.getElementById('noteHl');if(_hlB)_hlB.classList.toggle('on',false);document.getElementById('noteErase').classList.toggle('on',t==='erase')}
 function persistCurrentNote(){if(!noteDraw.key||!noteDraw.ctx)return;try{noteDraw.notes[noteDraw.key]=noteCanvas().toDataURL('image/png');if(saveSectionNotes(noteDraw.notes))showToast('انحفظ الدفتر')}catch(e){showToast('مساحة الدفتر ممتلئة')}}
-function closeSectionNote(){persistCurrentNote();document.getElementById('sectionNoteOverlay').classList.remove('open');noteDraw.key='';noteDraw.ctx=null}
-function openSectionNote(key,title){if(!key)return;ensureSectionNoteOverlay();noteDraw.key=key;document.getElementById('noteTitle').textContent='📓 '+(title||'دفتر القسم');document.getElementById('sectionNoteOverlay').classList.add('open');setTimeout(function(){var c=noteCanvas();noteDraw.ctx=c.getContext('2d');noteDraw.ctx.lineCap='round';noteDraw.ctx.lineJoin='round';noteDraw.ctx.globalCompositeOperation='source-over';noteDraw.ctx.globalAlpha=1;noteDraw.undo=[];noteDraw.redo=[];noteDraw.ctx.clearRect(0,0,c.width,c.height);var data=noteDraw.notes[key];if(data){var img=new Image();img.onload=function(){if(noteDraw.ctx&&noteDraw.key===key)noteDraw.ctx.drawImage(img,0,0,c.width,c.height)};img.src=data}},50)}
+function closeSectionNote(){persistCurrentNote();document.getElementById('sectionNoteOverlay').classList.remove('open');noteDraw.key='';noteDraw.ctx=null;window.__cuePainter=null;var cb=document.getElementById('noteCueBar');if(cb)cb.style.display='none';if(window.loopMediaStop)try{window.loopMediaStop()}catch(e){}}
+function openSectionNote(key,title){if(!key)return;ensureSectionNoteOverlay();noteDraw.key=key;if(!window.__cuePainter||key.indexOf(':cue:')<0){var bar=document.getElementById('noteCueBar');if(bar)bar.style.display='none'}document.getElementById('noteTitle').textContent='📓 '+(title||'دفتر القسم');document.getElementById('sectionNoteOverlay').classList.add('open');setTimeout(function(){var c=noteCanvas();noteDraw.ctx=c.getContext('2d');noteDraw.ctx.lineCap='round';noteDraw.ctx.lineJoin='round';noteDraw.ctx.globalCompositeOperation='source-over';noteDraw.ctx.globalAlpha=1;noteDraw.undo=[];noteDraw.redo=[];noteDraw.ctx.clearRect(0,0,c.width,c.height);var data=noteDraw.notes[key];if(data){var img=new Image();img.onload=function(){if(noteDraw.ctx&&noteDraw.key===key)noteDraw.ctx.drawImage(img,0,0,c.width,c.height)};img.src=data}},50)}
 function bindSectionNotePainter(){
  var c=noteCanvas();c.addEventListener('pointerdown',noteBegin);c.addEventListener('pointermove',noteMove);c.addEventListener('pointerup',noteEnd);c.addEventListener('pointercancel',noteEnd);
  document.getElementById('noteClose').onclick=closeSectionNote;document.getElementById('noteSave').onclick=persistCurrentNote;
