@@ -753,7 +753,8 @@ function gridOf(valInTarget, tk){
   const intPart = parts[0], fracPart = parts[1] || '';
   const all = intPart + fracPart;
   if(!/[1-9]/.test(all)) return null;
-  const firstNz = all.search(/[1-9]/);
+  // include the units digit even when it is 0, so sub-unit results show 0 in the target column
+  const firstNz = Math.min(all.search(/[1-9]/), intPart.length - 1);
   const grid = {};
   for(let i = firstNz; i < all.length; i++){
     let p;
