@@ -3839,7 +3839,7 @@ function openLessonAlarmSheet(lessonId){
  var n=findNode(lessonId);if(!n)return;
  var alarms=loadLoopAlarms(),cur=alarms[lessonId]||null;
  var curTime=cur?cur.time:'08:00';
- openSheet('<h3>⏰ منبه مراجعة الدرس</h3><p>حدد وقتًا يوميًا يرن فيه المنبه لمراجعة «'+esc(n.name)+'» بلعبة عشوائية. إذا لم تحصل على 100% يرن مرة أخرى بعد ساعة، وإذا حصلت على 100% يتوقف المنبه نهائيًا لأنك أتقنت الدرس.</p><input type="time" class="field" id="alarmTimeInp" value="'+curTime+'" style="font-size:1.4rem;text-align:center"><button class="save" id="saveLessonAlarm">'+(cur&&cur.on?'تحديث المنبه':'تفعيل المنبه')+'</button>'+(cur&&cur.on?'<button class="ghost" id="disableLessonAlarm">🔕 إيقاف المنبه</button>':'')+'<button class="ghost" id="cancelAlarmSheet">إلغاء</button>');
+ openSheet('<h3>⏰ منبه مراجعة الدرس</h3><p>حدد وقتًا يوميًا يرن فيه المنبه لمراجعة «'+esc(n.name)+'» بلعبة عشوائية. إذا لم تحصل على 100% يرن مرة أخرى بعد 10 دقائق، وإذا حصلت على 100% يتوقف المنبه نهائيًا لأنك أتقنت الدرس.</p><input type="time" class="field" id="alarmTimeInp" value="'+curTime+'" style="font-size:1.4rem;text-align:center"><button class="save" id="saveLessonAlarm">'+(cur&&cur.on?'تحديث المنبه':'تفعيل المنبه')+'</button>'+(cur&&cur.on?'<button class="ghost" id="disableLessonAlarm">🔕 إيقاف المنبه</button>':'')+'<button class="ghost" id="cancelAlarmSheet">إلغاء</button>');
  document.getElementById('cancelAlarmSheet').onclick=closeSheet;
  document.getElementById('saveLessonAlarm').onclick=async function(){
   var v=document.getElementById('alarmTimeInp').value;
@@ -3904,8 +3904,8 @@ function alarmReviewDone(lessonId,pct){
   cancelLoopAlarmNative(aa);
   showToast('🎉 أتقنت الدرس بـ 100% — توقف المنبه');
  }else{
-  showToast('النتيجة '+pct+'% — سيرن المنبه مرة أخرى بعد ساعة');
-  var inHour=new Date(Date.now()+3600000);
+  showToast('النتيجة '+pct+'% — سيرن المنبه مرة أخرى بعد 10 دقائق');
+  var inHour=new Date(Date.now()+600000);
   aa.rid=Math.floor(Math.random()*2000000000);
   all4[lessonId]=aa;saveLoopAlarms(all4);
   try{
