@@ -2666,7 +2666,7 @@ function mountLessonMedia(n){
    if(oldKey){noteDraw.notes[key]=noteDraw.notes[oldKey];delete noteDraw.notes[oldKey];saveSectionNotes(noteDraw.notes)}
    return key;
   }
-  box.querySelectorAll('[data-cuenote]').forEach(function(btn){btn.onclick=function(e){e.stopPropagation();var i=Number(btn.dataset.cuenote)||0,c=cues[i];if(!c)return;openSectionNote(cueNotebookKey(c,i),(c.fr||c.ar||c.en||('مقطع '+mediaTimeFmt(c.start))))}});
+  box.querySelectorAll('[data-cuenote]').forEach(function(btn){btn.onclick=function(e){e.stopPropagation();var i=Number(btn.dataset.cuenote)||0,c=cues[i];if(!c)return;openCuePainter(i)}});
   function renderCuePainterLines(i){
    var bar=document.getElementById('noteCueBar');if(!bar)return;
    var c=cues[i];if(!c)return;
