@@ -42,6 +42,7 @@ table.conv th{background:var(--card2);border:2px solid var(--line);padding:8px 4
 table.conv td{border:1px solid var(--line);height:38px;text-align:center;font-size:1.2rem;font-weight:700;position:relative;background:#f8fafc;color:#0f172a;padding:0;transition:box-shadow .15s}
 table.conv td.sel{box-shadow:inset 0 0 0 3px var(--accent);background:#bae6fd}
 table.conv td .cm{position:absolute;bottom:-4px;right:3px;font-size:2rem;color:#dc2626;font-weight:900;line-height:1}
+table.conv td .cmu{color:#d97706;font-size:2.2rem;text-shadow:0 0 3px #fff}
 .demo-note{font-size:.8rem;color:var(--text2);text-align:center;margin-top:4px}
 table.mini{border-collapse:collapse;width:100%;direction:ltr;margin:8px 0 2px}
 table.mini th{background:var(--card2);border:1px solid var(--line);padding:3px 2px;font-size:.72rem;font-weight:600;color:var(--text2)}
@@ -328,6 +329,10 @@ function viewLessonMenu(tk){
 }
 
 /* ---------- theory ---------- */
+function hasNonZeroBelow(grid, commaPow){
+  if(!grid) return false;
+  return Object.keys(grid).some(k=> +k < commaPow && +grid[k] !== 0);
+}
 function miniTableHTML(tk, grid, commaPow){
   const UP = upow(tk);
   let ths='', tds='';
@@ -335,7 +340,7 @@ function miniTableHTML(tk, grid, commaPow){
     ths += `<th>${u}</th>`;
     const p = UP[u];
     const d = grid && grid[p] !== undefined ? grid[p] : '';
-    const cm = (commaPow===p) ? '<span class="cm">,</span>' : '';
+    const cm = (commaPow===p && hasNonZeroBelow(grid, commaPow)) ? '<span class="cm">,</span>' : '';
     tds += `<td>${d}${cm}</td>`;
   });
   return `<table class="mini"><tr>${ths}</tr><tr>${tds}</tr></table>`;
@@ -347,7 +352,7 @@ function convTableHTML(tk, grid, commaPow){
     ths += `<th>${u}</th>`;
     const p = UP[u];
     const d = grid && grid[p] !== undefined ? grid[p] : '';
-    const cm = (commaPow===p) ? '<span class="cm">,</span>' : '';
+    const cm = (commaPow===p && hasNonZeroBelow(grid, commaPow)) ? '<span class="cm">,</span>' : '';
     tds += `<td>${d}${cm}</td>`;
   });
   return `<table class="conv"><tr>${ths}</tr><tr>${tds}</tr></table>`;
@@ -429,7 +434,7 @@ function exGrid(){
     ths += `<th>${u}</th>`;
     const p = UP[u];
     const d = exState.grid[p] !== undefined ? exState.grid[p] : '';
-    const cm = (exState.comma===p) ? '<span class="cm">,</span>' : '';
+    const cm = (exState.comma===p) ? '<span class="cm cmu">,</span>' : '';
     const sel = (exState.sel===p) ? ' sel' : '';
     tds += `<td class="${sel?'sel':''}" onclick="tapCell(${p})">${d}${cm}</td>`;
   });
@@ -520,9 +525,10 @@ function checkAnswer(){
   let userVal = 0, anyDigit = false;
   Object.keys(s.grid).forEach(k=>{ userVal += s.grid[k] * Math.pow(10,+k); anyDigit = true; });
   const numOk = Math.abs(userVal - q.liters) < 1e-9 && anyDigit;
-  const commaOk = s.comma === corrComma;
+  const isInt = Math.abs(q.target - Math.round(q.target)) < 1e-9;
+  const commaOk = isInt || s.comma === corrComma;
   const targetHasDigit = s.grid[corrComma] !== undefined;
-  const ansLine = `${q.pb} = <b>${q.ans} ${q.dstUnit}</b>`;
+  const ansLine = `${q.pb} = <b dir="ltr" style="unicode-bidi:isolate;display:inline-block">${q.ans} ${q.dstUnit}</b>`;
   if(!anyDigit){
     s.fb = T('writeFirst'); s.fbCls='warn';
   } else if(numOk && targetHasDigit && commaOk){
@@ -531,11 +537,11 @@ function checkAnswer(){
     s.fb = `✅ <b>${T('correct')}</b><br>${ansLine}<br><span style="font-size:.85rem"><span class="fl" onclick="speakQ()">${({ar:'🇸🇾 ',fr:'🇫🇷 ',en:'🇬🇧 '})[LANG]}</span> ${q.expl[LANG]}</span>`;
     s.fbCls='ok';
     sndCorrect();
-  } else if(numOk && targetHasDigit && s.comma === null){
+  } else if(numOk && targetHasDigit && s.comma === null && !isInt){
     // correct digits, comma not placed → accepted with pedagogical note
     s.score++; s.answered = true;
     s.results.push({q, ok:true, note:'comma'});
-    s.comma = corrComma;
+    s.comma = isInt ? null : corrComma;
     s.fb = `✅ <b>${T('correct')}</b> ${ansLine}<br><span style="font-size:.85rem">${T('commaNote')} <b>${q.dstUnit}</b> — ${LANG==='ar'?'عرضناها لك في الجدول':LANG==='fr'?'on l\'affiche dans le tableau':'shown in the table'}</span>`;
     s.fbCls='ok';
     sndCorrect();
@@ -549,7 +555,7 @@ function checkAnswer(){
     s.fb = `⚠️ ${wc[LANG]}<br>${ansLine}`;
     s.fbCls='warn';
     sndWarn();
-    s.comma = corrComma;
+    s.comma = isInt ? null : corrComma;
   } else if(numOk && !targetHasDigit){
     s.answered = true;
     s.results.push({q, ok:false, why:'zero'});
@@ -569,7 +575,7 @@ function checkAnswer(){
     s.fbCls='bad';
     sndWrong();
     s.grid = {...corr};
-    s.comma = corrComma;
+    s.comma = isInt ? null : corrComma;
   }
   renderEx();
 }
