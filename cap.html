@@ -108,6 +108,7 @@ table.mini td .cm{position:absolute;bottom:-3px;right:2px;font-size:1.5rem;color
 
 <script src="edge-tts.js"></script>
 <script src="data/capdata.js"></script>
+<script src="calc.js"></script>
 <script>
 const R = document.getElementById('root');
 /* ---------- language ---------- */
@@ -300,7 +301,11 @@ function viewFolders(){
    </div>`);
 }
 function viewLessons(){
-  show(Object.keys(TABLES).map(tk=>{
+  const calcCard = `<div class="lesson" style="border-color:var(--gold)" onclick="nav(viewCalcHub,[],'🧮 ${LANG==='ar'?'الآلة الحاسبة':LANG==='fr'?'Calculatrice':'Calculator'}')">
+   <div class="lt">🧮 ${LANG==='ar'?'الآلة الحاسبة':LANG==='fr'?'Calculatrice':'Calculator'}</div>
+   <div class="ls">${LANG==='ar'?'علمية • معادلات • هندسة • تحويل وحدات':LANG==='fr'?'Scientifique • équations • géométrie • conversions':'Scientific • equations • geometry • conversions'}</div>
+  </div>`;
+  show(calcCard + Object.keys(TABLES).map(tk=>{
     const t = TABLES[tk];
     return `<div class="lesson" onclick="nav(viewLessonMenu,['${tk}'],'${t.emoji} ${T(t.key)}')">
      <div class="lt">${t.emoji} ${T(t.key)}</div>
