@@ -391,7 +391,7 @@ function viewExamples(tk){
     const g = {}; Object.keys(ex.grid).forEach(k=>g[+k]=ex.grid[k]);
     const UP2 = upow(tk);
     html += `<div class="ex-item">
-      <div class="ex-q">${i+1}. ${ex.pb} = <span style="color:var(--green)">${ex.ans} ${ex.dstUnit}</span>
+      <div class="ex-q" dir="ltr">${i+1}. ${ex.pb} = <span style="color:var(--green)">${ex.ans} ${ex.dstUnit}</span>
         <button class="spk" onclick="speakEx('${tk}',${i})">🔊</button></div>
       ${miniTableHTML(tk, g, UP2[ex.dstUnit])}
       <div class="expl">
