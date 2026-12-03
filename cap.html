@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>CAP — دروس مهنية</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#273549;--text-primary:#f1f5f9;--text2:#94a3b8;--accent:#38bdf8;--gold:#fbbf24;--green:#34d399;--red:#f87171;--line:#334155}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--text-primary);direction:rtl}
+header{padding:12px 14px;display:flex;align-items:center;gap:10px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+header h1{font-size:1.05rem;margin:0;flex:1;text-align:center}
+.hbtn{background:var(--card2);border:1px solid var(--line);color:var(--text-primary);border-radius:10px;padding:7px 12px;font-size:.95rem;cursor:pointer;font-family:inherit}
+main{padding:14px;max-width:640px;margin:0 auto}
+.folder{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px;cursor:pointer;display:flex;align-items:center;gap:14px}
+.folder:active{background:var(--card2)}
+.folder .em{font-size:2rem}
+.folder .nm{font-size:1.1rem;font-weight:700}
+.folder .sub{font-size:.85rem;color:var(--text2)}
+.lesson{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;cursor:pointer}
+.lesson:active{background:var(--card2)}
+.lesson .lt{font-size:1.05rem;font-weight:700;margin-bottom:4px}
+.lesson .ls{font-size:.85rem;color:var(--text2)}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;text-align:center;padding:10px 6px;background:var(--card);border:1px solid var(--line);border-radius:12px;cursor:pointer;font-size:.9rem}
+.tab.on{background:var(--accent);color:#082f49;font-weight:700;border-color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.ar-t{font-size:1rem;line-height:1.8}
+.fr-t{direction:ltr;text-align:left;font-size:.95rem;color:#c4b5fd;line-height:1.6}
+.en-t{direction:ltr;text-align:left;font-size:.85rem;color:var(--text2);line-height:1.5}
+table.conv{border-collapse:collapse;width:100%;direction:ltr;margin:10px 0}
+table.conv th{background:var(--card2);border:2px solid var(--line);padding:8px 4px;font-size:1rem;width:14.28%}
+table.conv td{border:1px solid var(--line);height:38px;text-align:center;font-size:1.2rem;font-weight:700;position:relative;background:#f8fafc;color:#0f172a;padding:0}
+table.conv td.sel{outline:3px solid var(--accent);outline-offset:-3px;background:#e0f2fe}
+table.conv td .cm{position:absolute;bottom:0;right:2px;font-size:.9rem;color:#dc2626;font-weight:900}
+.demo-note{font-size:.8rem;color:var(--text2);text-align:center;margin-top:4px}
+.ex-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.ex-q{font-size:1.05rem;font-weight:700;color:var(--gold);direction:ltr;text-align:left}
+.expl{margin-top:8px;font-size:.85rem;line-height:1.7}
+.spk{background:none;border:none;font-size:1.1rem;cursor:pointer;vertical-align:middle}
+.qbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:.9rem;color:var(--text2)}
+.qtext{font-size:1.35rem;font-weight:800;text-align:center;margin:14px 0;direction:ltr;color:var(--gold)}
+.keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.key{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:1.3rem;font-weight:700;color:var(--text-primary);cursor:pointer;text-align:center;font-family:inherit}
+.key:active{background:var(--accent);color:#082f49}
+.key.wide{grid-column:span 2}
+.key.action{background:#164e63;font-size:1rem}
+.key.go{background:#065f46;font-size:1.05rem;grid-column:span 4;padding:14px}
+.fb{border-radius:12px;padding:12px;margin-top:12px;font-size:.95rem;line-height:1.7;display:none}
+.fb.ok{display:block;background:#064e3b;border:1px solid var(--green)}
+.fb.bad{display:block;background:#4c0519;border:1px solid var(--red)}
+.fb.warn{display:block;background:#451a03;border:1px solid var(--gold)}
+.bigbtn{width:100%;padding:14px;border-radius:14px;border:none;font-size:1.05rem;font-weight:700;font-family:inherit;cursor:pointer;margin-top:10px}
+.bigbtn.next{background:var(--accent);color:#082f49}
+.scorebox{text-align:center;padding:30px 10px}
+.scorebox .sc{font-size:3rem;font-weight:900;color:var(--gold)}
+.hint-chip{display:inline-block;background:var(--card2);border-radius:8px;padding:3px 8px;margin:3px;font-size:.8rem}
+.divider{border:none;border-top:1px solid var(--line);margin:14px 0}
+.unit-explain{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.u-chip{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:.8rem;direction:ltr}
+</style>
+</head>
+<body>
+<header>
+  <button class="hbtn" id="backBtn" style="visibility:hidden" onclick="goBack()">→</button>
+  <h1 id="hdr">🎓 CAP — دروس مهنية</h1>
+  <button class="hbtn" onclick="goHome()">🏠</button>
+</header>
+<main id="root"></main>
+<script src="edge-tts.js"></script>
+<script src="data/capdata.js"></script>
+<script>
+const R = document.getElementById('root');
+const UPOW = {kL:3,hL:2,daL:1,L:0,dL:-1,cL:-2,mL:-3};
+const UNITS = CAP_DATA.units;
+const UNAME = {
+  kL:{ar:'كيلولتر',fr:'kilolitre',en:'kiloliter'},
+  hL:{ar:'هكتولتر',fr:'hectolitre',en:'hectoliter'},
+  daL:{ar:'ديكالتر',fr:'décalitre',en:'decaliter'},
+  L:{ar:'لتر',fr:'litre',en:'liter'},
+  dL:{ar:'ديسيلتر',fr:'décilitre',en:'deciliter'},
+  cL:{ar:'سنتيلتر',fr:'centilitre',en:'centiliter'},
+  mL:{ar:'ملليلتر',fr:'millilitre',en:'milliliter'}
+};
+let navStack = [];
+function speak(text){ if(window.EdgeTTS){ EdgeTTS.play(text,'fr').catch(()=>{}); } }
+function show(html){ R.innerHTML = html; window.scrollTo(0,0); }
+function goHome(){ navStack=[]; document.getElementById('backBtn').style.visibility='hidden'; document.getElementById('hdr').textContent='🎓 CAP — دروس مهنية'; viewFolders(); }
+function goBack(){ navStack.pop(); const cur = navStack[navStack.length-1]; if(!cur){ goHome(); return; } cur.fn(...cur.args); if(navStack.length<=0) document.getElementById('backBtn').style.visibility='hidden'; }
+function nav(fn,args,title){ navStack.push({fn,args}); document.getElementById('backBtn').style.visibility='visible'; document.getElementById('hdr').textContent = title; fn(...args); }
+
+/* ---------- folders ---------- */
+function viewFolders(){
+  show(`
+   <div class="folder" onclick="nav(viewLessons,[],'🧮 الرياضيات')">
+     <div class="em">🧮</div>
+     <div><div class="nm">الرياضيات — Mathématiques</div><div class="sub">درس واحد متاح الآن — Les unités de capacité</div></div>
+   </div>
+   <div class="card" style="color:var(--text2);font-size:.85rem;line-height:1.8">
+     📌 مجلدات ودروس CAP تُضاف تباعاً — ابدأ بدرس وحدات السعة في الرياضيات.
+   </div>`);
+}
+viewFolders();
+
+/* ---------- lessons list ---------- */
+function viewLessons(){
+  show(`
+   <div class="lesson" onclick="nav(viewLessonMenu,[],'⚖️ وحدات السعة')">
+     <div class="lt">⚖️ Les unités de capacité — وحدات السعة</div>
+     <div class="ls">اللتر ومضاعفاته وأجزاؤه — جدول التحويل + 100 مثال + تمارين تفاعلية</div>
+   </div>`);
+}
+
+/* ---------- lesson menu ---------- */
+function viewLessonMenu(){
+  show(`
+   <div class="lesson" onclick="nav(viewTheory,[],'📖 درس وحدات السعة')">
+     <div class="lt">📖 الدرس — Leçon</div>
+     <div class="ls">جدول التحويل والشرح الكامل بثلاث لغات</div>
+   </div>
+   <div class="lesson" onclick="nav(viewExamples,[],'📝 أمثلة التحويل')">
+     <div class="lt">📝 100 مثال — Exemples</div>
+     <div class="ls">مئة تحويل مع الشرح بالفرنسية والعربية والإنجليزية</div>
+   </div>
+   <div class="lesson" onclick="nav(startExercise,[],'✏️ تمارين الجدول الذكي')">
+     <div class="lt">✏️ التمارين — Exercices</div>
+     <div class="ls">Convertir ces capacités — ضع الأرقام والفاصلة في الجدول وتحقق</div>
+   </div>`);
+}
+
+/* ---------- theory ---------- */
+function convTableHTML(grid, commaPow, highlight){
+  let ths='', tds='';
+  UNITS.forEach(u=>{
+    ths += `<th>${u}</th>`;
+    const p = UPOW[u];
+    const d = grid && grid[p] !== undefined ? grid[p] : '';
+    const cm = (commaPow===p) ? '<span class="cm">,</span>' : '';
+    const hl = (highlight && highlight.includes(p)) ? ' style="background:#dbeafe"' : '';
+    tds += `<td${hl}>${d}${cm}</td>`;
+  });
+  return `<table class="conv"><tr>${ths}</tr><tr>${tds}</tr></table>`;
+}
+function viewTheory(){
+  const demo = CAP_DATA.examples[0];
+  const grid = {}; Object.keys(demo.grid).forEach(k=>grid[+k]=demo.grid[k]);
+  show(`
+   <div class="card">
+     <div class="ar-t"><b>⚖️ وحدات السعة — Les unités de capacité</b><br>
+     وحدة قياس السعة الأساسية هي <b>اللتر (L)</b>. لكل وحدة مضاعفات أكبر منها وأجزاء أصغر منها، وكل عمود في الجدول يساوي عشرة أضعاف الذي على يمينه.</div>
+     <hr class="divider">
+     <div class="fr-t">L'unité de base des capacités est le <b>litre (L)</b>. Chaque colonne du tableau vaut dix fois celle qui est à sa droite.</div>
+     <div class="en-t">The base unit of capacity is the <b>liter (L)</b>. Each column of the table is worth ten times the one to its right.</div>
+   </div>
+   <div class="card">
+     <div class="unit-explain">
+       ${UNITS.map(u=>`<span class="u-chip"><b>${u}</b> = ${UNAME[u].fr} — ${UNAME[u].ar}</span>`).join('')}
+     </div>
+     <div class="ar-t" style="margin-top:8px">
+       <b>جدول التحويل — Le tableau de conversion :</b>
+     </div>
+     ${convTableHTML(null,null,null)}
+     <div class="demo-note">kL كيلولتر • hL هكتولتر • daL ديكالتر • L لتر • dL ديسيلتر • cL سنتيلتر • mL ملليلتر</div>
+   </div>
+   <div class="card">
+     <div class="ar-t"><b>📐 القاعدة الذهبية:</b><br>
+     1️⃣ نضع رقم الوحدات في عمود الوحدة المعطاة، والفاصلة بعده مباشرة.<br>
+     2️⃣ نكتب باقي الأرقام في الأعمدة المجاورة.<br>
+     3️⃣ للتحويل: ننقل الفاصلة حتى عمود الوحدة المطلوبة ونملأ الفراغات بأصفار.<br>
+     4️⃣ نقرأ النتيجة!</div>
+     <hr class="divider">
+     <div class="fr-t"><b>La règle d'or :</b><br>
+     1️⃣ On place le chiffre des unités dans la colonne de l'unité donnée, la virgule juste après.<br>
+     2️⃣ On écrit les autres chiffres dans les colonnes voisines.<br>
+     3️⃣ Pour convertir : on déplace la virgule jusqu'à la colonne de l'unité demandée, en complétant avec des zéros.<br>
+     4️⃣ On lit le résultat !</div>
+     <div class="en-t"><b>The golden rule:</b> 1️⃣ Place the units digit in the column of the given unit, the decimal point right after. 2️⃣ Write the other digits in the neighboring columns. 3️⃣ To convert: move the decimal point to the target unit column, filling gaps with zeros. 4️⃣ Read the result!</div>
+   </div>
+   <div class="card">
+     <div class="ar-t"><b>مثال محلول: ${demo.pb} = ${demo.ans} ${demo.dstUnit}</b> <button class="spk" onclick="speak('trois virgule sept litres égalent trente-sept décilitres')">🔊</button></div>
+     ${convTableHTML(grid, UPOW[demo.dstUnit], null)}
+     <div class="ar-t" style="font-size:.9rem">${demo.expl.ar}</div>
+     <div class="fr-t" style="font-size:.85rem">${demo.expl.fr}</div>
+     <hr class="divider">
+     <div class="ar-t" style="font-size:.9rem"><b>علاقات مهمة تحفظها:</b><br>
+     1 L = 10 dL &nbsp;•&nbsp; 1 L = 100 cL &nbsp;•&nbsp; 1 L = 1000 mL<br>
+     1 daL = 10 L &nbsp;•&nbsp; 1 hL = 100 L &nbsp;•&nbsp; 1 kL = 1000 L</div>
+     <div class="fr-t" style="font-size:.85rem">À retenir : 1 L = 10 dL = 100 cL = 1000 mL — 1 daL = 10 L — 1 hL = 100 L — 1 kL = 1000 L</div>
+   </div>`);
+}
+
+/* ---------- examples ---------- */
+function viewExamples(){
+  let html = `<div class="card" style="font-size:.85rem;color:var(--text2)">📝 100 مثال للتحويل — اضغط 🔊 لسماع النطق الفرنسي</div>`;
+  CAP_DATA.examples.forEach((ex,i)=>{
+    html += `<div class="ex-item">
+      <div class="ex-q">${i+1}. ${ex.pb} = <span style="color:var(--green)">${ex.ans} ${ex.dstUnit}</span>
+        <button class="spk" onclick="speakEx(${i})">🔊</button></div>
+      <div class="expl">
+        <div class="fr-t">${ex.expl.fr}</div>
+        <div style="font-size:.85rem;line-height:1.7">${ex.expl.ar}</div>
+        <div class="en-t">${ex.expl.en}</div>
+      </div>
+    </div>`;
+  });
+  show(html);
+}
+function speakEx(i){
+  const ex = CAP_DATA.examples[i];
+  speak(ex.expl.fr.split('. Méthode')[0].replace(/(\d),(\d)/g,'$1 virgule $2'));
+}
+
+/* ---------- smart table exercise ---------- */
+let exState = null;
+function startExercise(){
+  const qs = [...CAP_DATA.examples].sort(()=>Math.random()-0.5).slice(0,10);
+  exState = {qs, idx:0, score:0, grid:{}, comma:null, sel:null, answered:false};
+  renderEx();
+}
+function exGrid(){
+  let ths='', tds='';
+  UNITS.forEach((u,ci)=>{
+    ths += `<th>${u}</th>`;
+    const p = UPOW[u];
+    const d = exState.grid[p] !== undefined ? exState.grid[p] : '';
+    const cm = (exState.comma===p) ? '<span class="cm">,</span>' : '';
+    const sel = (exState.sel===p) ? ' sel' : '';
+    tds += `<td class="cell${sel}" data-p="${p}" onclick="tapCell(${p})">${d}${cm}</td>`;
+  });
+  return `<table class="conv"><tr>${ths}</tr><tr>${tds}</tr></table>`;
+}
+function renderEx(){
+  const s = exState;
+  const q = s.qs[s.idx];
+  let fb = '';
+  if(s.fb){ fb = `<div class="fb ${s.fbCls}">${s.fb}</div>`; }
+  show(`
+   <div class="qbar"><span>سؤال ${s.idx+1} / ${s.qs.length}</span><span>النقاط: ${s.score}</span></div>
+   <div class="card">
+     <div style="text-align:center;font-size:.9rem;color:var(--text2);direction:ltr">Convertir cette capacité dans l'unité demandée :</div>
+     <div class="qtext">${q.pb} = …… ${q.dstUnit}</div>
+     <div style="font-size:.85rem;text-align:center;color:var(--text2)">📍 اضغط على خلية لاختيارها ثم اكتب الأرقام من لوحة المفاتيح — ضع الفاصلة في عمود الوحدة المطلوبة <b>${q.dstUnit}</b></div>
+     ${exGrid()}
+     <div class="keypad">
+       ${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" onclick="typeDigit(${n})">${n}</button>`).join('')}
+       <button class="key" onclick="typeDigit(0)">0</button>
+       <button class="key" onclick="typeComma()">,</button>
+       <button class="key action" onclick="eraseCell()">⌫</button>
+       <button class="key action" onclick="clearGrid()">مسح</button>
+       <button class="key go" onclick="checkAnswer()">✔ تحقق — Vérifier</button>
+     </div>
+     ${fb}
+     ${s.answered ? `<button class="bigbtn next" onclick="nextQ()">${s.idx+1 < s.qs.length ? 'التالي — Suivant' : 'النتيجة — Résultat'}</button>` : ''}
+   </div>`);
+}
+function tapCell(p){ if(exState.answered) return; exState.sel = p; renderEx(); }
+function typeDigit(n){
+  const s = exState; if(s.answered) return;
+  if(s.sel===null){ s.sel = 0; }
+  s.grid[s.sel] = n;
+  // auto-advance to the right (lower power)
+  const next = s.sel - 1;
+  s.sel = (next >= -3) ? next : null;
+  renderEx();
+}
+function typeComma(){
+  const s = exState; if(s.answered || s.sel===null) return;
+  s.comma = (s.comma === s.sel) ? null : s.sel;
+  renderEx();
+}
+function eraseCell(){
+  const s = exState; if(s.answered || s.sel===null) return;
+  delete s.grid[s.sel];
+  if(s.comma===s.sel) s.comma = null;
+  renderEx();
+}
+function clearGrid(){ const s=exState; if(s.answered)return; s.grid={}; s.comma=null; s.sel=null; renderEx(); }
+function checkAnswer(){
+  const s = exState; if(s.answered) return;
+  const q = s.qs[s.idx];
+  // canonical correct grid
+  const corr = {}; Object.keys(q.grid).forEach(k=>corr[+k]=+q.grid[k]);
+  const corrComma = UPOW[q.dstUnit];
+  // compare digits exactly
+  const keys = new Set([...Object.keys(s.grid).map(Number), ...Object.keys(corr).map(Number)]);
+  let digitsOk = true, anyDigit = false;
+  keys.forEach(k=>{
+    const u = s.grid[k], c = corr[k];
+    if(u !== undefined) anyDigit = true;
+    if((u===undefined?null:u) !== (c===undefined?null:c)) digitsOk = false;
+  });
+  // treat missing extra trailing zeros typed by user beyond canonical as error only if non-zero or in wrong place — covered above since undefined vs 0 mismatch
+  const commaOk = s.comma === corrComma;
+  if(!anyDigit){
+    s.fb = '✍️ ضع الأرقام في الجدول أولاً — Écris les chiffres dans le tableau.'; s.fbCls='warn';
+  } else if(digitsOk && commaOk){
+    s.score++;
+    s.answered = true;
+    s.fb = `✅ <b>صحيح! Correct!</b><br>${q.pb} = <b>${q.ans} ${q.dstUnit}</b><br><span style="font-size:.85rem">${q.expl.ar}</span>`;
+    s.fbCls='ok';
+  } else if(digitsOk && !commaOk){
+    s.answered = true;
+    s.fb = `⚠️ الأرقام صحيحة لكن الفاصلة يجب أن تكون في عمود <b>${q.dstUnit}</b> — Les chiffres sont bons mais la virgule doit être dans la colonne <b>${q.dstUnit}</b>.<br>${q.pb} = <b>${q.ans} ${q.dstUnit}</b>`;
+    s.fbCls='warn';
+  } else {
+    s.answered = true;
+    const missing = [], extra = [];
+    keys.forEach(k=>{
+      const u=s.grid[k], c=corr[k];
+      if(c!==undefined && u!==c) missing.push(`${c||0} في عمود ${Object.keys(UPOW).find(x=>UPOW[x]===k)}`);
+    });
+    s.fb = `❌ خطأ — Faux.<br>الصحيح: ${q.pb} = <b>${q.ans} ${q.dstUnit}</b><br><span style="font-size:.85rem">💡 نصيحة: ضع رقم الوحدات في عمود ${q.srcUnit} ثم انقل الفاصلة إلى عمود ${q.dstUnit} واملأ بالأصفار.</span><br><span style="font-size:.8rem;color:var(--text2)">${q.expl.ar}</span>`;
+    s.fbCls='bad';
+    // show correct placement
+    s.grid = {...corr};
+    s.comma = corrComma;
+  }
+  renderEx();
+}
+function nextQ(){
+  const s = exState;
+  if(s.idx+1 >= s.qs.length){ renderScore(); return; }
+  s.idx++; s.grid={}; s.comma=null; s.sel=null; s.answered=false; s.fb=null;
+  renderEx();
+}
+function renderScore(){
+  const s = exState;
+  const pct = Math.round(s.score/s.qs.length*100);
+  let msg;
+  if(pct===100) msg='مذهل! تحويل مثالي — Parfait ! 🏆';
+  else if(pct>=80) msg='ممتاز! — Très bien ! 🌟';
+  else if(pct>=50) msg='جيد، واصل التدرب — Bien, continue ! 💪';
+  else msg='راجع الدرس والأمثلة ثم أعد المحاولة — Revois la leçon ! 📖';
+  show(`
+   <div class="card scorebox">
+     <div class="sc">${s.score} / ${s.qs.length}</div>
+     <div style="font-size:1.1rem;margin:10px 0">${msg}</div>
+     <button class="bigbtn next" onclick="startExercise()">🔄 جولة جديدة — Rejouer</button>
+     <button class="bigbtn next" style="background:var(--card2);color:var(--text-primary)" onclick="nav(viewExamples,[],'📝 أمثلة التحويل')">📝 راجع الأمثلة</button>
+   </div>`);
+}
+</script>
+</body>
+</html>
