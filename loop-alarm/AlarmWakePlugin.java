@@ -79,6 +79,21 @@ public class AlarmWakePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void scheduleOnce(PluginCall call) {
+        try {
+            int id = call.getInt("id");
+            long at = call.getLong("at");
+            String text = call.getString("text", "");
+            String label = call.getString("label", "");
+            String lang = call.getString("lang", "ar");
+            AlarmScheduler.scheduleOnceAt(getContext(), id, at, text, label, lang);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("scheduleOnce failed: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
     public void cancel(PluginCall call) {
         try {
             int id = call.getInt("id");

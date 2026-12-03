@@ -59,6 +59,25 @@ public class AlarmScheduler {
         am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, showPi), pi);
     }
 
+    public static void scheduleOnceAt(Context ctx, int id, long at, String text, String label, String lang) {
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.setTimeInMillis(at);
+        Intent i = new Intent(ctx, AlarmReceiver.class);
+        i.putExtra("id", id);
+        i.putExtra("hour", c.get(java.util.Calendar.HOUR_OF_DAY));
+        i.putExtra("minute", c.get(java.util.Calendar.MINUTE));
+        i.putExtra("days", "");
+        i.putExtra("text", text == null ? "" : text);
+        i.putExtra("label", label == null ? "" : label);
+        i.putExtra("lang", lang == null ? "ar" : lang);
+        i.putExtra("oneshot", true);
+        PendingIntent pi = PendingIntent.getBroadcast(ctx, id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Intent show = new Intent(ctx, MainActivity.class);
+        PendingIntent showPi = PendingIntent.getActivity(ctx, 0, show, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, showPi), pi);
+    }
+
     public static void snooze(Context ctx, int baseId, int minutes, String text, String label, String lang) {
         int id = (baseId + 300000) % 2000000000 + 1;
         java.util.Calendar c = java.util.Calendar.getInstance();

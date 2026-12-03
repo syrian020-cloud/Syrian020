@@ -3109,7 +3109,7 @@ function gamePairs(n){
 }
 function gameShuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function gameNorm(x){return String(x||'').trim().replace(/\s+/g,' ').toLowerCase()}
-function closeGame(){var ov=document.getElementById('gameOverlay');if(!ov)return false;stopSpeech();ov.remove();return true}
+function closeGame(){var ov=document.getElementById('gameOverlay');if(!ov)return false;stopSpeech();ov.remove();if(state.alarmReview){var lid=state.alarmReview;alarmReviewReschedule(lid);state.alarmReview=null;state.alarmNode=null}return true}
 function openGame(type,id){
  closeGame();
  var n=findNode(id);if(!n)return;
@@ -3905,14 +3905,18 @@ function alarmReviewDone(lessonId,pct){
   showToast('🎉 أتقنت الدرس بـ 100% — توقف المنبه');
  }else{
   showToast('النتيجة '+pct+'% — سيرن المنبه مرة أخرى بعد 10 دقائق');
-  var inHour=new Date(Date.now()+600000);
-  aa.rid=Math.floor(Math.random()*2000000000);
-  all4[lessonId]=aa;saveLoopAlarms(all4);
-  try{
-   var AW=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AlarmWake;
-   if(AW)AW.schedule({id:(aa.rid%2000000000)+1,hour:inHour.getHours(),minute:inHour.getMinutes(),days:'',text:'⏰ أعد محاولة الدرس لتحصل على 100%',label:(findNode(lessonId)||{}).name||'',lang:state.uiLang||'ar'});
-  }catch(e){}
+  alarmReviewReschedule(lessonId);
  }
+}
+function alarmReviewReschedule(key){
+ var all5b=loadLoopAlarms(),aa=all5b[key];
+ if(!aa||!aa.on)return;
+ aa.rid=Math.floor(Math.random()*2000000000);
+ all5b[key]=aa;saveLoopAlarms(all5b);
+ try{
+  var AW=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.AlarmWake;
+  if(AW)AW.scheduleOnce({id:(aa.rid%2000000000)+1,at:Date.now()+600000,text:'⏰ أعد محاولة الدرس لتحصل على 100%',label:(findNode(key)||{}).name||'',lang:state.uiLang||'ar'});
+ }catch(e){}
 }
 /* in-app ring check: if an enabled alarm time hits while app is open */
 setInterval(function(){
