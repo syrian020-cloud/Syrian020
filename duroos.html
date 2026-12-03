@@ -4230,6 +4230,8 @@ if(wantedLesson){
 }
 render();updateLangBtn();applyUiLang();xlatDom();setTimeout(checkDueLoopAlarms,1500);
 setTimeout(async function(){
+ if(localStorage.getItem('loop_perm_asked'))return;
+ localStorage.setItem('loop_perm_asked','1');
  try{
   var LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
   if(LN){
