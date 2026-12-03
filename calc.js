@@ -742,22 +742,25 @@ window.cvGo = function(){
 };
 /* digit placement of a value in the absolute-power grid (same logic as lessons) */
 function gridOf(valInTarget, tk){
-  const UP = upow(tk);
-  const targetPow = UP[cv.to];
-  const base = valInTarget * Math.pow(10, targetPow);
-  if(!isFinite(base) || base === 0) return null;
-  let s = String(Math.abs(base));
-  if(s.includes('e')) return null;
-  s = s.replace('.', '');
-  s = s.replace(/^0+(?=\d)/, '');
-  let decPos = String(Math.abs(base)).split('.')[0].length;
-  if(String(Math.abs(base)).startsWith('0.')) decPos = 0;
+  /* pedagogical placement: digits of the target value with the units digit
+   * in the target unit column (zeros filled left, matching the lesson tables) */
+  if(!isFinite(valInTarget) || valInTarget === 0) return null;
+  const v = Math.round(Math.abs(valInTarget) * 1e9) / 1e9;
+  let s = String(v);
+  if(s.includes('e') || s.includes('E')) return null;
+  const targetPow = upow(tk)[cv.to];
+  const parts = s.split('.');
+  const intPart = parts[0], fracPart = parts[1] || '';
+  const all = intPart + fracPart;
+  if(!/[1-9]/.test(all)) return null;
+  const firstNz = all.search(/[1-9]/);
   const grid = {};
-  if(s.length > 8) return null;
-  for(let i = 0; i < s.length; i++){
-    const p = decPos - 1 - i;
+  for(let i = firstNz; i < all.length; i++){
+    let p;
+    if(i < intPart.length) p = targetPow + (intPart.length - 1 - i);
+    else p = targetPow - (i - intPart.length + 1);
     if(p < -3 || p > 3) return null;
-    grid[p] = s[i];
+    grid[p] = all[i];
   }
   return grid;
 }
