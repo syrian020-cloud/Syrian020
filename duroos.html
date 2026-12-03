@@ -2046,7 +2046,7 @@ function renderFolder(n){
  var html='';
  if(n.id==='games-folder')html+=gamesFolderHtml();else if(n.id!=='root')html+='<section class="hero"><h2>'+esc(n.name)+'</h2><p>'+uiT('folderHelp')+'</p></section>';
  html+='<div class="path">'+pathHtml()+'</div>';
- html+='<div class="searchrow"><input class="search" id="q" placeholder="'+uiT('searchFolder')+'" value="'+esc(state.query)+'"><span class="countpill">'+'🗂'+counts.folders+' · 📚'+counts.lessons+'</span></div>';
+ html+='<div class="searchrow"><button class="round" data-alarmlesson="'+n.id+'" title="منبه المراجعة" style="font-size:1.2rem">'+(lessonAlarmOn(n.id)?'🔔':'🔕')+'</button><span class="countpill">'+'🗂'+counts.folders+' · 📚'+counts.lessons+'</span></div>';
  if(!all.length){html+='<div class="empty"><b>'+uiT('emptyFolder')+'</b><br>'+uiT('emptyFolderHelp')+'</div>'}
  else{
   if(folders.length){html+='<div class="grid">'+folders.map(folderCard).join('')+'</div>'}
@@ -3867,18 +3867,37 @@ document.addEventListener('click',function(e){
 });
 /* random review game */
 var ALARM_GAME_TYPES=['match','listen'];
-function startRandomReviewGame(lessonId){
- var n=findNode(lessonId);if(!n){showToast('الدرس غير موجود');return}
- state.alarmReview=lessonId;
+function lessonsInside(node){
+ var out=[];
+ (function walk(x){
+  if(!x)return;
+  if(x.type==='lesson'){if(gamePairs(x).length>=2)out.push(x);return}
+  (x.children||[]).forEach(walk);
+ })(node);
+ return out;
+}
+function startRandomReviewGame(nodeId){
+ var n=findNode(nodeId);if(!n){showToast('الدرس غير موجود');return}
+ var lessonId=nodeId;
+ if(n.type!=='lesson'){
+  var ls=lessonsInside(n);
+  if(!ls.length){showToast('لا يوجد دروس داخل هذا المجلد بعد');return}
+  var pick=ls[Math.floor(Math.random()*ls.length)];
+  lessonId=pick.id;
+  showToast('⏰ درس اليوم: '+pick.name);
+ }
+ state.alarmReview=lessonId;state.alarmNode=nodeId;
  var type=ALARM_GAME_TYPES[Math.floor(Math.random()*ALARM_GAME_TYPES.length)];
  state.path=state.path.slice(0,1);render();
  openGame(type,lessonId);
 }
 function alarmReviewDone(lessonId,pct){
  if(state.alarmReview!==lessonId)return;
- state.alarmReview=null;
- var all4=loadLoopAlarms(),aa=all4[lessonId];
+ var key=state.alarmNode||lessonId;
+ state.alarmReview=null;state.alarmNode=null;
+ var all4=loadLoopAlarms(),aa=all4[key];
  if(!aa)return;
+ lessonId=key;
  if(pct>=100){
   aa.on=false;aa.doneDate=new Date().toISOString().slice(0,10);delete aa.rid;
   all4[lessonId]=aa;saveLoopAlarms(all4);
