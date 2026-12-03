@@ -2219,7 +2219,9 @@ function captionAiUrl(c){
  var q=names[main]+' phrase: "'+(c[main]||'')+'"\n'+(trans?trans+'\n':'')+
   '1) Translate each individual word ('+langs.map(function(l){return names[l]}).join(' → ')+').\n'+
   '2) Explain the '+names[main]+' grammar rule (verb conjugation, structure, or expression) used in this phrase.\n'+
-  '3) Provide a short practical conversation in '+list+' using this phrase so it can be memorized as a conversation.\n'+
+  '3) Give real-life examples using this phrase in everyday situations.\n'+
+  '4) Show how this phrase or vocabulary is used in French administrative offices (préfecture, mairie, CAF, administration) with example sentences.\n'+
+  '5) Provide a short practical dialogue in '+names[main]+' using this phrase, with Arabic and English translation for each line.\n'+
   'Output in '+list+'.';
  return 'https://www.google.com/search?q='+encodeURIComponent(q)+'&udm=50&hl='+(state.uiLang||'ar');
 }
@@ -3628,6 +3630,13 @@ function phraseLangMap(p) {
 function openExternal(url) {
   const B = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Browser;
   if (B && B.open) { B.open({ url }); return; }
+  try{
+   var a=document.createElement('a');
+   a.href=url;a.rel='noopener';a.style.display='none';
+   document.body.appendChild(a);a.click();
+   setTimeout(function(){if(a.parentNode)a.parentNode.removeChild(a)},500);
+   return;
+  }catch(e){}
   window.open(url, '_blank');
 }
 
