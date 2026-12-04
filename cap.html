@@ -427,6 +427,9 @@ function viewLessonMenu(tk){
    <div class="lesson" onclick="nav(startExercise,['${tk}'],'✏️ ${T(t.key)}')">
      <div class="lt">✏️ ${T('exercise')}</div><div class="ls">${T('exSub')} — 10 ${LANG==='ar'?`أسئلة في الجولة من بنك ${tb(tk).examples.length} تحويلاً`:LANG==='fr'?`questions par série, banque de ${tb(tk).examples.length} conversions`:`questions per round, bank of ${tb(tk).examples.length} conversions`}</div>
    </div>
+   <div class="lesson" onclick="nav(startMatch,['${tk}'],'🔗')">
+     <div class="lt">🔗 ${LANG==='ar'?'التوصيل':LANG==='fr'?'Relier':'Matching'}</div><div class="ls">${LANG==='ar'?'صِل كل قياس بما يساويه — 6 أزواج في الجولة':LANG==='fr'?'Relie les mesures équivalentes — 6 paires par série':'Match equivalent measures — 6 pairs per round'}</div>
+   </div>
    ${tk==='capacite' ? `
    <div class="lesson" onclick="nav(startCapContainers,[],'🥛')">
      <div class="lt">🥛 ${LANG==='ar'?'الأوعية الحقيقية':LANG==='fr'?'Les récipients':'Real containers'}</div><div class="ls">${LANG==='ar'?'اختر السعة المناسبة لكل وعاء':LANG==='fr'?'Choisis la capacité adaptée':'Choose the right capacity'} — 6 ${LANG==='ar'?'أوعية':LANG==='fr'?'récipients':'containers'}</div>

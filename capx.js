@@ -155,4 +155,75 @@ window.cqNext = function(){
     <div style="font-size:1.3rem;font-weight:800;margin:8px 0">${s.score} / ${s.items.length}</div>
     <button class="bigbtn next" onclick="startCapQuiz()">🔄</button></div>`);
 };
+
+/* ---------- matching game: relier les mesures équivalentes ---------- */
+const PAIRS_CAP = [
+ ['1 L','10 dL'],['1 hL','100 L'],['1 cL','10 mL'],['55 L','5 500 cL'],['55 cL','550 mL'],['55 hL','5 500 L'],
+ ['150 dL','15 L'],['15 mL','1,5 cL'],['1,5 L','150 cL'],['150 L','1,5 hL'],['15 hL','1 500 L'],['150 hL','15 000 L'],
+ ['2 L','200 cL'],['5 dL','500 mL'],['0,5 L','50 cL'],['3 daL','30 L']
+];
+const PAIRS_MASS = [
+ ['1 kg','1 000 g'],['1 hg','100 g'],['1 dag','10 g'],['250 g','0,25 kg'],['500 mg','0,5 g'],['3,5 kg','3 500 g'],
+ ['12 g','0,012 kg'],['2,04 hg','204 g'],['4,80 dag','48 g'],['347 cg','3,47 g'],['94,5 dg','9,45 g'],['3 380 mg','3,38 g'],
+ ['2 kg','2 000 g'],['5 g','5 000 mg'],['0,5 kg','500 g'],['7 hg','700 g']
+];
+const PAIRS_LEN = [
+ ['1 km','1 000 m'],['1 m','100 cm'],['1 cm','10 mm'],['2,5 km','2 500 m'],['1 500 m','1,5 km'],['300 cm','3 m'],
+ ['45 mm','4,5 cm'],['0,5 m','50 cm'],['7 dm','70 cm'],['2 000 m','2 km'],['0,25 km','250 m'],['8 m','800 cm'],
+ ['1 dm','10 cm'],['5 dam','50 m'],['0,03 km','30 m'],['60 mm','6 cm']
+];
+let mg = null;
+window.startMatch = function(kind){
+  const bank = kind==='masse' ? PAIRS_MASS : kind==='longueur' ? PAIRS_LEN : PAIRS_CAP;
+  const pairs = [...bank].sort(()=>Math.random()-0.5).slice(0,6);
+  mg = { kind, pairs,
+    left: pairs.map((p,i)=>({txt:p[0], id:i})).sort(()=>Math.random()-0.5),
+    right: pairs.map((p,i)=>({txt:p[1], id:i})).sort(()=>Math.random()-0.5),
+    selL:null, selR:null, done:{}, errors:0, startT:Date.now() };
+  renderMatch();
+};
+function renderMatch(){
+  const s = mg;
+  const doneCount = Object.keys(s.done).length;
+  const title = LANG==='ar'?'🔗 صِل كل قياس بما يساويه':LANG==='fr'?'🔗 Relie les mesures équivalentes':'🔗 Match equivalent measures';
+  let html = `<div class="qbar"><span>${doneCount} / ${s.pairs.length}</span><span>❌ ${s.errors}</span></div>
+   <div class="card" style="padding:10px">
+   <div style="font-weight:700;margin-bottom:8px;font-size:.95rem">${title}</div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">`;
+  for(let i=0;i<s.left.length;i++){
+    const L = s.left[i], R = s.right[i];
+    const lDone = s.done[L.id], rDone = s.done[R.id];
+    const lSel = s.selL===L.id && !lDone, rSel = s.selR===R.id && !rDone;
+    html += `<button class="pick" dir="ltr" style="padding:12px 6px;border-radius:10px;font-weight:700;font-size:.95rem;${lSel?'outline:2px solid var(--accent);':''}${lDone?'opacity:.45;background:#14532d!important':''}" ${lDone?'disabled':''} onclick="mgTap('L',${L.id})">${L.txt}</button>`;
+    html += `<button class="pick" dir="ltr" style="padding:12px 6px;border-radius:10px;font-weight:700;font-size:.95rem;${rSel?'outline:2px solid var(--accent);':''}${rDone?'opacity:.45;background:#14532d!important':''}" ${rDone?'disabled':''} onclick="mgTap('R',${R.id})">${R.txt}</button>`;
+  }
+  html += `</div></div>`;
+  if(doneCount===s.pairs.length){
+    const secs = Math.round((Date.now()-s.startT)/1000);
+    const perfect = s.errors===0;
+    html = `<div class="card" style="text-align:center"><div style="font-size:2.4rem">${perfect?'🏆':s.errors<=3?'💪':'📖'}</div>
+      <div style="font-size:1.15rem;font-weight:800;margin:8px 0">${perfect?(LANG==='ar'?'مثالي! بدون أخطاء':LANG==='fr'?'Parfait ! Sans erreur':'Perfect! No errors'):(LANG==='ar'?'أخطاء: ':'Erreurs : ')+s.errors} — ${secs}s</div>
+      <button class="bigbtn next" onclick="startMatch('${s.kind}')">🔄</button></div>`;
+  }
+  show(html);
+}
+window.mgTap = function(side, id){
+  const s = mg;
+  if(side==='L'){ s.selL = s.selL===id ? null : id; }
+  else{ s.selR = s.selR===id ? null : id; }
+  if(s.selL!==null && s.selR!==null){
+    if(s.selL===s.selR){
+      s.done[s.selL]=true;
+      s.selL=null; s.selR=null;
+      if(typeof tone==='function') tone(880, 0, 0.09, 'sine', 0.15);
+      if(Object.keys(s.done).length===s.pairs.length && typeof reactCorrect==='function') reactCorrect();
+    } else {
+      s.errors++;
+      if(typeof reactWrong==='function') reactWrong();
+      s.selL=null; s.selR=null;
+    }
+  }
+  renderMatch();
+};
+
 })();
