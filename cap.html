@@ -425,7 +425,7 @@ function viewLessonMenu(tk){
      <div class="lt">📝 ${tb(tk).examples.length} ${LANG==='ar'?'مثال':LANG==='fr'?'exemples':'examples'}</div><div class="ls">${T('examplesSub')} — ${tb(tk).examples.length}×3 ${LANG==='ar'?'لغات':LANG==='fr'?'langues':'languages'}</div>
    </div>
    <div class="lesson" onclick="nav(startExercise,['${tk}'],'✏️ ${T(t.key)}')">
-     <div class="lt">✏️ ${T('exercise')}</div><div class="ls">${T('exSub')} — 10 ${LANG==='ar'?'أسئلة في الجولة':LANG==='fr'?'questions par série':'questions per round'}</div>
+     <div class="lt">✏️ ${T('exercise')}</div><div class="ls">${T('exSub')} — 10 ${LANG==='ar'?`أسئلة في الجولة من بنك ${tb(tk).examples.length} تحويلاً`:LANG==='fr'?`questions par série, banque de ${tb(tk).examples.length} conversions`:`questions per round, bank of ${tb(tk).examples.length} conversions`}</div>
    </div>
    ${tk==='capacite' ? `
    <div class="lesson" onclick="nav(startCapContainers,[],'🥛')">
