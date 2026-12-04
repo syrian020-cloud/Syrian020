@@ -179,7 +179,7 @@ window.startMatch = function(kind){
   mg = { kind, pairs,
     left: pairs.map((p,i)=>({txt:p[0], id:i})).sort(()=>Math.random()-0.5),
     right: pairs.map((p,i)=>({txt:p[1], id:i})).sort(()=>Math.random()-0.5),
-    selL:null, selR:null, done:{}, errors:0, startT:Date.now(), showTable:true };
+    selL:null, selR:null, done:{}, errors:0, startT:Date.now(), showTable:true, cells:{} };
   renderMatch();
 };
 function renderMatch(){
@@ -188,9 +188,16 @@ function renderMatch(){
   const title = LANG==='ar'?'🔗 صِل كل قياس بما يساويه':LANG==='fr'?'🔗 Relie les mesures équivalentes':'🔗 Match equivalent measures';
   const tk = s.kind;
   const tblBtn = `<button class="key help" style="padding:6px 12px;font-size:.85rem;margin-bottom:6px" onclick="mgTable()">${s.showTable?'▲':'▼'} 📊 ${LANG==='ar'?'جدول التحويل':LANG==='fr'?'Tableau de conversion':'Conversion table'}</button>`;
-  const tblHtml = s.showTable && typeof convTableHTML==='function' ? `<div class="card" style="padding:8px;margin-bottom:8px">
-    ${convTableHTML(tk,null,null)}
+  const units = (typeof CAP_DATA!=='undefined' && CAP_DATA[tk]) ? CAP_DATA[tk].units : [];
+  const tblRows = units.map((u,i)=>{
+    const v = s.cells[i]!==undefined ? s.cells[i] : '';
+    return `<td onclick="mgCell(${i})" style="cursor:pointer">${v}</td>`;
+  }).join('');
+  const tblHeads = units.map(u=>`<th>${u}</th>`).join('');
+  const tblHtml = s.showTable ? `<div class="card" style="padding:8px;margin-bottom:8px">
+    <table class="conv" dir="ltr"><tr>${tblHeads}</tr><tr>${tblRows}</tr></table>
     <div dir="ltr" style="text-align:center;font-size:.78rem;color:var(--text2);margin-top:4px">← ÷ 10 &nbsp;•&nbsp; × 10 →</div>
+    <div style="text-align:center;font-size:.72rem;color:var(--accent);margin-top:2px">${LANG==='ar'?'✍️ اضغط أي خلية للكتابة فيها — الرقم يتغير مع كل ضغطة':LANG==='fr'?'✍️ Touche une case pour écrire — le chiffre change à chaque toucher':'✍️ Tap any cell to write — the digit cycles with each tap'}</div>
     <div style="font-size:.78rem;color:var(--text2);margin-top:6px;line-height:1.6">${LANG==='ar'
       ?'💡 استخدم الجدول عند الأعداد العشرية أو الوحدات المتباعدة — يمنع أخطاء الفاصلة تماماً. ومع الممارسة احسب ذهنياً: كل خطوة يمين ×10 وكل خطوة يسار ÷10.'
       :LANG==='fr'?'💡 Utilise le tableau pour les nombres décimaux ou les unités éloignées — il évite les erreurs de virgule. Avec l\'entraînement, calcule mentalement : chaque pas à droite ×10, à gauche ÷10.'
@@ -206,8 +213,11 @@ function renderMatch(){
     const L = s.left[i], R = s.right[i];
     const lDone = s.done[L.id], rDone = s.done[R.id];
     const lSel = s.selL===L.id && !lDone, rSel = s.selR===R.id && !rDone;
-    html += `<button class="pick" dir="ltr" style="padding:12px 6px;border-radius:10px;font-weight:700;font-size:.95rem;${lSel?'outline:2px solid var(--accent);':''}${lDone?'opacity:.45;background:#14532d!important':''}" ${lDone?'disabled':''} onclick="mgTap('L',${L.id})">${L.txt}</button>`;
-    html += `<button class="pick" dir="ltr" style="padding:12px 6px;border-radius:10px;font-weight:700;font-size:.95rem;${rSel?'outline:2px solid var(--accent);':''}${rDone?'opacity:.45;background:#14532d!important':''}" ${rDone?'disabled':''} onclick="mgTap('R',${R.id})">${R.txt}</button>`;
+    const HUES=[142,210,280,25,330,180];
+    const lStyle = lDone ? `background:hsla(${HUES[L.id%6]},60%,30%,.9)!important;border:2px solid hsl(${HUES[L.id%6]},70%,55%)!important;opacity:.85;` : '';
+    const rStyle = rDone ? `background:hsla(${HUES[R.id%6]},60%,30%,.9)!important;border:2px solid hsl(${HUES[R.id%6]},70%,55%)!important;opacity:.85;` : '';
+    html += `<button class="pick" dir="ltr" style="padding:12px 6px;border-radius:10px;font-weight:700;font-size:.95rem;${lSel?'outline:2px solid var(--accent);':''}${lStyle}" ${lDone?'disabled':''} onclick="mgTap('L',${L.id})">${L.txt}</button>`;
+    html += `<button class="pick" dir="ltr" style="padding:12px 6px;border-radius:10px;font-weight:700;font-size:.95rem;${rSel?'outline:2px solid var(--accent);':''}${rStyle}" ${rDone?'disabled':''} onclick="mgTap('R',${R.id})">${R.txt}</button>`;
   }
   html += `</div></div>`;
   if(doneCount===s.pairs.length){
@@ -219,6 +229,15 @@ function renderMatch(){
   }
   show(html);
 }
+window.mgCell = function(i){
+  const cur = mg.cells[i];
+  if(cur===undefined) mg.cells[i]=1;
+  else if(cur<9) mg.cells[i]=cur+1;
+  else if(cur===9) mg.cells[i]=0;
+  else delete mg.cells[i];
+  if(typeof tone==='function') tone(660, 0, 0.03, 'sine', 0.06);
+  renderMatch();
+};
 window.mgTable = function(){
   mg.showTable = !mg.showTable;
   renderMatch();
