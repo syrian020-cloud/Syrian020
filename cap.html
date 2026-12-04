@@ -495,6 +495,15 @@ function viewTheory(tk){
   show(`
    <div class="card"><div class="ar-t">${theory[LANG]}</div></div>
    <div class="card">
+     <div class="ar-t" style="font-size:.92rem"><b>📋 ${LANG==='ar'?'خطوات استخدام جدول التحويل':LANG==='fr'?'Utiliser un tableau de conversion':'Using a conversion table'}</b><br>
+     <b>1️⃣</b> ${LANG==='ar'?'اكتب الأرقام في الأعمدة الابتدائية المناسبة.':LANG==='fr'?'Écrire les chiffres dans les colonnes initiales.':'Write the digits in the starting columns.'}<br>
+     <b>2️⃣</b> ${LANG==='ar'?'أضف أصفاراً حتى تصل إلى العمود النهائي المطلوب.':LANG==='fr'?'Rajouter des zéros jusqu’à la colonne de fin.':'Add zeros until you reach the target column.'}<br>
+     <b>3️⃣</b> ${LANG==='ar'?'إذا لزم الأمر، أضف فاصلة عشرية في العمود النهائي.':LANG==='fr'?'Si besoin, ajouter une virgule dans la colonne de fin.':'If necessary, add a decimal point in the final column.'}<br>
+     <span style="color:var(--text2);font-size:.85rem">${LANG==='ar'?'كل انتقال خانة واحدة إلى اليمين = × 10، وإلى اليسار = ÷ 10.':LANG==='fr'?'Chaque déplacement d’une colonne vers la droite = × 10, vers la gauche = ÷ 10.':'One column right = × 10, one column left = ÷ 10.'}</span>
+     </div>
+   </div>
+
+   <div class="card">
      <div class="unit-explain">${unitsLine}</div>
      ${convTableHTML(tk,null,null)}
      <div class="demo-note">${tb(tk).units.map(u=>`${u} ${tb(tk).unames[u][LANG]}`).join(' • ')}</div>
