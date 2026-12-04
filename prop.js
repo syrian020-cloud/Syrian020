@@ -259,6 +259,29 @@ window.viewPropTheory = function(){
    <tr><td>10 % de 57,90 €</td><td>57,90 × 0,10</td><td><b>5,79 €</b></td></tr>
    <tr><td>20 % de 196 €</td><td>196 × 0,20</td><td><b>39,20 €</b></td></tr></table>`;
 
+  // generalites sur les fonctions
+  html += H('📉', LANG==='ar'?'مبادئ الدوال — Généralités sur les fonctions':'Généralités sur les fonctions');
+  html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   <div style="font-weight:700">✈️ ${LANG==='ar'?'تكلفة الرحلة — الوكالتان':'Coût du voyage — les deux agences'}</div>
+   <div dir="ltr" style="text-align:left">ALEA JACTA EST : 2 750 + 200 + 100 = <b>3 050 €</b></div>
+   <div dir="ltr" style="text-align:left">SITUOUT-VABIEN : <b>3 000 €</b></div>
+   <div dir="ltr" style="text-align:left">3 000 &lt; 3 050 → <b style="color:var(--green)">SITUOUT-VABIEN</b> ${LANG==='ar'?'الأرخص':'la moins chère'}</div>
+   <div style="font-weight:700;margin-top:6px">👤 ${LANG==='ar'?'تكلفة شخص واحد':'Coût pour 1 personne'} : <span dir="ltr">3 000 ÷ 2 = <b>1 500 €</b></span></div>
+   <table class="mini" dir="ltr" style="text-align:center;font-size:.8rem;margin:4px auto">
+    <tr><td>personnes</td><td>1</td><td>2</td><td>10</td><td>12</td><td>20</td></tr>
+    <tr><td>prix €</td><td>1 500</td><td>3 000</td><td>15 000</td><td>18 000</td><td>30 000</td></tr></table>
+   <div dir="ltr" style="text-align:left">k = 3 000 ÷ 2 = <b>1 500</b> — prix = personnes × 1 500</div></div>`;
+  html += `<img src="fonctions-graph.png" style="width:100%;border-radius:10px;margin:8px 0;background:#fff" alt="graphique">`;
+  html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   <div style="font-weight:700">📊 ${LANG==='ar'?'انتبه للمحور العمودي — بآلاف اليورو!':'Attention à l’axe vertical — en milliers d’euros !'}</div>
+   <table class="mini" dir="ltr" style="text-align:center;font-size:.8rem;margin:4px auto">
+    <tr><td>${LANG==='ar'?'على الرسم':'sur le graphique'}</td><td>3</td><td>15</td><td>18</td><td>30</td></tr>
+    <tr><td>${LANG==='ar'?'الحقيقي':'réel'}</td><td>3 000 €</td><td>15 000 €</td><td>18 000 €</td><td>30 000 €</td></tr></table>
+   <div dir="ltr" style="text-align:left">A (2 ; 3) • B (10 ; 15) • C (12 ; 18) • D (20 ; 30)</div>
+   <div style="margin-top:4px">🇫🇷 <i>Les points sont alignés sur une droite qui passe par l'origine.</i><br>🇸🇾 ${LANG==='ar'?'النقاط على خط مستقيم يمر بنقطة الأصل (0،0) — علامة التناسبية':'النقاط على خط مستقيم يمر بنقطة الأصل (0،0)'}</div>
+   <div dir="ltr" style="text-align:center;font-size:1.05rem;margin:6px 0;padding:6px;background:var(--goldbg);border-radius:8px"><b>f(x) = 1 500x</b> — ${LANG==='ar'?'دالة خطية':'fonction linéaire'}</div>
+   <div dir="ltr" style="text-align:left">f(15) = 1 500 × 15 = <b style="color:var(--green)">22 500 €</b> (y = 22,5 ${LANG==='ar'?'على الرسم':'sur le graphique'})</div></div>`;
+
   // robot rule + coefficient example
   html += H('🤖', LANG==='ar'?'قاعدة الروبوتات الكاملة — الجزء الصحيح':'La partie entière — robots complets');
   html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
@@ -392,6 +415,14 @@ const VOCAB = [
   {fr:'Fraction',ar:'كسر',en:'Fraction'},
   {fr:'Nombre décimal',ar:'عدد عشري',en:'Decimal number'},
   {fr:'Diviser par 100',ar:'القسمة على 100',en:'Divide by 100'},
+  {fr:'Une fonction',ar:'دالة',en:'A function'},
+  {fr:'Fonction linéaire',ar:'دالة خطية',en:'Linear function'},
+  {fr:'Un repère',ar:'معلم إحداثي',en:'Coordinate system'},
+  {fr:"L'axe horizontal",ar:'المحور الأفقي',en:'Horizontal axis'},
+  {fr:"L'axe vertical",ar:'المحور العمودي',en:'Vertical axis'},
+  {fr:"L'origine",ar:'نقطة الأصل',en:'Origin'},
+  {fr:'Les coordonnées',ar:'الإحداثيات',en:'Coordinates'},
+  {fr:'Les points sont alignés',ar:'النقاط على استقامة واحدة',en:'Points are aligned'},
 ];
 window.viewPropVocab = function(){
   let html = `<div class="card" style="font-size:.85rem;color:var(--text2)">📇 ${VOCAB.length} ${LANG==='ar'?'مصطلحاً للامتحان':LANG==='fr'?'termes pour le CAP':'terms for the CAP'} — 🇫🇷🔊</div>`;
@@ -918,9 +949,26 @@ const PC4 = [
    opts:["7/10","7/100","70/100"], correct:1,
    expl:{ar:"7% = 7/100",fr:"7 % = 7/100.",en:"7% = 7/100."}}
 ];
+const FN5 = [
+  {q:{ar:"ما معامل التناسب في مسألة الرحلة؟",fr:"Quel est le coefficient de proportionnalité ?",en:"What is the proportionality coefficient?"},
+   opts:["150","1 500","3 000"], correct:1,
+   expl:{ar:"3000 ÷ 2 = 1500",fr:"3 000 ÷ 2 = 1 500.",en:"3,000 ÷ 2 = 1,500."}},
+  {q:{ar:"ما سعر الرحلة لـ 10 أشخاص؟",fr:"Quel est le prix pour 10 personnes ?",en:"What is the price for 10 people?"},
+   opts:["10 000 €","12 000 €","15 000 €"], correct:2,
+   expl:{ar:"10 × 1500 = 15 000 €",fr:"10 × 1 500 = 15 000 €.",en:"10 × 1,500 = €15,000."}},
+  {q:{ar:"ما صيغة الدالة؟",fr:"Quelle est la formule de la fonction ?",en:"What is the function formula?"},
+   opts:["f(x)=1500x","f(x)=x+1500","f(x)=1500÷x"], correct:0,
+   expl:{ar:"f(x) = 1500x — دالة خطية",fr:"f(x) = 1 500x — fonction linéaire.",en:"f(x) = 1500x — linear function."}},
+  {q:{ar:"ما سعر الرحلة لـ 15 شخصاً؟",fr:"Quel est le prix pour 15 personnes ?",en:"What is the price for 15 people?"},
+   opts:["15 000 €","22 500 €","30 000 €"], correct:1,
+   expl:{ar:"15 × 1500 = 22 500 €",fr:"15 × 1 500 = 22 500 €.",en:"15 × 1,500 = €22,500."}},
+  {q:{ar:"خط التناسبية يمر بـ...",fr:"Une droite de proportionnalité passe par…",en:"A proportionality line passes through…"},
+   opts:["النقطة (0 ; 0)","النقطة (1 ; 5) فقط","أي نقطة"], correct:0,
+   expl:{ar:"تمر بنقطة الأصل (0 ; 0)",fr:"Elle passe par l’origine (0 ; 0).",en:"It passes through the origin (0 ; 0)."}}
+];
 let quiz = null;
 window.startPropQuiz = function(bank){
-  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20, rev5:REV5, exam3:EXAM3, cm:CM4, pc:PC4};
+  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20, rev5:REV5, exam3:EXAM3, cm:CM4, pc:PC4, fn:FN5};
   const qs = bank && banks[bank] ? [...banks[bank]] : [...QUIZ_TABLES, ...[...QUIZ].sort(()=>Math.random()-0.5)];
   quiz = {qs, idx:0, score:0, answered:false, fb:'', fbCls:'', results:[]};
   renderQuizQ();
@@ -1130,6 +1178,9 @@ window.viewPropMenu = function(){
    </div>
    <div class="lesson" onclick="nav(startPropQuiz,['pc'],'%')">
      <div class="lt">％ ${LANG==='ar'?'اختبار النسب المئوية':LANG==='fr'?'Quiz pourcentages':'Percentages quiz'}</div><div class="ls">${LANG==='ar'?'4 أسئلة: كسر، عدد عشري، قيمة النسبة':LANG==='fr'?'4 questions fraction décimal valeur':'4 questions fraction decimal value'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['fn'],'📉')">
+     <div class="lt">📉 ${LANG==='ar'?'اختبار الدوال الخطية':LANG==='fr'?'Quiz fonctions linéaires':'Linear functions quiz'}</div><div class="ls">${LANG==='ar'?'5 أسئلة: الرحلة، f(x)=1500x، القراءة البيانية':LANG==='fr'?'5 questions voyage f(x) graphique':'5 questions trip f(x) graph'}</div>
    </div>
    <div class="lesson" onclick="nav(startPropCalc,[],'✏️ ${PC('propLesson')}')">
      <div class="lt">✏️ ${PC('pCalc')}</div><div class="ls">${LANG==='ar'?'10 أسئلة حسابية في الجولة':LANG==='fr'?'10 calculs par partie':'10 calculations per round'}</div>

@@ -17,6 +17,7 @@ cp edge-tts.js www/
 cp calc.js www/
 cp time.js www/
 cp prop.js capx.js www/
+cp fonctions-graph.png www/
 # bump versionCode/versionName every build so Android always treats it as a real upgrade
 python3 bump_version.py
 
