@@ -370,6 +370,20 @@ window.viewPropTheory = function(){
    ['Problèmes de production','Rendement — المردودية','Exercices mélangés','Sujet blanc CAP — امتحان تجريبي'],[]);
   html += `<div style="font-size:.78rem;opacity:.7;margin:4px 0">📐 EG2 : 1 h maths / 10 points — CAP CIP (GRETA)</div>`;
 
+  // equations + quatrieme proportionnelle
+  html += H('𝑥', LANG==='ar'?'حل المعادلات البسيطة + الرابع المجهول':'Équations simples et quatrième proportionnelle');
+  html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   <div style="font-weight:700">${LANG==='ar'?'المعادلة — القاعدة':'Équation — la règle'}</div>
+   ${LANG==='ar'?'نعزل x: ما زاد نطرحه، ما ضرب نقسم عليه — في الجهتين':'On isole x : ce qui additionne on soustrait, ce qui multiplie on divise'}
+   <table class="mini" dir="ltr" style="font-size:.8rem;margin:4px auto;text-align:left">
+    <tr><td>x + 5 = 12</td><td>x = 12 − 5</td><td><b>7</b></td></tr>
+    <tr><td>3x = 15</td><td>x = 15 ÷ 3</td><td><b>5</b></td></tr>
+    <tr><td>3x + 2 = 14</td><td>3x = 12 → x = 12 ÷ 3</td><td><b>4</b></td></tr>
+    <tr><td>x/3 = 6</td><td>x = 6 × 3</td><td><b>18</b></td></tr></table>
+   <div style="font-weight:700">${LANG==='ar'?'الرابع المجهول — quatrième proportionnelle':'Quatrième proportionnelle'}</div>
+   ${LANG==='ar'?'هو نفس الضرب التبادلي باسم آخر:':'c’est le produit en croix sous un autre nom :'} <span dir="ltr">x = (b × c) ÷ a</span><br>
+   <span dir="ltr">3 kg → 6 € ; 5 kg → x = (5 × 6) ÷ 3 = <b>10 €</b></span></div>`;
+
   // robot rule + coefficient example
   html += H('🤖', LANG==='ar'?'قاعدة الروبوتات الكاملة — الجزء الصحيح':'La partie entière — robots complets');
   html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
@@ -1148,9 +1162,40 @@ const COMP4 = [
    opts:["300 mL","3 000 mL","30 000 mL"], correct:1,
    expl:{ar:"3 × 1000 = 3000 mL",fr:"3 × 1000 = 3000 mL",en:"3 × 1000 = 3000 mL"}}
 ];
+const EQ6 = [
+  {q:{ar:"حل: x + 5 = 12",fr:"Résous : x + 5 = 12",en:"Solve: x + 5 = 12"},
+   opts:["5","7","17"], correct:1,
+   expl:{ar:"x = 12 − 5 = 7",fr:"x = 12 − 5 = 7",en:"x = 12 − 5 = 7"}},
+  {q:{ar:"حل: 3x = 15",fr:"Résous : 3x = 15",en:"Solve: 3x = 15"},
+   opts:["3","5","45"], correct:1,
+   expl:{ar:"x = 15 ÷ 3 = 5",fr:"x = 15 ÷ 3 = 5",en:"x = 15 ÷ 3 = 5"}},
+  {q:{ar:"حل: 3x + 2 = 14",fr:"Résous : 3x + 2 = 14",en:"Solve: 3x + 2 = 14"},
+   opts:["4","5","6"], correct:0,
+   expl:{ar:"3x = 14 − 2 = 12 ← x = 12 ÷ 3 = 4",fr:"3x = 14 − 2 = 12 ← x = 12 ÷ 3 = 4",en:"3x = 14 − 2 = 12 ← x = 12 ÷ 3 = 4"}},
+  {q:{ar:"حل: x − 7 = 10",fr:"Résous : x − 7 = 10",en:"Solve: x − 7 = 10"},
+   opts:["3","17","70"], correct:1,
+   expl:{ar:"x = 10 + 7 = 17",fr:"x = 10 + 7 = 17",en:"x = 10 + 7 = 17"}},
+  {q:{ar:"حل: 2x + 4 = 20",fr:"Résous : 2x + 4 = 20",en:"Solve: 2x + 4 = 20"},
+   opts:["6","8","12"], correct:1,
+   expl:{ar:"2x = 16 ← x = 8",fr:"2x = 16 ← x = 8",en:"2x = 16 ← x = 8"}},
+  {q:{ar:"حل: x/3 = 6",fr:"Résous : x/3 = 6",en:"Solve: x/3 = 6"},
+   opts:["2","9","18"], correct:2,
+   expl:{ar:"x = 6 × 3 = 18",fr:"x = 6 × 3 = 18",en:"x = 6 × 3 = 18"}}
+];
+const QP3 = [
+  {q:{ar:"3kg بـ 6€ — كم سعر 5kg؟ (الرابع المجهول)",fr:"3 kg coûtent 6 € — prix de 5 kg ? (quatrième proportionnelle)",en:"3 kg cost €6 — price of 5 kg?"},
+   opts:["9 €","10 €","12 €"], correct:1,
+   expl:{ar:"x = (5 × 6) ÷ 3 = 30 ÷ 3 = 10 €",fr:"x = (5 × 6) ÷ 3 = 30 ÷ 3 = 10 €",en:"x = (5 × 6) ÷ 3 = 30 ÷ 3 = 10 €"}},
+  {q:{ar:"4 عمال في 6 ساعات — بنفس النسبة 8 عمال في؟ الأجور تتناسب مع الساعات: 6×8÷4",fr:"Tableau : 4 → 6 et 8 → ? (proportionnel)",en:"4 → 6 and 8 → ? (proportional)"},
+   opts:["10","12","14"], correct:1,
+   expl:{ar:"x = (8 × 6) ÷ 4 = 48 ÷ 4 = 12",fr:"x = (8 × 6) ÷ 4 = 48 ÷ 4 = 12",en:"x = (8 × 6) ÷ 4 = 48 ÷ 4 = 12"}},
+  {q:{ar:"2m قماش بـ 14€ — سعر 5m؟",fr:"2 m de tissu coûtent 14 € — prix de 5 m ?",en:"2 m of fabric cost €14 — price of 5 m?"},
+   opts:["28 €","35 €","42 €"], correct:1,
+   expl:{ar:"x = (5 × 14) ÷ 2 = 70 ÷ 2 = 35 €",fr:"x = (5 × 14) ÷ 2 = 70 ÷ 2 = 35 €",en:"x = (5 × 14) ÷ 2 = 70 ÷ 2 = 35 €"}}
+];
 let quiz = null;
 window.startPropQuiz = function(bank){
-  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20, rev5:REV5, exam3:EXAM3, cm:CM4, pc:PC4, fn:FN5, fx:FX5, appr:APPR6, sc3:SC3, comp:COMP4};
+  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20, rev5:REV5, exam3:EXAM3, cm:CM4, pc:PC4, fn:FN5, fx:FX5, appr:APPR6, sc3:SC3, comp:COMP4, eq:EQ6, qp:QP3};
   const qs = bank && banks[bank] ? [...banks[bank]] : [...QUIZ_TABLES, ...[...QUIZ].sort(()=>Math.random()-0.5)];
   quiz = {qs, idx:0, score:0, answered:false, fb:'', fbCls:'', results:[]};
   renderQuizQ();
@@ -1583,6 +1628,12 @@ window.viewPropMenu = function(){
    </div>
    <div class="lesson" onclick="nav(startPropQuiz,['comp'],'🧠')">
      <div class="lt">🧠 ${LANG==='ar'?'اختبار فهم الدرس':LANG==='fr'?'Quiz de compréhension':'Comprehension quiz'}</div><div class="ls">${LANG==='ar'?'4 أسئلة أساسية':LANG==='fr'?'4 questions de base':'4 basic questions'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['eq'],'𝑥')">
+     <div class="lt">𝑥 ${LANG==='ar'?'اختبار المعادلات البسيطة':LANG==='fr'?'Quiz équations simples':'Simple equations quiz'}</div><div class="ls">${LANG==='ar'?'6 معادلات: أوجد x خطوة بخطوة':LANG==='fr'?'6 équations trouve x':'6 equations find x'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['qp'],'🔢')">
+     <div class="lt">🔢 ${LANG==='ar'?'الرابع المجهول':LANG==='fr'?'Quatrième proportionnelle':'Fourth proportional'}</div><div class="ls">${LANG==='ar'?'3 مسائل بالضرب التبادلي':LANG==='fr'?'3 problèmes produit en croix':'3 cross-product problems'}</div>
    </div>
    <div class="lesson" onclick="nav(startPropCalc,[],'✏️ ${PC('propLesson')}')">
      <div class="lt">✏️ ${PC('pCalc')}</div><div class="ls">${LANG==='ar'?'10 أسئلة حسابية في الجولة':LANG==='fr'?'10 calculs par partie':'10 calculations per round'}</div>
