@@ -443,8 +443,8 @@ window.pcHint = function(){
   if(pcx.answered) return;
   pcx.showHint = !pcx.showHint;
   if(pcx.showHint && typeof tone === 'function'){
-    tone(880, 0.08, 'sine', 0.12);
-    setTimeout(() => tone(1174, 0.12, 'sine', 0.1), 90);
+    tone(880, 0, 0.08, 'sine', 0.12);
+    setTimeout(() => tone(1174, 0, 0.12, 'sine', 0.1), 90);
   }
   renderPCQ();
 };
