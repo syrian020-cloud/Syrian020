@@ -215,6 +215,24 @@ window.viewPropTheory = function(){
    🇫🇷 Une diminution signifie que le prix baisse.<br>🇸🇾 ${LANG==='ar'?'التخفيض يعني أن السعر ينخفض':'التخفيض يعني أن السعر ينخفض'}<br>
    🇫🇷 CM = prix final ÷ prix initial.<br>🇸🇾 ${LANG==='ar'?'معامل الضرب = السعر النهائي ÷ السعر الأصلي':'معامل الضرب = السعر النهائي ÷ السعر الأصلي'}</div>`;
 
+  // remises + augmentations corrected tables
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">📉 ${LANG==='ar'?'التخفيضات — قيمة التخفيض ثم السعر النهائي':'Remises — valeur puis prix final'}</div>`;
+  html += `<div dir="ltr" style="text-align:left;font-size:.8rem;margin-bottom:2px">remise = prix × t/100 &nbsp;•&nbsp; prix final = prix − remise</div>`;
+  html += `<table class="mini" dir="ltr" style="text-align:center;font-size:.78rem;margin:4px auto">
+   <tr><td>taux</td><td>prix</td><td>remise</td><td>prix final</td></tr>
+   <tr><td>40 %</td><td>120 €</td><td>48 €</td><td><b>72 €</b></td></tr>
+   <tr><td>1 %</td><td>50 €</td><td>0,50 €</td><td><b>49,50 €</b></td></tr>
+   <tr><td>8 %</td><td>154 €</td><td>12,32 €</td><td><b>141,68 €</b></td></tr>
+   <tr><td>12,5 %</td><td>92 €</td><td>11,50 €</td><td><b>80,50 €</b></td></tr></table>`;
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">📈 ${LANG==='ar'?'الزيادات — قيمة الزيادة ثم السعر النهائي':'Augmentations — valeur puis prix final'}</div>`;
+  html += `<div dir="ltr" style="text-align:left;font-size:.8rem;margin-bottom:2px">augmentation = prix × t/100 &nbsp;•&nbsp; prix final = prix + augmentation</div>`;
+  html += `<table class="mini" dir="ltr" style="text-align:center;font-size:.78rem;margin:4px auto">
+   <tr><td>taux</td><td>prix</td><td>augmentation</td><td>prix final</td></tr>
+   <tr><td>5 %</td><td>20 €</td><td>1 €</td><td><b>21 €</b></td></tr>
+   <tr><td>10 %</td><td>50 €</td><td>5 €</td><td><b>55 €</b></td></tr>
+   <tr><td>5,5 %</td><td>1 350 €</td><td>74,25 €</td><td><b>1 424,25 €</b></td></tr>
+   <tr><td>20 %</td><td>110 €</td><td>22 €</td><td><b>132 €</b></td></tr></table>`;
+
   // robot rule + coefficient example
   html += H('🤖', LANG==='ar'?'قاعدة الروبوتات الكاملة — الجزء الصحيح':'La partie entière — robots complets');
   html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
