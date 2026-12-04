@@ -464,7 +464,10 @@ function viewLessonMenu(tk){ fabVis(true);
      <div class="lt">🔗 ${LANG==='ar'?'التوصيل':LANG==='fr'?'Relier':'Matching'}</div><div class="ls">${LANG==='ar'?'صِل كل قياس بما يساويه — 6 أزواج في الجولة':LANG==='fr'?'Relie les mesures équivalentes — 6 paires par série':'Match equivalent measures — 6 pairs per round'}</div>
    </div>
    <div class="lesson" onclick="nav(startSheetD,[],'🧮')">
-     <div class="lt">🧮 ${LANG==='ar'?'الحساب بالتحويل':LANG==='fr'?'Calculer avec les conversions':'Calculate with conversions'}</div><div class="ls">${LANG==='ar'?'مسائل أسعار خطوة بخطوة — 4 مسائل':LANG==='fr'?'Problèmes de prix étape par étape — 4 problèmes':'Step-by-step price problems — 4 problems'}</div>
+     <div class="lt">🧮 ${LANG==='ar'?'الحساب بالتحويل':LANG==='fr'?'Calculer avec les conversions':'Calculate with conversions'}</div><div class="ls">${LANG==='ar'?'مسائل أسعار خطوة بخطوة — 30 مسألة':LANG==='fr'?'Problèmes de prix étape par étape — 30 problèmes':'Step-by-step price problems — 30 problems'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startCapQuiz,['prix'],'📝')">
+     <div class="lt">📝 ${LANG==='ar'?'اختبار الأسعار':LANG==='fr'?'Quiz Calculer un prix':'Price quiz'}</div><div class="ls">${LANG==='ar'?'اختبار CAP — 6 أسئلة بثلاثة مستويات مع تلميحات':LANG==='fr'?'Quiz CAP — 6 questions en 3 niveaux avec indices':'CAP quiz — 6 questions in 3 levels with hints'}</div>
    </div>
    ${tk==='masse' ? `
    <div class="lesson" onclick="nav(startCapQuiz,['masse'],'🎯')">

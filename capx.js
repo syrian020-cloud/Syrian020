@@ -138,8 +138,37 @@ const QUIZ_MASS = [
   expl:{fr:'3 kg = 3000 g, plus 500 g = 3500 g = 3,5 kg.',ar:'3 kg = 3000 g زائد 500 g فيصبح 3500 g = 3,5 kg.',en:'3 kg = 3000 g, plus 500 g = 3500 g = 3.5 kg.'}}
 ];
 let cq = null;
+
+/* ---------- prix quiz: Exercice 2 Calculer un prix (MCQ with hints + levels) ---------- */
+const QUIZ_PRIX = [
+ {diff:1, q:{fr:"785 g d'Emmental à 4,90 € le kg. Combien coûte le produit ?",ar:'785 غراماً من جبن الإمنتال بسعر 4,90 € للكيلوغرام. كم يكلف؟',en:'785 g of Emmental at €4.90 per kg. How much does it cost?'},
+  options:['3,85 €','3,48 €','4,90 €'], correct:'3,85 €',
+  hint:{fr:'💡 Convertis 785 g en kg (÷ 1 000), puis multiplie par le prix au kg.',ar:'💡 حوّل 785 غ إلى كيلوغرام (÷ 1000)، ثم اضرب في سعر الكيلوغرام.',en:'💡 Convert 785 g to kg (÷ 1,000), then multiply by the price per kg.'},
+  expl:{fr:'785 g = 0,785 kg → 0,785 × 4,90 = 3,8465 € ≈ 3,85 €',ar:'785 غ = 0,785 كغ ← 0,785 × 4,90 = 3,8465 € ≈ 3,85 €',en:'785 g = 0.785 kg → 0.785 × 4.90 = €3.8465 ≈ €3.85'}},
+ {diff:2, q:{fr:'16 pots de crème dessert de 115 g à 1,88 € le kg. Quel est le prix total ?',ar:'16 علبة كريمة حلوى وزن كل واحدة 115 غراماً بسعر 1,88 € للكيلوغرام. ما السعر الإجمالي؟',en:'16 dessert cream pots of 115 g at €1.88 per kg. Total price?'},
+  options:['3,46 €','3,35 €','4,16 €'], correct:'3,46 €',
+  hint:{fr:'💡 Masse totale : 16 × 115 g, convertis en kg, puis multiplie par 1,88.',ar:'💡 الكتلة الإجمالية: 16 × 115 غ، حوّلها إلى كغ ثم اضرب في 1,88.',en:'💡 Total mass: 16 × 115 g, convert to kg, then multiply by 1.88.'},
+  expl:{fr:'16 × 115 = 1 840 g = 1,84 kg → 1,84 × 1,88 = 3,4592 € ≈ 3,46 €',ar:'16 × 115 = 1840 غ = 1,84 كغ ← 1,84 × 1,88 = 3,4592 € ≈ 3,46 €',en:'16 × 115 = 1,840 g = 1.84 kg → 1.84 × 1.88 = €3.4592 ≈ €3.46'}},
+ {diff:1, q:{fr:'1,25 L de limonade à 0,17 € le litre. Quel est le prix ?',ar:'1,25 لتر من الليموناضة بسعر 0,17 € للتر. ما السعر؟',en:'1.25 L of lemonade at €0.17 per liter. What is the price?'},
+  options:['0,21 €','1,42 €','0,17 €'], correct:'0,21 €',
+  hint:{fr:'💡 Le volume est déjà en litres : multiplie directement 1,25 × 0,17.',ar:'💡 الحجم جاهز باللتر: اضرب مباشرة 1,25 × 0,17.',en:'💡 Volume is already in liters: multiply 1.25 × 0.17 directly.'},
+  expl:{fr:'1,25 × 0,17 = 0,2125 € ≈ 0,21 €',ar:'1,25 × 0,17 = 0,2125 € ≈ 0,21 €',en:'1.25 × 0.17 = €0.2125 ≈ €0.21'}},
+ {diff:2, q:{fr:'4 bouteilles de lait de 1,5 L à 0,78 € le litre. Quel est le prix total ?',ar:'4 زجاجات حليب سعة كل واحدة 1,5 لتر بسعر 0,78 € للتر. ما السعر الإجمالي؟',en:'4 milk bottles of 1.5 L at €0.78 per liter. Total price?'},
+  options:['4,68 €','3,12 €','6,00 €'], correct:'4,68 €',
+  hint:{fr:'💡 Volume total : 4 × 1,5 L, puis multiplie par le prix au litre.',ar:'💡 الحجم الإجمالي: 4 × 1,5 لتر، ثم اضرب في سعر اللتر.',en:'💡 Total volume: 4 × 1.5 L, then multiply by the price per liter.'},
+  expl:{fr:'4 × 1,5 = 6 L → 6 × 0,78 = 4,68 €',ar:'4 × 1,5 = 6 لتر ← 6 × 0,78 = 4,68 €',en:'4 × 1.5 = 6 L → 6 × 0.78 = €4.68'}},
+ {diff:3, q:{fr:'Le Curaçao coûte 6,84 € pour 35 cL. Combien coûtent 5 dL ?',ar:'سعر الكوراساو 6,84 € لكل 35 سنتيلتراً. كم يكلف 5 ديسيلتر؟',en:'Curaçao costs €6.84 per 35 cL. How much do 5 dL cost?'},
+  options:['9,77 €','6,84 €','8,55 €'], correct:'9,77 €',
+  hint:{fr:'💡 Convertis 5 dL en cL (× 10) puis utilise la proportionnalité : (50 × 6,84) ÷ 35.',ar:'💡 حوّل 5 ديسيلتر إلى سنتيلتر (× 10) ثم استعمل التناسبية: (50 × 6,84) ÷ 35.',en:'💡 Convert 5 dL to cL (× 10) then use proportionality: (50 × 6.84) ÷ 35.'},
+  expl:{fr:'5 dL = 50 cL → (50 × 6,84) ÷ 35 = 9,7714… € ≈ 9,77 €',ar:'5 ديسيلتر = 50 سل ← (50 × 6,84) ÷ 35 = 9,7714… € ≈ 9,77 €',en:'5 dL = 50 cL → (50 × 6.84) ÷ 35 = €9.7714… ≈ €9.77'}},
+ {diff:2, q:{fr:'9 briques de lait chocolaté de 20 cL à 1,23 € le litre. Quel est le prix total ?',ar:'9 علب حليب بالشوكولاتة سعة كل واحدة 20 سنتيلتراً بسعر 1,23 € للتر. ما السعر الإجمالي؟',en:'9 chocolate milk cartons of 20 cL at €1.23 per liter. Total price?'},
+  options:['2,21 €','1,23 €','2,46 €'], correct:'2,21 €',
+  hint:{fr:'💡 Volume total : 9 × 20 cL, convertis en litres (÷ 100), puis multiplie par 1,23.',ar:'💡 الحجم الإجمالي: 9 × 20 سل، حوّله إلى لتر (÷ 100) ثم اضرب في 1,23.',en:'💡 Total volume: 9 × 20 cL, convert to liters (÷ 100), then multiply by 1.23.'},
+  expl:{fr:'9 × 20 = 180 cL = 1,8 L → 1,8 × 1,23 = 2,214 € ≈ 2,21 €',ar:'9 × 20 = 180 سل = 1,8 لتر ← 1,8 × 1,23 = 2,214 € ≈ 2,21 €',en:'9 × 20 = 180 cL = 1.8 L → 1.8 × 1.23 = €2.214 ≈ €2.21'}}
+];
+
 window.startCapQuiz = function(kind){
-  const bank = kind==='masse' ? QUIZ_MASS : QUIZ;
+  const bank = kind==='prix' ? QUIZ_PRIX : kind==='masse' ? QUIZ_MASS : QUIZ;
   cq = { kind, items:[...bank].sort(()=>Math.random()-0.5).map(q=>({...q, options:[...q.options].sort(()=>Math.random()-0.5)})), idx:0, score:0, answered:false };
   renderCQ();
 };
@@ -147,7 +176,7 @@ function renderCQ(){
   const s = cq; const q = s.items[s.idx];
   let html = `<div class="qbar"><span>${LANG==='ar'?'سؤال':'Question'} ${s.idx+1} / ${s.items.length}</span><span>${CX('cxScore')}: ${s.score}</span></div>
    <div class="card">
-     <div class="qtext" ${LANG==='ar'?'dir="rtl"':''} style="font-size:1.05rem;margin-bottom:12px">${q.q[LANG]}</div>
+     <div class="qtext" ${LANG==='ar'?'dir="rtl"':''} style="font-size:1.05rem;margin-bottom:12px">${q.q[LANG]}${q.diff?` <span style="font-size:.7rem;background:#334155;padding:2px 8px;border-radius:99px;vertical-align:middle">${q.diff===1?(LANG==='ar'?'سهل':LANG==='fr'?'Facile':'Easy'):q.diff===2?(LANG==='ar'?'متوسط':LANG==='fr'?'Moyen':'Medium'):(LANG==='ar'?'متقدم':LANG==='fr'?'Difficile':'Hard')}</span>`:''}</div>${!s.answered && q.hint ? `<button class="bigbtn" style="background:#f59e0b;color:#1c2436;margin-bottom:8px;padding:8px" onclick="cqHint()">💡 ${LANG==='ar'?'تلميح':LANG==='fr'?'Indice':'Hint'}</button>` : ''}${s.hintShown && !s.answered ? `<div class="fb" style="background:#1e3a5f;color:#93c5fd;margin-bottom:8px;text-align:${LANG==='ar'?'right':'left'}">${q.hint[LANG]}</div>` : ''}
      ${q.options.map(o=>{
        let cls = 'pick';
        if(s.answered){
@@ -161,6 +190,7 @@ function renderCQ(){
    </div>`;
   show(html);
 }
+window.cqHint = function(){ cq.hintShown = true; if(typeof tone==='function') tone(880, 0, 0.08, 'sine', 0.12); renderCQ(); };
 window.cqPick = function(o){
   const s = cq; const q = s.items[s.idx];
   s.answered = true; s.picked = o;
@@ -171,7 +201,7 @@ window.cqPick = function(o){
 };
 window.cqNext = function(){
   const s = cq;
-  if(s.idx+1 < s.items.length){ s.idx++; s.answered=false; renderCQ(); }
+  if(s.idx+1 < s.items.length){ s.idx++; s.answered=false; s.hintShown=false; renderCQ(); }
   else show(`<div class="card" style="text-align:center"><div style="font-size:2rem">${s.score>=4?'🏆':s.score>=3?'💪':'📖'}</div>
     <div style="font-size:1.3rem;font-weight:800;margin:8px 0">${s.score} / ${s.items.length}</div>
     <button class="bigbtn next" onclick="startCapQuiz(cq.kind)">🔄</button></div>`);
