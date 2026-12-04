@@ -215,6 +215,22 @@ window.viewPropTheory = function(){
    🇫🇷 Une diminution signifie que le prix baisse.<br>🇸🇾 ${LANG==='ar'?'التخفيض يعني أن السعر ينخفض':'التخفيض يعني أن السعر ينخفض'}<br>
    🇫🇷 CM = prix final ÷ prix initial.<br>🇸🇾 ${LANG==='ar'?'معامل الضرب = السعر النهائي ÷ السعر الأصلي':'معامل الضرب = السعر النهائي ÷ السعر الأصلي'}</div>`;
 
+  // robot rule + coefficient example
+  html += H('🤖', LANG==='ar'?'قاعدة الروبوتات الكاملة — الجزء الصحيح':'La partie entière — robots complets');
+  html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   <div style="font-weight:700">${LANG==='ar'?'معامل التناسب — مثال':'Coefficient — exemple'}</div>
+   <table class="mini" dir="ltr" style="text-align:center;font-size:.82rem;margin:4px auto">
+    <tr><td>x</td><td>2</td><td>4</td><td>6</td></tr>
+    <tr><td>y</td><td>12</td><td>24</td><td>36</td></tr></table>
+   <div dir="ltr" style="text-align:left">12 ÷ 2 = 24 ÷ 4 = 36 ÷ 6 = <b>6</b> → coefficient = 6</div></div>`;
+  html += `<div style="background:var(--goldbg);border:1px solid var(--gold);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   📌 ${LANG==='ar'?'قاعدة امتحان مهمة:':'Règle importante pour l’examen :'}<br>
+   🇫🇷 Combien de robots complets peut-on fabriquer ?<br>
+   🇸🇾 ${LANG==='ar'?'كم روبوتاً كاملاً يمكن تصنيعه؟':'كم روبوتاً كاملاً يمكن تصنيعه؟'}<br>
+   ${LANG==='ar'?'إذا كانت النتيجة 4,8 ← نأخذ':'Si le résultat est 4,8 → on prend'} <b>${LANG==='ar'?'الجزء الصحيح':'la partie entière'}</b> :
+   <b style="color:var(--green)">4 robots complets</b> ${LANG==='ar'?'فقط — لا نقرّب للأعلى أبداً في هذا النوع!':'— on ne arrondit jamais vers le haut ici !'}<br>
+   <span dir="ltr" style="display:inline-block">4,8 → <b>4</b> ✅ &nbsp; 7,9 → <b>7</b> ✅</span></div>`;
+
   // IV-a. types de coefficients
   html += H('✖️', LANG==='ar'?'أنواع معاملات التناسب':'Les types de coefficients');
   const ctable = (coefNote, top, bot, noteAr, noteFr, noteEn)=>{
@@ -319,6 +335,14 @@ const VOCAB = [
   ['Une minute','دقيقة','Minute'],
   ['Une heure','ساعة','Hour'],
   ['Arrondir à l\'unité','التقريب إلى الوحدة','Round to the nearest whole number'],
+  {fr:'Fabrication',ar:'تصنيع',en:'Manufacturing'},
+  {fr:'Robot complet',ar:'روبوت كامل',en:'Complete robot'},
+  {fr:'Bras',ar:'ذراع',en:'Arm'},
+  {fr:'Jambe',ar:'ساق',en:'Leg'},
+  {fr:'Câble',ar:'كابل',en:'Cable'},
+  {fr:'Nombre total',ar:'العدد الإجمالي',en:'Total number'},
+  {fr:'Quantité',ar:'كمية',en:'Quantity'},
+  {fr:'Partie entière',ar:'الجزء الصحيح',en:'Integer part'},
 ];
 window.viewPropVocab = function(){
   let html = `<div class="card" style="font-size:.85rem;color:var(--text2)">📇 ${VOCAB.length} ${LANG==='ar'?'مصطلحاً للامتحان':LANG==='fr'?'termes pour le CAP':'terms for the CAP'} — 🇫🇷🔊</div>`;
