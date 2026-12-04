@@ -28,6 +28,21 @@ main{padding:14px;max-width:640px;margin:0 auto}
 .fr-t{direction:ltr;text-align:left;font-size:.95rem;color:#c4b5fd;line-height:1.6}
 .en-t{direction:ltr;text-align:left;font-size:.85rem;color:var(--text2);line-height:1.5}
 
+
+.react-overlay{position:fixed;inset:0;pointer-events:none;z-index:90;display:flex;align-items:center;justify-content:center}
+.react-overlay .big{font-size:5.5rem;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}
+@keyframes clapPop{0%{transform:scale(.2) rotate(-15deg);opacity:0}25%{transform:scale(1.3) rotate(8deg);opacity:1}45%{transform:scale(.95) rotate(-6deg)}65%{transform:scale(1.15) rotate(5deg)}85%{transform:scale(1)}100%{transform:scale(1.6);opacity:0}}
+@keyframes clapL{0%,100%{transform:translateX(0) rotate(0)}50%{transform:translateX(18px) rotate(10deg)}}
+@keyframes clapR{0%,100%{transform:translateX(0) rotate(0)}50%{transform:translateX(-18px) rotate(-10deg)}}
+@keyframes cryShake{0%{transform:scale(.3);opacity:0}20%{transform:scale(1.15);opacity:1}30%{transform:translateX(-7px)}45%{transform:translateX(7px)}60%{transform:translateX(-5px)}75%{transform:translateX(5px)}90%{transform:translateX(0)}100%{transform:scale(1.4);opacity:0}}
+@keyframes tearFall{0%{transform:translateY(0);opacity:1}100%{transform:translateY(90px);opacity:0}}
+@keyframes confettiFall{0%{transform:translateY(-30px) rotate(0);opacity:1}100%{transform:translateY(120px) rotate(320deg);opacity:0}}
+.clap-wrap{animation:clapPop 1.6s ease-out forwards;display:flex;align-items:center}
+.clap-wrap .hand-l{display:inline-block;animation:clapL .32s ease-in-out 4}
+.clap-wrap .hand-r{display:inline-block;animation:clapR .32s ease-in-out 4;transform:scaleX(-1)}
+.clap-confetti{position:absolute;font-size:1.6rem;animation:confettiFall 1.4s ease-in forwards}
+.cry-wrap{animation:cryShake 1.8s ease-out forwards;position:relative}
+.cry-tear{position:absolute;font-size:1.8rem;animation:tearFall 1s ease-in infinite}
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .modal{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:640px;padding:18px;max-height:85vh;overflow-y:auto}
 .modal h2{font-size:1.05rem;margin:0 0 12px}
@@ -88,6 +103,7 @@ table.mini td .cm{position:absolute;bottom:-5px;right:2px;font-size:1.9rem;color
   <button class="hbtn" onclick="goHome()">🏠</button>
 </header>
 <main id="root"></main>
+<div class="react-overlay" id="reactOverlay" style="display:none"></div>
 <div class="modal-overlay" id="settingsModal" style="display:none" onclick="if(event.target===this)closeSettings()">
   <div class="modal">
     <h2 id="setTitle">⚙️</h2>
@@ -258,6 +274,30 @@ function tone(freq, t0, dur, type, vol){
   o.connect(g); g.connect(ctx.destination);
   o.start(ctx.currentTime + t0); o.stop(ctx.currentTime + t0 + dur + 0.05);
 }
+
+function reactCorrect(){
+  const ov = document.getElementById('reactOverlay');
+  if(!ov) return;
+  let confetti = '';
+  const em = ['🎉','⭐','✨','🎊'];
+  for(let i=0;i<10;i++){
+    const x = 8+Math.random()*84, d = Math.random()*0.5, e = em[i%em.length];
+    confetti += '<span class="clap-confetti" style="left:'+x+'%;top:30%;animation-delay:'+d.toFixed(2)+'s">'+e+'</span>';
+  }
+  ov.innerHTML = '<div class="clap-wrap big"><span class="hand-l">👏</span><span class="hand-r">👏</span></div>'+confetti;
+  ov.style.display = 'flex';
+  clearTimeout(ov._t);
+  ov._t = setTimeout(()=>{ ov.style.display='none'; ov.innerHTML=''; }, 1700);
+}
+function reactWrong(){
+  const ov = document.getElementById('reactOverlay');
+  if(!ov) return;
+  ov.innerHTML = '<div class="cry-wrap big">😭<span class="cry-tear" style="left:18%;top:55%">💧</span><span class="cry-tear" style="right:18%;top:55%;animation-delay:.3s">💧</span></div>';
+  ov.style.display = 'flex';
+  clearTimeout(ov._t);
+  ov._t = setTimeout(()=>{ ov.style.display='none'; ov.innerHTML=''; }, 1900);
+}
+
 function sndCorrect(){ tone(523.25, 0, 0.18); tone(659.25, 0.13, 0.18); tone(783.99, 0.26, 0.35, 'sine', 0.3); }
 function sndWrong(){ tone(220, 0, 0.25, 'sawtooth', 0.12); tone(174.61, 0.18, 0.4, 'sawtooth', 0.12); }
 function sndWarn(){ tone(392, 0, 0.15); tone(392, 0.2, 0.2); }
@@ -547,7 +587,7 @@ function checkAnswer(){
     s.results.push({q, ok:true});
     s.fb = `✅ <b>${T('correct')}</b><br>${ansLine}<br><span style="font-size:.85rem"><span class="fl" onclick="speakQ()">${({ar:'🇸🇾 ',fr:'🇫🇷 ',en:'🇬🇧 '})[LANG]}</span> ${LANG==='ar' ? arExplHTML(q.expl.ar) : q.expl[LANG]}</span>`;
     s.fbCls='ok';
-    sndCorrect();
+    sndCorrect(); reactCorrect();
   } else if(numOk && targetHasDigit && s.comma === null && !isInt){
     // correct digits, comma not placed → accepted with pedagogical note
     s.score++; s.answered = true;
@@ -555,7 +595,7 @@ function checkAnswer(){
     s.comma = isInt ? null : corrComma;
     s.fb = `✅ <b>${T('correct')}</b> ${ansLine}<br><span style="font-size:.85rem">${T('commaNote')} <b>${q.dstUnit}</b> — ${LANG==='ar'?'عرضناها لك في الجدول':LANG==='fr'?'on l\'affiche dans le tableau':'shown in the table'}</span>`;
     s.fbCls='ok';
-    sndCorrect();
+    sndCorrect(); reactCorrect();
   } else if(numOk && targetHasDigit && !commaOk){
     // correct digits but comma deliberately in the wrong column → warning, no point
     s.answered = true;
@@ -584,7 +624,7 @@ function checkAnswer(){
                  en:`Place the units digit in the ${q.srcUnit} column, then move the decimal point to ${q.dstUnit}, filling with zeros.`};
     s.fb = `❌ ${T('wrong')}<br>${T('correctIs')}: ${ansLine}<br><span style="font-size:.85rem">${T('tipLabel')}: ${tip[LANG]}</span>`;
     s.fbCls='bad';
-    sndWrong();
+    sndWrong(); reactWrong();
     s.grid = {...corr};
     s.comma = isInt ? null : corrComma;
   }
