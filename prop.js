@@ -348,6 +348,28 @@ window.viewPropTheory = function(){
    <span dir="ltr">🍰 500 g / 4 pers → 125 × 8 = 1 000 g = <b>1 kg</b></span><br>
    <span dir="ltr">🧃 6 × 1,5 L = 9 L → × 1000 = <b>9 000 mL</b></span></div>`;
 
+  // 6-month CAP CIP roadmap
+  html += H('📅', LANG==='ar'?'برنامج الرياضيات — 6 أشهر CAP CIP':'Programme 6 mois — CAP CIP');
+  const mois=(n,t,items,done)=>{
+    const rows=items.map((it,i)=>`<div style="font-size:.78rem;padding:2px 0;${done.includes(i)?'color:#7ddf8a':'opacity:.75'}">${done.includes(i)?'✅':'▫️'} ${it}</div>`).join('');
+    return `<div style="background:var(--card2);border-radius:10px;padding:9px;margin:7px 0">
+     <div style="font-weight:800;color:var(--gold);font-size:.88rem">${n} — ${t}</div>${rows}</div>`;
+  };
+  const ar=LANG==='ar';
+  html += mois(ar?'الشهر 1':'Mois 1', ar?'أساسيات الحساب والتحويلات':'Calcul et conversions',
+   ['Les nombres entiers — الأعداد الصحيحة','Les nombres décimaux — الأعداد العشرية','Les fractions — الكسور','Les priorités opératoires — أولوية العمليات','Les arrondis — التقريب','Conversions masse / capacité — تحويل الكتلة والسعة'],[5]);
+  html += mois(ar?'الشهر 2':'Mois 2', ar?'التناسبية والنسب المئوية':'Proportionnalité et pourcentages',
+   ['Grandeurs proportionnelles','Tableau de proportionnalité','Coefficient de proportionnalité','Produit en croix','Quatrième proportionnelle','Pourcentages','Coefficient multiplicateur','Vitesse — السرعة'],[0,1,2,3,5,6,7]);
+  html += mois(ar?'الشهر 3':'Mois 3', ar?'الدوال والرسوم البيانية':'Fonctions et graphiques',
+   ['Les fonctions','Fonction linéaire','Fonction affine','Tableau de valeurs','Lecture graphique','Équations simples — معادلات'],[0,1,2,3,4]);
+  html += mois(ar?'الشهر 4':'Mois 4', ar?'الهندسة والقياسات':'Géométrie et mesures',
+   ['Figures géométriques','Périmètre — المحيط','Aire — المساحة','Volume — الحجم','Pythagore — فيثاغورس','Unités de mesure'],[]);
+  html += mois(ar?'الشهر 5':'Mois 5', ar?'الإحصاء والاحتمالات':'Statistiques et probabilités',
+   ['Effectifs / fréquences','Moyenne — المتوسط','Médiane — الوسيط','Diagrammes — المخططات','Probabilités — الاحتمالات'],[]);
+  html += mois(ar?'الشهر 6':'Mois 6', ar?'مسائل وامتحانات CAP':'Problèmes et examens CAP',
+   ['Problèmes de production','Rendement — المردودية','Exercices mélangés','Sujet blanc CAP — امتحان تجريبي'],[]);
+  html += `<div style="font-size:.78rem;opacity:.7;margin:4px 0">📐 EG2 : 1 h maths / 10 points — CAP CIP (GRETA)</div>`;
+
   // robot rule + coefficient example
   html += H('🤖', LANG==='ar'?'قاعدة الروبوتات الكاملة — الجزء الصحيح':'La partie entière — robots complets');
   html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
