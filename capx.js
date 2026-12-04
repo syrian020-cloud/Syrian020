@@ -339,6 +339,92 @@ window.mgTap = function(side, id){
 
 /* ---------- sheet D: conversions pour calculer (multi-step price problems) ---------- */
 const SHEETD = [
+ {type:'x', emoji:'🍚',
+  q:{ar:'كم تكلف 5 عبوات أرز وزن كل واحدة 600 غرام إذا كان سعر الكيلوغرام 2,40 €؟',fr:'Combien coûtent 5 paquets de riz de 600 g chacun sachant que le prix au kg est de 2,40 € ?',en:'How much do 5 packs of rice of 600 g each cost at €2.40 per kg?'},
+  steps:[
+   {label:{ar:`الكتلة الإجمالية بالغرام`,fr:`Masse totale en g`,en:`Total mass in g`}, expr:'5 × 600 g =', answer:3000, unit:'g'},
+   {label:{ar:`التحويل إلى الكيلوغرام`,fr:`Conversion en kg`,en:`Convert to kilograms`}, expr:'3 000 g =', answer:3, unit:'kg'},
+   {label:{ar:`السعر الإجمالي`,fr:`Prix total`,en:`Total price`}, expr:'3 × 2,40 =', answer:7.2, tolerance:0.011, unit:'€'}
+  ],
+  exact:'3 × 2,40 = 7,20 €'},
+ {type:'x', emoji:'🍪',
+  q:{ar:'ما ثمن 12 قطعة بسكويت وزن كل قطعة 25 غراماً إذا كان سعر الكيلوغرام 7,50 €؟',fr:'Quel est le prix de 12 biscuits de 25 g chacun à 7,50 € le kg ?',en:'What is the price of 12 biscuits of 25 g each at €7.50 per kg?'},
+  steps:[
+   {label:{ar:`الكتلة الإجمالية بالغرام`,fr:`Masse totale en g`,en:`Total mass in g`}, expr:'12 × 25 g =', answer:300, unit:'g'},
+   {label:{ar:`التحويل إلى الكيلوغرام`,fr:`Conversion en kg`,en:`Convert to kilograms`}, expr:'300 g =', answer:0.3, unit:'kg'},
+   {label:{ar:`السعر الإجمالي`,fr:`Prix total`,en:`Total price`}, expr:'0,3 × 7,50 =', answer:2.25, tolerance:0.011, unit:'€'}
+  ],
+  exact:'0,3 × 7,50 = 2,25 €'},
+ {type:'x', emoji:'💧',
+  q:{ar:'كم تكلف 4 زجاجات ماء سعة كل واحدة 50 سنتيلتر إذا كان سعر اللتر 0,80 €؟',fr:'Combien coûtent 4 bouteilles d\'eau de 50 cL chacune sachant que le litre coûte 0,80 € ?',en:'How much do 4 water bottles of 50 cL each cost at €0.80 per liter?'},
+  steps:[
+   {label:{ar:`السعة الإجمالية بالـ cL`,fr:`Capacité totale en cL`,en:`Total capacity in cL`}, expr:'4 × 50 cL =', answer:200, unit:'cL'},
+   {label:{ar:`التحويل إلى اللتر`,fr:`Conversion en litres`,en:`Convert to liters`}, expr:'200 cL =', answer:2, unit:'L'},
+   {label:{ar:`السعر الإجمالي`,fr:`Prix total`,en:`Total price`}, expr:'2 × 0,80 =', answer:1.6, tolerance:0.011, unit:'€'}
+  ],
+  exact:'2 × 0,80 = 1,60 €'},
+ {type:'x', emoji:'🧴',
+  q:{ar:'ما سعر عبوة منظف سعتها 150 ملليلتر إذا كان سعر اللتر 5,40 €؟',fr:'Quel est le prix d\'un bidon de 150 mL sachant que le prix au litre est de 5,40 € ?',en:'What is the price of a 150 mL container at €5.40 per liter?'},
+  steps:[
+   {label:{ar:`التحويل إلى اللتر`,fr:`Conversion en litres`,en:`Convert to liters`}, expr:'150 mL =', answer:0.15, unit:'L'},
+   {label:{ar:`السعر الإجمالي`,fr:`Prix total`,en:`Total price`}, expr:'0,15 × 5,40 =', answer:0.81, tolerance:0.011, unit:'€'}
+  ],
+  exact:'0,15 × 5,40 = 0,81 €'},
+ {type:'x', emoji:'🌾',
+  q:{ar:'كم تكلف كيسا دقيق وزن كل كيس 750 غراماً بسعر 1,60 € للكيلوغرام؟',fr:'Combien coûtent 2 sacs de farine de 750 g chacun à 1,60 € le kg ?',en:'How much do 2 bags of flour of 750 g each cost at €1.60 per kg?'},
+  steps:[
+   {label:{ar:`الكتلة الإجمالية بالغرام`,fr:`Masse totale en g`,en:`Total mass in g`}, expr:'2 × 750 g =', answer:1500, unit:'g'},
+   {label:{ar:`التحويل إلى الكيلوغرام`,fr:`Conversion en kg`,en:`Convert to kilograms`}, expr:'1 500 g =', answer:1.5, unit:'kg'},
+   {label:{ar:`السعر الإجمالي`,fr:`Prix total`,en:`Total price`}, expr:'1,5 × 1,60 =', answer:2.4, tolerance:0.011, unit:'€'}
+  ],
+  exact:'1,5 × 1,60 = 2,40 €'},
+ {type:'x', emoji:'🍝',
+  q:{ar:'كم تكلف 6 أكياس معكرونة وزن كل كيس 500 غرام إذا كان سعر الكيلوغرام 1,90 €؟',fr:'Combien coûtent 6 paquets de pâtes de 500 g chacun sachant que le prix au kg est de 1,90 € ?',en:'How much do 6 packs of pasta of 500 g each cost at €1.90 per kg?'},
+  steps:[
+   {label:{ar:`الكتلة الإجمالية بالغرام`,fr:`Masse totale en g`,en:`Total mass in g`}, expr:'6 × 500 g =', answer:3000, unit:'g'},
+   {label:{ar:`التحويل إلى الكيلوغرام`,fr:`Conversion en kg`,en:`Convert to kilograms`}, expr:'3 000 g =', answer:3, unit:'kg'},
+   {label:{ar:`السعر الإجمالي`,fr:`Prix total`,en:`Total price`}, expr:'3 × 1,90 =', answer:5.7, tolerance:0.011, unit:'€'}
+  ],
+  exact:'3 × 1,90 = 5,70 €'},
+ {type:'x', emoji:'🫒',
+  q:{ar:'ما سعر 4 عبوات زيتون وزن كل عبوة 300 غرام علماً أن سعر الكيلوغرام 8,50 €؟',fr:'Quel est le prix de 4 boîtes d\'olives de 300 g chacune sachant que le kg coûte 8,50 € ?',en:'What is the price of 4 boxes of olives of 300 g each at €8.50 per kg?'},
+  steps:[
+   {label:{ar:`الكتلة الإجمالية بالغرام`,fr:`Masse totale en g`,en:`Total mass in g`}, expr:'4 × 300 g =', answer:1200, unit:'g'},
+   {label:{ar:`التحويل إلى الكيلوغرام`,fr:`Conversion en kg`,en:`Convert to kilograms`}, expr:'1 200 g =', answer:1.2, unit:'kg'},
+   {label:{ar:`السعر الإجمالي`,fr:`Prix total`,en:`Total price`}, expr:'1,2 × 8,50 =', answer:10.2, tolerance:0.011, unit:'€'}
+  ],
+  exact:'1,2 × 8,50 = 10,20 €'},
+ {type:'x', emoji:'🌾',
+  q:{ar:'كم تكلف 5 أكياس وزن كل كيس 40 ديكاغرام بسعر 1,40 € للكيلوغرام؟',fr:'Combien coûtent 5 sacs de 40 dag chacun à 1,40 € le kg ?',en:'How much do 5 bags of 40 dag each cost at €1.40 per kg?'},
+  steps:[
+   {label:{ar:`الكتلة الإجمالية بالـ dag`,fr:`Masse totale en dag`,en:`Total mass in dag`}, expr:'5 × 40 dag =', answer:200, unit:'dag'},
+   {label:{ar:`التحويل إلى الكيلوغرام`,fr:`Conversion en kg`,en:`Convert to kilograms`}, expr:'200 dag =', answer:2, unit:'kg'},
+   {label:{ar:`السعر الإجمالي`,fr:`Prix total`,en:`Total price`}, expr:'2 × 1,40 =', answer:2.8, tolerance:0.011, unit:'€'}
+  ],
+  exact:'2 × 1,40 = 2,80 €'},
+ {type:'x', emoji:'🥛',
+  q:{ar:'كم تكلف 10 عبوات سعة كل واحدة 25 سنتيلتر إذا كان سعر اللتر 1,20 €؟',fr:'Combien coûtent 10 briques de 25 cL chacune sachant que le litre coûte 1,20 € ?',en:'How much do 10 cartons of 25 cL each cost at €1.20 per liter?'},
+  steps:[
+   {label:{ar:`السعة الإجمالية بالـ cL`,fr:`Capacité totale en cL`,en:`Total capacity in cL`}, expr:'10 × 25 cL =', answer:250, unit:'cL'},
+   {label:{ar:`التحويل إلى اللتر`,fr:`Conversion en litres`,en:`Convert to liters`}, expr:'250 cL =', answer:2.5, unit:'L'},
+   {label:{ar:`السعر الإجمالي`,fr:`Prix total`,en:`Total price`}, expr:'2,5 × 1,20 =', answer:3, tolerance:0.011, unit:'€'}
+  ],
+  exact:'2,5 × 1,20 = 3,00 €'},
+ {type:'x', emoji:'🍶',
+  q:{ar:'ما سعر زجاجة سعتها 6 ديسيلتر إذا كان سعر اللتر الواحد 2,50 €؟',fr:'Quel est le prix d\'une bouteille de 6 dL sachant que le prix au litre est de 2,50 € ?',en:'What is the price of a 6 dL bottle at €2.50 per liter?'},
+  steps:[
+   {label:{ar:`التحويل إلى اللتر`,fr:`Conversion en litres`,en:`Convert to liters`}, expr:'6 dL =', answer:0.6, unit:'L'},
+   {label:{ar:`السعر الإجمالي`,fr:`Prix total`,en:`Total price`}, expr:'0,6 × 2,50 =', answer:1.5, tolerance:0.011, unit:'€'}
+  ],
+  exact:'0,6 × 2,50 = 1,50 €'},
+ {type:'x', emoji:'🥤',
+  q:{ar:'كم تكلف 8 جرعات سعة كل جرعة 50 ملليلتر إذا كان سعر اللتر 9,00 €؟',fr:'Combien coûtent 8 doses de 50 mL chacune sachant que le litre coûte 9,00 € ?',en:'How much do 8 doses of 50 mL each cost at €9.00 per liter?'},
+  steps:[
+   {label:{ar:`السعة الإجمالية بالـ mL`,fr:`Capacité totale en mL`,en:`Total capacity in mL`}, expr:'8 × 50 mL =', answer:400, unit:'mL'},
+   {label:{ar:`التحويل إلى اللتر`,fr:`Conversion en litres`,en:`Convert to liters`}, expr:'400 mL =', answer:0.4, unit:'L'},
+   {label:{ar:`السعر الإجمالي`,fr:`Prix total`,en:`Total price`}, expr:'0,4 × 9,00 =', answer:3.6, tolerance:0.011, unit:'€'}
+  ],
+  exact:'0,4 × 9,00 = 3,60 €'},
  {type:'masse', emoji:'🫘',
   q:{ar:'كم ثمن علبتين من الفاصوليا الخضراء، وزن كل واحدة 440 غراماً، إذا كان سعر الكيلوغرام 3,28 €؟',fr:'Combien coûtent 2 boîtes de haricots verts de 440 g chacune, sachant que le prix au kilogramme est de 3,28 € ?',en:'How much do 2 cans of green beans of 440 g each cost, if the price per kilogram is €3.28?'},
   steps:[
@@ -364,7 +450,7 @@ const SHEETD = [
   ],
   exact:'1,2 × 2,75 = 3,30 €'},
  {type:'capacite', emoji:'🫒',
-  q:{ar:'ما سعر زجاجة زيت زيتون سعتها 75 سنتيلتر بسعر 6,07 € للتر؟',fr:"Quel est le prix d'une bouteille de 75 cL d'huile d'olive à 6,07 € le litre ?",en:'What is the price of a 75 cL bottle of olive oil at €6.07 per liter?'},
+  q:{ar:'ما سعر زجاجة زيت زيتون سعتها 75 سنتيلتر بسعر 6,07 € للتر؟',fr:"Quel est le prix d\'une bouteille de 75 cL d'huile d'olive à 6,07 € le litre ?",en:'What is the price of a 75 cL bottle of olive oil at €6.07 per liter?'},
   steps:[
    {label:{ar:'التحويل إلى اللتر',fr:'Conversion en litres',en:'Convert to liters'}, expr:'75 cL =', answer:0.75, unit:'L'},
    {label:{ar:'السعر الإجمالي',fr:'Prix total',en:'Total price'}, expr:'0,75 × 6,07 =', answer:4.55, tolerance:0.011, unit:'€'}
