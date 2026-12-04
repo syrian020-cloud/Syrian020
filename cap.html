@@ -92,6 +92,31 @@ table.mini td .cm{position:absolute;bottom:-5px;right:2px;font-size:1.9rem;color
 .u-chip{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:.8rem;direction:ltr}
 .sum-item{background:var(--card2);border-radius:10px;padding:10px;margin-top:8px;font-size:.9rem;direction:ltr;text-align:left}
 .diff-tag{font-size:.7rem;background:var(--card2);border-radius:6px;padding:2px 6px;color:var(--text2)}
+
+#fabConvBtn{position:fixed;bottom:20px;left:20px;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:2px solid #fef3c7;font-size:22px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45);z-index:9998;display:flex;align-items:center;justify-content:center;transition:transform .2s}
+#fabConvBtn:active{transform:scale(.92)}
+.conv-modal{position:fixed;bottom:82px;left:16px;right:16px;max-width:420px;margin:0 auto;background:#1c2436;color:#f1f5f9;border:1px solid #33415c;border-radius:18px;padding:14px;box-shadow:0 12px 35px rgba(0,0,0,.65);z-index:9999;display:none}
+.conv-modal.open{display:block;animation:popUp .2s ease-out}
+@keyframes popUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.conv-modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.conv-close-btn{background:#252f45;color:#f1f5f9;border:1px solid #33415c;border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:bold}
+.conv-tabs{display:flex;gap:6px;margin-bottom:10px}
+.conv-tab{flex:1;padding:7px 4px;background:#252f45;color:#94a3b8;border:1px solid #33415c;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer}
+.conv-tab.active{background:#38bdf8;color:#0f172a;border-color:#38bdf8}
+.conv-grid-wrap{background:#252f45;padding:8px;border-radius:12px;margin-bottom:10px}
+.conv-floating-table{width:100%;border-collapse:collapse;text-align:center}
+.conv-floating-table th{background:#2f3b54;color:#f8fafc;font-size:13px;padding:6px 2px;border:1px solid #475569}
+.conv-floating-table td{background:#fff;color:#0f172a;height:38px;width:14.28%;font-size:16px;font-weight:800;border:1px solid #94a3b8;cursor:pointer;user-select:none}
+.conv-floating-table td.selected-cell{outline:3px solid #f59e0b;background:#fef3c7}
+.conv-floating-table td .comma-red{color:#dc2626}
+.conv-hint-bar{text-align:center;font-size:12px;color:#94a3b8;margin-top:6px}
+.conv-keypad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.conv-keypad button{background:#252f45;color:#f1f5f9;border:1px solid #33415c;border-radius:8px;padding:10px 0;font-size:16px;font-weight:bold;cursor:pointer}
+.conv-keypad button:active{background:#38bdf8;color:#0f172a}
+.conv-keypad .key-del{background:#1e3a5f;color:#38bdf8}
+.conv-keypad .key-clear{grid-column:span 6;background:rgba(239,68,68,.15);color:#fca5a5;border-color:rgba(239,68,68,.4);font-size:14px;padding:8px}
+.conv-footer-note{text-align:center;font-size:11px;color:#94a3b8;margin-top:8px}
+
 </style>
 </head>
 <body class="rtl">
@@ -759,6 +784,119 @@ applyLang();
 applyVoicePrefs();
 document.getElementById('muteBtn').textContent = MUTED ? '🔇' : '🔊';
 viewFolders();
+</script>
+
+<!-- floating conversion table widget -->
+<button id="fabConvBtn" onclick="toggleConvModal()" title="جدول التحويل / Tableau de conversion">📊</button>
+<div id="convFloatingModal" class="conv-modal" dir="rtl">
+  <div class="conv-modal-header">
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="font-weight:bold;font-size:15px" id="convModalTitle">📊 جدول التحويل</span>
+    </div>
+    <button class="conv-close-btn" onclick="toggleConvModal()">✕</button>
+  </div>
+  <div class="conv-tabs">
+    <button class="conv-tab active" data-type="masse" onclick="setConvType('masse')" id="tabMass">الكتلة</button>
+    <button class="conv-tab" data-type="capacite" onclick="setConvType('capacite')" id="tabCap">السعة</button>
+    <button class="conv-tab" data-type="longueur" onclick="setConvType('longueur')" id="tabLen">الطول</button>
+  </div>
+  <div class="conv-grid-wrap" dir="ltr">
+    <table class="conv-floating-table" id="floatingConvTable"></table>
+    <div class="conv-hint-bar">← ÷ 10 &nbsp;•&nbsp; × 10 →</div>
+  </div>
+  <div class="conv-keypad" dir="ltr">
+    <button onclick="pressConvKey('1')">1</button>
+    <button onclick="pressConvKey('2')">2</button>
+    <button onclick="pressConvKey('3')">3</button>
+    <button onclick="pressConvKey('4')">4</button>
+    <button onclick="pressConvKey('5')">5</button>
+    <button onclick="pressConvKey('6')">6</button>
+    <button onclick="pressConvKey('7')">7</button>
+    <button onclick="pressConvKey('8')">8</button>
+    <button onclick="pressConvKey('9')">9</button>
+    <button onclick="pressConvKey(',')">,</button>
+    <button onclick="pressConvKey('0')">0</button>
+    <button class="key-del" onclick="backspaceConvCell()">⌫</button>
+    <button class="key-clear" onclick="clearAllConvCells()" id="btnClearAll">مسح الكل</button>
+  </div>
+  <div class="conv-footer-note" id="convSavedNote">💾 يتم حفظ الأرقام تلقائياً</div>
+</div>
+
+<script>
+const CONV_UNITS_W = {
+  masse: ["kg","hg","dag","g","dg","cg","mg"],
+  capacite: ["kL","hL","daL","L","dL","cL","mL"],
+  longueur: ["km","hm","dam","m","dm","cm","mm"]
+};
+let convState;
+try { convState = JSON.parse(localStorage.getItem("cap_conv_widget_v1")); } catch(e) { convState = null; }
+if(!convState || !convState.data) convState = {
+  type: "capacite", selectedIdx: 3,
+  data: { masse: ["","","","","","",""], capacite: ["","","","","","",""], longueur: ["","","","","","",""] }
+};
+function saveConvState(){ try{ localStorage.setItem("cap_conv_widget_v1", JSON.stringify(convState)); }catch(e){} }
+function toggleConvModal(){
+  document.getElementById("convFloatingModal").classList.toggle("open");
+  renderFloatingTable();
+}
+function setConvType(type){
+  convState.type = type;
+  convState.selectedIdx = 3;
+  saveConvState();
+  renderFloatingTable();
+}
+function selectConvCell(idx){
+  convState.selectedIdx = idx;
+  saveConvState();
+  renderFloatingTable();
+}
+function pressConvKey(key){
+  const arr = convState.data[convState.type];
+  const idx = convState.selectedIdx;
+  if(key === ","){
+    if(!arr[idx].includes(",")) arr[idx] = (arr[idx] || "0") + ",";
+  } else {
+    arr[idx] = arr[idx].endsWith(",") ? arr[idx] + key : key;
+    if(idx < 6) convState.selectedIdx = idx + 1;
+  }
+  if(typeof tone==='function') tone(660, 0, 0.03, 'sine', 0.05);
+  saveConvState();
+  renderFloatingTable();
+}
+function backspaceConvCell(){
+  const arr = convState.data[convState.type];
+  const idx = convState.selectedIdx;
+  if(arr[idx]) arr[idx] = arr[idx].slice(0,-1);
+  else if(idx > 0){ convState.selectedIdx = idx - 1; arr[convState.selectedIdx] = ""; }
+  saveConvState();
+  renderFloatingTable();
+}
+function clearAllConvCells(){
+  convState.data[convState.type] = ["","","","","","",""];
+  convState.selectedIdx = 3;
+  saveConvState();
+  renderFloatingTable();
+}
+function renderFloatingTable(){
+  const isAr = (typeof LANG==='undefined' || LANG==='ar');
+  document.getElementById("convModalTitle").textContent = isAr ? "📊 جدول التحويل" : (LANG==='fr'?"📊 Tableau de conversion":"📊 Conversion table");
+  document.getElementById("tabMass").textContent = isAr ? "الكتلة" : (LANG==='fr'?"Masse":"Mass");
+  document.getElementById("tabCap").textContent = isAr ? "السعة" : (LANG==='fr'?"Capacité":"Capacity");
+  document.getElementById("tabLen").textContent = isAr ? "الطول" : (LANG==='fr'?"Longueur":"Length");
+  document.getElementById("btnClearAll").textContent = isAr ? "مسح الكل" : (LANG==='fr'?"Tout effacer":"Clear all");
+  document.getElementById("convSavedNote").textContent = isAr ? "💾 يتم حفظ الأرقام تلقائياً حتى عند إغلاق الجدول" : (LANG==='fr'?"💾 Chiffres enregistrés automatiquement":"💾 Digits saved automatically");
+  document.querySelectorAll(".conv-tab").forEach(btn=>{ btn.classList.toggle("active", btn.dataset.type===convState.type); });
+  const units = CONV_UNITS_W[convState.type];
+  const values = convState.data[convState.type];
+  const headerHtml = units.map(u=>`<th>${u}</th>`).join("");
+  const cellsHtml = values.map((val,i)=>{
+    const formatted = String(val).replace(",", '<span class="comma-red">,</span>');
+    const selClass = i===convState.selectedIdx ? "selected-cell" : "";
+    return `<td class="${selClass}" onclick="selectConvCell(${i})">${formatted}</td>`;
+  }).join("");
+  document.getElementById("floatingConvTable").innerHTML = `<tr>${headerHtml}</tr><tr>${cellsHtml}</tr>`;
+}
+renderFloatingTable();
 </script>
 </body>
 </html>
