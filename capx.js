@@ -7,7 +7,7 @@ function CX(k){
     cxCont:{fr:'Les récipients',ar:'الأوعية الحقيقية',en:'Real containers'},
     cxContSub:{fr:'Choisis la capacité adaptée',ar:'اختر السعة المناسبة لكل وعاء',en:'Choose the right capacity'},
     cxVocab:{fr:'Vocabulaire',ar:'المفردات',en:'Vocabulary'},
-    cxVocabSub:{fr:'23 mots clés du cours',ar:'23 كلمة أساسية في الدرس',en:'23 key lesson words'},
+    cxVocabSub:{fr:'29 mots clés du cours',ar:'29 كلمة أساسية في الدرس',en:'29 key lesson words'},
     cxQuiz:{fr:'Teste-toi',ar:'اختبر نفسك',en:'Test yourself'},
     cxQuizSub:{fr:'Quiz CAP — 5 questions',ar:'اختبار CAP — 5 أسئلة',en:'CAP quiz — 5 questions'},
     cxScore:{fr:'Score',ar:'النقاط',en:'Score'},
@@ -26,7 +26,9 @@ const VOCAB = [
  ['À droite','To the right','إلى اليمين'],['À gauche','To the left','إلى اليسار'],
  ['Récipient','Container','وعاء'],['Bouteille','Bottle','زجاجة'],['Canette','Can','علبة'],
  ['Réservoir','Tank','خزان'],['Essence','Gasoline','بنزين'],['Baignoire','Bathtub','حوض استحمام'],
- ['Verre','Glass','كأس'],['Lait','Milk','حليب'],['Soda','Soda','مشروب غازي']
+ ['Verre','Glass','كأس'],['Lait','Milk','حليب'],['Soda','Soda','مشروب غازي'],
+ ['Cuve','Tank / vat','خزان أو حوض تخزين'],['Stockage','Storage','تخزين'],['Vin','Wine','نبيذ'],
+ ['Convertir','To convert','يحوّل'],['Unité de mesure','Unit of measurement','وحدة قياس'],['Résultat','Result','نتيجة']
 ];
 window.viewCapVocab = function(){
   const rows = VOCAB.map((v,i)=>`
@@ -50,6 +52,8 @@ const CONTAINERS = [
   correct:'45 L', options:['45 L','4,5 L','450 L'], expl:{fr:'450 dL = 45 L. Un réservoir contient environ 45 litres.',ar:'450 dL = 45 L. خزان السيارة يسع نحو 45 لتراً.',en:'450 dL = 45 L. A tank holds about 45 liters.'}},
  {emoji:'🛁', fr:'Une baignoire', ar:'حوض الاستحمام', en:'A bathtub',
   correct:'200 L', options:['200 L','20 L','2 mL'], expl:{fr:'2 hL = 200 L. Une baignoire contient environ 200 litres.',ar:'2 hL = 200 L. حوض الاستحمام يسع نحو 200 لتر.',en:'2 hL = 200 L. A bathtub holds about 200 liters.'}},
+ {emoji:'🍷', fr:'Une cuve de stockage pour le vin', ar:'خزان لتخزين النبيذ', en:'A wine storage tank',
+  correct:'100 L', options:['100 L','100 mL','10 L'], expl:{fr:'1 hL = 100 L. Une cuve de stockage contient environ 1 hL.',ar:'1 hL = 100 L. خزان التخزين يسع نحو هكتولتر واحد.',en:'1 hL = 100 L. A storage vat holds about 1 hL.'}},
  {emoji:'🥛', fr:'Un verre ordinaire', ar:'كوب عادي', en:'An ordinary glass',
   correct:'25 cL', options:['25 cL','25 L','2,5 mL'], expl:{fr:'25 cL = 250 mL. Un verre contient environ 25 cL.',ar:'25 cL = 250 mL. الكوب العادي يسع نحو 25 سل.',en:'25 cL = 250 mL. A glass holds about 25 cL.'}}
 ];
