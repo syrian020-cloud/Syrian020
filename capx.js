@@ -176,7 +176,7 @@ function renderCQ(){
   const s = cq; const q = s.items[s.idx];
   let html = `<div class="qbar"><span>${LANG==='ar'?'سؤال':'Question'} ${s.idx+1} / ${s.items.length}</span><span>${CX('cxScore')}: ${s.score}</span></div>
    <div class="card">
-     <div class="qtext" ${LANG==='ar'?'dir="rtl"':''} style="font-size:1.05rem;margin-bottom:12px">${q.q[LANG]}${q.diff?` <span style="font-size:.7rem;background:#334155;padding:2px 8px;border-radius:99px;vertical-align:middle">${q.diff===1?(LANG==='ar'?'سهل':LANG==='fr'?'Facile':'Easy'):q.diff===2?(LANG==='ar'?'متوسط':LANG==='fr'?'Moyen':'Medium'):(LANG==='ar'?'متقدم':LANG==='fr'?'Difficile':'Hard')}</span>`:''}</div>${!s.answered && q.hint ? `<button class="bigbtn" style="background:#f59e0b;color:#1c2436;margin-bottom:8px;padding:8px" onclick="cqHint()">💡 ${LANG==='ar'?'تلميح':LANG==='fr'?'Indice':'Hint'}</button>` : ''}${s.hintShown && !s.answered ? `<div class="fb" style="background:#1e3a5f;color:#93c5fd;margin-bottom:8px;text-align:${LANG==='ar'?'right':'left'}">${q.hint[LANG]}</div>` : ''}
+     <div class="qtext" ${LANG==='ar'?'dir="rtl"':''} style="font-size:1.05rem;margin-bottom:12px">${(LANG==='ar'?sdBdi(q.q[LANG]):q.q[LANG])}${q.diff?` <span style="font-size:.7rem;background:#334155;padding:2px 8px;border-radius:99px;vertical-align:middle">${q.diff===1?(LANG==='ar'?'سهل':LANG==='fr'?'Facile':'Easy'):q.diff===2?(LANG==='ar'?'متوسط':LANG==='fr'?'Moyen':'Medium'):(LANG==='ar'?'متقدم':LANG==='fr'?'Difficile':'Hard')}</span>`:''}</div>${!s.answered && q.hint ? `<button class="bigbtn" style="background:#f59e0b;color:#1c2436;margin-bottom:8px;padding:8px" onclick="cqHint()">💡 ${LANG==='ar'?'تلميح':LANG==='fr'?'Indice':'Hint'}</button>` : ''}${s.hintShown && !s.answered ? `<div class="fb" style="background:#1e3a5f;color:#93c5fd;margin-bottom:8px;text-align:${LANG==='ar'?'right':'left'}">${LANG==='ar'?sdBdi(q.hint[LANG]):q.hint[LANG]}</div>` : ''}
      ${q.options.map(o=>{
        let cls = 'pick';
        if(s.answered){
@@ -185,7 +185,7 @@ function renderCQ(){
        }
        return `<button class="${cls}" style="display:block;width:100%;margin:7px 0;padding:13px;border-radius:12px;font-size:1.05rem;font-weight:700" ${s.answered?'disabled':''} onclick="cqPick('${o.replace(/'/g,"\\'")}')"><bdi>${o}</bdi></button>`;
      }).join('')}
-     ${s.answered?`<div class="fb ${q.__ok?'ok':'bad'}" style="margin-top:10px">${q.__ok?'✅':'❌'} <b dir="ltr">${q.correct}</b><br><span style="font-size:.85rem">${q.expl[LANG]}</span></div>
+     ${s.answered?`<div class="fb ${q.__ok?'ok':'bad'}" style="margin-top:10px">${q.__ok?'✅':'❌'} <b dir="ltr">${q.correct}</b><br><span style="font-size:.85rem">${LANG==='ar'?sdBdi(q.expl[LANG]):q.expl[LANG]}</span></div>
        <button class="bigbtn next" onclick="cqNext()">${s.idx+1<s.items.length?CX('cxNext'):CX('cxResult')}</button>`:''}
    </div>`;
   show(html);
