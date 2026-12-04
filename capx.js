@@ -179,14 +179,22 @@ window.startMatch = function(kind){
   mg = { kind, pairs,
     left: pairs.map((p,i)=>({txt:p[0], id:i})).sort(()=>Math.random()-0.5),
     right: pairs.map((p,i)=>({txt:p[1], id:i})).sort(()=>Math.random()-0.5),
-    selL:null, selR:null, done:{}, errors:0, startT:Date.now() };
+    selL:null, selR:null, done:{}, errors:0, startT:Date.now(), showTable:true };
   renderMatch();
 };
 function renderMatch(){
   const s = mg;
   const doneCount = Object.keys(s.done).length;
   const title = LANG==='ar'?'🔗 صِل كل قياس بما يساويه':LANG==='fr'?'🔗 Relie les mesures équivalentes':'🔗 Match equivalent measures';
+  const tk = s.kind;
+  const tblBtn = `<button class="key help" style="padding:6px 12px;font-size:.85rem;margin-bottom:6px" onclick="mgTable()">${s.showTable?'▲':'▼'} 📊 ${LANG==='ar'?'جدول التحويل':LANG==='fr'?'Tableau de conversion':'Conversion table'}</button>`;
+  const tblHtml = s.showTable && typeof convTableHTML==='function' ? `<div class="card" style="padding:8px;margin-bottom:8px">
+    ${convTableHTML(tk,null,null)}
+    <div dir="ltr" style="text-align:center;font-size:.78rem;color:var(--text2);margin-top:4px">← ÷ 10 &nbsp;•&nbsp; × 10 →</div>
+  </div>` : '';
   let html = `<div class="qbar"><span>${doneCount} / ${s.pairs.length}</span><span>❌ ${s.errors}</span></div>
+   ${tblBtn}
+   ${tblHtml}
    <div class="card" style="padding:10px">
    <div style="font-weight:700;margin-bottom:8px;font-size:.95rem">${title}</div>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">`;
@@ -207,6 +215,10 @@ function renderMatch(){
   }
   show(html);
 }
+window.mgTable = function(){
+  mg.showTable = !mg.showTable;
+  renderMatch();
+};
 window.mgTap = function(side, id){
   const s = mg;
   if(side==='L'){ s.selL = s.selL===id ? null : id; }
