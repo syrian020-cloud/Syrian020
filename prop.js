@@ -313,6 +313,15 @@ window.viewPropTheory = function(){
     <tr><td>${LANG==='ar'?'الحقيقي':'réel'}</td><td>5 000 €</td><td>7 500 €</td><td>15 000 €</td><td>22 500 €</td><td>30 000 €</td></tr></table>
    📌 ${LANG==='ar'?'المحور بالآلاف ← اضرب المقروء في 1000':'axe en milliers → multiplie par 1 000'}</div>`;
 
+  // intro: titre du cours
+  html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   <b>Proportionnalité et conversions</b> = ${LANG==='ar'?'التناسبية والتحويلات':'la proportionnalité et les conversions'}<br>
+   🍎 1 kg = 2 € ← <span dir="ltr">prix = poids × 2</span>
+   <table class="mini" dir="ltr" style="text-align:center;font-size:.78rem;margin:4px auto">
+    <tr><td>kg</td><td>1</td><td>2</td><td>3</td><td>5</td></tr>
+    <tr><td>prix</td><td>2 €</td><td>4 €</td><td>6 €</td><td>10 €</td></tr></table>
+   📌 ${LANG==='ar'?'المفاهيم السبعة':'Les 7 notions'}: grandeur • tableau de proportionnalité • coefficient • produit en croix • pourcentage • fonction linéaire • fonction affine</div>`;
+
   // seance 3: lineaire vs affine + conversions
   html += H('📚', LANG==='ar'?'Séance 3 — التناسبية والتحويلات':'Séance 3 — Proportionnalité et conversions');
   html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
@@ -1103,9 +1112,23 @@ const SC3 = [
    opts:["10","64","24"], correct:2,
    expl:{ar:"6 × 4 = 24",fr:"6 × 4 = 24",en:"6 × 4 = 24"}}
 ];
+const COMP4 = [
+  {q:{ar:"ما معنى Proportionnalité؟",fr:"Que signifie Proportionnalité ?",en:"What does Proportionnalité mean?"},
+   opts:["التحويلات","التناسبية","الكتلة"], correct:1,
+   expl:{ar:"Proportionnalité = التناسبية",fr:"Proportionnalité = التناسبية",en:"Proportionnalité = التناسبية"}},
+  {q:{ar:"ما معنى Conversions؟",fr:"Que signifie Conversions ?",en:"What does Conversions mean?"},
+   opts:["التحويلات","النسب المئوية","الدالة الخطية"], correct:0,
+   expl:{ar:"Conversions = التحويلات",fr:"Conversions = التحويلات",en:"Conversions = التحويلات"}},
+  {q:{ar:"إذا كان 1 kg = 1 000 g فإن 4 kg تساوي:",fr:"Si 1 kg = 1 000 g, alors 4 kg = ?",en:"If 1 kg = 1,000 g, then 4 kg = ?"},
+   opts:["400 g","4 000 g","40 000 g"], correct:1,
+   expl:{ar:"4 × 1000 = 4000 g",fr:"4 × 1000 = 4000 g",en:"4 × 1000 = 4000 g"}},
+  {q:{ar:"إذا كان 1 L = 1 000 mL فإن 3 L تساوي:",fr:"Si 1 L = 1 000 mL, alors 3 L = ?",en:"If 1 L = 1,000 mL, then 3 L = ?"},
+   opts:["300 mL","3 000 mL","30 000 mL"], correct:1,
+   expl:{ar:"3 × 1000 = 3000 mL",fr:"3 × 1000 = 3000 mL",en:"3 × 1000 = 3000 mL"}}
+];
 let quiz = null;
 window.startPropQuiz = function(bank){
-  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20, rev5:REV5, exam3:EXAM3, cm:CM4, pc:PC4, fn:FN5, fx:FX5, appr:APPR6, sc3:SC3};
+  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20, rev5:REV5, exam3:EXAM3, cm:CM4, pc:PC4, fn:FN5, fx:FX5, appr:APPR6, sc3:SC3, comp:COMP4};
   const qs = bank && banks[bank] ? [...banks[bank]] : [...QUIZ_TABLES, ...[...QUIZ].sort(()=>Math.random()-0.5)];
   quiz = {qs, idx:0, score:0, answered:false, fb:'', fbCls:'', results:[]};
   renderQuizQ();
@@ -1535,6 +1558,9 @@ window.viewPropMenu = function(){
    </div>
    <div class="lesson" onclick="nav(startPropQuiz,['sc3'],'📚')">
      <div class="lt">📚 ${LANG==='ar'?'اختبار Séance 3 — دوال وتحويلات':LANG==='fr'?'Quiz séance 3 — fonctions et conversions':'Session 3 quiz'}</div><div class="ls">${LANG==='ar'?'11 سؤالاً: خطية/تآلفية + كتلة وسعة':LANG==='fr'?'11 questions linéaire affine masse capacité':'11 questions'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['comp'],'🧠')">
+     <div class="lt">🧠 ${LANG==='ar'?'اختبار فهم الدرس':LANG==='fr'?'Quiz de compréhension':'Comprehension quiz'}</div><div class="ls">${LANG==='ar'?'4 أسئلة أساسية':LANG==='fr'?'4 questions de base':'4 basic questions'}</div>
    </div>
    <div class="lesson" onclick="nav(startPropCalc,[],'✏️ ${PC('propLesson')}')">
      <div class="lt">✏️ ${PC('pCalc')}</div><div class="ls">${LANG==='ar'?'10 أسئلة حسابية في الجولة':LANG==='fr'?'10 calculs par partie':'10 calculations per round'}</div>
