@@ -17,6 +17,10 @@ cp edge-tts.js www/
 cp calc.js www/
 cp time.js www/
 cp prop.js capx.js www/
+# bump versionCode/versionName every build so Android always treats it as a real upgrade
+BUILD_VER=$(($(date +%s) / 100))
+sed -i "s/versionCode [0-9]*/versionCode $BUILD_VER/; s/versionName "[^"]*"/versionName "1.0.$BUILD_VER"/" android/app/build.gradle
+
 # cache-bust: stamp script tags with build timestamp so WebView never serves stale JS
 V=$(date +%s)
 sed -i "s/capdata.js?v=[0-9]*/capdata.js?v=$V/; s/prop.js?v=[0-9]*/prop.js?v=$V/; s/capx.js?v=[0-9]*/capx.js?v=$V/" www/index.html www/cap.html
