@@ -126,12 +126,17 @@ window.viewPropVocab = function(){
   show(html);
 };
 
+function bdiWrap(txt){
+  // wrap latin letters/digits runs (with units like kg, €, km/h, %, and decimal commas) in <bdi>
+  return txt.replace(/([A-Za-z0-9][A-Za-z0-9.,€\/%]*(?:\s*(?:kg|km\/h|km|h|min|s|g|mg|cg|dg|dag|hg|€|%|L|mL|cL|dL|daL|hL|kL))?)/g, '<bdi>$1</bdi>');
+}
+
 /* ================= EXAMPLES BANK ================= */
 function buildPropBank(){
   const bank = [];
   const LRI='\u2066', PDI='\u2069';
   // type A: coefficient — price per kg
-  const items = [['pommes','تفاح','apples'],['poires','إجاص','pears'],['tomates','بندورة','tomatoes']];
+  const items = [['pommes','التفاح','apples'],['poires','الإجاص','pears'],['tomates','البندورة','tomatoes']];
   const prices = [1.8, 2.2, 2.5, 3, 3.5, 4];
   items.forEach((it,ii)=>{
     for(let k=0;k<3;k++){
@@ -372,7 +377,7 @@ window.renderPCQ = function(){
        <button class="mbtn${s.mode==='flash'?' on':''}" style="font-size:.8rem;padding:6px 10px" onclick="pcMode('flash')">⚡ ${LANG==='ar'?'تدريب سريع':LANG==='fr'?'Calcul flash':'Flash drill'}</button>
        <button class="mbtn${s.mode==='exam'?' on':''}" style="font-size:.8rem;padding:6px 10px" onclick="pcMode('exam')">📄 ${LANG==='ar'?'نمط الامتحان':LANG==='fr'?'Style examen':'Exam style'}</button>
      </div>
-     <div class="qtext" ${(s.mode==='exam'&&q.pbw)?"":"dir=\"ltr\""} style="${(s.mode==='exam'&&q.pbw)?"font-size:1.1rem;line-height:1.8":""}">${(s.mode==='exam'&&q.pbw) ? q.pbw[LANG] : q.pb}</div>
+     <div class="qtext" ${(s.mode==='exam'&&q.pbw)?(LANG==='ar'?'dir="rtl"':''):"dir=\"ltr\""} style="${(s.mode==='exam'&&q.pbw)?"font-size:1.1rem;line-height:1.8":""}">${(s.mode==='exam'&&q.pbw) ? bdiWrap(q.pbw[LANG]) : q.pb}</div>
      <div dir="ltr" style="background:#020617;border:2px solid var(--accent);border-radius:12px;padding:14px;text-align:center;font-size:1.5rem;font-weight:800;min-height:60px;color:#f8fafc;margin-bottom:10px">
        ${s.input || '<span style="color:var(--line)">?</span>'} <span style="color:var(--accent);font-size:1rem">${unit}</span>
      </div>
