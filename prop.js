@@ -1219,7 +1219,7 @@ window.pcNext = function(){
 /* ---------- lesson menu ---------- */
 
 // ===== GRAPH READING QUIZ (examen-style) =====
-function gqSVG(slope, guide){
+function gqSVG(slope, guide, off){
   const W=300,H=250,OX=28,OY=H-24,XU=22,YU=Math.ceil(slope*XU/3)*3+3;
   const xs=(W-OX-14)/XU, ys=(OY-16)/YU;
   let g='';
@@ -1231,7 +1231,8 @@ function gqSVG(slope, guide){
   g+=`<text x="${W-12}" y="${OY+13}" fill="#ccc" font-size="9">x</text>`;
   g+=`<text x="${OX-14}" y="11" fill="#ccc" font-size="7">milliers €</text>`;
   const x2=Math.min(XU,(YU-0.5)/slope), px2=OX+x2*xs, py2=OY-x2*slope*ys;
-  g+=`<line x1="${OX}" y1="${OY}" x2="${px2}" y2="${py2}" stroke="#ffd54a" stroke-width="2.5"/>`;
+  const oy=off?off*ys:0;
+  g+=`<line x1="${OX}" y1="${OY-oy}" x2="${px2}" y2="${py2}" stroke="#ffd54a" stroke-width="2.5"/>`;
   if(guide){
     const gx=guide.x, gy=guide.y;
     g+=`<line x1="${OX+gx*xs}" y1="${OY}" x2="${OX+gx*xs}" y2="${OY-gy*ys}" stroke="#4fc3f7" stroke-width="1.3" stroke-dasharray="4 3"/>`;
@@ -1261,7 +1262,7 @@ function gqTap(ev){
   gqTap.ch={x:gx,y:gy};
   const T=(ar,fr,en)=>LANG==='ar'?ar:LANG==='fr'?fr:en;
   const box=document.getElementById('gqSvgBox');
-  if(box)box.innerHTML=gqSVG(window.__gq.qs[window.__gq.idx].args)+( `<div dir="ltr" style="text-align:center;font-size:.8rem;color:#42a5f5;margin-top:2px">x = ${gx} &nbsp;•&nbsp; y = ${gy} &nbsp;→&nbsp; ${Math.round(gy*1000).toLocaleString('fr-FR')} €</div>` );
+  if(box)box.innerHTML=gqSVG(window.__gq.qs[window.__gq.idx].args,null,window.__gq.qs[window.__gq.idx].off)+( `<div dir="ltr" style="text-align:center;font-size:.8rem;color:#42a5f5;margin-top:2px">x = ${gx} &nbsp;•&nbsp; y = ${gy} &nbsp;→&nbsp; ${Math.round(gy*1000).toLocaleString('fr-FR')} €</div>` );
 }
 window.gqTap=gqTap; gqTap.ch=null;
 
@@ -1315,17 +1316,48 @@ function startGraphQuiz(){
         `1️⃣ Le coefficient est <b>le prix pour 1 personne</b> — la valeur de y quand x = 1<br>2️⃣ Sur le graphique : à x = 1 on monte à la droite et on lit y = ${s} → <b>${per}</b><br>3️⃣ Autre méthode : depuis n'importe quel point, calcule y ÷ x<br>4️⃣ Le résultat est toujours le même car la droite passe par l'origine<br>5️⃣ Donc coefficient = <b>${per}</b> et la fonction est <b>f(x) = ${Math.round(s*1000)}x</b><br>📌 À retenir : le coefficient est le nombre multiplié par x dans la fonction`,
         `1️⃣ The coefficient is <b>the price for 1 person</b> — y when x = 1<br>2️⃣ On the graph: at x = 1 go up to the line and read y = ${s} → <b>${per}</b><br>3️⃣ Another method: from any point compute y ÷ x<br>4️⃣ The result is always the same because the line passes through the origin<br>5️⃣ So coefficient = <b>${per}</b> and the function is <b>f(x) = ${Math.round(s*1000)}x</b><br>📌 Remember: the coefficient is the number multiplied by x`)});
   }
+  const useOff=Math.random()<0.45;
   {
-    const good=T('نعم — لأن الخط مستقيم ويمر بنقطة الأصل','Oui — la droite passe par l’origine','Yes — the line passes through the origin');
-    const opts=shuffleQ([good,T('لا — الخط لا يمر بالأصل','Non — la droite ne passe pas par l’origine','No — the line does not pass through the origin'),T('لا — النقاط غير متناسبة','Non — les points ne sont pas proportionnels','No — the points are not proportional')]);
+    const good=useOff
+      ?T('لا — الخط لا يمر بنقطة الأصل','Non — la droite ne passe pas par l’origine','No — the line does not pass through the origin')
+      :T('نعم — لأن الخط مستقيم ويمر بنقطة الأصل','Oui — la droite passe par l’origine','Yes — the line passes through the origin');
+    const wrong=useOff
+      ?T('نعم — لأن الخط مستقيم ويمر بنقطة الأصل','Oui — la droite passe par l’origine','Yes — the line passes through the origin')
+      :T('لا — الخط لا يمر بنقطة الأصل','Non — la droite ne passe pas par l’origine','No — the line does not pass through the origin');
+    const opts=shuffleQ([good,wrong,T('لا — النقاط غير متناسبة','Non — les points ne sont pas proportionnels','No — the points are not proportional')]);
+    const offv=useOff?4:0;
     qs.push({args:s,
+      off:offv,
       q:T('هل يمثل هذا الرسم وضعية تناسبية؟','Ce graphique représente-t-il une situation de proportionnalité ?','Does this graph represent a proportional situation?'),
       opts,correct:opts.indexOf(good),
       hint:T('انظر: هل الخط مستقيم؟ هل يمر بالنقطة (0؛0)؟','Regarde : la droite est-elle droite ? Passe-t-elle par (0 ; 0) ?','Look: is it a straight line? Does it pass through (0;0)?'),
-      expl:`📖 <b>${T('الشرح خطوة بخطوة','Explication étape par étape','Step-by-step explanation')}:</b><br>`+
+      expl:useOff?`📖 <b>${T('الشرح خطوة بخطوة','Explication étape par étape','Step-by-step explanation')}:</b><br>`+T(`1️⃣ الخط <b>مستقيم</b> ✅ لكن...<br>2️⃣ انظر أين يبدأ عند x = 0: إنه يبدأ <b>فوق</b> نقطة الأصل — لا يمر بالنقطة (0؛0) ❌<br>3️⃣ القاعدة الذهبية: التناسبية تتطلب خطاً مستقيماً <b>يمر بالأصل</b><br>4️⃣ إذن هذه <b>ليست</b> وضعية تناسبية (هذه دالة تآلفية affine — ستدرسها لاحقاً)<br>📌 في الامتحان: خط مستقيم لا يمر بالأصل ← اكتب «ce n'est pas une situation de proportionnalité»`,`1️⃣ La droite est <b>droite</b> ✅ mais…<br>2️⃣ À x = 0 elle commence <b>au-dessus</b> de l'origine — elle ne passe pas par (0 ; 0) ❌<br>3️⃣ Règle : la proportionnalité exige une droite <b>passant par l'origine</b><br>4️⃣ Donc ce n'est <b>pas</b> une situation de proportionnalité<br>📌 À l'examen : droite ne passant pas par l'origine → «ce n'est pas une situation de proportionnalité»`,`1️⃣ The line is <b>straight</b> ✅ but…<br>2️⃣ At x = 0 it starts <b>above</b> the origin — not through (0;0) ❌<br>3️⃣ Rule: proportionality requires a line <b>through the origin</b><br>4️⃣ So this is <b>not</b> proportional<br>📌 In the exam: «ce n'est pas une situation de proportionnalité»`):`📖 <b>${T('الشرح خطوة بخطوة','Explication étape par étape','Step-by-step explanation')}:</b><br>`+
         T(`1️⃣ انظر إلى الخط الذهبي: هل هو <b>مستقيم</b>؟ نعم ✅<br>2️⃣ هل يمر <b>بنقطة الأصل (0؛0)</b> — أي الزاوية السفلية اليسرى حيث يلتقي المحوران؟ نعم ✅<br>3️⃣ القاعدة الذهبية: <b>كل خط مستقيم يمر بالأصل = وضعية تناسبية</b><br>4️⃣ لو كان الخط مستقيماً لكنه لا يمر بالأصل ← ليست تناسبية<br>5️⃣ لو كان منحنياً أو متعرجاً ← ليست تناسبية أيضاً<br>📌 في الامتحان اكتب الجملة: <i>«Les points sont alignés sur une droite qui passe par l'origine»</i>`,
         `1️⃣ Regarde la droite : est-elle <b>droite</b> ? Oui ✅<br>2️⃣ Passe-t-elle <b>par l'origine (0 ; 0)</b> ? Oui ✅<br>3️⃣ Règle d'or : <b>toute droite passant par l'origine = proportionnalité</b><br>4️⃣ Si la droite ne passe pas par l'origine → pas de proportionnalité<br>5️⃣ Si la ligne est courbe → pas de proportionnalité non plus<br>📌 À l'examen écris : <i>«Les points sont alignés sur une droite qui passe par l'origine»</i>`,
         `1️⃣ Look at the line: is it <b>straight</b>? Yes ✅<br>2️⃣ Does it pass <b>through the origin (0;0)</b>? Yes ✅<br>3️⃣ Golden rule: <b>any straight line through the origin = proportionality</b><br>4️⃣ A straight line not through the origin → not proportional<br>5️⃣ A curved line → not proportional either<br>📌 In the exam write: <i>«Les points sont alignés sur une droite qui passe par l'origine»</i>`)});
+  }
+  // Q5 thousands axis
+  {
+    const yv=[3,6,9,12,15,21][Math.floor(Math.random()*6)];
+    const good=euros(yv);
+    const opts=shuffleQ([good, yv+' €', euros(yv/10)]);
+    qs.push({args:s,
+      q:T(`على المحور العمودي قرأنا الرقم ${yv}. ما قيمته الحقيقية باليورو؟`,`Sur l’axe vertical on lit ${yv}. Quelle est la vraie valeur en euros ?`,`On the vertical axis we read ${yv}. What is the real value in euros?`),
+      opts,correct:opts.indexOf(good),
+      hint:T('المحور مكتوب بآلاف اليورو ← اضرب في 1000','L’axe est en milliers d’euros → multiplie par 1 000','The axis is in thousands of euros → multiply by 1,000'),
+      expl:T(`${yv} على المحور = ${yv} × 1000 = <b>${good}</b> — احفظ: en milliers d’euros تعني بالآلاف`,`${yv} sur l’axe = ${yv} × 1 000 = <b>${good}</b>`,`${yv} on the axis = ${yv} × 1,000 = <b>${good}</b>`)});
+  }
+  // Q6 approximate reading
+  {
+    const xh=[2.5,3.5,4.5,5.5][Math.floor(Math.random()*4)];
+    const yh=xh*s;
+    const good=euros(yh);
+    const opts=shuffleQ([good,euros(yh+2),euros(Math.max(0.5,yh-2))]);
+    qs.push({args:s,
+      q:T(`اقرأ قيمة تقريبية: ما التكلفة عند x = ${String(xh).replace('.',',')}؟`,`Lis une valeur approchée : coût pour x = ${String(xh).replace('.',',')} ?`,`Read an approximate value: cost at x = ${xh}?`),
+      opts,correct:opts.indexOf(good),
+      hint:T('x بين تدريجتين ← قدّر موضعه بينهما ثم اصعد للخط','x est entre deux graduations → estime sa position puis monte à la droite','x is between two graduations → estimate its position then go up to the line'),
+      expl:T(`x = ${String(xh).replace('.',',')} بين تدريجتين ← y ≈ ${String(yh).replace('.',',')} ← <b>${good}</b><br>تحقق: ${String(xh).replace('.',',')} × ${Math.round(s*1000)} = ${good}`,`x = ${String(xh).replace('.',',')} → y ≈ ${String(yh).replace('.',',')} → <b>${good}</b>`,`x = ${xh} → y ≈ ${yh} → <b>${good}</b>`),guide:{x:xh,y:yh}});
   }
   window.__gq={qs,idx:0,score:0}; gqTap.ch=null;
   nav(renderGQ,[],'📊');
@@ -1335,7 +1367,7 @@ function renderGQ(){
   let html=`<div class="qbar"><div class="qbar-fill" style="width:${gq.idx/gq.qs.length*100}%"></div></div>`;
   html+=`<div style="font-size:.8rem;opacity:.7;margin:4px 0">${gq.idx+1}/${gq.qs.length}</div>`;
   gqTap.ch=null;
-  html+=`<div id="gqSvgBox">`+gqSVG(q.args)+`</div>`;
+  html+=`<div id="gqSvgBox">`+gqSVG(q.args,null,q.off)+`</div>`;
   html+=`<div style="font-size:.72rem;opacity:.65;text-align:center">${LANG==='ar'?'👆 المس الرسم لإظهار خطوط التحديد':LANG==='fr'?'👆 Touche le graphique pour afficher les lignes de repérage':'👆 Touch the graph to show guide lines'}</div>`;
   html+=`<div class="qq" style="margin:8px 0">${typeof sdBdi==='function'?sdBdi(q.q):q.q}</div>`;
   html+=`<div id="gqOpts">`+q.opts.map((o,i)=>`<button class="qopt" onclick="gqPick(${i})">${o}</button>`).join('')+`</div>`;
@@ -1358,7 +1390,7 @@ function gqPick(i){
   if(ok)gq.score++;
   btns[q.correct].classList.add('good');
   if(!ok)btns[i].classList.add('bad');
-  const guideSvg=q.guide?gqSVG(q.args,q.guide):'';
+  const guideSvg=q.guide?gqSVG(q.args,q.guide,q.off):'';
   document.getElementById('gqFeed').innerHTML=
     `<div style="text-align:center;font-size:3.2rem;margin:4px 0;animation:gqpop .5s ease">${ok?'👏':'😢'}</div>`+
     `<div style="text-align:center;font-weight:800;margin-bottom:4px;color:${ok?'#7ddf8a':'#ff9a9a'}">${ok?(LANG==='ar'?'أحسنت! إجابة صحيحة':'Bravo ! Bonne réponse'):(LANG==='ar'?'إجابة خاطئة — انظر الشرح':'Mauvaise réponse — lis l’explication')}</div>`+
