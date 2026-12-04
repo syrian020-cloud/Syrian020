@@ -422,7 +422,7 @@ function viewLessonMenu(tk){
      <div class="lt">📖 ${T('theory')}</div><div class="ls">${T('theorySub')} — ${tb(tk).units.length} ${LANG==='ar'?'وحدات':LANG==='fr'?'unités':'units'}</div>
    </div>
    <div class="lesson" onclick="nav(viewExamples,['${tk}'],'📝 ${T(t.key)}')">
-     <div class="lt">📝 ${tb(tk).examples.length} ${LANG==='ar'?'مثال':LANG==='fr'?'exemples':'examples'}</div><div class="ls">${T('examplesSub')} — ${tb(tk).examples.length}×3 ${LANG==='ar'?'لغات':'langues'==='langues'?'langues':'languages'}</div>
+     <div class="lt">📝 ${tb(tk).examples.length} ${LANG==='ar'?'مثال':LANG==='fr'?'exemples':'examples'}</div><div class="ls">${T('examplesSub')} — ${tb(tk).examples.length}×3 ${LANG==='ar'?'لغات':LANG==='fr'?'langues':'languages'}</div>
    </div>
    <div class="lesson" onclick="nav(startExercise,['${tk}'],'✏️ ${T(t.key)}')">
      <div class="lt">✏️ ${T('exercise')}</div><div class="ls">${T('exSub')} — 10 ${LANG==='ar'?'أسئلة في الجولة':LANG==='fr'?'questions par série':'questions per round'}</div>
