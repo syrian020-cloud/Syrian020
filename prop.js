@@ -313,6 +313,32 @@ window.viewPropTheory = function(){
     <tr><td>${LANG==='ar'?'الحقيقي':'réel'}</td><td>5 000 €</td><td>7 500 €</td><td>15 000 €</td><td>22 500 €</td><td>30 000 €</td></tr></table>
    📌 ${LANG==='ar'?'المحور بالآلاف ← اضرب المقروء في 1000':'axe en milliers → multiplie par 1 000'}</div>`;
 
+  // seance 3: lineaire vs affine + conversions
+  html += H('📚', LANG==='ar'?'Séance 3 — التناسبية والتحويلات':'Séance 3 — Proportionnalité et conversions');
+  html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   <div dir="ltr" style="text-align:left"><b>linéaire :</b> f(x) = a × x &nbsp;← ${LANG==='ar'?'تناسبية':'proportionnelle'} ✅</div>
+   <div dir="ltr" style="text-align:left"><b>affine :</b> f(x) = a × x + b &nbsp;← ${LANG==='ar'?'ليست تناسبية (b ≠ 0)':'pas proportionnelle'} ❌</div>
+   <table class="mini" dir="ltr" style="text-align:center;font-size:.78rem;margin:4px auto">
+    <tr><td>x</td><td>0</td><td>1</td><td>2</td><td>3</td></tr>
+    <tr><td>f(x)=5x</td><td>0</td><td>5</td><td>10</td><td>15</td></tr>
+    <tr><td>f(x)=5x+2</td><td><b>2</b></td><td>7</td><td>12</td><td>17</td></tr></table>
+   ${LANG==='ar'?'لاحظ: عند x=0 الخطية تعطي 0 (تمر بالأصل) والتآلفية تعطي 2':'à x=0 la linéaire donne 0 (passe par l’origine), l’affine donne 2'}<br>
+   📌 a = coefficient directeur (${LANG==='ar'?'الميل':'pente'}) • b = ordonnée à l'origine (${LANG==='ar'?'التقاطع مع العمودي':'intersection verticale'})</div>`;
+  html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   <div style="font-weight:700">⚖️ kg — hg — dag — <b>g</b> — dg — cg — mg</div>
+   <div style="font-weight:700">🥤 kL — hL — daL — <b>L</b> — dL — cL — mL</div>
+   ${LANG==='ar'?'يميناً ← ×10 لكل خانة • يساراً ← ÷10 لكل خانة':'droite → ×10 • gauche → ÷10'}
+   <table class="mini" dir="ltr" style="font-size:.78rem;margin:4px auto;text-align:left">
+    <tr><td>4,5 kg → g</td><td>× 1000</td><td><b>4 500 g</b></td></tr>
+    <tr><td>3 250 g → kg</td><td>÷ 1000</td><td><b>3,25 kg</b></td></tr>
+    <tr><td>75 cg → g</td><td>÷ 100</td><td><b>0,75 g</b></td></tr>
+    <tr><td>3,5 L → mL</td><td>× 1000</td><td><b>3 500 mL</b></td></tr>
+    <tr><td>250 cL → L</td><td>÷ 100</td><td><b>2,5 L</b></td></tr>
+    <tr><td>0,75 L → cL</td><td>× 100</td><td><b>75 cL</b></td></tr></table>
+   <div style="font-weight:700">${LANG==='ar'?'مسائل مدمجة':'Problèmes combinés'}</div>
+   <span dir="ltr">🍰 500 g / 4 pers → 125 × 8 = 1 000 g = <b>1 kg</b></span><br>
+   <span dir="ltr">🧃 6 × 1,5 L = 9 L → × 1000 = <b>9 000 mL</b></span></div>`;
+
   // robot rule + coefficient example
   html += H('🤖', LANG==='ar'?'قاعدة الروبوتات الكاملة — الجزء الصحيح':'La partie entière — robots complets');
   html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
@@ -1042,9 +1068,44 @@ const APPR6 = [
    opts:["نعم","لا"], correct:0,
    expl:{ar:"f(x)=3x على شكل ax ← دالة خطية",fr:"f(x)=3x est de la forme ax → linéaire.",en:"f(x)=3x is of the form ax → linear."}}
 ];
+const SC3 = [
+  {q:{ar:"الدالة f(x) = 7x هي:",fr:"f(x) = 7x est :",en:"f(x) = 7x is:"},
+   opts:["fonction linéaire","fonction affine non linéaire","conversion"], correct:0,
+   expl:{ar:"شكل ax بدون إضافة ← خطية وتناسبية",fr:"شكل ax بدون إضافة ← خطية وتناسبية",en:"شكل ax بدون إضافة ← خطية وتناسبية"}},
+  {q:{ar:"الدالة f(x) = 7x + 4 هي:",fr:"f(x) = 7x + 4 est :",en:"f(x) = 7x + 4 is:"},
+   opts:["fonction linéaire","fonction affine","situation de proportionnalité"], correct:1,
+   expl:{ar:"فيها +4 ← تآلفية، ليست تناسبية",fr:"فيها +4 ← تآلفية، ليست تناسبية",en:"فيها +4 ← تآلفية، ليست تناسبية"}},
+  {q:{ar:"إذا كان f(x) = 4x + 3 فما قيمة f(2)؟",fr:"Si f(x) = 4x + 3, quelle est f(2) ?",en:"If f(x) = 4x + 3, what is f(2)?"},
+   opts:["8","11","14"], correct:1,
+   expl:{ar:"4 × 2 + 3 = 8 + 3 = 11",fr:"4 × 2 + 3 = 8 + 3 = 11",en:"4 × 2 + 3 = 8 + 3 = 11"}},
+  {q:{ar:"5,2 kg = ? g",fr:"5,2 kg = ? g",en:"5,2 kg = ? g"},
+   opts:["520 g","5 200 g","52 000 g"], correct:1,
+   expl:{ar:"5,2 × 1000 = 5200 g — ثلاث خانات يميناً",fr:"5,2 × 1000 = 5200 g — ثلاث خانات يميناً",en:"5,2 × 1000 = 5200 g — ثلاث خانات يميناً"}},
+  {q:{ar:"840 g = ? kg",fr:"840 g = ? kg",en:"840 g = ? kg"},
+   opts:["8,4 kg","0,84 kg","0,084 kg"], correct:1,
+   expl:{ar:"840 ÷ 1000 = 0,84 kg",fr:"840 ÷ 1000 = 0,84 kg",en:"840 ÷ 1000 = 0,84 kg"}},
+  {q:{ar:"4,25 L = ? mL",fr:"4,25 L = ? mL",en:"4,25 L = ? mL"},
+   opts:["425 mL","4 250 mL","42 500 mL"], correct:1,
+   expl:{ar:"4,25 × 1000 = 4250 mL",fr:"4,25 × 1000 = 4250 mL",en:"4,25 × 1000 = 4250 mL"}},
+  {q:{ar:"375 cL = ? L",fr:"375 cL = ? L",en:"375 cL = ? L"},
+   opts:["37,5 L","3,75 L","0,375 L"], correct:1,
+   expl:{ar:"375 ÷ 100 = 3,75 L — خانتان يساراً",fr:"375 ÷ 100 = 3,75 L — خانتان يساراً",en:"375 ÷ 100 = 3,75 L — خانتان يساراً"}},
+  {q:{ar:"2,5 kg = ? g",fr:"2,5 kg = ? g",en:"2,5 kg = ? g"},
+   opts:["250 g","2 500 g","25 000 g"], correct:1,
+   expl:{ar:"2,5 × 1000 = 2500 g",fr:"2,5 × 1000 = 2500 g",en:"2,5 × 1000 = 2500 g"}},
+  {q:{ar:"3 L = ? cL",fr:"3 L = ? cL",en:"3 L = ? cL"},
+   opts:["30 cL","300 cL","3 000 cL"], correct:1,
+   expl:{ar:"3 × 100 = 300 cL — خانتان يميناً",fr:"3 × 100 = 300 cL — خانتان يميناً",en:"3 × 100 = 300 cL — خانتان يميناً"}},
+  {q:{ar:"1 500 mg = ? g",fr:"1 500 mg = ? g",en:"1 500 mg = ? g"},
+   opts:["15 g","1,5 g","0,15 g"], correct:1,
+   expl:{ar:"1500 ÷ 1000 = 1,5 g",fr:"1500 ÷ 1000 = 1,5 g",en:"1500 ÷ 1000 = 1,5 g"}},
+  {q:{ar:"الدالة f(x) = 6x. ما قيمة f(4)؟",fr:"f(x) = 6x. Quelle est f(4) ?",en:"f(x) = 6x. What is f(4)?"},
+   opts:["10","64","24"], correct:2,
+   expl:{ar:"6 × 4 = 24",fr:"6 × 4 = 24",en:"6 × 4 = 24"}}
+];
 let quiz = null;
 window.startPropQuiz = function(bank){
-  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20, rev5:REV5, exam3:EXAM3, cm:CM4, pc:PC4, fn:FN5, fx:FX5, appr:APPR6};
+  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20, rev5:REV5, exam3:EXAM3, cm:CM4, pc:PC4, fn:FN5, fx:FX5, appr:APPR6, sc3:SC3};
   const qs = bank && banks[bank] ? [...banks[bank]] : [...QUIZ_TABLES, ...[...QUIZ].sort(()=>Math.random()-0.5)];
   quiz = {qs, idx:0, score:0, answered:false, fb:'', fbCls:'', results:[]};
   renderQuizQ();
@@ -1471,6 +1532,9 @@ window.viewPropMenu = function(){
    </div>
    <div class="lesson" onclick="nav(startPropQuiz,['appr'],'📏')">
      <div class="lt">📏 ${LANG==='ar'?'اختبار القيم التقريبية':LANG==='fr'?'Quiz valeurs approchées':'Approximate values quiz'}</div><div class="ls">${LANG==='ar'?'6 أسئلة: بين التدريجات والكسور':LANG==='fr'?'6 questions entre graduations':'6 questions between graduations'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['sc3'],'📚')">
+     <div class="lt">📚 ${LANG==='ar'?'اختبار Séance 3 — دوال وتحويلات':LANG==='fr'?'Quiz séance 3 — fonctions et conversions':'Session 3 quiz'}</div><div class="ls">${LANG==='ar'?'11 سؤالاً: خطية/تآلفية + كتلة وسعة':LANG==='fr'?'11 questions linéaire affine masse capacité':'11 questions'}</div>
    </div>
    <div class="lesson" onclick="nav(startPropCalc,[],'✏️ ${PC('propLesson')}')">
      <div class="lt">✏️ ${PC('pCalc')}</div><div class="ls">${LANG==='ar'?'10 أسئلة حسابية في الجولة':LANG==='fr'?'10 calculs par partie':'10 calculations per round'}</div>
