@@ -425,6 +425,115 @@ const SHEETD = [
    {label:{ar:`السعر الإجمالي`,fr:`Prix total`,en:`Total price`}, expr:'0,4 × 9,00 =', answer:3.6, tolerance:0.011, unit:'€'}
   ],
   exact:'0,4 × 9,00 = 3,60 €'},
+ {type:'x', emoji:'🎀',
+  q:{ar:'كم يكلف 4 أشرطة طول كل شريط 75 سنتيمتراً إذا كان سعر المتر الواحد 6,50 €؟',fr:'Combien coûtent 4 rubans de 75 cm chacun sachant que le prix au mètre est de 6,50 € ?',en:'How much do 4 ribbons of 75 cm each cost at €6.50 per meter?'},
+  steps:[
+   {label:{ar:'الطول الإجمالي بالـ cm',fr:'Longueur totale en cm',en:'Total length in cm'}, expr:'4 × 75 cm =', answer:300, unit:'cm'},
+   {label:{ar:'التحويل إلى المتر',fr:'Conversion en mètres',en:'Convert to meters'}, expr:'300 cm =', answer:3, unit:'m'},
+   {label:{ar:'السعر الإجمالي',fr:'Prix total',en:'Total price'}, expr:'3 × 6,50 =', answer:19.5, tolerance:0.011, unit:'€'}
+  ],
+  exact:'3 × 6,50 = 19,50 €'},
+ {type:'x', emoji:'🔌',
+  q:{ar:'ما سعر 150 سنتيمتراً من السلك الكهربائي إذا كان سعر المتر الواحد 3,40 €؟',fr:'Quel est le prix de 150 cm de câble électrique sachant que le mètre coûte 3,40 € ?',en:'What is the price of 150 cm of electrical cable at €3.40 per meter?'},
+  steps:[
+   {label:{ar:'التحويل إلى المتر',fr:'Conversion en mètres',en:'Convert to meters'}, expr:'150 cm =', answer:1.5, unit:'m'},
+   {label:{ar:'السعر الإجمالي',fr:'Prix total',en:'Total price'}, expr:'1,5 × 3,40 =', answer:5.1, tolerance:0.011, unit:'€'}
+  ],
+  exact:'1,5 × 3,40 = 5,10 €'},
+ {type:'x', emoji:'🪵',
+  q:{ar:'كم تكلف 6 قطع طول كل قطعة 500 مليمتر إذا كان سعر المتر 4,20 €؟',fr:'Combien coûtent 6 pièces de 500 mm chacune sachant que le prix au mètre est de 4,20 € ?',en:'How much do 6 pieces of 500 mm each cost at €4.20 per meter?'},
+  steps:[
+   {label:{ar:'الطول الإجمالي بالـ mm',fr:'Longueur totale en mm',en:'Total length in mm'}, expr:'6 × 500 mm =', answer:3000, unit:'mm'},
+   {label:{ar:'التحويل إلى المتر',fr:'Conversion en mètres',en:'Convert to meters'}, expr:'3 000 mm =', answer:3, unit:'m'},
+   {label:{ar:'السعر الإجمالي',fr:'Prix total',en:'Total price'}, expr:'3 × 4,20 =', answer:12.6, tolerance:0.011, unit:'€'}
+  ],
+  exact:'3 × 4,20 = 12,60 €'},
+ {type:'x', emoji:'🪵',
+  q:{ar:'كم تكلف 8 ألواح طول كل لوح 25 ديسيمتراً إذا كان سعر المتر 2,80 €؟',fr:'Combien coûtent 8 planches de 25 dm chacune sachant que le mètre coûte 2,80 € ?',en:'How much do 8 boards of 25 dm each cost at €2.80 per meter?'},
+  steps:[
+   {label:{ar:'الطول الإجمالي بالـ dm',fr:'Longueur totale en dm',en:'Total length in dm'}, expr:'8 × 25 dm =', answer:200, unit:'dm'},
+   {label:{ar:'التحويل إلى المتر',fr:'Conversion en mètres',en:'Convert to meters'}, expr:'200 dm =', answer:20, unit:'m'},
+   {label:{ar:'السعر الإجمالي',fr:'Prix total',en:'Total price'}, expr:'20 × 2,80 =', answer:56, tolerance:0.011, unit:'€'}
+  ],
+  exact:'20 × 2,80 = 56,00 €'},
+ {type:'x', emoji:'🧵',
+  q:{ar:'ما سعر 3 قطع قماش طول كل قطعة 40 سنتيمتراً بسعر 8,75 € للمتر؟',fr:'Quel est le prix de 3 morceaux de tissu de 40 cm chacun à 8,75 € le mètre ?',en:'What is the price of 3 pieces of fabric of 40 cm each at €8.75 per meter?'},
+  steps:[
+   {label:{ar:'الطول الإجمالي بالـ cm',fr:'Longueur totale en cm',en:'Total length in cm'}, expr:'3 × 40 cm =', answer:120, unit:'cm'},
+   {label:{ar:'التحويل إلى المتر',fr:'Conversion en mètres',en:'Convert to meters'}, expr:'120 cm =', answer:1.2, unit:'m'},
+   {label:{ar:'السعر الإجمالي',fr:'Prix total',en:'Total price'}, expr:'1,2 × 8,75 =', answer:10.5, tolerance:0.011, unit:'€'}
+  ],
+  exact:'1,2 × 8,75 = 10,50 €'},
+ {type:'x', emoji:'🍎',
+  q:{ar:'دفعت 4,20 € مقابل 600 غرام من التفاح. ما سعر الكيلوغرام الواحد؟',fr:'Vous avez payé 4,20 € pour 600 g de pommes. Quel est le prix au kg ?',en:'You paid €4.20 for 600 g of apples. What is the price per kg?'},
+  steps:[
+   {label:{ar:'التحويل إلى الكيلوغرام',fr:'Conversion en kg',en:'Convert to kilograms'}, expr:'600 g =', answer:0.6, unit:'kg'},
+   {label:{ar:'سعر الكيلوغرام',fr:'Prix au kg',en:'Price per kg'}, expr:'4,20 ÷ 0,6 =', answer:7, tolerance:0.011, unit:'€'}
+  ],
+  exact:'4,20 ÷ 0,6 = 7,00 €/kg'},
+ {type:'x', emoji:'🧃',
+  q:{ar:'دفعت 2,40 € مقابل زجاجة عصير سعتها 75 سنتيلتر. ما سعر اللتر الواحد؟',fr:'Vous payez 2,40 € pour une bouteille de jus de 75 cL. Quel est le prix au litre ?',en:'You pay €2.40 for a 75 cL bottle of juice. What is the price per liter?'},
+  steps:[
+   {label:{ar:'التحويل إلى اللتر',fr:'Conversion en litres',en:'Convert to liters'}, expr:'75 cL =', answer:0.75, unit:'L'},
+   {label:{ar:'سعر اللتر الواحد',fr:'Prix au litre',en:'Price per liter'}, expr:'2,40 ÷ 0,75 =', answer:3.2, tolerance:0.011, unit:'€'}
+  ],
+  exact:'2,40 ÷ 0,75 = 3,20 €/L'},
+ {type:'x', emoji:'🥖',
+  q:{ar:'اشترى خباز 3 أكياس دقيق وزن كل كيس 400 غرام ثم أضاف 300 غرام أخرى. ما الكتلة الإجمالية بالكيلوغرام؟',fr:'Un boulanger achète 3 sachets de 400 g de farine puis ajoute 300 g. Quelle est la masse totale en kg ?',en:'A baker buys 3 bags of 400 g flour then adds 300 g. What is the total mass in kg?'},
+  steps:[
+   {label:{ar:'الكتلة الإجمالية بالغرام',fr:'Masse totale en g',en:'Total mass in g'}, expr:'(3 × 400) + 300 =', answer:1500, unit:'g'},
+   {label:{ar:'التحويل إلى الكيلوغرام',fr:'Conversion en kg',en:'Convert to kilograms'}, expr:'1 500 g =', answer:1.5, unit:'kg'}
+  ],
+  exact:'1 500 g = 1,5 kg'},
+ {type:'x', emoji:'🪢',
+  q:{ar:'لديك لفة حبل طولها 2,5 متر وتقطع قطعاً طول كل قطعة 50 سنتيمتراً. كم قطعة تحصل عليها؟',fr:'Vous avez une bobine de corde de 2,5 m et vous coupez des morceaux de 50 cm. Combien obtenez-vous de morceaux ?',en:'You have a 2.5 m rope coil and cut 50 cm pieces. How many pieces do you get?'},
+  steps:[
+   {label:{ar:'تحويل طول اللفة إلى cm',fr:'Conversion en cm',en:'Convert to cm'}, expr:'2,5 m =', answer:250, unit:'cm'},
+   {label:{ar:'عدد القطع',fr:'Nombre de morceaux',en:'Number of pieces'}, expr:'250 ÷ 50 =', answer:5, unit:'قطع'}
+  ],
+  exact:'250 ÷ 50 = 5 pièces'},
+ {type:'x', emoji:'💰',
+  q:{ar:'معك 6,00 € وسعر الكيلوغرام الواحد من الدقيق 3,00 €. كم غراماً يمكنك شراء؟',fr:'Vous avez 6,00 € et le kg de farine coûte 3,00 €. Combien de grammes pouvez-vous acheter ?',en:'You have €6.00 and flour costs €3.00 per kg. How many grams can you buy?'},
+  steps:[
+   {label:{ar:'الكمية بالكيلوغرام',fr:'Quantité en kg',en:'Quantity in kg'}, expr:'6,00 ÷ 3,00 =', answer:2, unit:'kg'},
+   {label:{ar:'التحويل إلى الغرام',fr:'Conversion en grammes',en:'Convert to grams'}, expr:'2 kg =', answer:2000, unit:'g'}
+  ],
+  exact:'2 kg = 2 000 g'},
+ {type:'x', emoji:'💰',
+  q:{ar:'معك 4,50 € وسعر اللتر الواحد من العصير 6,00 €. كم سنتيلتراً يمكنك شراء؟',fr:'Vous avez 4,50 € et le litre de jus coûte 6,00 €. Combien de centilitres pouvez-vous acheter ?',en:'You have €4.50 and juice costs €6.00 per liter. How many centiliters can you buy?'},
+  steps:[
+   {label:{ar:'السعة باللتر',fr:'Capacité en litres',en:'Capacity in liters'}, expr:'4,50 ÷ 6,00 =', answer:0.75, unit:'L'},
+   {label:{ar:'التحويل إلى السنتيلتر',fr:'Conversion en centilitres',en:'Convert to centiliters'}, expr:'0,75 L =', answer:75, unit:'cL'}
+  ],
+  exact:'0,75 L = 75 cL'},
+ {type:'x', emoji:'🚛',
+  q:{ar:'حوّل كتلة شحنة من 1,4 طن إلى الكيلوغرام ثم احسب تكلفتها بسعر 0,25 € للكيلوغرام.',fr:'Convertissez une charge de 1,4 tonne en kg puis calculez son coût à 0,25 € le kg.',en:'Convert a 1.4 tonne load to kg then calculate its cost at €0.25 per kg.'},
+  steps:[
+   {label:{ar:'التحويل إلى الكيلوغرام',fr:'Conversion en kg',en:'Convert to kilograms'}, expr:'1,4 t =', answer:1400, unit:'kg'},
+   {label:{ar:'التكلفة الإجمالية',fr:'Coût total',en:'Total cost'}, expr:'1 400 × 0,25 =', answer:350, tolerance:0.011, unit:'€'}
+  ],
+  exact:'1 400 × 0,25 = 350,00 €'},
+ {type:'x', emoji:'🌾',
+  q:{ar:'اشترى مزارع 3 قناطير من الحبوب. حوّل الكتلة إلى الكيلوغرام ثم احسب السعر بسعر 0,22 € للكيلوغرام.',fr:'Un agriculteur achète 3 quintaux de céréales. Convertissez en kg puis calculez le prix à 0,22 € le kg.',en:'A farmer buys 3 quintals of grain. Convert to kg then calculate the price at €0.22 per kg.'},
+  steps:[
+   {label:{ar:'التحويل إلى الكيلوغرام',fr:'Conversion en kg',en:'Convert to kilograms'}, expr:'3 q =', answer:300, unit:'kg'},
+   {label:{ar:'السعر الإجمالي',fr:'Prix total',en:'Total price'}, expr:'300 × 0,22 =', answer:66, tolerance:0.011, unit:'€'}
+  ],
+  exact:'300 × 0,22 = 66,00 €'},
+ {type:'x', emoji:'⚖️',
+  q:{ar:'عبوة أولى وزنها 250 غراماً بسعر 2,00 €، وعبوة ثانية وزنها 500 غرام بسعر 3,50 €. ما سعر الكيلوغرام للعبوة الثانية؟',fr:'Un 1er lot de 250 g coûte 2,00 € et un 2e lot de 500 g coûte 3,50 €. Quel est le prix au kg du 2e lot ?',en:'A 250 g pack costs €2.00 and a 500 g pack costs €3.50. What is the price per kg of the second?'},
+  steps:[
+   {label:{ar:'تحويل وزن العبوة الثانية',fr:'Conversion du 2e lot en kg',en:'Convert 2nd pack to kg'}, expr:'500 g =', answer:0.5, unit:'kg'},
+   {label:{ar:'سعر الكيلوغرام للعبوة الثانية',fr:'Prix au kg du 2e lot',en:'Price per kg of 2nd'}, expr:'3,50 ÷ 0,5 =', answer:7, tolerance:0.011, unit:'€'}
+  ],
+  exact:'3,50 ÷ 0,5 = 7,00 €/kg'},
+ {type:'x', emoji:'⚖️',
+  q:{ar:'زجاجة أولى سعتها 50 سنتيلتر بسعر 1,50 €، وزجاجة ثانية سعتها 25 سنتيلتراً بسعر 0,90 €. ما سعر اللتر للزجاجة الأولى؟',fr:'Une 1re bouteille de 50 cL coûte 1,50 € et une 2e de 25 cL coûte 0,90 €. Quel est le prix au litre de la 1re ?',en:'A 50 cL bottle costs €1.50 and a 25 cL bottle costs €0.90. What is the price per liter of the first?'},
+  steps:[
+   {label:{ar:'تحويل سعة الزجاجة الأولى',fr:'Conversion de la 1re en L',en:'Convert 1st to liters'}, expr:'50 cL =', answer:0.5, unit:'L'},
+   {label:{ar:'سعر اللتر للزجاجة الأولى',fr:'Prix au litre de la 1re',en:'Price per liter of 1st'}, expr:'1,50 ÷ 0,5 =', answer:3, tolerance:0.011, unit:'€'}
+  ],
+  exact:'1,50 ÷ 0,5 = 3,00 €/L'},
  {type:'masse', emoji:'🫘',
   q:{ar:'كم ثمن علبتين من الفاصوليا الخضراء، وزن كل واحدة 440 غراماً، إذا كان سعر الكيلوغرام 3,28 €؟',fr:'Combien coûtent 2 boîtes de haricots verts de 440 g chacune, sachant que le prix au kilogramme est de 3,28 € ?',en:'How much do 2 cans of green beans of 440 g each cost, if the price per kilogram is €3.28?'},
   steps:[
@@ -472,7 +581,17 @@ function sdStepHint(prob, st){
   if(st.unit==='g') return {ar:'💡 اضرب عدد العلب في وزن العلبة الواحدة.',fr:'💡 Multiplie le nombre de boîtes par la masse d\'une boîte.',en:'💡 Multiply the number of cans by the mass of one can.'};
   return {ar:'💡 اضرب الكتلة (أو السعة) بالكيلوغرام/اللتر في السعر، ثم قرّب إلى منزلتين عشريتين.',fr:'💡 Multiplie la masse (ou le volume) par le prix, puis arrondis à 2 décimales.',en:'💡 Multiply mass (or volume) by the price, then round to 2 decimals.'};
 }
+function sdConvTab(prob){
+  const units = prob.steps.map(st=>st.unit);
+  for(const u of units){
+    if(['kg','g','mg','cg','dg','dag','hg','t','q'].includes(u)) return 'masse';
+    if(['L','mL','cL','dL','daL','hL','kL'].includes(u)) return 'capacite';
+    if(['m','cm','mm','dm','dam','hm','km'].includes(u)) return 'longueur';
+  }
+  return null;
+}
 function renderSD(){
+  try{ const t = sdConvTab(sd.items[sd.idx]); if(t && typeof setConvType==="function") setConvType(t); }catch(e){}
   const s = sd; const prob = s.items[s.idx];
   const totalSteps = prob.steps.length;
   const st = prob.steps[s.step];
