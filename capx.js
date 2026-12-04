@@ -221,7 +221,7 @@ function renderMatch(){
   const exmpls = tk==='masse' ? [
     {t:'500 g → kg', row:[['kg','0'+cm],['hg','5'],['dag','0'],['g','0']], note:{ar:'نضع 500 في الجدول والفاصلة في عمود kg، ونقرأ: 0,5 kg',fr:'On place 500 dans le tableau, virgule en colonne kg : 0,5 kg',en:'Place 500 in the table, decimal in kg column: 0.5 kg'}},
     {t:'347 cg → g', row:[['g','3'+cm],['dg','4'],['cg','7']], note:{ar:'نقرأ العدد من خانة الغرام: 3,47 g',fr:'On lit depuis la colonne g : 3,47 g',en:'Read from the g column: 3.47 g'}},
-    {t:'0,012 kg → g', row:[['kg','0'],['hg','0'],['dag','1'],['g','2'+cm]], note:{ar:'نقرأ من خانة الغرام: 12 g',fr:'On lit depuis la colonne g : 12 g',en:'Read from the g column: 12 g'}}
+    {t:'0,012 kg → g', row:[['kg','0'+cm],['hg','0'],['dag','1'],['g','2']], note:{ar:'الفاصلة بعد خانة الوحدة الأصلية kg، ونقرأ من خانة الغرام: 12 g',fr:'Virgule après la colonne de l\'unité d\'origine kg, on lit depuis la colonne g : 12 g',en:'Decimal after the original unit column kg, read from the g column: 12 g'}}
   ] : tk==='longueur' ? [
     {t:'1 km → m', row:[['km','1'+cm],['hm','0'],['dam','0'],['m','0']], note:{ar:'ثلاث خطوات يميناً أي ×1000 — الناتج 1000 m',fr:'Trois pas à droite, × 1000 : 1000 m',en:'Three steps right, × 1000: 1000 m'}},
     {t:'45 mm → cm', row:[['cm','4'+cm],['mm','5']], note:{ar:'خطوة يساراً أي ÷10 — الناتج 4,5 cm',fr:'Un pas à gauche, ÷ 10 : 4,5 cm',en:'One step left, ÷ 10: 4.5 cm'}},
