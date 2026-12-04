@@ -140,6 +140,11 @@ function buildPropBank(){
       const tot = Math.round(price*qty*100)/100;
       bank.push({
         pb:`1 kg = ${fmtP(price)} € — ${qty} kg = ?`,
+        pbw:{
+          ar:`سعر الكيلو الواحد من ${it[1]} هو ${fmtP(price)} €. كم يدفع المشتري مقابل ${qty} kg؟`,
+          fr:`Le kilo de ${it[0]} coûte ${fmtP(price)} €. Combien paie-t-on pour ${qty} kg ?`,
+          en:`One kilo of ${it[2]} costs €${fmtP(price)}. How much do you pay for ${qty} kg?`
+        },
         fr:`1 kg de ${it[0]} coûte ${fmtP(price)} €. Pour ${qty} kg : ${qty} × ${fmtP(price)} = ${fmtP(tot)} €. Le coefficient de proportionnalité est ${fmtP(price)}.`,
         ar:`كيلو واحد من ${it[1]} سعره ${LRI}${fmtP(price)} €${PDI}. لحساب ${LRI}${qty} kg${PDI}: ${LRI}${qty} × ${fmtP(price)} = ${fmtP(tot)} €${PDI}. معامل التناسب هو ${LRI}${fmtP(price)}${PDI}.`,
         en:`1 kg of ${it[2]} costs €${fmtP(price)}. For ${qty} kg: ${qty} × ${fmtP(price)} = €${fmtP(tot)}. The coefficient of proportionality is ${fmtP(price)}.`,
@@ -153,6 +158,11 @@ function buildPropBank(){
     const res = q2*p1/q1;
     bank.push({
       pb:`${q1} kg = ${fmtP(p1)} € — ${q2} kg = ?`,
+      pbw:{
+        ar:`إذا كان سعر ${q1} kg هو ${fmtP(p1)} €، فكم سعر ${q2} kg؟`,
+        fr:`Si ${q1} kg coûtent ${fmtP(p1)} €, combien coûtent ${q2} kg ?`,
+        en:`If ${q1} kg cost €${fmtP(p1)}, how much do ${q2} kg cost?`
+      },
       fr:`Produit en croix : X = (${q2} × ${fmtP(p1)}) ÷ ${q1} = ${fmtP(q2*p1)} ÷ ${q1} = ${fmtP(res)} €.`,
       ar:`الضرب التبادلي: ${LRI}X = (${q2} × ${fmtP(p1)}) ÷ ${q1} = ${fmtP(q2*p1)} ÷ ${q1} = ${fmtP(res)} €${PDI}.`,
       en:`Cross multiplication: X = (${q2} × ${fmtP(p1)}) ÷ ${q1} = ${fmtP(q2*p1)} ÷ ${q1} = €${fmtP(res)}.`,
@@ -170,6 +180,15 @@ function buildPropBank(){
       : {fr:`réduction de ${pct} %`, ar:`تخفيض ${pct}%`, en:`${pct}% discount`};
     bank.push({
       pb:`${fmtP(p0)} € ${kind==='a'?'+':'−'} ${pct} % = ?`,
+      pbw: kind==='a' ? {
+        ar:`سعر منتج ${fmtP(p0)} € زيد عليه بنسبة ${pct}%. ما السعر الجديد؟`,
+        fr:`Un article à ${fmtP(p0)} € augmente de ${pct} %. Quel est le nouveau prix ?`,
+        en:`A €${fmtP(p0)} item increases by ${pct}%. What is the new price?`
+      } : {
+        ar:`سعر منتج ${fmtP(p0)} € عليه تخفيض بنسبة ${pct}%. ما السعر الجديد؟`,
+        fr:`Un article à ${fmtP(p0)} € a une réduction de ${pct} %. Quel est le nouveau prix ?`,
+        en:`A €${fmtP(p0)} item has a ${pct}% discount. What is the new price?`
+      },
       fr:`${kw.fr} : on calcule ${fmtP(p0)} × ${pct}/100 = ${fmtP(disc)} €, puis ${fmtP(p0)} ${kind==='a'?'+':'−'} ${fmtP(disc)} = ${fmtP(res)} €. Ou directement : × ${fmtP(cm)}.`,
       ar:`${kw.ar}: نحسب ${LRI}${fmtP(p0)} × ${pct}/100 = ${fmtP(disc)} €${PDI} ثم ${LRI}${fmtP(p0)} ${kind==='a'?'+':'−'} ${fmtP(disc)} = ${fmtP(res)} €${PDI}. أو مباشرة: نضرب في ${LRI}${fmtP(cm)}${PDI}.`,
       en:`${kw.en}: compute ${fmtP(p0)} × ${pct}/100 = €${fmtP(disc)}, then ${fmtP(p0)} ${kind==='a'?'+':'−'} ${fmtP(disc)} = €${fmtP(res)}. Or directly: × ${fmtP(cm)}.`,
@@ -332,7 +351,7 @@ window.quizNext = function(){
 let pcx = null;
 window.startPropCalc = function(){
   const shuffled = [...PBANK].sort(()=>Math.random()-0.5).slice(0,10);
-  pcx = {qs:shuffled, idx:0, score:0, input:'', answered:false, results:[], fb:'', fbCls:''};
+  pcx = {qs:shuffled, idx:0, score:0, input:'', answered:false, results:[], fb:'', fbCls:'', mode:(pcx&&pcx.mode)||'flash'};
   renderPCQ();
 };
 function parseAnsNum(ans){
@@ -349,7 +368,11 @@ window.renderPCQ = function(){
   show(`
    <div class="qbar"><span>${LANG==='ar'?'سؤال':'Question'} ${s.idx+1} / ${s.qs.length}</span><span>${PC('pScore')}: ${s.score}</span></div>
    <div class="card">
-     <div class="qtext" ${q.pbw?"":"dir=\"ltr\""} style="${q.pbw?"font-size:1.15rem;line-height:1.8":""}">${q.pbw ? q.pbw[LANG] : q.pb}</div>
+     <div class="mrow" style="margin-bottom:10px;justify-content:center">
+       <button class="mbtn${s.mode==='flash'?' on':''}" style="font-size:.8rem;padding:6px 10px" onclick="pcMode('flash')">⚡ ${LANG==='ar'?'تدريب سريع':LANG==='fr'?'Calcul flash':'Flash drill'}</button>
+       <button class="mbtn${s.mode==='exam'?' on':''}" style="font-size:.8rem;padding:6px 10px" onclick="pcMode('exam')">📄 ${LANG==='ar'?'نمط الامتحان':LANG==='fr'?'Style examen':'Exam style'}</button>
+     </div>
+     <div class="qtext" ${(s.mode==='exam'&&q.pbw)?"":"dir=\"ltr\""} style="${(s.mode==='exam'&&q.pbw)?"font-size:1.1rem;line-height:1.8":""}">${(s.mode==='exam'&&q.pbw) ? q.pbw[LANG] : q.pb}</div>
      <div dir="ltr" style="background:#020617;border:2px solid var(--accent);border-radius:12px;padding:14px;text-align:center;font-size:1.5rem;font-weight:800;min-height:60px;color:#f8fafc;margin-bottom:10px">
        ${s.input || '<span style="color:var(--line)">?</span>'} <span style="color:var(--accent);font-size:1rem">${unit}</span>
      </div>
@@ -365,6 +388,7 @@ window.renderPCQ = function(){
      ${s.answered ? `<button class="bigbtn next" onclick="pcNext()">${s.idx+1 < s.qs.length ? PC('pNext') : PC('pResult')}</button>` : ''}
    </div>`);
 };
+window.pcMode = function(m){ pcx.mode = m; renderPCQ(); };
 window.pcDigit = function(d){
   if(pcx.answered) return;
   if(typeof tone==='function') tone(660, 0, 0.03, 'sine', 0.06);
