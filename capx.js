@@ -1,0 +1,154 @@
+/* capx.js — capacité extras: containers game, vocab, CAP quiz */
+(function(){
+'use strict';
+
+function CX(k){
+  const d = {
+    cxCont:{fr:'Les récipients',ar:'الأوعية الحقيقية',en:'Real containers'},
+    cxContSub:{fr:'Choisis la capacité adaptée',ar:'اختر السعة المناسبة لكل وعاء',en:'Choose the right capacity'},
+    cxVocab:{fr:'Vocabulaire',ar:'المفردات',en:'Vocabulary'},
+    cxVocabSub:{fr:'23 mots clés du cours',ar:'23 كلمة أساسية في الدرس',en:'23 key lesson words'},
+    cxQuiz:{fr:'Teste-toi',ar:'اختبر نفسك',en:'Test yourself'},
+    cxQuizSub:{fr:'Quiz CAP — 5 questions',ar:'اختبار CAP — 5 أسئلة',en:'CAP quiz — 5 questions'},
+    cxScore:{fr:'Score',ar:'النقاط',en:'Score'},
+    cxNext:{fr:'Suivant',ar:'التالي',en:'Next'},
+    cxResult:{fr:'Résultat',ar:'النتيجة',en:'Result'},
+  };
+  return (d[k] && d[k][LANG]) || k;
+}
+
+/* ---------- vocabulary (23 words) ---------- */
+const VOCAB = [
+ ['Capacité','Capacity','سعة'],['Unité','Unit','وحدة'],['Conversion','Conversion','تحويل'],
+ ['Tableau','Table','جدول'],['Colonne','Column','عمود'],['Chiffre','Digit','رقم'],
+ ['Nombre','Number','عدد'],['Virgule','Decimal point','فاصلة عشرية'],['Zéro','Zero','صفر'],
+ ['Ajouter','Add','يضيف'],['Multiplier','Multiply','يضرب'],['Diviser','Divide','يقسم'],
+ ['À droite','To the right','إلى اليمين'],['À gauche','To the left','إلى اليسار'],
+ ['Récipient','Container','وعاء'],['Bouteille','Bottle','زجاجة'],['Canette','Can','علبة'],
+ ['Réservoir','Tank','خزان'],['Essence','Gasoline','بنزين'],['Baignoire','Bathtub','حوض استحمام'],
+ ['Verre','Glass','كأس'],['Lait','Milk','حليب'],['Soda','Soda','مشروب غازي']
+];
+window.viewCapVocab = function(){
+  const rows = VOCAB.map((v,i)=>`
+   <div style="display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid var(--line)">
+     <button class="spk" onclick="speak('${v[0].replace(/'/g,"\\'")}','fr')" style="flex:none">🇫🇷</button>
+     <div style="flex:1;min-width:0">
+       <div style="font-weight:700">${v[0]}</div>
+       <div style="font-size:.8rem;color:var(--text2)">${v[1]} — ${v[2]}</div>
+     </div>
+   </div>`).join('');
+  show(`<div class="card"><b>📇 ${CX('cxVocab')}</b></div><div class="card" style="padding:6px 12px">${rows}</div>`);
+};
+
+/* ---------- containers game ---------- */
+const CONTAINERS = [
+ {emoji:'🍼', fr:'Une bouteille de lait', ar:'زجاجة حليب', en:'A bottle of milk',
+  correct:'1 L', options:['1 L','1 mL','1 kL'], expl:{fr:'Une bouteille de lait contient environ 1 litre.',ar:'زجاجة الحليب تسع لتراً واحداً تقريباً.',en:'A milk bottle holds about 1 liter.'}},
+ {emoji:'🥤', fr:'Une canette de soda', ar:'علبة مشروب غازي', en:'A can of soda',
+  correct:'330 mL', options:['330 mL','330 L','33 hL'], expl:{fr:'Une canette contient 330 mL = 33 cL.',ar:'العلبة تسع 330 مل = 33 سل.',en:'A can holds 330 mL = 33 cL.'}},
+ {emoji:'🚗', fr:"Le réservoir d'essence d'une voiture", ar:'خزان وقود السيارة', en:'A car fuel tank',
+  correct:'45 L', options:['45 L','4,5 L','450 L'], expl:{fr:'450 dL = 45 L. Un réservoir contient environ 45 litres.',ar:'450 dL = 45 L. خزان السيارة يسع نحو 45 لتراً.',en:'450 dL = 45 L. A tank holds about 45 liters.'}},
+ {emoji:'🛁', fr:'Une baignoire', ar:'حوض الاستحمام', en:'A bathtub',
+  correct:'200 L', options:['200 L','20 L','2 mL'], expl:{fr:'2 hL = 200 L. Une baignoire contient environ 200 litres.',ar:'2 hL = 200 L. حوض الاستحمام يسع نحو 200 لتر.',en:'2 hL = 200 L. A bathtub holds about 200 liters.'}},
+ {emoji:'🥛', fr:'Un verre ordinaire', ar:'كوب عادي', en:'An ordinary glass',
+  correct:'25 cL', options:['25 cL','25 L','2,5 mL'], expl:{fr:'25 cL = 250 mL. Un verre contient environ 25 cL.',ar:'25 cL = 250 mL. الكوب العادي يسع نحو 25 سل.',en:'25 cL = 250 mL. A glass holds about 25 cL.'}}
+];
+let cg = null;
+window.startCapContainers = function(){
+  cg = { items:[...CONTAINERS].sort(()=>Math.random()-0.5).map(c=>({...c, opts:[...c.options].sort(()=>Math.random()-0.5)})), idx:0, score:0, answered:false, picked:null };
+  renderCG();
+};
+function renderCG(){
+  const s = cg; const c = s.items[s.idx];
+  const opts = c.opts;
+  const name = LANG==='ar'?c.ar:LANG==='fr'?c.fr:c.en;
+  let html = `<div class="qbar"><span>${LANG==='ar'?'سؤال':'Question'} ${s.idx+1} / ${s.items.length}</span><span>${CX('cxScore')}: ${s.score}</span></div>
+   <div class="card" style="text-align:center">
+     <div style="font-size:3.4rem;margin:4px 0">${c.emoji}</div>
+     <div style="font-weight:700;font-size:1.05rem;margin-bottom:12px">${name}</div>
+     ${opts.map(o=>{
+       let cls = 'pick';
+       if(s.answered){
+         if(o===c.correct) cls += ' ok';
+         else if(o===s.picked) cls += ' bad';
+       }
+       return `<button class="${cls}" style="display:block;width:100%;margin:7px 0;padding:13px;border-radius:12px;font-size:1.05rem;font-weight:700" ${s.answered?'disabled':''} onclick="cgPick('${o.replace(/'/g,"\\'")}')">${o}</button>`;
+     }).join('')}
+     ${s.answered?`<div class="fb ${s.items[s.idx].__ok?'ok':'bad'}" style="margin-top:10px">${s.items[s.idx].__ok?'✅':'❌'} <b dir="ltr">${c.correct}</b><br><span style="font-size:.85rem">${c.expl[LANG]}</span></div>
+       <button class="bigbtn next" onclick="cgNext()">${s.idx+1<s.items.length?CX('cxNext'):CX('cxResult')}</button>`:''}
+   </div>`;
+  show(html);
+}
+window.cgPick = function(o){
+  const s = cg; const c = s.items[s.idx];
+  s.answered = true; s.picked = o;
+  c.__ok = (o===c.correct);
+  if(c.__ok){ s.score++; if(typeof reactCorrect==='function') reactCorrect(); }
+  else if(typeof reactWrong==='function') reactWrong();
+  renderCG();
+};
+window.cgNext = function(){
+  const s = cg;
+  if(s.idx+1 < s.items.length){ s.idx++; s.answered=false; s.picked=null; renderCG(); }
+  else show(`<div class="card" style="text-align:center"><div style="font-size:2rem">${s.score>=4?'🏆':s.score>=3?'💪':'📖'}</div>
+    <div style="font-size:1.3rem;font-weight:800;margin:8px 0">${s.score} / ${s.items.length}</div>
+    <button class="bigbtn next" onclick="startCapContainers()">🔄</button></div>`);
+};
+
+/* ---------- CAP quiz (5 MCQ) ---------- */
+const QUIZ = [
+ {q:{fr:'Une bouteille de lait contient généralement :',ar:'زجاجة الحليب تسع عادةً:',en:'A milk bottle usually contains:'},
+  options:['1 L','1 mL','1 kL'], correct:'1 L',
+  expl:{fr:'Une bouteille de lait = 1 L.',ar:'زجاجة الحليب = 1 لتر.',en:'A milk bottle = 1 L.'}},
+ {q:{fr:'450 dL = ?',ar:'450 dL = ؟',en:'450 dL = ?'},
+  options:['4,5 L','45 L','450 L'], correct:'45 L',
+  expl:{fr:'450 dL ÷ 10 = 45 L (on remonte d\u2019une colonne).',ar:'450 ÷ 10 = 45 لتراً — نصعد عموداً واحداً فيقسم على 10.',en:'450 dL ÷ 10 = 45 L (one column up).'}},
+ {q:{fr:'2 hL = ?',ar:'2 hL = ؟',en:'2 hL = ?'},
+  options:['20 L','200 L','2 000 L'], correct:'200 L',
+  expl:{fr:'2 hL × 100 = 200 L (deux colonnes vers la droite).',ar:'2 × 100 = 200 لتر — عمودان نحو اليمين أي ×100.',en:'2 hL × 100 = 200 L (two columns right).'}},
+ {q:{fr:'Pour passer de L à dL, on :',ar:'للانتقال من L إلى dL:',en:'To go from L to dL, we:'},
+  options:['Divise par 10','Multiplie par 10','Multiplie par 100'], correct:'Multiplie par 10',
+  expl:{fr:'dL est une colonne à droite de L → × 10.',ar:'dL عمود واحد يمين L ← نضرب في 10.',en:'dL is one column right of L → × 10.'}},
+ {q:{fr:'Une canette de soda contient généralement :',ar:'علبة المشروب الغازي تسع عادةً:',en:'A soda can usually contains:'},
+  options:['330 mL','330 L','33 hL'], correct:'330 mL',
+  expl:{fr:'Une canette = 330 mL = 33 cL.',ar:'العلبة = 330 مل = 33 سل.',en:'A can = 330 mL = 33 cL.'}}
+];
+let cq = null;
+window.startCapQuiz = function(){
+  cq = { items:[...QUIZ].sort(()=>Math.random()-0.5).map(q=>({...q, options:[...q.options].sort(()=>Math.random()-0.5)})), idx:0, score:0, answered:false };
+  renderCQ();
+};
+function renderCQ(){
+  const s = cq; const q = s.items[s.idx];
+  let html = `<div class="qbar"><span>${LANG==='ar'?'سؤال':'Question'} ${s.idx+1} / ${s.items.length}</span><span>${CX('cxScore')}: ${s.score}</span></div>
+   <div class="card">
+     <div class="qtext" ${LANG==='ar'?'dir="rtl"':''} style="font-size:1.05rem;margin-bottom:12px">${q.q[LANG]}</div>
+     ${q.options.map(o=>{
+       let cls = 'pick';
+       if(s.answered){
+         if(o===q.correct) cls += ' ok';
+         else if(o===s.picked) cls += ' bad';
+       }
+       return `<button class="${cls}" style="display:block;width:100%;margin:7px 0;padding:13px;border-radius:12px;font-size:1.05rem;font-weight:700" ${s.answered?'disabled':''} onclick="cqPick('${o.replace(/'/g,"\\'")}')"><bdi>${o}</bdi></button>`;
+     }).join('')}
+     ${s.answered?`<div class="fb ${q.__ok?'ok':'bad'}" style="margin-top:10px">${q.__ok?'✅':'❌'} <b dir="ltr">${q.correct}</b><br><span style="font-size:.85rem">${q.expl[LANG]}</span></div>
+       <button class="bigbtn next" onclick="cqNext()">${s.idx+1<s.items.length?CX('cxNext'):CX('cxResult')}</button>`:''}
+   </div>`;
+  show(html);
+}
+window.cqPick = function(o){
+  const s = cq; const q = s.items[s.idx];
+  s.answered = true; s.picked = o;
+  q.__ok = (o===q.correct);
+  if(q.__ok){ s.score++; if(typeof reactCorrect==='function') reactCorrect(); }
+  else if(typeof reactWrong==='function') reactWrong();
+  renderCQ();
+};
+window.cqNext = function(){
+  const s = cq;
+  if(s.idx+1 < s.items.length){ s.idx++; s.answered=false; renderCQ(); }
+  else show(`<div class="card" style="text-align:center"><div style="font-size:2rem">${s.score>=4?'🏆':s.score>=3?'💪':'📖'}</div>
+    <div style="font-size:1.3rem;font-weight:800;margin:8px 0">${s.score} / ${s.items.length}</div>
+    <button class="bigbtn next" onclick="startCapQuiz()">🔄</button></div>`);
+};
+})();

@@ -128,6 +128,7 @@ table.mini td .cm{position:absolute;bottom:-5px;right:2px;font-size:1.9rem;color
 <script src="calc.js"></script>
 <script src="time.js"></script>
 <script src="prop.js"></script>
+<script src="capx.js"></script>
 <script>
 const R = document.getElementById('root');
 /* ---------- language ---------- */
@@ -425,7 +426,17 @@ function viewLessonMenu(tk){
    </div>
    <div class="lesson" onclick="nav(startExercise,['${tk}'],'✏️ ${T(t.key)}')">
      <div class="lt">✏️ ${T('exercise')}</div><div class="ls">${T('exSub')}</div>
-   </div>`);
+   </div>
+   ${tk==='capacite' ? `
+   <div class="lesson" onclick="nav(startCapContainers,[],'🥛')">
+     <div class="lt">🥛 ${LANG==='ar'?'الأوعية الحقيقية':LANG==='fr'?'Les récipients':'Real containers'}</div><div class="ls">${LANG==='ar'?'اختر السعة المناسبة لكل وعاء':LANG==='fr'?'Choisis la capacité adaptée':'Choose the right capacity'}</div>
+   </div>
+   <div class="lesson" onclick="nav(viewCapVocab,[],'📇')">
+     <div class="lt">📇 ${LANG==='ar'?'المفردات':LANG==='fr'?'Vocabulaire':'Vocabulary'}</div><div class="ls">${LANG==='ar'?'23 كلمة أساسية في الدرس':LANG==='fr'?'23 mots clés du cours':'23 key lesson words'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startCapQuiz,[],'🎯')">
+     <div class="lt">🎯 ${LANG==='ar'?'اختبر نفسك':LANG==='fr'?'Teste-toi':'Test yourself'}</div><div class="ls">${LANG==='ar'?'اختبار CAP — 5 أسئلة':'CAP quiz — 5 questions'}</div>
+   </div>` : ''}`);
 }
 
 /* ---------- theory ---------- */
