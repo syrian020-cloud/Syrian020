@@ -430,6 +430,9 @@ function viewLessonMenu(tk){
    <div class="lesson" onclick="nav(startMatch,['${tk}'],'🔗')">
      <div class="lt">🔗 ${LANG==='ar'?'التوصيل':LANG==='fr'?'Relier':'Matching'}</div><div class="ls">${LANG==='ar'?'صِل كل قياس بما يساويه — 6 أزواج في الجولة':LANG==='fr'?'Relie les mesures équivalentes — 6 paires par série':'Match equivalent measures — 6 pairs per round'}</div>
    </div>
+   <div class="lesson" onclick="nav(startSheetD,[],'🧮')">
+     <div class="lt">🧮 ${LANG==='ar'?'الحساب بالتحويل':LANG==='fr'?'Calculer avec les conversions':'Calculate with conversions'}</div><div class="ls">${LANG==='ar'?'مسائل أسعار خطوة بخطوة — 4 مسائل':LANG==='fr'?'Problèmes de prix étape par étape — 4 problèmes':'Step-by-step price problems — 4 problems'}</div>
+   </div>
    ${tk==='masse' ? `
    <div class="lesson" onclick="nav(startCapQuiz,['masse'],'🎯')">
      <div class="lt">🎯 ${LANG==='ar'?'اختبر نفسك':LANG==='fr'?'Teste-toi':'Test yourself'}</div><div class="ls">${LANG==='ar'?'اختبار CAP — 6 أسئلة اختيار من متعدد':LANG==='fr'?'Quiz CAP — 6 questions QCM':'CAP quiz — 6 MCQ questions'}</div>

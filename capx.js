@@ -336,4 +336,126 @@ window.mgTap = function(side, id){
   renderMatch();
 };
 
+
+/* ---------- sheet D: conversions pour calculer (multi-step price problems) ---------- */
+const SHEETD = [
+ {type:'masse', emoji:'🫘',
+  q:{ar:'كم ثمن علبتين من الفاصوليا الخضراء، وزن كل واحدة 440 غراماً، إذا كان سعر الكيلوغرام 3,28 €؟',fr:'Combien coûtent 2 boîtes de haricots verts de 440 g chacune, sachant que le prix au kilogramme est de 3,28 € ?',en:'How much do 2 cans of green beans of 440 g each cost, if the price per kilogram is €3.28?'},
+  steps:[
+   {label:{ar:'الكتلة الإجمالية بالغرام',fr:'Masse totale en grammes',en:'Total mass in grams'}, expr:'2 × 440 g =', answer:880, unit:'g'},
+   {label:{ar:'التحويل إلى الكيلوغرام',fr:'Conversion en kilogrammes',en:'Convert to kilograms'}, expr:'880 g =', answer:0.88, unit:'kg'},
+   {label:{ar:'السعر الإجمالي',fr:'Prix total',en:'Total price'}, expr:'0,88 × 3,28 =', answer:2.89, tolerance:0.011, unit:'€'}
+  ],
+  exact:'0,88 × 3,28 = 2,8864 € ≈ 2,89 €'},
+ {type:'masse', emoji:'🍅',
+  q:{ar:'كم ثمن 3 علب من الطماطم المقشرة وزن كل منها 800 غرام بسعر 0,63 € للكيلوغرام؟',fr:'Combien coûtent 3 boîtes de 800 g de tomates pelées dont le prix au kg est de 0,63 € ?',en:'How much do 3 cans of 800 g peeled tomatoes cost at €0.63 per kg?'},
+  steps:[
+   {label:{ar:'الكتلة الإجمالية بالغرام',fr:'Masse totale en grammes',en:'Total mass in grams'}, expr:'3 × 800 g =', answer:2400, unit:'g'},
+   {label:{ar:'التحويل إلى الكيلوغرام',fr:'Conversion en kilogrammes',en:'Convert to kilograms'}, expr:'2 400 g =', answer:2.4, unit:'kg'},
+   {label:{ar:'السعر الإجمالي',fr:'Prix total',en:'Total price'}, expr:'2,4 × 0,63 =', answer:1.51, tolerance:0.011, unit:'€'}
+  ],
+  exact:'2,4 × 0,63 = 1,512 € ≈ 1,51 €'},
+ {type:'masse', emoji:'🧀',
+  q:{ar:'كم تبلغ قيمة 24 قطعة جبن صغير في عبوات 50 غراماً بسعر 2,75 € للكيلوغرام؟',fr:'Combien valent 24 petits suisses en pots de 50 g coûtant 2,75 € le kg ?',en:'How much are 24 small cheeses in 50 g pots costing €2.75 per kg?'},
+  steps:[
+   {label:{ar:'الكتلة الإجمالية بالغرام',fr:'Masse totale en grammes',en:'Total mass in grams'}, expr:'24 × 50 g =', answer:1200, unit:'g'},
+   {label:{ar:'التحويل إلى الكيلوغرام',fr:'Conversion en kilogrammes',en:'Convert to kilograms'}, expr:'1 200 g =', answer:1.2, unit:'kg'},
+   {label:{ar:'السعر الإجمالي',fr:'Prix total',en:'Total price'}, expr:'1,2 × 2,75 =', answer:3.3, tolerance:0.011, unit:'€'}
+  ],
+  exact:'1,2 × 2,75 = 3,30 €'},
+ {type:'capacite', emoji:'🫒',
+  q:{ar:'ما سعر زجاجة زيت زيتون سعتها 75 سنتيلتر بسعر 6,07 € للتر؟',fr:"Quel est le prix d'une bouteille de 75 cL d'huile d'olive à 6,07 € le litre ?",en:'What is the price of a 75 cL bottle of olive oil at €6.07 per liter?'},
+  steps:[
+   {label:{ar:'التحويل إلى اللتر',fr:'Conversion en litres',en:'Convert to liters'}, expr:'75 cL =', answer:0.75, unit:'L'},
+   {label:{ar:'السعر الإجمالي',fr:'Prix total',en:'Total price'}, expr:'0,75 × 6,07 =', answer:4.55, tolerance:0.011, unit:'€'}
+  ],
+  exact:'0,75 × 6,07 = 4,5525 € ≈ 4,55 €'}
+];
+let sd = null;
+window.startSheetD = function(){
+  sd = { items:[...SHEETD].sort(()=>Math.random()-0.5), idx:0, step:0, input:'', fb:'', fbCls:'', errors:0, doneSteps:[] };
+  renderSD();
+};
+function sdStepHint(prob, st){
+  const i = prob.steps.indexOf(st);
+  if(st.unit==='kg') return {ar:'💡 من الغرام إلى الكيلوغرام: نقسم على 1000 (الفاصلة 3 أعمدة يساراً).',fr:'💡 De g vers kg : on divise par 1 000 (virgule 3 colonnes à gauche).',en:'💡 From g to kg: divide by 1,000 (decimal point 3 columns left).'};
+  if(st.unit==='L') return {ar:'💡 من السنتيلتر إلى اللتر: نقسم على 100 (الفاصلة عمودان يساراً).',fr:'💡 De cL vers L : on divise par 100 (virgule 2 colonnes à gauche).',en:'💡 From cL to L: divide by 100 (decimal point 2 columns left).'};
+  if(st.unit==='g') return {ar:'💡 اضرب عدد العلب في وزن العلبة الواحدة.',fr:'💡 Multiplie le nombre de boîtes par la masse d\'une boîte.',en:'💡 Multiply the number of cans by the mass of one can.'};
+  return {ar:'💡 اضرب الكتلة (أو السعة) بالكيلوغرام/اللتر في السعر، ثم قرّب إلى منزلتين عشريتين.',fr:'💡 Multiplie la masse (ou le volume) par le prix, puis arrondis à 2 décimales.',en:'💡 Multiply mass (or volume) by the price, then round to 2 decimals.'};
+}
+function renderSD(){
+  const s = sd; const prob = s.items[s.idx];
+  const totalSteps = prob.steps.length;
+  const st = prob.steps[s.step];
+  let stepsHtml = prob.steps.map((p,i)=>{
+    let cls = '', content = '';
+    if(i < s.step){ cls='color:#4ade80'; content = `<b dir="ltr">${p.expr} ${fmtSD(p.answer)} ${p.unit}</b> ✅`; }
+    else if(i === s.step){ cls='font-weight:700'; content = `<b dir="ltr">${p.expr} ?</b>`; }
+    else { cls='opacity:.45'; content = `<b dir="ltr">${p.expr} ?</b>`; }
+    return `<div style="${cls};font-size:.9rem;margin:4px 0">${i+1}. ${p.label[LANG]}<br>${content}</div>`;
+  }).join('');
+  const hint = sdStepHint(prob, st);
+  const finished = s.step >= totalSteps;
+  let html = `<div class="qbar"><span>${LANG==='ar'?'مسألة':'Problème'} ${s.idx+1} / ${s.items.length}</span><span>${LANG==='ar'?'خطوة':'Étape'} ${Math.min(s.step+1,totalSteps)} / ${totalSteps}</span></div>
+   <div class="card">
+    <div style="font-size:2rem;text-align:center">${prob.emoji}</div>
+    <div class="qtext" ${LANG==='ar'?'dir="rtl"':''} style="font-size:1rem;line-height:1.7;margin-bottom:10px">${bdiWrap?bdiWrap(prob.q[LANG]):prob.q[LANG]}</div>
+    ${stepsHtml}
+    ${!finished ? `
+    <div dir="ltr" style="background:#020617;border:2px solid var(--accent);border-radius:12px;padding:12px;text-align:center;font-size:1.4rem;font-weight:800;min-height:52px;margin:8px 0">
+      ${s.input || '<span style="color:var(--line)">?</span>'} <span style="color:var(--accent);font-size:.95rem">${st.unit}</span>
+    </div>
+    <div class="keypad" style="grid-template-columns:repeat(4,1fr)">
+      ${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" onclick="sdDigit(${n})">${n}</button>`).join('')}
+      <button class="key" onclick="sdDigit(0)">0</button>
+      <button class="key" onclick="sdComma()">,</button>
+      <button class="key action" onclick="sdBack()">⌫</button>
+      <button class="key help" onclick="sdHint()">💡</button>
+      <button class="key go" style="grid-column:span 3" onclick="sdCheck()">${LANG==='ar'?'تحقق':'Vérifier'}</button>
+    </div>
+    ${s.showHint?`<div class="fb helpb">${hint[LANG]}</div>`:''}
+    ` : `
+    <div class="fb ok" style="margin-top:8px">🏁 <b dir="ltr">${prob.exact}</b><br><span style="font-size:.85rem">${LANG==='ar'?'انتهت المسألة — القيمة الدقيقة حُسبت ثم قُرّبت إلى منزلتين':LANG==='fr'?'Problème terminé — valeur exacte calculée puis arrondie à 2 décimales':'Problem done — exact value computed then rounded to 2 decimals'}</span></div>
+    <button class="bigbtn next" onclick="sdNext()">${s.idx+1<s.items.length?(LANG==='ar'?'التالي':'Suivant'):(LANG==='ar'?'النتيجة':'Résultat')}</button>
+    `}
+    ${s.fb?`<div class="fb ${s.fbCls}" style="margin-top:8px">${s.fb}</div>`:''}
+   </div>`;
+  show(html);
+}
+function fmtSD(x){
+  let st = String(Math.round(x*100000)/100000);
+  return st.replace('.',',');
+}
+window.sdDigit = function(n){ if(sd.fb) sd.fb=''; if(sd.input.replace(/[.,]/,'').length<8) sd.input+=String(n); renderSD(); };
+window.sdComma = function(){ if(!sd.input.includes(',')) sd.input += (sd.input===''?'0,':','); renderSD(); };
+window.sdBack = function(){ sd.input = sd.input.slice(0,-1); renderSD(); };
+window.sdHint = function(){ sd.showHint=!sd.showHint; if(sd.showHint&&typeof tone==='function'){tone(880,0,0.08,'sine',0.12);} renderSD(); };
+window.sdCheck = function(){
+  const s = sd; const prob = s.items[s.idx]; const st = prob.steps[s.step];
+  if(!s.input){ s.fb = LANG==='ar'?'اكتب جواباً أولاً':LANG==='fr'?'Écris d’abord une réponse':'Write an answer first'; s.fbCls='warn'; renderSD(); return; }
+  const val = parseFloat(s.input.replace(',','.'));
+  const tol = st.tolerance || 0.001;
+  if(Math.abs(val - st.answer) < tol){
+    s.step++; s.input=''; s.fb=''; s.showHint=false;
+    if(s.step >= prob.steps.length){ if(typeof reactCorrect==='function') reactCorrect(); }
+    else if(typeof tone==='function') tone(880, 0, 0.09, 'sine', 0.15);
+  } else {
+    s.errors++;
+    const diff = st.answer>0 ? val/st.answer : 0;
+    let tip = '';
+    if(Math.abs(val - st.answer*10) < tol*10 || Math.abs(val - st.answer/10) < tol) tip = LANG==='ar'?'راجع موضع الفاصلة':LANG==='fr'?'Vérifie la virgule':'Check the decimal point';
+    s.fb = `❌ ${LANG==='ar'?'حاول مجدداً':LANG==='fr'?'Essaie encore':'Try again'}${tip?' — '+tip:''}`;
+    s.fbCls='bad';
+    if(typeof reactWrong==='function') reactWrong();
+  }
+  renderSD();
+};
+window.sdNext = function(){
+  const s = sd;
+  if(s.idx+1 < s.items.length){ s.idx++; s.step=0; s.input=''; s.fb=''; s.showHint=false; renderSD(); }
+  else show(`<div class="card" style="text-align:center"><div style="font-size:2.4rem">${s.errors===0?'🏆':s.errors<=4?'💪':'📖'}</div>
+    <div style="font-size:1.15rem;font-weight:800;margin:8px 0">${LANG==='ar'?'أنجزت كل المسائل':'Tous les problèmes terminés'} — ❌ ${s.errors}</div>
+    <button class="bigbtn next" onclick="startSheetD()">🔄</button></div>`);
+};
+
 })();
