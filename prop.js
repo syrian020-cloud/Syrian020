@@ -182,6 +182,11 @@ function buildPropBank(){
     const d = v*t;
     bank.push({
       pb:`${v} km/h × ${t} h = ? km`,
+      pbw:{
+        ar:`سيارة تسير بسرعة ${v} km/h لمدة ${t} ${t===1?'ساعة':'ساعات'}. ما المسافة المقطوعة؟`,
+        fr:`Une voiture roule à ${v} km/h pendant ${t} h. Quelle distance parcourt-elle ?`,
+        en:`A car travels at ${v} km/h for ${t} h. What distance does it cover?`
+      },
       fr:`Une voiture roule à ${v} km/h pendant ${t} h. Distance = Vitesse × Temps = ${v} × ${t} = ${d} km.`,
       ar:`سيارة تسير بسرعة ${LRI}${v} km/h${PDI} لمدة ${LRI}${t} h${PDI}. المسافة = السرعة × الزمن = ${LRI}${v} × ${t} = ${d} km${PDI}.`,
       en:`A car travels at ${v} km/h for ${t} h. Distance = Speed × Time = ${v} × ${t} = ${d} km.`,
@@ -193,6 +198,11 @@ function buildPropBank(){
     const v = d/t;
     bank.push({
       pb:`${d} km ÷ ${t} h = ? km/h`,
+      pbw:{
+        ar:`قطع متحرك مسافة ${d} km خلال ${t} ${t===1?'ساعة':'ساعات'}. ما سرعته المتوسطة؟`,
+        fr:`Un mobile parcourt ${d} km en ${t} h. Quelle est sa vitesse moyenne ?`,
+        en:`An object covers ${d} km in ${t} h. What is its average speed?`
+      },
       fr:`Une voiture parcourt ${d} km en ${t} h. Vitesse = Distance ÷ Temps = ${d} ÷ ${t} = ${fmtP(v)} km/h.`,
       ar:`سيارة تقطع ${LRI}${d} km${PDI} في ${LRI}${t} h${PDI}. السرعة = المسافة ÷ الزمن = ${LRI}${d} ÷ ${t} = ${fmtP(v)} km/h${PDI}.`,
       en:`A car covers ${d} km in ${t} h. Speed = Distance ÷ Time = ${d} ÷ ${t} = ${fmtP(v)} km/h.`,
@@ -339,7 +349,7 @@ window.renderPCQ = function(){
   show(`
    <div class="qbar"><span>${LANG==='ar'?'سؤال':'Question'} ${s.idx+1} / ${s.qs.length}</span><span>${PC('pScore')}: ${s.score}</span></div>
    <div class="card">
-     <div class="qtext" dir="ltr">${q.pb}</div>
+     <div class="qtext" ${q.pbw?"":"dir=\"ltr\""} style="${q.pbw?"font-size:1.15rem;line-height:1.8":""}">${q.pbw ? q.pbw[LANG] : q.pb}</div>
      <div dir="ltr" style="background:#020617;border:2px solid var(--accent);border-radius:12px;padding:14px;text-align:center;font-size:1.5rem;font-weight:800;min-height:60px;color:#f8fafc;margin-bottom:10px">
        ${s.input || '<span style="color:var(--line)">?</span>'} <span style="color:var(--accent);font-size:1rem">${unit}</span>
      </div>
