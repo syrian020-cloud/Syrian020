@@ -27,69 +27,102 @@ function LTRP(inner){ return '<span dir="ltr" style="unicode-bidi:isolate;displa
 
 /* ================= THEORY ================= */
 window.viewPropTheory = function(){
-  const sec = [];
   const H = (emoji, t)=>`<div style="font-weight:800;color:var(--gold);margin:14px 0 6px;font-size:1rem">${emoji} ${t}</div>`;
   const tr = (fr,ar,en)=>{
     if(LANG==='ar') return `<div class="ar-t" style="font-size:.92rem">${ar}</div><div class="fr-t" style="font-size:.82rem">${fr}</div><div class="en-t" style="font-size:.78rem">${en}</div>`;
     if(LANG==='fr') return `<div class="fr-t">${fr}</div><div class="ar-l" style="font-size:.82rem">${ar}</div><div class="en-t" style="font-size:.78rem">${en}</div>`;
     return `<div class="en-t" style="font-size:.92rem;color:var(--text-primary)">${en}</div><div class="fr-t" style="font-size:.82rem">${fr}</div><div class="ar-l" style="font-size:.78rem">${ar}</div>`;
   };
-  const table = (rows, h1, h2)=>{
-    return `<table class="mini" style="margin:6px 0"><tr><th>${h1}</th><th>${h2}</th></tr>` +
-      rows.map(r=>`<tr><td dir="ltr">${r[0]}</td><td dir="ltr">${r[1]}</td></tr>`).join('') + '</table>';
-  };
+  const ptable = (top, bot, extra)=>`<table class="mini" dir="ltr" style="margin:6px auto;text-align:center"><tr><th></th>${top.map(()=>'').join('')}</tr>
+   <tr><td style="font-weight:700;color:var(--text2);font-size:.78rem">${LANG==='ar'?'السطر العلوي':LANG==='fr'?'Haut':'Top'}</td>${top.map(v=>`<td dir="ltr" style="font-weight:800">${v}</td>`).join('')}</tr>
+   <tr><td style="font-weight:700;color:var(--text2);font-size:.78rem">${LANG==='ar'?'السطر السفلي':LANG==='fr'?'Bas':'Bottom'}</td>${bot.map(v=>`<td dir="ltr" style="font-weight:800">${v}</td>`).join('')}</tr></table>${extra||''}`;
+  const calc = (inner)=>`<div dir="ltr" style="background:var(--card2);border-radius:10px;padding:10px;margin:6px 0;text-align:center;font-size:.95rem;line-height:2">${inner}</div>`;
 
   let html = '<div class="card">';
-  // 1. concept
-  html += H('1️⃣', LANG==='ar'?'مفهوم التناسبية':LANG==='fr'?'La proportionnalité':'Proportionality');
-  html += tr('La proportionnalité est une relation entre deux grandeurs qui évoluent dans le même rapport.',
-             'التناسبية هي علاقة بين كميتين تتغيران بالنسبة نفسها.',
-             'Proportionality is a relationship between two quantities that change at the same rate.');
-  html += `<div style="font-size:.85rem;color:var(--text2);margin-top:6px">${LANG==='ar'?'مثال: سعر الكيلو تفاح 2,20 €':LANG==='fr'?'Exemple : 1 kg de pommes = 2,20 €':'Example: 1 kg of apples = €2.20'}</div>`;
-  html += table([['1 kg','2,20 €'],['2 kg','4,40 €'],['3 kg','6,60 €'],['4 kg','8,80 €']], LANG==='ar'?'الكمية':'Quantité', LANG==='ar'?'السعر':'Prix');
-  html += tr('Plus on achète de pommes, plus le prix augmente.',
-             'كلما اشترينا تفاحاً أكثر، ارتفع السعر.',
-             'The more apples we buy, the higher the price.');
 
-  // 2. coefficient
-  html += H('2️⃣', LANG==='ar'?'معامل التناسب':'Coefficient de proportionnalité');
-  html += tr("Le coefficient de proportionnalité est le nombre par lequel on multiplie une valeur pour obtenir l'autre.",
-             'معامل التناسب هو العدد الذي نضرب به قيمة للحصول على القيمة الأخرى.',
-             'The coefficient of proportionality is the number we multiply by to get the other value.');
-  html += `<div dir="ltr" style="background:var(--card2);border-radius:10px;padding:10px;margin:6px 0;text-align:center;font-size:.95rem">3 kg × 2,20 € = <b style="color:var(--green)">6,60 €</b></div>`;
+  // I. définitions
+  html += H('1️⃣', LANG==='ar'?'الكمية — Une grandeur':'Une grandeur — الكمية');
+  html += tr('Une grandeur est une quantité mesurable ou comptable. Elle est souvent associée à une unité : euros, mètres, kilogrammes, nombre de pièces.',
+             'الكمية هي شيء يمكن قياسه أو عدّه. غالباً ما ترتبط بوحدة قياس، مثل اليورو، المتر، الكيلوغرام، أو عدد القطع.',
+             'A quantity is something that can be measured or counted. It is often associated with a unit: euros, metres, kilograms, or number of items.');
+  html += `<div style="font-size:.85rem;color:var(--text2);margin-top:4px">${LANG==='ar'?'أمثلة: عدد الأذرع المصنّعة، عدد الأرجل، عدد الكابلات':LANG==='fr'?'Exemples : nombre de bras fabriqués, nombre de jambes, nombre de câbles':'Examples: number of arms manufactured, number of legs, number of cables'}</div>`;
 
-  // 3. produit en croix
-  html += H('3️⃣', LANG==='ar'?'الضرب التبادلي':'Produit en croix');
-  html += tr('Le produit en croix permet de calculer une valeur inconnue dans un tableau de proportionnalité.',
-             'الضرب التبادلي يسمح بحساب قيمة مجهولة في جدول التناسبية.',
-             'Cross multiplication helps calculate an unknown value in a proportionality table.');
-  html += table([['2 kg','4 €'],['5 kg','X']], LANG==='ar'?'الكمية':'Quantité', LANG==='ar'?'السعر':'Prix');
-  html += `<div dir="ltr" style="background:var(--card2);border-radius:10px;padding:10px;margin:6px 0;text-align:center;font-size:.95rem">X = (5 × 4) ÷ 2 = 20 ÷ 2 = <b style="color:var(--green)">10 €</b></div>`;
-  html += tr('Le prix de 5 kg est de 10 euros.', 'سعر 5 كيلو هو 10 يورو.', 'The price of 5 kg is 10 euros.');
+  html += H('2️⃣', LANG==='ar'?'التناسبية — La proportionnalité':'La proportionnalité — التناسبية');
+  html += tr("Deux grandeurs sont proportionnelles quand l'une s'obtient en multipliant l'autre par un même nombre non nul.",
+             'تكون كميتان متناسبتين عندما نحصل على إحداهما بضرب الأخرى في العدد نفسه، بشرط ألا يكون صفراً.',
+             'Two quantities are proportional when one is obtained by multiplying the other by the same non-zero number.');
+  html += `<div style="font-size:.85rem;color:var(--text2);margin-top:4px">${LANG==='ar'?'مثال: لصناعة ذراع واحد نحتاج 6 كابلات — نضرب دائماً في 6':LANG==='fr'?'Exemple : pour fabriquer 1 bras, il faut 6 câbles — on multiplie toujours par 6':'Example: to manufacture 1 arm, we need 6 cables — we always multiply by 6'}</div>`;
+  html += `<table class="mini" dir="ltr" style="margin:6px auto;text-align:center">
+   <tr><td style="font-size:.78rem;color:var(--text2)">Bras</td><td style="font-weight:800">1</td><td style="font-weight:800">2</td><td style="font-weight:800">3</td><td style="font-weight:800">4</td></tr>
+   <tr><td style="font-size:.78rem;color:var(--text2)">Câbles</td><td style="font-weight:800">6</td><td style="font-weight:800">12</td><td style="font-weight:800">18</td><td style="font-weight:800">24</td></tr></table>`;
 
-  // 4. pourcentages
-  html += H('4️⃣', LANG==='ar'?'النسب المئوية':'Les pourcentages');
+  html += H('3️⃣', LANG==='ar'?'معامل التناسب — Le coefficient':'Le coefficient de proportionnalité — معامل التناسب');
+  html += tr("C'est le nombre par lequel on multiplie les valeurs de la première ligne pour obtenir celles de la deuxième ligne.",
+             'هو العدد الذي نضرب به قيم السطر الأول للحصول على قيم السطر الثاني.',
+             'It is the number by which we multiply the values in the first row to obtain the values in the second row.');
+  html += calc('5 × 4 = 20 → coefficient = <b style="color:var(--green)">4</b>');
+
+  // II. les tableaux
+  html += H('📊', LANG==='ar'?'جداول التناسبية — Les tableaux':'Les tableaux de proportionnalité — جداول التناسبية');
+  html += tr("Dans un tableau de proportionnalité, on passe d'une ligne à l'autre en multipliant ou en divisant par le même nombre.",
+             'في جدول التناسبية، ننتقل من سطر إلى آخر بالضرب أو القسمة في العدد نفسه.',
+             'In a proportionality table, we move from one row to another by multiplying or dividing by the same number.');
+
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">${LANG==='ar'?'الجدول الأول':'Tableau 1'}</div>`;
+  html += ptable(['1','8','15'],['4','32','60']);
+  html += tr('De haut en bas, on multiplie par 4. De bas en haut, on divise par 4.',
+             'من الأعلى إلى الأسفل نضرب في 4. ومن الأسفل إلى الأعلى نقسم على 4.',
+             'From top to bottom, we multiply by 4. From bottom to top, we divide by 4.');
+  html += calc('1 × 4 = 4 &nbsp;•&nbsp; 8 × 4 = 32 &nbsp;•&nbsp; 15 × 4 = 60 &nbsp;→&nbsp; coefficient = <b style="color:var(--green)">4</b>');
+
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">${LANG==='ar'?'الجدول الثاني':'Tableau 2'}</div>`;
+  html += ptable(['5','7','9'],['40','56','72']);
+  html += tr('De haut en bas, on multiplie par 8.',
+             'من الأعلى إلى الأسفل نضرب في 8.',
+             'From top to bottom, we multiply by 8.');
+  html += calc('5 × 8 = 40 &nbsp;•&nbsp; 7 × 8 = 56 &nbsp;•&nbsp; 9 × 8 = 72 &nbsp;→&nbsp; coefficient = <b style="color:var(--green)">8</b>');
+
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">${LANG==='ar'?'الجدول الثالث':'Tableau 3'}</div>`;
+  html += ptable(['21','33','54'],['7','11','18']);
+  html += tr('De bas en haut, on multiplie par 3. De haut en bas, on divise par 3.',
+             'من الأسفل إلى الأعلى نضرب في 3. ومن الأعلى إلى الأسفل نقسم على 3.',
+             'From bottom to top, we multiply by 3. From top to bottom, we divide by 3.');
+  html += calc('7 × 3 = 21 &nbsp;•&nbsp; 11 × 3 = 33 &nbsp;•&nbsp; 18 × 3 = 54<br>21 ÷ 3 = 7 &nbsp;•&nbsp; 33 ÷ 3 = 11 &nbsp;•&nbsp; 54 ÷ 3 = 18');
+  html += `<div style="font-size:.85rem;color:var(--gold);margin-top:4px">${LANG==='ar'?'معامل التناسب من الأعلى إلى الأسفل:':LANG==='fr'?'Coefficient de haut en bas :':'Coefficient top to bottom:'} <span dir="ltr" style="unicode-bidi:isolate">1/3 ≈ 0,333</span></div>`;
+
+  // III. produit en croix
+  html += H('✖️', LANG==='ar'?'الضرب التبادلي — Le produit en croix':'Le produit en croix — الضرب التبادلي');
+  html += tr('Le produit en croix permet de trouver une valeur inconnue dans un tableau de proportionnalité.',
+             'الضرب التبادلي يسمح بإيجاد قيمة مجهولة في جدول التناسبية.',
+             'Cross multiplication allows us to find an unknown value in a proportionality table.');
+  html += ptable(['42','72'],['?','24']);
+  html += `<div style="font-size:.85rem;color:var(--text2)">${LANG==='ar'?'نريد إيجاد العدد المجهول:':LANG==='fr'?'On cherche la valeur manquante :':'We want the missing value:'}</div>`;
+  html += calc((LANG==='ar'?'الخطوة 1 — نضرب:':'Étape 1 — multiplier:')+' 42 × 24 = <b>1008</b><br>'+(LANG==='ar'?'الخطوة 2 — نقسم:':'Étape 2 — diviser:')+' 1008 ÷ 72 = <b style="color:var(--green)">x = 14</b>');
+
+  // IV. règles à mémoriser
+  html += H('📌', LANG==='ar'?'القواعد التي يجب حفظها':'Les règles à mémoriser');
+  html += `<div style="font-size:.9rem;line-height:2.1">
+   <div>🔽 ${LANG==='ar'?'من الأعلى إلى الأسفل: نضرب بمعامل التناسب':LANG==='fr'?'De haut en bas : multiplier par le coefficient':'Top to bottom: multiply by the coefficient'}</div>
+   <div>🔼 ${LANG==='ar'?'من الأسفل إلى الأعلى: نقسم على معامل التناسب':LANG==='fr'?'De bas en haut : diviser par le coefficient':'Bottom to top: divide by the coefficient'}</div>
+   <div>✖️ ${LANG==='ar'?'في الضرب التبادلي: نضرب قطرياً، ثم نقسم':LANG==='fr'?'Pour le produit en croix : multiplier en diagonale, puis diviser':'For cross multiplication: multiply diagonally, then divide'}</div></div>`;
+
+  // V. extras kept: pourcentages
+  html += H('٪', LANG==='ar'?'النسب المئوية':'Les pourcentages');
   html += tr('Un pourcentage représente une proportion sur 100.',
              'النسبة المئوية تعني جزءاً من مئة.',
              'A percentage represents a proportion out of 100.');
-  html += `<div style="font-size:.85rem;color:var(--text2);margin-top:6px">${LANG==='ar'?'مثال: تخفيض 20% على منتج سعره 50 €':LANG==='fr'?'Exemple : réduction de 20 % sur un article à 50 €':'Example: 20% discount on a €50 item'}</div>`;
-  html += `<div dir="ltr" style="background:var(--card2);border-radius:10px;padding:10px;margin:6px 0;text-align:center;font-size:.95rem">50 × 20/100 = 10 € → 50 − 10 = <b style="color:var(--green)">40 €</b></div>`;
-
-  // 5. coefficient multiplicateur
-  html += H('5️⃣', LANG==='ar'?'المعامل الضربي':'Coefficient multiplicateur');
+  html += calc('50 × 20/100 = 10 € → 50 − 10 = <b style="color:var(--green)">40 €</b>');
   html += tr('Pour une augmentation de 20 %, on multiplie par 1,20. Pour une réduction de 20 %, on multiplie par 0,80.',
              'عند زيادة 20% نضرب في 1,20. وعند تخفيض 20% نضرب في 0,80.',
              'For a 20% increase, multiply by 1.20. For a 20% discount, multiply by 0.80.');
-  html += table([['+10 %','× 1,10'],['+20 %','× 1,20'],['−10 %','× 0,90'],['−20 %','× 0,80']],
-    LANG==='ar'?'التغيير':'Variation', LANG==='ar'?'المعامل':'Coefficient');
+  html += `<table class="mini" dir="ltr" style="margin:6px auto;text-align:center"><tr><td>+10 %</td><td>+20 %</td><td>−10 %</td><td>−20 %</td></tr><tr><td>× 1,10</td><td>× 1,20</td><td>× 0,90</td><td>× 0,80</td></tr></table>`;
 
-  // 6. vitesse
-  html += H('6️⃣', LANG==='ar'?'السرعة والمسافة والزمن':'Vitesse, distance et temps');
+  // VI. vitesse
+  html += H('🚗', LANG==='ar'?'السرعة والمسافة والزمن':'Vitesse, distance et temps');
   html += tr('La vitesse correspond à la distance parcourue pendant un temps donné.',
              'السرعة هي المسافة المقطوعة خلال زمن معين.',
              'Speed is the distance travelled during a given time.');
-  html += `<div dir="ltr" style="background:var(--card2);border-radius:10px;padding:10px;margin:6px 0;font-size:.92rem;line-height:1.9">
-    Distance = Vitesse × Temps<br>Vitesse = Distance ÷ Temps<br>Temps = Distance ÷ Vitesse</div>`;
+  html += calc('Distance = Vitesse × Temps<br>Vitesse = Distance ÷ Temps<br>Temps = Distance ÷ Vitesse');
   html += tr('Une voiture roule à 60 km/h pendant 2 heures. Distance = 60 × 2 = 120 km.',
              'سيارة تسير بسرعة 60 كم/ساعة لمدة ساعتين. المسافة = 60 × 2 = 120 كم.',
              'A car travels at 60 km/h for 2 hours. Distance = 60 × 2 = 120 km.');
@@ -113,6 +146,14 @@ const VOCAB = [
   ['Temps','الزمن','Time'],
   ['Tableau','جدول','Table'],
   ['Valeur inconnue','قيمة مجهولة','Unknown value'],
+  ['Quantité','كمية','Amount / Quantity'],
+  ['Mesurable','قابل للقياس','Measurable'],
+  ['Comptable','قابل للعد','Countable'],
+  ['Multiplier','يضرب','Multiply'],
+  ['Diviser','يقسم','Divide'],
+  ['Valeur manquante','قيمة ناقصة','Missing value'],
+  ['De haut en bas','من الأعلى للأسفل','Top to bottom'],
+  ['De bas en haut','من الأسفل للأعلى','Bottom to top'],
 ];
 window.viewPropVocab = function(){
   let html = `<div class="card" style="font-size:.85rem;color:var(--text2)">📇 ${VOCAB.length} ${LANG==='ar'?'مصطلحاً للامتحان':LANG==='fr'?'termes pour le CAP':'terms for the CAP'} — 🇫🇷🔊</div>`;
@@ -320,9 +361,23 @@ const QUIZ = [
    opts:['0,80','1,20','0,20'], correct:0,
    expl:{ar:'تخفيض 20% ← 1 − 20/100 = 0,80', fr:'Réduction de 20 % → 1 − 20/100 = 0,80.', en:'20% discount → 1 − 20/100 = 0.80.'}},
 ];
+const QUIZ_TABLES = [
+  {q:{ar:'ما معامل التناسب؟ السطر العلوي: 2 ، 5 — السطر السفلي: 8 ، 20', fr:'Quel est le coefficient ? Haut : 2, 5 — Bas : 8, 20', en:'What is the coefficient? Top: 2, 5 — Bottom: 8, 20'},
+   opts:['× 3','× 4','× 5'], correct:1,
+   expl:{ar:'2 × 4 = 8 و 5 × 4 = 20 — المعامل 4', fr:'2 × 4 = 8 et 5 × 4 = 20 — coefficient 4.', en:'2 × 4 = 8 and 5 × 4 = 20 — coefficient 4.'}},
+  {q:{ar:'ما معامل التناسب؟ السطر العلوي: 3 ، 4 — السطر السفلي: 24 ، 32', fr:'Quel est le coefficient ? Haut : 3, 4 — Bas : 24, 32', en:'What is the coefficient? Top: 3, 4 — Bottom: 24, 32'},
+   opts:['× 6','× 7','× 8'], correct:2,
+   expl:{ar:'3 × 8 = 24 و 4 × 8 = 32 — المعامل 8', fr:'3 × 8 = 24 et 4 × 8 = 32 — coefficient 8.', en:'3 × 8 = 24 and 4 × 8 = 32 — coefficient 8.'}},
+  {q:{ar:'21 أصبحت 7، ما العملية؟', fr:'21 devient 7. Quelle opération ?', en:'21 becomes 7. Which operation?'},
+   opts:['× 3','÷ 3','+ 3'], correct:1,
+   expl:{ar:'21 ÷ 3 = 7 — نقسم على 3 من الأعلى إلى الأسفل', fr:'21 ÷ 3 = 7 — on divise par 3 de haut en bas.', en:'21 ÷ 3 = 7 — divide by 3 from top to bottom.'}},
+  {q:{ar:'احسب القيمة المجهولة: 42 ↔ ؟ و 72 ↔ 24', fr:'Calcule la valeur manquante : 42 ↔ ? et 72 ↔ 24', en:'Find the missing value: 42 ↔ ? and 72 ↔ 24'},
+   opts:['12','14','16'], correct:1,
+   expl:{ar:'الضرب التبادلي: 42 × 24 = 1008 ثم 1008 ÷ 72 = 14', fr:'Produit en croix : 42 × 24 = 1008 puis 1008 ÷ 72 = 14.', en:'Cross multiplication: 42 × 24 = 1008 then 1008 ÷ 72 = 14.'}},
+];
 let quiz = null;
 window.startPropQuiz = function(){
-  quiz = {qs:[...QUIZ].sort(()=>Math.random()-0.5), idx:0, score:0, answered:false, fb:'', fbCls:'', results:[]};
+  quiz = {qs:[...QUIZ_TABLES, ...[...QUIZ].sort(()=>Math.random()-0.5)], idx:0, score:0, answered:false, fb:'', fbCls:'', results:[]};
   renderQuizQ();
 };
 window.renderQuizQ = function(){
