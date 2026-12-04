@@ -228,7 +228,7 @@ function renderMatch(){
     {t:'300 cm → m', row:[['m','3'+cm],['dm','0'],['cm','0']], note:{ar:'خطوتان يساراً أي ÷100 — الناتج 3 m',fr:'Deux pas à gauche, ÷ 100 : 3 m',en:'Two steps left, ÷ 100: 3 m'}}
   ] : [
     {t:'1 hL → L', row:[['hL','1'+cm],['daL','0'],['L','0']], note:{ar:'خطوتان يميناً أي ×100 — الناتج 100 L',fr:'Deux pas à droite, × 100 : 100 L',en:'Two steps right, × 100: 100 L'}},
-    {t:'55 cL → mL', row:[['cL','5'],['mL','5'+cm],['','0']], note:{ar:'خطوة يميناً أي ×10 — الناتج 550 mL',fr:'Un pas à droite, × 10 : 550 mL',en:'One step right, × 10: 550 mL'}},
+    {t:'55 cL → mL', row:[['dL','5'],['cL','5'+cm],['mL','0']], note:{ar:'الفاصلة بعد خانة الوحدة الأصلية cL — خطوة يميناً أي ×10 — الناتج 550 mL',fr:'Virgule après la colonne cL — un pas à droite, × 10 : 550 mL',en:'Decimal after the cL column — one step right, × 10: 550 mL'}},
     {t:'150 L → hL', row:[['hL','1'+cm],['daL','5'],['L','0']], note:{ar:'خطوتان يساراً أي ÷100 — الناتج 1,5 hL',fr:'Deux pas à gauche, ÷ 100 : 1,5 hL',en:'Two steps left, ÷ 100: 1.5 hL'}}
   ];
   const explHtml = s.showExpl ? `<div class="card" style="padding:10px;margin-bottom:8px;font-size:.85rem;line-height:1.7">
