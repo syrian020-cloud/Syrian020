@@ -190,7 +190,7 @@ function renderCQ(){
    </div>`;
   show(html);
 }
-window.cqHint = function(){ cq.hintShown = true; if(typeof tone==='function') tone(880, 0, 0.08, 'sine', 0.12); renderCQ(); };
+window.cqHint = function(){ cq.hintShown = true; renderCQ(); try{ if(typeof tone==='function') tone(880, 0, 0.08, 'sine', 0.12); }catch(e){} };
 window.cqPick = function(o){
   const s = cq; const q = s.items[s.idx];
   s.answered = true; s.picked = o;
@@ -669,7 +669,7 @@ function fmtSD(x){
 window.sdDigit = function(n){ if(sd.fb) sd.fb=''; if(sd.input.replace(/[.,]/,'').length<8) sd.input+=String(n); renderSD(); };
 window.sdComma = function(){ if(!sd.input.includes(',')) sd.input += (sd.input===''?'0,':','); renderSD(); };
 window.sdBack = function(){ sd.input = sd.input.slice(0,-1); renderSD(); };
-window.sdHint = function(){ sd.showHint=!sd.showHint; if(sd.showHint&&typeof tone==='function'){tone(880,0,0.08,'sine',0.12);} renderSD(); };
+window.sdHint = function(){ sd.showHint=!sd.showHint; renderSD(); try{ if(sd.showHint&&typeof tone==='function'){tone(880,0,0.08,'sine',0.12);} }catch(e){} };
 window.sdCheck = function(){
   const s = sd; const prob = s.items[s.idx]; const st = prob.steps[s.step];
   if(!s.input){ s.fb = LANG==='ar'?'اكتب جواباً أولاً':LANG==='fr'?'Écris d’abord une réponse':'Write an answer first'; s.fbCls='warn'; renderSD(); return; }
