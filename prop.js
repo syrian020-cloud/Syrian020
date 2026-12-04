@@ -106,6 +106,59 @@ window.viewPropTheory = function(){
    <div>🔼 ${LANG==='ar'?'من الأسفل إلى الأعلى: نقسم على معامل التناسب':LANG==='fr'?'De bas en haut : diviser par le coefficient':'Bottom to top: divide by the coefficient'}</div>
    <div>✖️ ${LANG==='ar'?'في الضرب التبادلي: نضرب قطرياً، ثم نقسم':LANG==='fr'?'Pour le produit en croix : multiplier en diagonale, puis diviser':'For cross multiplication: multiply diagonally, then divide'}</div></div>`;
 
+  // revision exercises 2.1-2.15
+  html += H('📚', LANG==='ar'?'مراجعة شاملة — تمارين محلولة':'Révision — exercices résolus');
+  const rex = (t, lines)=>{
+    let h = `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0">`;
+    h += `<div style="font-weight:800;color:var(--gold);font-size:.9rem;margin-bottom:4px">${t}</div>`;
+    h += lines.map(l=>`<div dir="ltr" style="font-size:.85rem;line-height:1.9;text-align:left">${l}</div>`).join('');
+    return h + '</div>';
+  };
+  html += rex('2.1 — '+(LANG==='ar'?'هل الجدول تناسبية؟':'Tableau de proportionnalité ?'),
+   ['x: 3 | 1,5 | 2,1 | 6,5','y: 2,1 | 1,05 | 1,47 | 4,55','2,1÷3 = 1,05÷1,5 = 1,47÷2,1 = 4,55÷6,5 = <b>0,7</b>','→ <b style="color:var(--green)">OUI</b> — coefficient = 0,7']);
+  html += rex('2.2 — '+(LANG==='ar'?'إكمال الجدول':'Compléter le tableau'),
+   ['x: 2 | 1 | ?','y: 7,2 | ? | 55,8','coefficient: 7,2 ÷ 2 = <b>3,6</b>','y(x=1) = 1 × 3,6 = <b style="color:var(--green)">3,6</b>','x(y=55,8) = 55,8 ÷ 3,6 = <b style="color:var(--green)">15,5</b>']);
+  html += rex('2.3 — '+(LANG==='ar'?'التكلفة بالساعة':'Coût et temps'),
+   ['2 h → 112 € → 1 h = 112 ÷ 2 = <b>56 €/h</b>','98 € → 98 ÷ 56 = 1,75 h = <b style="color:var(--green)">1 h 45 min</b>','4 h 30 = 4,5 h → 4,5 × 56 = <b style="color:var(--green)">252 €</b>','3 h 30 = 3,5 h → 3,5 × 56 = <b style="color:var(--green)">196 €</b>']);
+  html += rex('2.4 — '+(LANG==='ar'?'مقارنة الأسعار':'Comparaison des prix'),
+   ['pack 1: 2,19 € ÷ 6 = <b>0,365 €</b>/pièce','pack 2: 8,39 € ÷ 24 ≈ <b>0,3496 €</b>/pièce','→ NON proportionnels — '+(LANG==='ar'?'العلبة الثانية أرخص':'le 2e pack est moins cher')]);
+  html += rex('2.5 — '+(LANG==='ar'?'مقياس الخريطة':'Échelle de la carte'),
+   ['2 450 m = 245 000 cm','245 000 ÷ 4,9 = 50 000','→ '+(LANG==='ar'?'المقياس':'échelle')+' <b style="color:var(--green)">1/50 000</b> (1 cm = 500 m)']);
+  html += rex('2.6 — '+(LANG==='ar'?'السرعة والمسافة والمدة':'Vitesse, distance, durée'),
+   ['180 km en 1,5 h → V = 180 ÷ 1,5 = <b>120 km/h</b>','D(2,5 h) = 120 × 2,5 = <b style="color:var(--green)">300 km</b>','T(90 km) = 90 ÷ 120 = 0,75 h = <b style="color:var(--green)">45 min</b>']);
+  html += rex('2.7 — '+(LANG==='ar'?'تقسيم المكافأة':'Partage de la prime'),
+   ['2 400 € ÷ 120 h = <b>20 €/h</b>','Alex 58×20 = 1 160 € • Bella 17×20 = 340 €','Céline 19×20 = 380 € • Dris 26×20 = 520 €','total = <b style="color:var(--green)">2 400 €</b> ✓']);
+  html += rex('2.8 — '+(LANG==='ar'?'زيادة ثم تخفيض 10%':'Augmentation puis réduction de 10 %'),
+   ['115 € × 1,10 = 126,50 €','126,50 € × 0,90 = <b style="color:var(--green)">113,85 €</b>','⚠️ '+(LANG==='ar'?'زيادة ثم تخفيض 10% لا تعيد للسعر الأصلي!':'+10 % puis −10 % ne revient pas au prix initial !')]);
+  html += rex('2.9 — '+(LANG==='ar'?'ضرب تبادلي: تفاح':'Produit en croix : pommes'),
+   ['3 kg → 7,50 € — 5 kg → x','x = (5 × 7,50) ÷ 3 = 37,50 ÷ 3 = <b style="color:var(--green)">12,50 €</b>']);
+  html += rex('2.10 — '+(LANG==='ar'?'تخفيض 15% على قميص':'Réduction de 15 %'),
+   ['80 € × 15/100 = 12 €','80 − 12 = <b style="color:var(--green)">68 €</b>']);
+  html += rex('2.11 — '+(LANG==='ar'?'زيادة راتب 8%':'Augmentation de 8 %'),
+   ['1 500 × 0,08 = 120 €','1 500 × 1,08 = <b style="color:var(--green)">1 620 €</b>']);
+  html += rex('2.12 — '+(LANG==='ar'?'إكمال جدول ×4':'Compléter × 4'),
+   ['x: 2 | 4 | 6 | 10','y: 8 | <b>16</b> | <b>24</b> | <b>40</b>','coefficient: 8 ÷ 2 = <b style="color:var(--green)">4</b>']);
+  html += rex('2.13 — '+(LANG==='ar'?'شاحنة 240 km':'Camion 240 km'),
+   ['V = 240 ÷ 3 = <b>80 km/h</b>','D(5 h) = 80 × 5 = <b style="color:var(--green)">400 km</b>','T(120 km) = 120 ÷ 80 = 1,5 h = <b style="color:var(--green)">1 h 30</b>']);
+  html += rex('2.14 — '+(LANG==='ar'?'وصفة الكعكة':'Recette du gâteau'),
+   ['4 → 8 personnes : coefficient = 8 ÷ 4 = <b>2</b>','farine 200→400 g • sucre 100→200 g','beurre 80→160 g • œufs 2→4']);
+  html += rex('2.15 — '+(LANG==='ar'?'تحويل الساعات لدقائق':'Conversion de durées'),
+   ['1 h = 60 min • 1,5 h = 90 min • 2 h = 120 min','2,5 h = 150 min • 3,25 h = 195 min']);
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">📌 ${LANG==='ar'?'جدول اختيار العملية':'Choisir la bonne opération'}</div>`;
+  html += `<table class="mini" style="margin:4px auto;font-size:.8rem">
+   <tr><td>${LANG==='ar'?'السعر الإجمالي':'Prix total'}</td><td dir="ltr">${LANG==='ar'?'الكمية × سعر الوحدة':'quantité × prix unitaire'}</td></tr>
+   <tr><td>${LANG==='ar'?'سعر الوحدة':'Prix unitaire'}</td><td dir="ltr">${LANG==='ar'?'السعر ÷ الكمية':'prix ÷ quantité'}</td></tr>
+   <tr><td>${LANG==='ar'?'النسبة المئوية':'Pourcentage'}</td><td dir="ltr">${LANG==='ar'?'السعر × النسبة ÷ 100':'prix × taux ÷ 100'}</td></tr>
+   <tr><td>${LANG==='ar'?'الزيادة':'Augmentation'}</td><td dir="ltr">× (1 + t/100)</td></tr>
+   <tr><td>${LANG==='ar'?'التخفيض':'Réduction'}</td><td dir="ltr">× (1 − t/100)</td></tr>
+   <tr><td>${LANG==='ar'?'السرعة':'Vitesse'}</td><td dir="ltr">D ÷ T</td></tr>
+   <tr><td>${LANG==='ar'?'المسافة':'Distance'}</td><td dir="ltr">V × T</td></tr>
+   <tr><td>${LANG==='ar'?'المدة':'Durée'}</td><td dir="ltr">D ÷ V</td></tr>
+   <tr><td>${LANG==='ar'?'إكمال جدول':'Compléter un tableau'}</td><td dir="ltr">${LANG==='ar'?'المعامل أو الضرب التبادلي':'coefficient ou produit en croix'}</td></tr></table>`;
+  html += `<table class="mini" dir="ltr" style="margin:4px auto;text-align:center;font-size:.82rem">
+   <tr><td>+5 %</td><td>+10 %</td><td>+20 %</td><td>−5 %</td><td>−10 %</td><td>−20 %</td></tr>
+   <tr><td>× 1,05</td><td>× 1,10</td><td>× 1,20</td><td>× 0,95</td><td>× 0,90</td><td>× 0,80</td></tr></table>`;
+
   // IV-a. types de coefficients
   html += H('✖️', LANG==='ar'?'أنواع معاملات التناسب':'Les types de coefficients');
   const ctable = (coefNote, top, bot, noteAr, noteFr, noteEn)=>{
@@ -659,9 +712,58 @@ const BANK20 = [
    opts:["70 €","72 €","78 €"], correct:1,
    expl:{ar:"80 × 0,90 = 72 €",fr:"80 × 0,90 = 72 €.",en:"80 × 0.90 = €72."}}
 ];
+const REV5 = [
+  {q:{ar:"معامل التناسب: 2 × ؟ = 8",fr:"Le coefficient : 2 × ? = 8",en:"The coefficient: 2 × ? = 8"},
+   opts:["2","4","6"], correct:1,
+   expl:{ar:"8 ÷ 2 = 4",fr:"8 ÷ 2 = 4.",en:"8 ÷ 2 = 4."}},
+  {q:{ar:"سعر 5 قطع هو 20 €. ما سعر القطعة الواحدة؟",fr:"5 pièces coûtent 20 €. Quel est le prix unitaire ?",en:"5 items cost €20. What is the unit price?"},
+   opts:["2 €","4 €","5 €"], correct:1,
+   expl:{ar:"20 ÷ 5 = 4 €",fr:"20 ÷ 5 = 4 €.",en:"20 ÷ 5 = €4."}},
+  {q:{ar:"زيادة 100 € بنسبة 10% تعطي:",fr:"100 € augmentés de 10 % donnent :",en:"€100 increased by 10% gives:"},
+   opts:["110 €","90 €","120 €"], correct:0,
+   expl:{ar:"100 × 1,10 = 110 €",fr:"100 × 1,10 = 110 €.",en:"100 × 1.10 = €110."}},
+  {q:{ar:"تخفيض 200 € بنسبة 20% يعطي:",fr:"200 € réduits de 20 % donnent :",en:"€200 reduced by 20% gives:"},
+   opts:["180 €","160 €","150 €"], correct:1,
+   expl:{ar:"200 × 0,80 = 160 €",fr:"200 × 0,80 = 160 €.",en:"200 × 0.80 = €160."}},
+  {q:{ar:"سيارة قطعت 150 km في ساعتين. سرعتها؟",fr:"Une voiture parcourt 150 km en 2 h. Quelle est sa vitesse ?",en:"A car covers 150 km in 2 h. What is its speed?"},
+   opts:["60 km/h","75 km/h","100 km/h"], correct:1,
+   expl:{ar:"150 ÷ 2 = 75 km/h",fr:"150 ÷ 2 = 75 km/h.",en:"150 ÷ 2 = 75 km/h."}}
+];
+const EXAM3 = [
+  {q:{ar:"4 كيلو تفاح بـ 12 €. كم سعر 7 كيلو؟",fr:"4 kg de pommes coûtent 12 €. Combien coûtent 7 kg ?",en:"4 kg of apples cost €12. How much do 7 kg cost?"},
+   opts:["18 €","21 €","24 €"], correct:1,
+   expl:{ar:"7 × 12 ÷ 4 = 21 €",fr:"7 × 12 ÷ 4 = 21 €.",en:"7 × 12 ÷ 4 = €21."}},
+  {q:{ar:"سلعة 100 € بتخفيض 25%. السعر النهائي؟",fr:"Un article à 100 €, réduction de 25 %. Prix final ?",en:"A €100 item, 25% discount. Final price?"},
+   opts:["75 €","80 €","25 €"], correct:0,
+   expl:{ar:"100 × 0,75 = 75 €",fr:"100 × 0,75 = 75 €.",en:"100 × 0.75 = €75."}},
+  {q:{ar:"راتب 2000 € زاد 5%. الراتب الجديد؟",fr:"Un salaire de 2 000 € augmente de 5 %. Nouveau salaire ?",en:"A €2,000 salary increases by 5%. New salary?"},
+   opts:["2 050 €","2 100 €","2 500 €"], correct:1,
+   expl:{ar:"2000 × 1,05 = 2100 €",fr:"2 000 × 1,05 = 2 100 €.",en:"2,000 × 1.05 = €2,100."}},
+  {q:{ar:"معامل التناسب من 3 إلى 15؟",fr:"Le coefficient de proportionnalité de 3 vers 15 ?",en:"The coefficient from 3 to 15?"},
+   opts:["3","5","12"], correct:1,
+   expl:{ar:"15 ÷ 3 = 5",fr:"15 ÷ 3 = 5.",en:"15 ÷ 3 = 5."}},
+  {q:{ar:"سيارة قطعت 180 km في ساعتين. سرعتها؟",fr:"Une voiture parcourt 180 km en 2 h. Vitesse ?",en:"A car covers 180 km in 2 h. Speed?"},
+   opts:["90 km/h","100 km/h","80 km/h"], correct:0,
+   expl:{ar:"180 ÷ 2 = 90 km/h",fr:"180 ÷ 2 = 90 km/h.",en:"180 ÷ 2 = 90 km/h."}},
+  {q:{ar:"2,5 ساعة بالدقائق؟",fr:"2,5 heures en minutes ?",en:"2.5 hours in minutes?"},
+   opts:["120 min","150 min","250 min"], correct:1,
+   expl:{ar:"2,5 × 60 = 150 دقيقة",fr:"2,5 × 60 = 150 minutes.",en:"2.5 × 60 = 150 minutes."}},
+  {q:{ar:"6 زجاجات بـ 9 €. كم سعر 12 زجاجة؟",fr:"6 bouteilles coûtent 9 €. Combien coûtent 12 bouteilles ?",en:"6 bottles cost €9. How much do 12 bottles cost?"},
+   opts:["12 €","18 €","24 €"], correct:1,
+   expl:{ar:"12 × 9 ÷ 6 = 18 €",fr:"12 × 9 ÷ 6 = 18 €.",en:"12 × 9 ÷ 6 = €18."}},
+  {q:{ar:"20% من 150 €؟",fr:"20 % de 150 € ?",en:"20% of €150?"},
+   opts:["20 €","25 €","30 €"], correct:2,
+   expl:{ar:"150 × 20/100 = 30 €",fr:"150 × 20/100 = 30 €.",en:"150 × 20/100 = €30."}},
+  {q:{ar:"300 km بسرعة 100 km/h. المدة؟",fr:"300 km parcourus à 100 km/h. Durée ?",en:"300 km at 100 km/h. Duration?"},
+   opts:["2 h","3 h","4 h"], correct:1,
+   expl:{ar:"300 ÷ 100 = 3 ساعات",fr:"300 ÷ 100 = 3 h.",en:"300 ÷ 100 = 3 h."}},
+  {q:{ar:"80 € زادت 10%. السعر الجديد؟",fr:"Un article à 80 € augmente de 10 %. Nouveau prix ?",en:"A €80 item increases by 10%. New price?"},
+   opts:["88 €","90 €","70 €"], correct:0,
+   expl:{ar:"80 × 1,10 = 88 €",fr:"80 × 1,10 = 88 €.",en:"80 × 1.10 = €88."}}
+];
 let quiz = null;
 window.startPropQuiz = function(bank){
-  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20};
+  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20, rev5:REV5, exam3:EXAM3};
   const qs = bank && banks[bank] ? [...banks[bank]] : [...QUIZ_TABLES, ...[...QUIZ].sort(()=>Math.random()-0.5)];
   quiz = {qs, idx:0, score:0, answered:false, fb:'', fbCls:'', results:[]};
   renderQuizQ();
@@ -859,6 +961,12 @@ window.viewPropMenu = function(){
    </div>
    <div class="lesson" onclick="nav(startPropQuiz,['bank20'],'🏦')">
      <div class="lt">🏦 ${LANG==='ar'?'بنك الـ 20 سؤالاً':LANG==='fr'?'Banque de 20 questions':'20-question bank'}</div><div class="ls">${LANG==='ar'?'شامل — الدروس الخمسة من السهل إلى الأصعب':LANG==='fr'?'Complet — les 5 leçons du plus facile au plus difficile':'Complete — the 5 lessons from easy to hard'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['rev5'],'📝')">
+     <div class="lt">📝 ${LANG==='ar'?'اختبار المراجعة الصغير':LANG==='fr'?'Petit quiz de révision':'Quick revision quiz'}</div><div class="ls">${LANG==='ar'?'5 أسئلة سريعة للتأكد من الفهم':LANG==='fr'?'5 questions rapides':'5 quick questions'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['exam3'],'📄')">
+     <div class="lt">📄 ${LANG==='ar'?'الامتحان التجريبي 3':LANG==='fr'?'Examen blanc n° 3':'Practice exam 3'}</div><div class="ls">${LANG==='ar'?'10 أسئلة شاملة بنمط CAP':LANG==='fr'?'10 questions complètes style CAP':'10 comprehensive CAP-style questions'}</div>
    </div>
    <div class="lesson" onclick="nav(startPropCalc,[],'✏️ ${PC('propLesson')}')">
      <div class="lt">✏️ ${PC('pCalc')}</div><div class="ls">${LANG==='ar'?'10 أسئلة حسابية في الجولة':LANG==='fr'?'10 calculs par partie':'10 calculations per round'}</div>
