@@ -376,6 +376,9 @@ window.startSheetD = function(){
   sd = { items:[...SHEETD].sort(()=>Math.random()-0.5), idx:0, step:0, input:'', fb:'', fbCls:'', errors:0, doneSteps:[] };
   renderSD();
 };
+function sdBdi(txt){
+  return txt.replace(/([A-Za-z0-9][A-Za-z0-9.,€\/%]*(?:\s*(?:kg|km\/h|km|h|min|s|g|mg|cg|dg|dag|hg|€|%|L|mL|cL|dL|daL|hL|kL))?)/g, '<bdi>$1</bdi>');
+}
 function sdStepHint(prob, st){
   const i = prob.steps.indexOf(st);
   if(st.unit==='kg') return {ar:'💡 من الغرام إلى الكيلوغرام: نقسم على 1000 (الفاصلة 3 أعمدة يساراً).',fr:'💡 De g vers kg : on divise par 1 000 (virgule 3 colonnes à gauche).',en:'💡 From g to kg: divide by 1,000 (decimal point 3 columns left).'};
@@ -399,7 +402,7 @@ function renderSD(){
   let html = `<div class="qbar"><span>${LANG==='ar'?'مسألة':'Problème'} ${s.idx+1} / ${s.items.length}</span><span>${LANG==='ar'?'خطوة':'Étape'} ${Math.min(s.step+1,totalSteps)} / ${totalSteps}</span></div>
    <div class="card">
     <div style="font-size:2rem;text-align:center">${prob.emoji}</div>
-    <div class="qtext" ${LANG==='ar'?'dir="rtl"':''} style="font-size:1rem;line-height:1.7;margin-bottom:10px">${bdiWrap?bdiWrap(prob.q[LANG]):prob.q[LANG]}</div>
+    <div class="qtext" ${LANG==='ar'?'dir="rtl"':''} style="font-size:1rem;line-height:1.7;margin-bottom:10px">${sdBdi(prob.q[LANG])}</div>
     ${stepsHtml}
     ${!finished ? `
     <div dir="ltr" style="background:#020617;border:2px solid var(--accent);border-radius:12px;padding:12px;text-align:center;font-size:1.4rem;font-weight:800;min-height:52px;margin:8px 0">
