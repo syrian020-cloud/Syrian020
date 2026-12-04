@@ -1180,7 +1180,11 @@ function startGraphQuiz(){
       q:T(`اقرأ على الرسم: ما تكلفة الرحلة لـ ${x1} أشخاص؟`,`Lis sur le graphique : quel est le coût pour ${x1} personnes ?`,`Read on the graph: cost for ${x1} people?`),
       opts,correct:opts.indexOf(good),
       hint:T('ابحث عن العدد على المحور الأفقي، اصعد عمودياً حتى الخط ثم اقرأ المحور العمودي — تذكر أنه بآلاف اليورو','Repère le nombre sur l’axe horizontal, monte jusqu’à la droite puis lis l’axe vertical — en milliers d’euros','Find the number on the horizontal axis, go up to the line, read the vertical axis — in thousands of euros'),
-      expl:`x = ${x1} → y = ${y1} → ${good}`,guide:{x:x1,y:y1}});
+      expl:`📖 <b>${T('الشرح خطوة بخطوة','Explication étape par étape','Step-by-step explanation')}:</b><br>`+
+        T(`1️⃣ أقف عند <b>x = ${x1}</b> على المحور الأفقي — هذا محور عدد الأشخاص<br>2️⃣ أصعد عمودياً بخط مستقيم حتى ألمس الخط الذهبي (الخطوط الزرقاء المتقطعة على الرسم تريك الطريق)<br>3️⃣ من تلك النقطة أتحرك أفقياً نحو المحور العمودي وأقرأ الرقم: <b>y = ${y1}</b><br>4️⃣ انتبه! المحور العمودي مكتوب <b>بآلاف اليورو</b> — أي أن ${y1} على الرسم تعني ${y1} × 1000 يورو<br>5️⃣ إذن التكلفة = <b>${good}</b><br>✔️ تحقق بالحساب: ${x1} أشخاص × ${Math.round(s*1000)} € للشخص = ${good}`,
+        `1️⃣ Je me place sur <b>x = ${x1}</b> sur l'axe horizontal — l'axe des personnes<br>2️⃣ Je monte verticalement jusqu'à la droite (les pointillés bleus montrent le chemin)<br>3️⃣ Je vais horizontalement vers l'axe vertical et je lis : <b>y = ${y1}</b><br>4️⃣ Attention ! L'axe vertical est <b>en milliers d'euros</b> — ${y1} sur le graphique = ${y1} × 1000 €<br>5️⃣ Donc le coût = <b>${good}</b><br>✔️ Vérification : ${x1} × ${Math.round(s*1000)} € = ${good}`,
+        `1️⃣ Stand at <b>x = ${x1}</b> on the horizontal axis — the people axis<br>2️⃣ Go straight up to the gold line (blue dashes show the path)<br>3️⃣ Move horizontally to the vertical axis and read: <b>y = ${y1}</b><br>4️⃣ Careful! The vertical axis is <b>in thousands of euros</b> — ${y1} on the graph means ${y1} × 1000 €<br>5️⃣ So the cost = <b>${good}</b><br>✔️ Check: ${x1} × ${Math.round(s*1000)} € = ${good}`),
+      guide:{x:x1,y:y1}});
   }
   const y2c=[6,9,12,15,18,21].filter(v=>Number.isInteger(v/s)&&v/s<=22);
   if(y2c.length){
@@ -1192,7 +1196,11 @@ function startGraphQuiz(){
       q:T(`اقرأ على الرسم: كم شخصاً يمكن أن يسافر مقابل ${euros(y2)}؟`,`Lis sur le graphique : combien de personnes pour ${euros(y2)} ?`,`Read on the graph: how many people for ${euros(y2)}?`),
       opts,correct:opts.indexOf(good),
       hint:T('ابدأ من المحور العمودي هذه المرة وتحرك أفقياً نحو الخط ثم انزل للمحور الأفقي','Pars de l’axe vertical, va horizontalement jusqu’à la droite puis descends vers l’axe horizontal','Start from the vertical axis, go horizontally to the line, then down to the horizontal axis'),
-      expl:`y = ${y2} → x = ${x2}`,guide:{x:x2,y:y2}});
+      expl:`📖 <b>${T('الشرح خطوة بخطوة','Explication étape par étape','Step-by-step explanation')}:</b><br>`+
+        T(`1️⃣ هذه المرة نعرف <b>المبلغ</b> ونبحث عن <b>عدد الأشخاص</b> — الاتجاه معكوس!<br>2️⃣ المبلغ ${euros(y2)} يعني <b>y = ${y2}</b> على الرسم (لأن المحور بآلاف اليورو)<br>3️⃣ أقف عند y = ${y2} على المحور العمودي وأتحرك <b>أفقياً</b> حتى ألمس الخط الذهبي<br>4️⃣ من تلك النقطة أنزل <b>عمودياً</b> نحو المحور الأفقي وأقرأ: <b>x = ${x2}</b><br>5️⃣ إذن ${euros(y2)} تكفي لـ <b>${x2} ${T('أشخاص','personnes','people')}</b><br>✔️ تحقق: ${x2} × ${Math.round(s*1000)} € = ${euros(y2)}`,
+        `1️⃣ Cette fois on connaît <b>le montant</b> et on cherche <b>le nombre de personnes</b> — sens inverse !<br>2️⃣ ${euros(y2)} correspond à <b>y = ${y2}</b> sur le graphique (axe en milliers)<br>3️⃣ Je me place à y = ${y2} sur l'axe vertical et je vais <b>horizontalement</b> jusqu'à la droite<br>4️⃣ Je descends <b>verticalement</b> vers l'axe horizontal et je lis : <b>x = ${x2}</b><br>5️⃣ Donc ${euros(y2)} suffit pour <b>${x2} personnes</b><br>✔️ Vérification : ${x2} × ${Math.round(s*1000)} € = ${euros(y2)}`,
+        `1️⃣ This time we know <b>the amount</b> and look for <b>the number of people</b> — reverse direction!<br>2️⃣ ${euros(y2)} means <b>y = ${y2}</b> on the graph (axis in thousands)<br>3️⃣ Stand at y = ${y2} on the vertical axis, move <b>horizontally</b> to the gold line<br>4️⃣ Go <b>down</b> to the horizontal axis and read: <b>x = ${x2}</b><br>5️⃣ So ${euros(y2)} covers <b>${x2} people</b><br>✔️ Check: ${x2} × ${Math.round(s*1000)} € = ${euros(y2)}`),
+      guide:{x:x2,y:y2}});
   }
   {
     const per=euros(s);
@@ -1202,7 +1210,10 @@ function startGraphQuiz(){
       q:T('ما تكلفة الشخص الواحد (معامل التناسب)؟','Quel est le coût pour 1 personne (coefficient) ?','What is the cost for 1 person (coefficient)?'),
       opts,correct:opts.indexOf(good),
       hint:T('اقرأ قيمة y عندما x = 1 أو احسب y ÷ x من أي نقطة','Lis y quand x = 1, ou calcule y ÷ x depuis n’importe quel point','Read y at x = 1, or compute y ÷ x from any point'),
-      expl:T(`كل شخص = ${per} ← f(x) = ${Math.round(s*1000)}x`,`chaque personne = ${per} → f(x) = ${Math.round(s*1000)}x`,`each person = ${per} → f(x) = ${Math.round(s*1000)}x`)});
+      expl:`📖 <b>${T('الشرح خطوة بخطوة','Explication étape par étape','Step-by-step explanation')}:</b><br>`+
+        T(`1️⃣ معامل التناسب هو <b>سعر الشخص الواحد</b> — أي قيمة y عندما x = 1<br>2️⃣ على الرسم: عند x = 1 نصعد للخط ونقرأ y = ${s} ← أي <b>${per}</b><br>3️⃣ طريقة أخرى بالحساب من أي نقطة: نختار نقطة واضحة على الخط مثلاً y ÷ x<br>4️⃣ النتيجة دائماً نفسها لأن الخط مستقيم يمر بالأصل<br>5️⃣ إذن المعامل = <b>${per}</b> والدالة هي <b>f(x) = ${Math.round(s*1000)}x</b><br>📌 احفظ: المعامل هو الرقم المضروب في x داخل الدالة`,
+        `1️⃣ Le coefficient est <b>le prix pour 1 personne</b> — la valeur de y quand x = 1<br>2️⃣ Sur le graphique : à x = 1 on monte à la droite et on lit y = ${s} → <b>${per}</b><br>3️⃣ Autre méthode : depuis n'importe quel point, calcule y ÷ x<br>4️⃣ Le résultat est toujours le même car la droite passe par l'origine<br>5️⃣ Donc coefficient = <b>${per}</b> et la fonction est <b>f(x) = ${Math.round(s*1000)}x</b><br>📌 À retenir : le coefficient est le nombre multiplié par x dans la fonction`,
+        `1️⃣ The coefficient is <b>the price for 1 person</b> — y when x = 1<br>2️⃣ On the graph: at x = 1 go up to the line and read y = ${s} → <b>${per}</b><br>3️⃣ Another method: from any point compute y ÷ x<br>4️⃣ The result is always the same because the line passes through the origin<br>5️⃣ So coefficient = <b>${per}</b> and the function is <b>f(x) = ${Math.round(s*1000)}x</b><br>📌 Remember: the coefficient is the number multiplied by x`)});
   }
   {
     const good=T('نعم — لأن الخط مستقيم ويمر بنقطة الأصل','Oui — la droite passe par l’origine','Yes — the line passes through the origin');
@@ -1211,7 +1222,10 @@ function startGraphQuiz(){
       q:T('هل يمثل هذا الرسم وضعية تناسبية؟','Ce graphique représente-t-il une situation de proportionnalité ?','Does this graph represent a proportional situation?'),
       opts,correct:opts.indexOf(good),
       hint:T('انظر: هل الخط مستقيم؟ هل يمر بالنقطة (0؛0)؟','Regarde : la droite est-elle droite ? Passe-t-elle par (0 ; 0) ?','Look: is it a straight line? Does it pass through (0;0)?'),
-      expl:T('كل خط مستقيم يمر بالأصل يمثل تناسبية','Toute droite passant par l’origine représente une proportionnalité','Any straight line through the origin represents proportionality')});
+      expl:`📖 <b>${T('الشرح خطوة بخطوة','Explication étape par étape','Step-by-step explanation')}:</b><br>`+
+        T(`1️⃣ انظر إلى الخط الذهبي: هل هو <b>مستقيم</b>؟ نعم ✅<br>2️⃣ هل يمر <b>بنقطة الأصل (0؛0)</b> — أي الزاوية السفلية اليسرى حيث يلتقي المحوران؟ نعم ✅<br>3️⃣ القاعدة الذهبية: <b>كل خط مستقيم يمر بالأصل = وضعية تناسبية</b><br>4️⃣ لو كان الخط مستقيماً لكنه لا يمر بالأصل ← ليست تناسبية<br>5️⃣ لو كان منحنياً أو متعرجاً ← ليست تناسبية أيضاً<br>📌 في الامتحان اكتب الجملة: <i>«Les points sont alignés sur une droite qui passe par l'origine»</i>`,
+        `1️⃣ Regarde la droite : est-elle <b>droite</b> ? Oui ✅<br>2️⃣ Passe-t-elle <b>par l'origine (0 ; 0)</b> ? Oui ✅<br>3️⃣ Règle d'or : <b>toute droite passant par l'origine = proportionnalité</b><br>4️⃣ Si la droite ne passe pas par l'origine → pas de proportionnalité<br>5️⃣ Si la ligne est courbe → pas de proportionnalité non plus<br>📌 À l'examen écris : <i>«Les points sont alignés sur une droite qui passe par l'origine»</i>`,
+        `1️⃣ Look at the line: is it <b>straight</b>? Yes ✅<br>2️⃣ Does it pass <b>through the origin (0;0)</b>? Yes ✅<br>3️⃣ Golden rule: <b>any straight line through the origin = proportionality</b><br>4️⃣ A straight line not through the origin → not proportional<br>5️⃣ A curved line → not proportional either<br>📌 In the exam write: <i>«Les points sont alignés sur une droite qui passe par l'origine»</i>`)});
   }
   window.__gq={qs,idx:0,score:0};
   nav(renderGQ,[],'📊');
@@ -1244,7 +1258,7 @@ function gqPick(i){
   if(!ok)btns[i].classList.add('bad');
   const guideSvg=q.guide?gqSVG(q.args,q.guide):'';
   document.getElementById('gqFeed').innerHTML=
-    `<div style="background:${ok?'#1e4620':'#5a2323'};border-radius:8px;padding:8px;margin:6px 0;font-size:.88rem">${ok?'✅':'❌'} ${q.expl}</div>`+
+    `<div style="background:${ok?'#1e4620':'#5a2323'};border-radius:8px;padding:10px;margin:6px 0;font-size:.85rem;line-height:1.9;text-align:left" dir="auto">${ok?'✅':'❌'} ${q.expl}</div>`+
     guideSvg+
     `<button class="btn" onclick="gqNext()">${gq.idx+1<gq.qs.length?(LANG==='ar'?'التالي ←':'Suivant →'):(LANG==='ar'?'النتيجة':'Résultat')}</button>`;
   if(typeof tone==='function')tone(ok?880:220,0,0.15,ok?'sine':'sawtooth',0.1);
