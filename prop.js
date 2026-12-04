@@ -269,9 +269,9 @@ function buildPropBank(){
       en: kind==='a' ? `For a ${pct}% increase, the multiplier is 1 + ${pct}/100 = ${fmtP(cm)}.` : `For a ${pct}% discount, the multiplier is 1 − ${pct}/100 = ${fmtP(cm)}.`,
       ans:`× ${fmtP(cm)}`,
       hint:{
-        fr:`💡 Augmentation : 1 + p/100. Réduction : 1 − p/100.`,
-        ar:`💡 زيادة: 1 + p/100. تخفيض: 1 − p/100.`,
-        en:`💡 Increase: 1 + p/100. Discount: 1 − p/100.`
+        fr:`💡 Augmentation (+p%) : coefficient = 1 + p/100. Réduction (−p%) : coefficient = 1 − p/100.`,
+        ar:`💡 زيادة (+p%) ← معامل الضرب = <bdi>1 + p/100</bdi>. تخفيض (−p%) ← معامل الضرب = <bdi>1 − p/100</bdi>.`,
+        en:`💡 Increase (+p%) → coefficient = 1 + p/100. Discount (−p%) → coefficient = 1 − p/100.`
       }
     });
   });
@@ -442,6 +442,10 @@ window.pcClearAll = function(){ if(!pcx.answered){ pcx.input=''; renderPCQ(); } 
 window.pcHint = function(){
   if(pcx.answered) return;
   pcx.showHint = !pcx.showHint;
+  if(pcx.showHint && typeof tone === 'function'){
+    tone(880, 0.08, 'sine', 0.12);
+    setTimeout(() => tone(1174, 0.12, 'sine', 0.1), 90);
+  }
   renderPCQ();
 };
 window.pcCheck = function(){
