@@ -179,7 +179,7 @@ window.startMatch = function(kind){
   mg = { kind, pairs,
     left: pairs.map((p,i)=>({txt:p[0], id:i})).sort(()=>Math.random()-0.5),
     right: pairs.map((p,i)=>({txt:p[1], id:i})).sort(()=>Math.random()-0.5),
-    selL:null, selR:null, done:{}, errors:0, startT:Date.now(), showTable:true, cells:{} };
+    selL:null, selR:null, done:{}, errors:0, startT:Date.now(), showTable:true, cells:{}, selCell:null };
   renderMatch();
 };
 function renderMatch(){
@@ -191,13 +191,19 @@ function renderMatch(){
   const units = (typeof CAP_DATA!=='undefined' && CAP_DATA[tk]) ? CAP_DATA[tk].units : [];
   const tblRows = units.map((u,i)=>{
     const v = s.cells[i]!==undefined ? s.cells[i] : '';
-    return `<td onclick="mgCell(${i})" style="cursor:pointer">${v}</td>`;
+    const sel = s.selCell===i ? 'outline:2px solid var(--gold);outline-offset:-2px;' : '';
+    return `<td onclick="mgCell(${i})" style="cursor:pointer;${sel}">${v}</td>`;
   }).join('');
   const tblHeads = units.map(u=>`<th>${u}</th>`).join('');
   const tblHtml = s.showTable ? `<div class="card" style="padding:8px;margin-bottom:8px">
     <table class="conv" dir="ltr"><tr>${tblHeads}</tr><tr>${tblRows}</tr></table>
     <div dir="ltr" style="text-align:center;font-size:.78rem;color:var(--text2);margin-top:4px">← ÷ 10 &nbsp;•&nbsp; × 10 →</div>
-    <div style="text-align:center;font-size:.72rem;color:var(--accent);margin-top:2px">${LANG==='ar'?'✍️ اضغط أي خلية للكتابة فيها — الرقم يتغير مع كل ضغطة':LANG==='fr'?'✍️ Touche une case pour écrire — le chiffre change à chaque toucher':'✍️ Tap any cell to write — the digit cycles with each tap'}</div>
+    <div style="text-align:center;font-size:.72rem;color:var(--accent);margin-top:2px">${LANG==='ar'?'✍️ اضغط خلية لاختيارها ثم اكتب من اللوحة':LANG==='fr'?'✍️ Touche une case puis tape au clavier':'✍️ Tap a cell then type on the keypad'}</div>
+    <div dir="ltr" style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px">
+      ${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button class="key" style="padding:8px 0;font-size:1rem" onclick="mgDigit(${n})">${n}</button>`).join('')}
+      <button class="key action" style="padding:8px 0;font-size:1rem" onclick="mgErase()">⌫</button>
+      <button class="key action" style="padding:8px 0;font-size:.85rem" onclick="mgClearCells()">${LANG==='ar'?'مسح':'⌫⌫'}</button>
+    </div>
     <div style="font-size:.78rem;color:var(--text2);margin-top:6px;line-height:1.6">${LANG==='ar'
       ?'💡 استخدم الجدول عند الأعداد العشرية أو الوحدات المتباعدة — يمنع أخطاء الفاصلة تماماً. ومع الممارسة احسب ذهنياً: كل خطوة يمين ×10 وكل خطوة يسار ÷10.'
       :LANG==='fr'?'💡 Utilise le tableau pour les nombres décimaux ou les unités éloignées — il évite les erreurs de virgule. Avec l\'entraînement, calcule mentalement : chaque pas à droite ×10, à gauche ÷10.'
@@ -230,12 +236,23 @@ function renderMatch(){
   show(html);
 }
 window.mgCell = function(i){
-  const cur = mg.cells[i];
-  if(cur===undefined) mg.cells[i]=1;
-  else if(cur<9) mg.cells[i]=cur+1;
-  else if(cur===9) mg.cells[i]=0;
-  else delete mg.cells[i];
+  mg.selCell = (mg.selCell===i) ? null : i;
   if(typeof tone==='function') tone(660, 0, 0.03, 'sine', 0.06);
+  renderMatch();
+};
+window.mgDigit = function(n){
+  if(mg.selCell===null) return;
+  mg.cells[mg.selCell] = n;
+  if(typeof tone==='function') tone(700, 0, 0.03, 'sine', 0.06);
+  renderMatch();
+};
+window.mgErase = function(){
+  if(mg.selCell===null) return;
+  delete mg.cells[mg.selCell];
+  renderMatch();
+};
+window.mgClearCells = function(){
+  mg.cells = {};
   renderMatch();
 };
 window.mgTable = function(){
