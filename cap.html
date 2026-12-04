@@ -845,8 +845,6 @@ if(!convState || !convState.data) convState = {
   data: { masse: ["","","","","","",""], capacite: ["","","","","","",""], longueur: ["","","","","","",""] }
 };
 function saveConvState(){ try{ localStorage.setItem("cap_conv_widget_v1", JSON.stringify(convState)); }catch(e){} }
-function toggleConvModal(){
-  document.getElementById("convFloatingModal").classList.toggle("open");
   function convHelpHTML(){
   if(LANG==='fr') return `<b>💡 Comment bien utiliser le tableau de conversion ?</b><br>
    <b>1️⃣ Choisissez le type de mesure en haut :</b> Masse pour les poids et produits, Capacité pour les liquides, Longueur pour les mesures.<br>
@@ -873,7 +871,10 @@ function toggleConvHelp(){
   if(p.style.display==='none'){ p.innerHTML = convHelpHTML(); p.style.display='block'; }
   else p.style.display='none';
 }
-renderFloatingTable();
+function toggleConvModal(){
+  document.getElementById("convFloatingModal").classList.toggle("open");
+  renderFloatingTable();
+
 }
 function setConvType(type){
   convState.type = type;
