@@ -179,7 +179,7 @@ window.startMatch = function(kind){
   mg = { kind, pairs,
     left: pairs.map((p,i)=>({txt:p[0], id:i})).sort(()=>Math.random()-0.5),
     right: pairs.map((p,i)=>({txt:p[1], id:i})).sort(()=>Math.random()-0.5),
-    selL:null, selR:null, done:{}, errors:0, startT:Date.now(), showTable:true, cells:{}, selCell:null };
+    selL:null, selR:null, done:{}, errors:0, startT:Date.now(), showTable:true, cells:{}, selCell:null, showExpl:true };
   renderMatch();
 };
 function renderMatch(){
@@ -205,13 +205,47 @@ function renderMatch(){
       <button class="key action" style="padding:8px 0;font-size:.85rem" onclick="mgClearCells()">${LANG==='ar'?'مسح':'⌫⌫'}</button>
     </div>
     <div style="font-size:.78rem;color:var(--text2);margin-top:6px;line-height:1.6">${LANG==='ar'
-      ?'💡 استخدم الجدول عند الأعداد العشرية أو الوحدات المتباعدة — يمنع أخطاء الفاصلة تماماً. ومع الممارسة احسب ذهنياً: كل خطوة يمين ×10 وكل خطوة يسار ÷10.'
-      :LANG==='fr'?'💡 Utilise le tableau pour les nombres décimaux ou les unités éloignées — il évite les erreurs de virgule. Avec l\'entraînement, calcule mentalement : chaque pas à droite ×10, à gauche ÷10.'
-      :'💡 Use the table for decimals or distant units — it prevents decimal-point errors. With practice, calculate mentally: each step right ×10, left ÷10.'}</div>
+      ?'💡 استخدم الجدول عند الأعداد العشرية أو الوحدات المتباعدة — يمنع أخطاء الفاصلة تماماً. ومع الممارسة احسب ذهنياً: يمين الجدول <bdi>× 10</bdi> لكل خانة — يسار الجدول <bdi>÷ 10</bdi> لكل خانة.'
+      :LANG==='fr'?'💡 Utilise le tableau pour les nombres décimaux ou les unités éloignées — il évite les erreurs de virgule. Avec l\'entraînement, calcule mentalement : pas à droite × 10, pas à gauche ÷ 10.'
+      :'💡 Use the table for decimals or distant units — it prevents decimal-point errors. With practice, calculate mentally: step right × 10, step left ÷ 10.'}</div>
+  </div>` : '';
+  const explBtn = `<button class="key help" style="padding:6px 12px;font-size:.85rem;margin-bottom:6px;margin-inline-start:6px" onclick="mgExpl()">${s.showExpl?'▲':'▼'} 💡 ${LANG==='ar'?'شرح':'Explication'}</button>`;
+  const steps = LANG==='ar' ? [
+    'حدّد وحدة القياس الأصلية.','ضع كل رقم في خانته المناسبة في جدول التحويل.','حرّك الفاصلة أو أضف أصفاراً عند الحاجة.','اقرأ النتيجة بوحدة القياس المطلوبة.','صِل بين القياسين اللذين لهما القيمة نفسها.'
+  ] : LANG==='fr' ? [
+    "Repère l'unité de départ.","Place chaque chiffre dans la bonne colonne du tableau.","Déplace la virgule ou ajoute des zéros si nécessaire.","Lis le résultat dans l'unité demandée.","Relie les deux mesures qui ont la même valeur."
+  ] : [
+    'Identify the starting unit.','Place each digit in the correct column of the conversion table.','Move the decimal point or add zeros if necessary.','Read the result in the required unit.','Connect the two measurements that have the same value.'
+  ];
+  const cm = '<span style="color:#dc2626;font-weight:900">,</span>';
+  const exmpls = tk==='masse' ? [
+    {t:'500 g → kg', row:[['kg','0'+cm],['hg','5'],['dag','0'],['g','0']], note:{ar:'نضع 500 في الجدول والفاصلة في عمود kg، ونقرأ: 0,5 kg',fr:'On place 500 dans le tableau, virgule en colonne kg : 0,5 kg',en:'Place 500 in the table, decimal in kg column: 0.5 kg'}},
+    {t:'347 cg → g', row:[['g','3'+cm],['dg','4'],['cg','7']], note:{ar:'نقرأ العدد من خانة الغرام: 3,47 g',fr:'On lit depuis la colonne g : 3,47 g',en:'Read from the g column: 3.47 g'}},
+    {t:'0,012 kg → g', row:[['kg','0'],['hg','0'],['dag','1'],['g','2'+cm]], note:{ar:'نقرأ من خانة الغرام: 12 g',fr:'On lit depuis la colonne g : 12 g',en:'Read from the g column: 12 g'}}
+  ] : tk==='longueur' ? [
+    {t:'1 km → m', row:[['km','1'+cm],['hm','0'],['dam','0'],['m','0']], note:{ar:'ثلاث خطوات يميناً أي ×1000 — الناتج 1000 m',fr:'Trois pas à droite, × 1000 : 1000 m',en:'Three steps right, × 1000: 1000 m'}},
+    {t:'45 mm → cm', row:[['cm','4'+cm],['mm','5']], note:{ar:'خطوة يساراً أي ÷10 — الناتج 4,5 cm',fr:'Un pas à gauche, ÷ 10 : 4,5 cm',en:'One step left, ÷ 10: 4.5 cm'}},
+    {t:'300 cm → m', row:[['m','3'+cm],['dm','0'],['cm','0']], note:{ar:'خطوتان يساراً أي ÷100 — الناتج 3 m',fr:'Deux pas à gauche, ÷ 100 : 3 m',en:'Two steps left, ÷ 100: 3 m'}}
+  ] : [
+    {t:'1 hL → L', row:[['hL','1'+cm],['daL','0'],['L','0']], note:{ar:'خطوتان يميناً أي ×100 — الناتج 100 L',fr:'Deux pas à droite, × 100 : 100 L',en:'Two steps right, × 100: 100 L'}},
+    {t:'55 cL → mL', row:[['cL','5'],['mL','5'+cm],['','0']], note:{ar:'خطوة يميناً أي ×10 — الناتج 550 mL',fr:'Un pas à droite, × 10 : 550 mL',en:'One step right, × 10: 550 mL'}},
+    {t:'150 L → hL', row:[['hL','1'+cm],['daL','5'],['L','0']], note:{ar:'خطوتان يساراً أي ÷100 — الناتج 1,5 hL',fr:'Deux pas à gauche, ÷ 100 : 1,5 hL',en:'Two steps left, ÷ 100: 1.5 hL'}}
+  ];
+  const explHtml = s.showExpl ? `<div class="card" style="padding:10px;margin-bottom:8px;font-size:.85rem;line-height:1.7">
+    <b>💡 ${LANG==='ar'?'كيف نطابق القياسات المتساوية؟':LANG==='fr'?'Comment associer les mesures équivalentes ?':'How do we match equivalent measurements?'}</b>
+    ${steps.map((st,i)=>`<div>${i+1}️⃣ ${st}</div>`).join('')}
+    ${exmpls.map(ex=>{
+      const headsHtml = ex.row.map(r=>`<th>${r[0]}</th>`).join('');
+      const cellsHtml = ex.row.map(r=>`<td>${r[1]}</td>`).join('');
+      return `<div style="margin-top:8px"><b dir="ltr">${ex.t}</b>
+        <table class="mini" dir="ltr" style="margin-top:3px"><tr>${headsHtml}</tr><tr>${cellsHtml}</tr></table>
+        <div style="font-size:.78rem;color:var(--text2)">${ex.note[LANG]}</div></div>`;
+    }).join('')}
   </div>` : '';
   let html = `<div class="qbar"><span>${doneCount} / ${s.pairs.length}</span><span>❌ ${s.errors}</span></div>
-   ${tblBtn}
+   <div style="margin-bottom:2px">${tblBtn}${explBtn}</div>
    ${tblHtml}
+   ${explHtml}
    <div class="card" style="padding:10px">
    <div style="font-weight:700;margin-bottom:8px;font-size:.95rem">${title}</div>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">`;
@@ -253,6 +287,10 @@ window.mgErase = function(){
 };
 window.mgClearCells = function(){
   mg.cells = {};
+  renderMatch();
+};
+window.mgExpl = function(){
+  mg.showExpl = !mg.showExpl;
   renderMatch();
 };
 window.mgTable = function(){
