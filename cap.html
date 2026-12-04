@@ -430,6 +430,10 @@ function viewLessonMenu(tk){
    <div class="lesson" onclick="nav(startMatch,['${tk}'],'🔗')">
      <div class="lt">🔗 ${LANG==='ar'?'التوصيل':LANG==='fr'?'Relier':'Matching'}</div><div class="ls">${LANG==='ar'?'صِل كل قياس بما يساويه — 6 أزواج في الجولة':LANG==='fr'?'Relie les mesures équivalentes — 6 paires par série':'Match equivalent measures — 6 pairs per round'}</div>
    </div>
+   ${tk==='masse' ? `
+   <div class="lesson" onclick="nav(startCapQuiz,['masse'],'🎯')">
+     <div class="lt">🎯 ${LANG==='ar'?'اختبر نفسك':LANG==='fr'?'Teste-toi':'Test yourself'}</div><div class="ls">${LANG==='ar'?'اختبار CAP — 6 أسئلة اختيار من متعدد':LANG==='fr'?'Quiz CAP — 6 questions QCM':'CAP quiz — 6 MCQ questions'}</div>
+   </div>` : ''}
    ${tk==='capacite' ? `
    <div class="lesson" onclick="nav(startCapContainers,[],'🥛')">
      <div class="lt">🥛 ${LANG==='ar'?'الأوعية الحقيقية':LANG==='fr'?'Les récipients':'Real containers'}</div><div class="ls">${LANG==='ar'?'اختر السعة المناسبة لكل وعاء':LANG==='fr'?'Choisis la capacité adaptée':'Choose the right capacity'} — 6 ${LANG==='ar'?'أوعية':LANG==='fr'?'récipients':'containers'}</div>
@@ -437,7 +441,7 @@ function viewLessonMenu(tk){
    <div class="lesson" onclick="nav(viewCapVocab,[],'📇')">
      <div class="lt">📇 ${LANG==='ar'?'المفردات':LANG==='fr'?'Vocabulaire':'Vocabulary'}</div><div class="ls">${LANG==='ar'?'29 كلمة أساسية في الدرس':LANG==='fr'?'29 mots clés du cours':'29 key lesson words'}</div>
    </div>
-   <div class="lesson" onclick="nav(startCapQuiz,[],'🎯')">
+   <div class="lesson" onclick="nav(startCapQuiz,['capacite'],'🎯')">
      <div class="lt">🎯 ${LANG==='ar'?'اختبر نفسك':LANG==='fr'?'Teste-toi':'Test yourself'}</div><div class="ls">${LANG==='ar'?'اختبار CAP — 5 أسئلة اختيار من متعدد':LANG==='fr'?'Quiz CAP — 5 questions QCM':'CAP quiz — 5 MCQ questions'}</div>
    </div>` : ''}`);
 }

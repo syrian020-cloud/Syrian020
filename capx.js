@@ -117,9 +117,30 @@ const QUIZ = [
   options:['330 mL','330 L','33 hL'], correct:'330 mL',
   expl:{fr:'Une canette = 330 mL = 33 cL.',ar:'العلبة = 330 مل = 33 سل.',en:'A can = 330 mL = 33 cL.'}}
 ];
+const QUIZ_MASS = [
+ {q:{fr:'515 dag = ?',ar:'515 dag = ؟',en:'515 dag = ?'},
+  options:['5,15 kg','51,5 kg','0,515 kg'], correct:'5,15 kg',
+  expl:{fr:'515 dag ÷ 100 = 5,15 kg (deux colonnes à gauche).',ar:'515 ÷ 100 = 5,15 kg — عمودان يساراً أي ÷100.',en:'515 dag ÷ 100 = 5.15 kg (two columns left).'}},
+ {q:{fr:'290 g = ?',ar:'290 g = ؟',en:'290 g = ?'},
+  options:['2,9 kg','0,29 kg','29 kg'], correct:'0,29 kg',
+  expl:{fr:'290 g ÷ 1000 = 0,29 kg (trois colonnes à gauche).',ar:'290 ÷ 1000 = 0,29 kg — ثلاثة أعمدة يساراً أي ÷1000.',en:'290 g ÷ 1000 = 0.29 kg (three columns left).'}},
+ {q:{fr:'853 cg = ?',ar:'853 cg = ؟',en:'853 cg = ?'},
+  options:['85,3 g','8,53 g','0,853 g'], correct:'8,53 g',
+  expl:{fr:'853 cg ÷ 100 = 8,53 g (deux colonnes à gauche).',ar:'853 ÷ 100 = 8,53 g — عمودان يساراً أي ÷100.',en:'853 cg ÷ 100 = 8.53 g (two columns left).'}},
+ {q:{fr:'850 dg = ?',ar:'850 dg = ؟',en:'850 dg = ?'},
+  options:['850 g','85 g','8,5 g'], correct:'85 g',
+  expl:{fr:'850 dg ÷ 10 = 85 g (une colonne à gauche).',ar:'850 ÷ 10 = 85 g — عمود واحد يساراً أي ÷10.',en:'850 dg ÷ 10 = 85 g (one column left).'}},
+ {q:{fr:'Pour passer de dag à g, on :',ar:'للانتقال من dag إلى g:',en:'To go from dag to g, we:'},
+  options:['Multiplie par 10','Divise par 10','Multiplie par 100'], correct:'Multiplie par 10',
+  expl:{fr:'g est une colonne à droite de dag → × 10.',ar:'g عمود واحد يمين dag ← نضرب في 10.',en:'g is one column right of dag → × 10.'}},
+ {q:{fr:'3 kg 500 g = ?',ar:'3 kg 500 g = ؟',en:'3 kg 500 g = ?'},
+  options:['3,5 kg','35 kg','3,05 kg'], correct:'3,5 kg',
+  expl:{fr:'3 kg = 3000 g, plus 500 g = 3500 g = 3,5 kg.',ar:'3 kg = 3000 g زائد 500 g فيصبح 3500 g = 3,5 kg.',en:'3 kg = 3000 g, plus 500 g = 3500 g = 3.5 kg.'}}
+];
 let cq = null;
-window.startCapQuiz = function(){
-  cq = { items:[...QUIZ].sort(()=>Math.random()-0.5).map(q=>({...q, options:[...q.options].sort(()=>Math.random()-0.5)})), idx:0, score:0, answered:false };
+window.startCapQuiz = function(kind){
+  const bank = kind==='masse' ? QUIZ_MASS : QUIZ;
+  cq = { kind, items:[...bank].sort(()=>Math.random()-0.5).map(q=>({...q, options:[...q.options].sort(()=>Math.random()-0.5)})), idx:0, score:0, answered:false };
   renderCQ();
 };
 function renderCQ(){
@@ -153,7 +174,7 @@ window.cqNext = function(){
   if(s.idx+1 < s.items.length){ s.idx++; s.answered=false; renderCQ(); }
   else show(`<div class="card" style="text-align:center"><div style="font-size:2rem">${s.score>=4?'🏆':s.score>=3?'💪':'📖'}</div>
     <div style="font-size:1.3rem;font-weight:800;margin:8px 0">${s.score} / ${s.items.length}</div>
-    <button class="bigbtn next" onclick="startCapQuiz()">🔄</button></div>`);
+    <button class="bigbtn next" onclick="startCapQuiz(cq.kind)">🔄</button></div>`);
 };
 
 /* ---------- matching game: relier les mesures équivalentes ---------- */
