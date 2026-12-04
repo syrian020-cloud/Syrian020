@@ -87,6 +87,31 @@ function explTime(v, from, to){
   };
 }
 
+
+/* hint: the basic conversion fact(s) + direction rule, never the answer */
+function hintFor(v, from, to){
+  const LRI='\u2066', PDI='\u2069';
+  const a = IDX[from], b = IDX[to];
+  const facts = [];
+  if(a < b){ for(let i=a; i<b; i++) facts.push(`1 ${CHAIN[i].u} = ${CHAIN[i].down} ${CHAIN[i+1].u}`); }
+  else { for(let i=a; i>b; i--) facts.push(`1 ${CHAIN[i-1].u} = ${CHAIN[i-1].down} ${CHAIN[i].u}`); }
+  const factStr = facts.join('  •  ');
+  const factAr = facts.map(f=>`${LRI}${f}${PDI}`).join('  •  ');
+  const down = a < b;
+  return {
+    fr: `💡 Rappel : ${factStr}. Vers l'unité plus ${down?'petite':'grande'} : on ${down?'multiplie':'divise'}.`,
+    ar: `💡 تذكير: ${factAr} — نحو الوحدة ${down?'الأصغر':'الأكبر'}: ${down?'نضرب':'نقسم'}.`,
+    en: `💡 Reminder: ${factStr}. To the ${down?'smaller':'bigger'} unit: ${down?'multiply':'divide'}.`
+  };
+}
+function hintCompound(){
+  return {
+    fr: `💡 Convertis chaque partie dans l'unité demandée, puis additionne les résultats.`,
+    ar: `💡 حوّل كل جزء إلى الوحدة المطلوبة، ثم اجمع النواتج.`,
+    en: `💡 Convert each part to the requested unit, then add the results.`
+  };
+}
+
 /* ---- build the example bank (~70 items) ---- */
 function buildBank(){
   const bank = [];
@@ -134,6 +159,7 @@ const BANK = buildBank();
 BANK.forEach(b=>{
   if(b.customExpl){ b.expl = b.customExpl; b.ans = fmtT(b.fixedRes); }
   else { b.expl = explTime(b.v, b.from, b.to); b.ans = fmtT(b.expl.res); }
+  b.hint = b.compound ? hintCompound() : hintFor(b.v, b.from, b.to);
 });
 
 /* ---------- theory ---------- */
@@ -213,7 +239,7 @@ window.speakTimeLang = function(i, lang){
 let tex = null;
 window.startTimeExercise = function(){
   const shuffled = [...BANK].sort(()=>Math.random()-0.5).slice(0,10);
-  tex = {qs:shuffled, idx:0, score:0, input:'', answered:false, results:[], fb:'', fbCls:''};
+  tex = {qs:shuffled, idx:0, score:0, input:'', answered:false, results:[], fb:'', fbCls:'', showHint:false};
   renderTimeQ();
 };
 window.renderTimeQ = function(){
@@ -235,8 +261,10 @@ window.renderTimeQ = function(){
        <button class="key" onclick="timeComma()">,</button>
        <button class="key action" onclick="timeBack()">⌫</button>
        <button class="key action" onclick="timeClearAll()">${TC('tClear')}</button>
+       <button class="key help" onclick="timeHint()">💡</button>
        <button class="key go" style="grid-column:span 2" onclick="timeCheck()">${TC('tCheck')}</button>
      </div>
+     ${s.showHint ? `<div class="fb helpb">${q.hint[LANG]}</div>` : ''}
      ${fb}
      ${s.answered ? `<button class="bigbtn next" onclick="timeNext()">${s.idx+1 < s.qs.length ? TC('tNext') : TC('tResult')}</button>` : ''}
    </div>`);
@@ -254,6 +282,11 @@ window.timeComma = function(){
 };
 window.timeBack = function(){ if(!tex.answered){ tex.input = tex.input.slice(0,-1); renderTimeQ(); } };
 window.timeClearAll = function(){ if(!tex.answered){ tex.input=''; renderTimeQ(); } };
+window.timeHint = function(){
+  if(tex.answered) return;
+  tex.showHint = !tex.showHint;
+  renderTimeQ();
+};
 window.timeCheck = function(){
   const s = tex; if(!s || s.answered) return;
   const q = s.qs[s.idx];
@@ -280,7 +313,7 @@ window.timeCheck = function(){
 window.timeNext = function(){
   const s = tex;
   if(s.idx+1 < s.qs.length){
-    s.idx++; s.input=''; s.answered=false; s.fb=''; s.fbCls='';
+    s.idx++; s.input=''; s.answered=false; s.fb=''; s.fbCls=''; s.showHint=false;
     renderTimeQ();
   } else {
     const wrong = s.results.filter(r=>!r.ok);
