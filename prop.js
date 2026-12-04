@@ -159,6 +159,62 @@ window.viewPropTheory = function(){
    <tr><td>+5 %</td><td>+10 %</td><td>+20 %</td><td>−5 %</td><td>−10 %</td><td>−20 %</td></tr>
    <tr><td>× 1,05</td><td>× 1,10</td><td>× 1,20</td><td>× 0,95</td><td>× 0,90</td><td>× 0,80</td></tr></table>`;
 
+  // coefficient multiplicateur lesson
+  html += H('📈', LANG==='ar'?'معامل الضرب — Coefficient multiplicateur':'Le coefficient multiplicateur');
+  html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   <div dir="ltr" style="text-align:left"><b>${LANG==='ar'?'زيادة':'Augmentation'} :</b> CM = 1 + t/100 &nbsp;(ex: +10 % → <b>1,10</b>)</div>
+   <div dir="ltr" style="text-align:left"><b>${LANG==='ar'?'تخفيض':'Diminution'} :</b> CM = 1 − t/100 &nbsp;(ex: −10 % → <b>0,90</b>)</div>
+   <div dir="ltr" style="text-align:left"><b>CM</b> = Prix final ÷ Prix initial</div>
+   <div dir="ltr" style="text-align:left"><b>Taux</b> = (CM − 1) × 100</div></div>`;
+  html += `<div style="font-weight:700;margin:6px 0 2px;font-size:.9rem">✅ ${LANG==='ar'?'تصحيح التمارين الستة — معامل الضرب من السعرين':'Correction — CM à partir des prix'}</div>`;
+  html += `<table class="mini" dir="ltr" style="text-align:center;font-size:.8rem;margin:4px auto">
+   <tr><td>120 → 162 €</td><td>1,35</td><td style="color:var(--green)">+35 %</td></tr>
+   <tr><td>37 → 29,60 €</td><td>0,80</td><td style="color:var(--red,#e66)">−20 %</td></tr>
+   <tr><td>1 100 → 935 €</td><td>0,85</td><td style="color:var(--red,#e66)">−15 %</td></tr>
+   <tr><td>259 → 277,13 €</td><td>1,07</td><td style="color:var(--green)">+7 %</td></tr>
+   <tr><td>60 → 63,30 €</td><td>1,055</td><td style="color:var(--green)">+5,5 %</td></tr>
+   <tr><td>1 580 → 1 382,50 €</td><td>0,875</td><td style="color:var(--red,#e66)">−12,5 %</td></tr></table>`;
+  const cmexp = (t,l)=>'<div dir="ltr" style="font-size:.83rem;line-height:1.9;text-align:left;background:var(--card2);border-radius:8px;padding:8px;margin:6px 0"><b style="color:var(--gold)">'+t+'</b><br>'+l+'</div>';
+  html += cmexp('1. +35 %','162 ÷ 120 = 1,35 → (1,35 − 1) × 100 = 35 %');
+  html += cmexp('2. −20 %','29,60 ÷ 37 = 0,80 → (1 − 0,80) × 100 = 20 %');
+  html += cmexp('3. −15 %','935 ÷ 1 100 = 0,85 → (1 − 0,85) × 100 = 15 %');
+  html += cmexp('4. +7 %','277,13 ÷ 259 = 1,07 → (1,07 − 1) × 100 = 7 %');
+  html += cmexp('5. +5,5 %','63,30 ÷ 60 = 1,055 → (1,055 − 1) × 100 = 5,5 %');
+  html += cmexp('6. −12,5 %','1 382,50 ÷ 1 580 = 0,875 → (1 − 0,875) × 100 = 12,5 % — ⚠️ 0,876 est FAUX');
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">💶 ${LANG==='ar'?'الجدول الأول — إيجاد السعر النهائي':'Trouver le prix final'}</div>`;
+  html += `<div dir="ltr" style="text-align:left;font-size:.83rem;margin-bottom:2px"><b>Prix final = Prix initial × CM</b></div>`;
+  html += `<table class="mini" dir="ltr" style="text-align:center;font-size:.78rem;margin:4px auto">
+   <tr><td>+10 %</td><td>× 1,10</td><td>120 €</td><td><b>132 €</b></td></tr>
+   <tr><td>−30 %</td><td>× 0,70</td><td>120 €</td><td><b>84 €</b></td></tr>
+   <tr><td>+20 %</td><td>× 1,20</td><td>1 030 €</td><td><b>1 236 €</b></td></tr>
+   <tr><td>−8 %</td><td>× 0,92</td><td>346 €</td><td><b>318,32 €</b></td></tr>
+   <tr><td>+5,5 %</td><td>× 1,055</td><td>54 €</td><td><b>56,97 €</b></td></tr>
+   <tr><td>−13,5 %</td><td>× 0,865</td><td>252,59 €</td><td><b>≈ 218,49 €</b></td></tr></table>`;
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">🔍 ${LANG==='ar'?'الجدول الثاني — إيجاد السعر الأصلي':'Retrouver le prix initial'}</div>`;
+  html += `<div dir="ltr" style="text-align:left;font-size:.83rem;margin-bottom:2px"><b>Prix initial = Prix final ÷ CM</b></div>`;
+  html += `<table class="mini" dir="ltr" style="text-align:center;font-size:.78rem;margin:4px auto">
+   <tr><td>+10 %</td><td>× 1,10</td><td>325 €</td><td><b>≈ 295,45 €</b></td></tr>
+   <tr><td>−30 %</td><td>× 0,70</td><td>44,10 €</td><td><b>63 €</b></td></tr>
+   <tr><td>+5,5 %</td><td>× 1,055</td><td>3 220,80 €</td><td><b>≈ 3 052,89 €</b></td></tr>
+   <tr><td>−8 %</td><td>× 0,92</td><td>420,44 €</td><td><b>457 €</b></td></tr></table>`;
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">📌 ${LANG==='ar'?'القواعد الثلاث':'Les trois règles'}</div>`;
+  html += `<table class="mini" dir="ltr" style="font-size:.83rem;margin:4px auto;text-align:left">
+   <tr><td>Prix final</td><td>= Prix initial × CM</td></tr>
+   <tr><td>Prix initial</td><td>= Prix final ÷ CM</td></tr>
+   <tr><td>CM</td><td>= Prix final ÷ Prix initial</td></tr></table>`;
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">📌 ${LANG==='ar'?'جدول الحفظ الكامل':'Tableau à mémoriser'}</div>`;
+  html += `<table class="mini" dir="ltr" style="text-align:center;font-size:.82rem;margin:4px auto">
+   <tr><td>${LANG==='ar'?'النسبة':'taux'}</td><td>+5%</td><td>+7%</td><td>+8%</td><td>+10%</td><td>+12,5%</td><td>+13,5%</td><td>+15%</td><td>+20%</td><td>+25%</td><td>+30%</td><td>+50%</td></tr>
+   <tr><td>${LANG==='ar'?'زيادة':'augm.'}</td><td>1,05</td><td>1,07</td><td>1,08</td><td>1,10</td><td>1,125</td><td>1,135</td><td>1,15</td><td>1,20</td><td>1,25</td><td>1,30</td><td>1,50</td></tr>
+   <tr><td>${LANG==='ar'?'تخفيض':'remise'}</td><td>0,95</td><td>0,93</td><td>0,92</td><td>0,90</td><td>0,875</td><td>0,865</td><td>0,85</td><td>0,80</td><td>0,75</td><td>0,70</td><td>0,50</td></tr></table>`;
+  html += `<div style="background:var(--goldbg);border:1px solid var(--gold);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   💡 ${LANG==='ar'?'ملاحظة مهمة للامتحان: عندما تكون النتيجة فيها أكثر من رقمين بعد الفاصلة، قرّبها إلى أقرب سنتيم (deux chiffres après la virgule).':'Examen : arrondis au centime (deux chiffres après la virgule) sauf indication contraire.'}<br>
+   ⚠️ 1,20 = +20 % &nbsp;•&nbsp; 0,80 = −20 % — ${LANG==='ar'?'لا تخلط بينهما!':'ne les confonds pas !'}</div>`;
+  html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.83rem;line-height:2">
+   🇫🇷 Une augmentation signifie que le prix augmente.<br>🇸🇾 ${LANG==='ar'?'الزيادة تعني أن السعر يرتفع':'الزيادة تعني أن السعر يرتفع'}<br>
+   🇫🇷 Une diminution signifie que le prix baisse.<br>🇸🇾 ${LANG==='ar'?'التخفيض يعني أن السعر ينخفض':'التخفيض يعني أن السعر ينخفض'}<br>
+   🇫🇷 CM = prix final ÷ prix initial.<br>🇸🇾 ${LANG==='ar'?'معامل الضرب = السعر النهائي ÷ السعر الأصلي':'معامل الضرب = السعر النهائي ÷ السعر الأصلي'}</div>`;
+
   // IV-a. types de coefficients
   html += H('✖️', LANG==='ar'?'أنواع معاملات التناسب':'Les types de coefficients');
   const ctable = (coefNote, top, bot, noteAr, noteFr, noteEn)=>{
@@ -761,9 +817,23 @@ const EXAM3 = [
    opts:["88 €","90 €","70 €"], correct:0,
    expl:{ar:"80 × 1,10 = 88 €",fr:"80 × 1,10 = 88 €.",en:"80 × 1.10 = €88."}}
 ];
+const CM4 = [
+  {q:{ar:"سعر 100 € زاد 20%. ما معامل الضرب؟",fr:"Un prix de 100 € augmente de 20 %. Quel est le coefficient ?",en:"A €100 price increases by 20%. What is the coefficient?"},
+   opts:["1,20","0,80","1,02"], correct:0,
+   expl:{ar:"1 + 20/100 = 1,20",fr:"1 + 20/100 = 1,20.",en:"1 + 20/100 = 1.20."}},
+  {q:{ar:"سعر 200 € انخفض 15%. ما معامل الضرب؟",fr:"Un prix de 200 € diminue de 15 %. Quel est le coefficient ?",en:"A €200 price decreases by 15%. What is the coefficient?"},
+   opts:["1,15","0,85","0,15"], correct:1,
+   expl:{ar:"1 − 15/100 = 0,85",fr:"1 − 15/100 = 0,85.",en:"1 − 15/100 = 0.85."}},
+  {q:{ar:"سعر انتقل من 50 € إلى 60 €. ما نسبة التغير؟",fr:"Un prix passe de 50 € à 60 €. Quel est le taux ?",en:"A price goes from €50 to €60. What is the rate?"},
+   opts:["10 %","15 %","20 %"], correct:2,
+   expl:{ar:"60÷50 = 1,20 ← (1,20−1)×100 = +20%",fr:"60 ÷ 50 = 1,20 → (1,20 − 1) × 100 = +20 %.",en:"60 ÷ 50 = 1.20 → (1.20 − 1) × 100 = +20%."}},
+  {q:{ar:"سعر انتقل من 80 € إلى 72 €. ما نسبة التخفيض؟",fr:"Un prix passe de 80 € à 72 €. Quelle est la diminution ?",en:"A price goes from €80 to €72. What is the decrease?"},
+   opts:["8 %","10 %","12 %"], correct:1,
+   expl:{ar:"72÷80 = 0,90 ← (1−0,90)×100 = 10%",fr:"72 ÷ 80 = 0,90 → (1 − 0,90) × 100 = 10 %.",en:"72 ÷ 80 = 0.90 → (1 − 0.90) × 100 = 10%."}}
+];
 let quiz = null;
 window.startPropQuiz = function(bank){
-  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20, rev5:REV5, exam3:EXAM3};
+  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20, rev5:REV5, exam3:EXAM3, cm:CM4};
   const qs = bank && banks[bank] ? [...banks[bank]] : [...QUIZ_TABLES, ...[...QUIZ].sort(()=>Math.random()-0.5)];
   quiz = {qs, idx:0, score:0, answered:false, fb:'', fbCls:'', results:[]};
   renderQuizQ();
@@ -967,6 +1037,9 @@ window.viewPropMenu = function(){
    </div>
    <div class="lesson" onclick="nav(startPropQuiz,['exam3'],'📄')">
      <div class="lt">📄 ${LANG==='ar'?'الامتحان التجريبي 3':LANG==='fr'?'Examen blanc n° 3':'Practice exam 3'}</div><div class="ls">${LANG==='ar'?'10 أسئلة شاملة بنمط CAP':LANG==='fr'?'10 questions complètes style CAP':'10 comprehensive CAP-style questions'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['cm'],'📈')">
+     <div class="lt">📈 ${LANG==='ar'?'اختبار معامل الضرب':LANG==='fr'?'Quiz coefficient multiplicateur':'Multiplication coefficient quiz'}</div><div class="ls">${LANG==='ar'?'4 أسئلة على القوانين والنسب':LANG==='fr'?'4 questions formules et taux':'4 questions formulas and rates'}</div>
    </div>
    <div class="lesson" onclick="nav(startPropCalc,[],'✏️ ${PC('propLesson')}')">
      <div class="lt">✏️ ${PC('pCalc')}</div><div class="ls">${LANG==='ar'?'10 أسئلة حسابية في الجولة':LANG==='fr'?'10 calculs par partie':'10 calculations per round'}</div>
