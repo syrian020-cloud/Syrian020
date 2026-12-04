@@ -282,6 +282,37 @@ window.viewPropTheory = function(){
    <div dir="ltr" style="text-align:center;font-size:1.05rem;margin:6px 0;padding:6px;background:var(--goldbg);border-radius:8px"><b>f(x) = 1 500x</b> — ${LANG==='ar'?'دالة خطية':'fonction linéaire'}</div>
    <div dir="ltr" style="text-align:left">f(15) = 1 500 × 15 = <b style="color:var(--green)">22 500 €</b> (y = 22,5 ${LANG==='ar'?'على الرسم':'sur le graphique'})</div></div>`;
 
+  // lecture graphique lesson
+  html += H('📊', LANG==='ar'?'درس القراءة البيانية — Lecture graphique':'Lecture graphique');
+  html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   <div style="font-weight:700">1️⃣ ${LANG==='ar'?'يوجد خط مرسوم':'Avec une droite tracée'}</div>
+   🇫🇷 Repérer x sur l'axe horizontal → monter verticalement → lire y<br>
+   🇸🇾 ${LANG==='ar'?'نحدد x على الأفقي ← نصعد عمودياً للخط ← نقرأ y على العمودي':'نحدد x، نصعد، نقرأ y'}<br>
+   <span dir="ltr">${LANG==='ar'?'مثال: 15 شخصاً ← 22,5 ألف ←':'ex: 15 personnes → 22,5 milliers →'} <b>22 500 €</b></span>
+   <div style="font-weight:700;margin-top:6px">2️⃣ ${LANG==='ar'?'لا يوجد خط — حساب مباشر':'Sans droite — calcul direct'}</div>
+   <span dir="ltr">y = 1 500 × 16 = <b>24 000 €</b> → point (16 ; 24)</span>
+   <div style="margin-top:4px">⚠️ ${LANG==='ar'?'بدون خط ولا جدول ولا معامل — لا يمكن القراءة من الرسم وحده!':'Sans droite ni tableau ni coefficient — impossible de lire !'}</div></div>`;
+  html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   <div style="font-weight:700">📐 ${LANG==='ar'?'المحاور والنقاط':'Axes et points'}</div>
+   <table class="mini" dir="ltr" style="font-size:.8rem;margin:4px auto;text-align:left">
+    <tr><td>abscisse</td><td>= x (${LANG==='ar'?'الأفقي':'horizontal'})</td></tr>
+    <tr><td>ordonnée</td><td>= y (${LANG==='ar'?'العمودي':'vertical'})</td></tr>
+    <tr><td>origine</td><td>(0 ; 0)</td></tr></table>
+   ${LANG==='ar'?'النقطة (4 ; 6): نبدأ بـ x=4 أفقياً ثم y=6 عمودياً — دائماً x قبل y':'Point (4 ; 6) : x d’abord, puis y — toujours x avant y'}<br>
+   <div dir="ltr" style="text-align:center;margin:4px 0;padding:5px;background:var(--goldbg);border-radius:8px"><b>f(x) = a × x</b> — a = y ÷ x</div>
+   <table class="mini" style="margin:4px auto;font-size:.8rem">
+    <tr><td>${LANG==='ar'?'إيجاد السعر y':'trouver y'}</td><td dir="ltr">x × a</td></tr>
+    <tr><td>${LANG==='ar'?'إيجاد الأشخاص x':'trouver x'}</td><td dir="ltr">y ÷ a</td></tr>
+    <tr><td>${LANG==='ar'?'إيجاد المعامل a':'trouver a'}</td><td dir="ltr">y ÷ x</td></tr></table></div>`;
+  html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   <div style="font-weight:700">📏 ${LANG==='ar'?'القيم التقريبية وبين التدريجات':'Valeurs approchées'}</div>
+   <span dir="ltr">x = 3,5 → y = 2 × 3,5 = <b>7</b> &nbsp;•&nbsp; y = 9 → x = 9 ÷ 2 = <b>4,5</b></span><br>
+   ${LANG==='ar'?'النقطة بين 2 و3 قد تكون 2,5 ← انظر للمسافة بين التدريجات (graduations)':'entre deux graduations : regarde la distance'}
+   <table class="mini" dir="ltr" style="text-align:center;font-size:.78rem;margin:4px auto">
+    <tr><td>${LANG==='ar'?'على المحور':'axe'}</td><td>5</td><td>7,5</td><td>15</td><td>22,5</td><td>30</td></tr>
+    <tr><td>${LANG==='ar'?'الحقيقي':'réel'}</td><td>5 000 €</td><td>7 500 €</td><td>15 000 €</td><td>22 500 €</td><td>30 000 €</td></tr></table>
+   📌 ${LANG==='ar'?'المحور بالآلاف ← اضرب المقروء في 1000':'axe en milliers → multiplie par 1 000'}</div>`;
+
   // robot rule + coefficient example
   html += H('🤖', LANG==='ar'?'قاعدة الروبوتات الكاملة — الجزء الصحيح':'La partie entière — robots complets');
   html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
@@ -423,6 +454,14 @@ const VOCAB = [
   {fr:"L'origine",ar:'نقطة الأصل',en:'Origin'},
   {fr:'Les coordonnées',ar:'الإحداثيات',en:'Coordinates'},
   {fr:'Les points sont alignés',ar:'النقاط على استقامة واحدة',en:'Points are aligned'},
+  {fr:'Valeur exacte',ar:'قيمة دقيقة',en:'Exact value'},
+  {fr:'Valeur approximative',ar:'قيمة تقريبية',en:'Approximate value'},
+  {fr:'Lire graphiquement',ar:'القراءة من الرسم',en:'Read from the graph'},
+  {fr:'Estimer',ar:'يقدّر',en:'Estimate'},
+  {fr:'Échelle',ar:'مقياس الرسم',en:'Scale'},
+  {fr:'Graduation',ar:'تدريج',en:'Graduation'},
+  {fr:'Abscisse',ar:'الإحداثي الأفقي',en:'x-coordinate'},
+  {fr:'Ordonnée',ar:'الإحداثي العمودي',en:'y-coordinate'},
 ];
 window.viewPropVocab = function(){
   let html = `<div class="card" style="font-size:.85rem;color:var(--text2)">📇 ${VOCAB.length} ${LANG==='ar'?'مصطلحاً للامتحان':LANG==='fr'?'termes pour le CAP':'terms for the CAP'} — 🇫🇷🔊</div>`;
@@ -966,9 +1005,46 @@ const FN5 = [
    opts:["النقطة (0 ; 0)","النقطة (1 ; 5) فقط","أي نقطة"], correct:0,
    expl:{ar:"تمر بنقطة الأصل (0 ; 0)",fr:"Elle passe par l’origine (0 ; 0).",en:"It passes through the origin (0 ; 0)."}}
 ];
+const FX5 = [
+  {q:{ar:"إذا كان x = 3 فما قيمة y؟ (f(x)=2x)",fr:"Si x = 3, quelle est la valeur de y ? (f(x)=2x)",en:"If x = 3, what is y? (f(x)=2x)"},
+   opts:["3","6","9"], correct:1,
+   expl:{ar:"2 × 3 = 6",fr:"2 × 3 = 6.",en:"2 × 3 = 6."}},
+  {q:{ar:"إذا كان x = 5 فما قيمة y؟",fr:"Si x = 5, quelle est la valeur de y ?",en:"If x = 5, what is y?"},
+   opts:["7","10","15"], correct:1,
+   expl:{ar:"2 × 5 = 10",fr:"2 × 5 = 10.",en:"2 × 5 = 10."}},
+  {q:{ar:"إذا كان y = 12 فما قيمة x؟",fr:"Si y = 12, quelle est la valeur de x ?",en:"If y = 12, what is x?"},
+   opts:["4","6","8"], correct:1,
+   expl:{ar:"12 ÷ 2 = 6",fr:"12 ÷ 2 = 6.",en:"12 ÷ 2 = 6."}},
+  {q:{ar:"ما معامل التناسبية في f(x)=2x؟",fr:"Quel est le coefficient de proportionnalité ?",en:"What is the proportionality coefficient?"},
+   opts:["1","2","3"], correct:1,
+   expl:{ar:"المعامل هو الرقم المضروب في x ← 2",fr:"Le coefficient est le nombre multiplié par x → 2.",en:"The coefficient is the number multiplied by x → 2."}},
+  {q:{ar:"هل المستقيم يمر بنقطة الأصل؟",fr:"Le droite passe-t-elle par l’origine ?",en:"Does the line pass through the origin?"},
+   opts:["نعم","لا"], correct:0,
+   expl:{ar:"كل دالة خطية f(x)=ax تمر بالأصل",fr:"Toute fonction linéaire f(x)=ax passe par l’origine.",en:"Every linear function f(x)=ax passes through the origin."}}
+];
+const APPR6 = [
+  {q:{ar:"قيمة y عندما x = 2؟ (f(x)=3x)",fr:"Valeur de y pour x = 2 ? (f(x)=3x)",en:"Value of y for x = 2?"},
+   opts:["3","6","9"], correct:1,
+   expl:{ar:"3 × 2 = 6",fr:"3 × 2 = 6.",en:"3 × 2 = 6."}},
+  {q:{ar:"قيمة y عندما x = 4؟",fr:"Valeur de y pour x = 4 ?",en:"Value of y for x = 4?"},
+   opts:["7","12","15"], correct:1,
+   expl:{ar:"3 × 4 = 12",fr:"3 × 4 = 12.",en:"3 × 4 = 12."}},
+  {q:{ar:"قيمة x عندما y = 15؟",fr:"Valeur de x pour y = 15 ?",en:"Value of x for y = 15?"},
+   opts:["3","5","15"], correct:1,
+   expl:{ar:"15 ÷ 3 = 5",fr:"15 ÷ 3 = 5.",en:"15 ÷ 3 = 5."}},
+  {q:{ar:"قيمة y عندما x = 2,5؟",fr:"Valeur de y pour x = 2,5 ?",en:"Value of y for x = 2.5?"},
+   opts:["5","7,5","10"], correct:1,
+   expl:{ar:"3 × 2,5 = 7,5",fr:"3 × 2,5 = 7,5.",en:"3 × 2.5 = 7.5."}},
+  {q:{ar:"ما معامل التناسبية؟",fr:"Quel est le coefficient ?",en:"What is the coefficient?"},
+   opts:["2","3","4"], correct:1,
+   expl:{ar:"المعامل 3",fr:"Le coefficient est 3.",en:"The coefficient is 3."}},
+  {q:{ar:"هل هي دالة خطية؟",fr:"Est-ce une fonction linéaire ?",en:"Is it a linear function?"},
+   opts:["نعم","لا"], correct:0,
+   expl:{ar:"f(x)=3x على شكل ax ← دالة خطية",fr:"f(x)=3x est de la forme ax → linéaire.",en:"f(x)=3x is of the form ax → linear."}}
+];
 let quiz = null;
 window.startPropQuiz = function(bank){
-  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20, rev5:REV5, exam3:EXAM3, cm:CM4, pc:PC4, fn:FN5};
+  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20, rev5:REV5, exam3:EXAM3, cm:CM4, pc:PC4, fn:FN5, fx:FX5, appr:APPR6};
   const qs = bank && banks[bank] ? [...banks[bank]] : [...QUIZ_TABLES, ...[...QUIZ].sort(()=>Math.random()-0.5)];
   quiz = {qs, idx:0, score:0, answered:false, fb:'', fbCls:'', results:[]};
   renderQuizQ();
@@ -1162,9 +1238,33 @@ function gqSVG(slope, guide){
     g+=`<line x1="${OX}" y1="${OY-gy*ys}" x2="${OX+gx*xs}" y2="${OY-gy*ys}" stroke="#4fc3f7" stroke-width="1.3" stroke-dasharray="4 3"/>`;
     g+=`<circle cx="${OX+gx*xs}" cy="${OY-gy*ys}" r="4" fill="#4fc3f7"/>`;
   }
-  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:330px;background:#232738;border-radius:10px;margin:6px auto;display:block" dir="ltr">${g}</svg>`;
+  window.__gqgeo={OX,OY,xs,ys,XU,YU,slope};
+  if(gqTap.ch){
+    const cx=OX+gqTap.ch.x*xs, cy=OY-gqTap.ch.y*ys;
+    g+=`<line x1="${cx}" y1="${OY}" x2="${cx}" y2="${cy}" stroke="#ef5350" stroke-width="1.6"/>`;
+    g+=`<line x1="${OX}" y1="${cy}" x2="${cx}" y2="${cy}" stroke="#42a5f5" stroke-width="1.6"/>`;
+    g+=`<circle cx="${cx}" cy="${cy}" r="4" fill="#ef5350" stroke="#fff" stroke-width="1"/>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" onclick="gqTap(event)" style="width:100%;max-width:330px;background:#232738;border-radius:10px;margin:6px auto;display:block;cursor:crosshair" dir="ltr">${g}</svg>`;
 }
 function shuffleQ(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function gqTap(ev){
+  const geo=window.__gqgeo; if(!geo)return;
+  const svg=ev.currentTarget.getBoundingClientRect?ev.currentTarget:ev.target.closest('svg');
+  const r=svg.getBoundingClientRect();
+  const vbW=300, vbH=250;
+  const px=(ev.clientX-r.left)/r.width*vbW, py=(ev.clientY-r.top)/r.height*vbH;
+  let gx=(px-geo.OX)/geo.xs, gy=(geo.OY-py)/geo.ys;
+  gx=Math.round(gx*2)/2; gy=Math.round(gy*2)/2;
+  if(gx<0||gy<0||gx>geo.XU||gy>geo.YU)return;
+  gqTap.ch={x:gx,y:gy};
+  const T=(ar,fr,en)=>LANG==='ar'?ar:LANG==='fr'?fr:en;
+  const box=document.getElementById('gqSvgBox');
+  if(box)box.innerHTML=gqSVG(window.__gq.qs[window.__gq.idx].args)+( `<div dir="ltr" style="text-align:center;font-size:.8rem;color:#42a5f5;margin-top:2px">x = ${gx} &nbsp;•&nbsp; y = ${gy} &nbsp;→&nbsp; ${Math.round(gy*1000).toLocaleString('fr-FR')} €</div>` );
+}
+window.gqTap=gqTap; gqTap.ch=null;
+
 function startGraphQuiz(){
   const slopes=[0.5,1,1.5,2,2.5,3];
   const s=slopes[Math.floor(Math.random()*slopes.length)];
@@ -1227,14 +1327,16 @@ function startGraphQuiz(){
         `1️⃣ Regarde la droite : est-elle <b>droite</b> ? Oui ✅<br>2️⃣ Passe-t-elle <b>par l'origine (0 ; 0)</b> ? Oui ✅<br>3️⃣ Règle d'or : <b>toute droite passant par l'origine = proportionnalité</b><br>4️⃣ Si la droite ne passe pas par l'origine → pas de proportionnalité<br>5️⃣ Si la ligne est courbe → pas de proportionnalité non plus<br>📌 À l'examen écris : <i>«Les points sont alignés sur une droite qui passe par l'origine»</i>`,
         `1️⃣ Look at the line: is it <b>straight</b>? Yes ✅<br>2️⃣ Does it pass <b>through the origin (0;0)</b>? Yes ✅<br>3️⃣ Golden rule: <b>any straight line through the origin = proportionality</b><br>4️⃣ A straight line not through the origin → not proportional<br>5️⃣ A curved line → not proportional either<br>📌 In the exam write: <i>«Les points sont alignés sur une droite qui passe par l'origine»</i>`)});
   }
-  window.__gq={qs,idx:0,score:0};
+  window.__gq={qs,idx:0,score:0}; gqTap.ch=null;
   nav(renderGQ,[],'📊');
 }
 function renderGQ(){
   const gq=window.__gq, q=gq.qs[gq.idx], T=(ar,fr,en)=>LANG==='ar'?ar:LANG==='fr'?fr:en;
   let html=`<div class="qbar"><div class="qbar-fill" style="width:${gq.idx/gq.qs.length*100}%"></div></div>`;
   html+=`<div style="font-size:.8rem;opacity:.7;margin:4px 0">${gq.idx+1}/${gq.qs.length}</div>`;
-  html+=gqSVG(q.args);
+  gqTap.ch=null;
+  html+=`<div id="gqSvgBox">`+gqSVG(q.args)+`</div>`;
+  html+=`<div style="font-size:.72rem;opacity:.65;text-align:center">${LANG==='ar'?'👆 المس الرسم لإظهار خطوط التحديد':LANG==='fr'?'👆 Touche le graphique pour afficher les lignes de repérage':'👆 Touch the graph to show guide lines'}</div>`;
   html+=`<div class="qq" style="margin:8px 0">${typeof sdBdi==='function'?sdBdi(q.q):q.q}</div>`;
   html+=`<div id="gqOpts">`+q.opts.map((o,i)=>`<button class="qopt" onclick="gqPick(${i})">${o}</button>`).join('')+`</div>`;
   html+=`<button class="btn" style="background:#e08c2e;margin-top:6px" onclick="gqHint()">💡 ${T('تلميح','Indice','Hint')}</button>`;
@@ -1328,6 +1430,12 @@ window.viewPropMenu = function(){
    </div>
    <div class="lesson" onclick="startGraphQuiz()">
      <div class="lt">📊 ${LANG==='ar'?'اختبار القراءة البيانية':LANG==='fr'?'Lecture graphique — examen':'Graph reading exam'}</div><div class="ls">${LANG==='ar'?'مثل الامتحان: اقرأ الرسم — أسئلة متجددة كل مرة':LANG==='fr'?'Comme l’examen : lis le graphique — questions renouvelées':'Like the exam: read the graph — new questions each time'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['fx'],'📐')">
+     <div class="lt">📐 ${LANG==='ar'?'اختبار الدالة f(x)=2x':LANG==='fr'?'Quiz fonction f(x)=2x':'Function f(x)=2x quiz'}</div><div class="ls">${LANG==='ar'?'5 أسئلة: قراءة وحساب القيم':LANG==='fr'?'5 questions lecture et calcul':'5 questions reading and calculation'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['appr'],'📏')">
+     <div class="lt">📏 ${LANG==='ar'?'اختبار القيم التقريبية':LANG==='fr'?'Quiz valeurs approchées':'Approximate values quiz'}</div><div class="ls">${LANG==='ar'?'6 أسئلة: بين التدريجات والكسور':LANG==='fr'?'6 questions entre graduations':'6 questions between graduations'}</div>
    </div>
    <div class="lesson" onclick="nav(startPropCalc,[],'✏️ ${PC('propLesson')}')">
      <div class="lt">✏️ ${PC('pCalc')}</div><div class="ls">${LANG==='ar'?'10 أسئلة حسابية في الجولة':LANG==='fr'?'10 calculs par partie':'10 calculations per round'}</div>
