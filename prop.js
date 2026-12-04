@@ -1214,7 +1214,7 @@ function startGraphQuiz(){
       expl:T('كل خط مستقيم يمر بالأصل يمثل تناسبية','Toute droite passant par l’origine représente une proportionnalité','Any straight line through the origin represents proportionality')});
   }
   window.__gq={qs,idx:0,score:0};
-  nav(renderGQ,null,'📊');
+  nav(renderGQ,[],'📊');
 }
 function renderGQ(){
   const gq=window.__gq, q=gq.qs[gq.idx], T=(ar,fr,en)=>LANG==='ar'?ar:LANG==='fr'?fr:en;
@@ -1225,7 +1225,7 @@ function renderGQ(){
   html+=`<div id="gqOpts">`+q.opts.map((o,i)=>`<button class="qopt" onclick="gqPick(${i})">${o}</button>`).join('')+`</div>`;
   html+=`<button class="btn" style="background:#e08c2e;margin-top:6px" onclick="gqHint()">💡 ${T('تلميح','Indice','Hint')}</button>`;
   html+=`<div id="gqFeed"></div>`;
-  document.getElementById('app').innerHTML=html;
+  document.getElementById('root').innerHTML=html;
   fabVis(false);
 }
 function gqHint(){
@@ -1255,7 +1255,7 @@ function gqNext(){
   if(gq.idx>=gq.qs.length){
     const T=(ar,fr,en)=>LANG==='ar'?ar:LANG==='fr'?fr:en;
     const pct=Math.round(gq.score/gq.qs.length*100);
-    document.getElementById('app').innerHTML=
+    document.getElementById('root').innerHTML=
       `<div style="text-align:center;padding:30px 10px">
         <div style="font-size:3rem">${pct>=80?'🏆':pct>=50?'💪':'📚'}</div>
         <div style="font-size:1.4rem;font-weight:800;margin:8px 0">${gq.score}/${gq.qs.length} — ${pct}%</div>
