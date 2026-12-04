@@ -126,6 +126,7 @@ table.mini td .cm{position:absolute;bottom:-5px;right:2px;font-size:1.9rem;color
 <script src="edge-tts.js"></script>
 <script src="data/capdata.js"></script>
 <script src="calc.js"></script>
+<script src="time.js"></script>
 <script>
 const R = document.getElementById('root');
 /* ---------- language ---------- */
@@ -404,7 +405,10 @@ function viewLessons(){
      <div class="lt">${t.emoji} ${T(t.key)}</div>
      <div class="ls">${tb(tk).units.join(' • ')} — 100 ${T('examples').replace('100 ','')} + ${T('exercise')}</div>
    </div>`;
-  }).join(''));
+  }).join('') + `<div class="lesson" onclick="nav(viewTimeMenu,[],'⏱️ ${LANG==='ar'?'وحدات الزمن':LANG==='fr'?'Les unités de temps':'Time units'}')">
+     <div class="lt">⏱️ ${LANG==='ar'?'وحدات الزمن':LANG==='fr'?'Les unités de temps':'Time units'}</div>
+     <div class="ls">j • h • min • s — ${LANG==='ar'?'نظام ستيني':LANG==='fr'?'système sexagésimal':'sexagesimal system'}</div>
+   </div>`);
 }
 function viewLessonMenu(tk){
   const t = TABLES[tk];
