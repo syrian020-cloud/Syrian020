@@ -18,8 +18,7 @@ cp calc.js www/
 cp time.js www/
 cp prop.js capx.js www/
 # bump versionCode/versionName every build so Android always treats it as a real upgrade
-BUILD_VER=$(($(date +%s) / 100))
-sed -i "s/versionCode [0-9]*/versionCode $BUILD_VER/; s/versionName "[^"]*"/versionName "1.0.$BUILD_VER"/" android/app/build.gradle
+python3 bump_version.py
 
 # cache-bust: stamp script tags with build timestamp so WebView never serves stale JS
 V=$(date +%s)
