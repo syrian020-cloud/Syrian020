@@ -1360,9 +1360,12 @@ function gqPick(i){
   if(!ok)btns[i].classList.add('bad');
   const guideSvg=q.guide?gqSVG(q.args,q.guide):'';
   document.getElementById('gqFeed').innerHTML=
-    `<div style="background:${ok?'#1e4620':'#5a2323'};border-radius:8px;padding:10px;margin:6px 0;font-size:.85rem;line-height:1.9;text-align:left" dir="auto">${ok?'✅':'❌'} ${q.expl}</div>`+
+    `<div style="text-align:center;font-size:3.2rem;margin:4px 0;animation:gqpop .5s ease">${ok?'👏':'😢'}</div>`+
+    `<div style="text-align:center;font-weight:800;margin-bottom:4px;color:${ok?'#7ddf8a':'#ff9a9a'}">${ok?(LANG==='ar'?'أحسنت! إجابة صحيحة':'Bravo ! Bonne réponse'):(LANG==='ar'?'إجابة خاطئة — انظر الشرح':'Mauvaise réponse — lis l’explication')}</div>`+
+    `<div style="background:${ok?'#1e4620':'#5a2323'};border-radius:8px;padding:10px;margin:6px 0;font-size:.85rem;line-height:1.9;text-align:left" dir="auto">${q.expl}</div>`+
     guideSvg+
-    `<button class="btn" onclick="gqNext()">${gq.idx+1<gq.qs.length?(LANG==='ar'?'التالي ←':'Suivant →'):(LANG==='ar'?'النتيجة':'Résultat')}</button>`;
+    `<button class="btn" style="font-size:1.05rem;padding:12px" onclick="gqNext()">${gq.idx+1<gq.qs.length?(LANG==='ar'?'التالي ←':'Suivant →'):(LANG==='ar'?'🏁 النتيجة':'🏁 Résultat')}</button>
+     <style>@keyframes gqpop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}</style>`;
   if(typeof tone==='function')tone(ok?880:220,0,0.15,ok?'sine':'sawtooth',0.1);
 }
 function gqNext(){
