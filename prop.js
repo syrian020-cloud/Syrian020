@@ -106,6 +106,30 @@ window.viewPropTheory = function(){
    <div>🔼 ${LANG==='ar'?'من الأسفل إلى الأعلى: نقسم على معامل التناسب':LANG==='fr'?'De bas en haut : diviser par le coefficient':'Bottom to top: divide by the coefficient'}</div>
    <div>✖️ ${LANG==='ar'?'في الضرب التبادلي: نضرب قطرياً، ثم نقسم':LANG==='fr'?'Pour le produit en croix : multiplier en diagonale, puis diviser':'For cross multiplication: multiply diagonally, then divide'}</div></div>`;
 
+  // IV-a. types de coefficients
+  html += H('✖️', LANG==='ar'?'أنواع معاملات التناسب':'Les types de coefficients');
+  const ctable = (coefNote, top, bot, noteAr, noteFr, noteEn)=>{
+    let h = `<table class="mini" dir="ltr" style="margin:4px auto;text-align:center">
+     <tr><td style="font-size:.78rem;color:var(--text2)">${LANG==='ar'?'السطر العلوي':'Haut'}</td>${top.map(v=>`<td style="font-weight:800">${v}</td>`).join('')}</tr>
+     <tr><td style="font-size:.78rem;color:var(--text2)">${LANG==='ar'?'السطر السفلي':'Bas'}</td>${bot.map(v=>`<td style="font-weight:800">${v}</td>`).join('')}</tr></table>`;
+    h += `<div style="font-size:.85rem;color:var(--gold)"><bdi>${coefNote}</bdi> — ${LANG==='ar'?noteAr:LANG==='fr'?noteFr:noteEn}</div>`;
+    return h;
+  };
+  html += ctable('× 2',['3','5','8'],['6','10','16'],'نضرب في 2','On multiplie par 2','Multiply by 2');
+  html += ctable('× 5',['2','4','7'],['10','20','35'],'نضرب في 5','On multiplie par 5','Multiply by 5');
+  html += ctable('× 10',['3','6','9'],['30','60','90'],'نضرب في 10','On multiplie par 10','Multiply by 10');
+  html += ctable('× 0,5',['4','8','12'],['2','4','6'],'نضرب في 0,5 — مثل القسمة على 2','On multiplie par 0,5 — comme diviser par 2','Multiply by 0.5 — same as dividing by 2');
+  html += ctable('× 0,1',['10','20','50'],['1','2','5'],'نضرب في 0,1 — مثل القسمة على 10','On multiplie par 0,1 — comme diviser par 10','Multiply by 0.1 — same as dividing by 10');
+  html += ctable('× 0,25',['4','8','20'],['1','2','5'],'الضرب في 0,25 يعادل القسمة على 4','Multiplier par 0,25 revient à diviser par 4','Multiplying by 0.25 is equivalent to dividing by 4');
+  html += `<div style="background:#1e3a5f;border:1px solid #38bdf8;border-radius:10px;padding:10px;margin:8px 0;font-size:.87rem;line-height:2">
+   <b>⚠️ ${LANG==='ar'?'الاتجاه المعاكس':LANG==='fr'?'Sens inverse':'Reverse direction'}</b><br>
+   ${LANG==='ar'?'من 4 إلى 20: نضرب في 5 — ومن 20 إلى 4: نقسم على 5 أي نضرب في 0,2':LANG==='fr'?'De 4 vers 20 : × 5 — et de 20 vers 4 : ÷ 5, c’est-à-dire × 0,2':'From 4 to 20: × 5 — and from 20 to 4: ÷ 5, i.e. × 0.2'}</div>`;
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">📌 ${LANG==='ar'?'جدول مهم للحفظ':LANG==='fr'?'Tableau à mémoriser':'Table to memorise'}</div>`;
+  html += `<table class="mini" dir="ltr" style="margin:4px auto;text-align:center;font-size:.85rem">
+   <tr><td>× 2</td><td>× 3</td><td>× 4</td><td>× 5</td><td>× 10</td></tr>
+   <tr><td>÷ 2 = × 0,5</td><td>÷ 4 = × 0,25</td><td>÷ 5 = × 0,2</td><td>÷ 10 = × 0,1</td><td>÷ 100 = × 0,01</td></tr></table>`;
+  html += `<div style="font-size:.87rem;margin-top:6px;color:var(--gold)">💡 ${LANG==='ar'?'القاعدة الذهبية: المعامل = القيمة الثانية ÷ القيمة الأولى':LANG==='fr'?'Règle d’or : coefficient = deuxième valeur ÷ première valeur':'Golden rule: coefficient = second value ÷ first value'}</div>`;
+
   // IV-b. synthèse: compléter un tableau + la plonge
   html += H('🧩', LANG==='ar'?'إكمال الجدول بالضرب التبادلي':'Compléter le tableau avec un produit en croix');
   html += `<table class="mini" dir="ltr" style="margin:6px auto;text-align:center">
@@ -423,9 +447,172 @@ const QUIZ_TABLES = [
    opts:['4 h 10 min','4 h 20 min','5 h'], correct:1,
    expl:{ar:'260 ÷ 60 = 4 ساعات والباقي 20 دقيقة ← 4h20', fr:'260 ÷ 60 = 4 h et il reste 20 min → 4 h 20.', en:'260 ÷ 60 = 4 h with 20 min left → 4 h 20.'}}
 ];
+const QUIZ_COEF = [
+  {q:{ar:"من 4 إلى 20، ما المعامل؟",fr:"De 4 à 20, quel est le coefficient ?",en:"From 4 to 20, what is the coefficient?"},
+   opts:["× 2","× 5","× 10"], correct:1,
+   expl:{ar:"20 ÷ 4 = 5",fr:"20 ÷ 4 = 5.",en:"20 ÷ 4 = 5."}},
+  {q:{ar:"من 6 إلى 30، ما المعامل؟",fr:"De 6 à 30, quel est le coefficient ?",en:"From 6 to 30, what is the coefficient?"},
+   opts:["× 3","× 4","× 5"], correct:2,
+   expl:{ar:"30 ÷ 6 = 5",fr:"30 ÷ 6 = 5.",en:"30 ÷ 6 = 5."}},
+  {q:{ar:"من 8 إلى 4، ما المعامل؟",fr:"De 8 à 4, quel est le coefficient ?",en:"From 8 to 4, what is the coefficient?"},
+   opts:["× 0,5","× 2","× 4"], correct:0,
+   expl:{ar:"4 ÷ 8 = 0,5",fr:"4 ÷ 8 = 0,5.",en:"4 ÷ 8 = 0.5."}},
+  {q:{ar:"من 20 إلى 2، ما المعامل؟",fr:"De 20 à 2, quel est le coefficient ?",en:"From 20 to 2, what is the coefficient?"},
+   opts:["× 0,1","× 0,2","× 2"], correct:0,
+   expl:{ar:"2 ÷ 20 = 0,1",fr:"2 ÷ 20 = 0,1.",en:"2 ÷ 20 = 0.1."}},
+  {q:{ar:"من 40 إلى 10، ما المعامل؟",fr:"De 40 à 10, quel est le coefficient ?",en:"From 40 to 10, what is the coefficient?"},
+   opts:["× 0,5","× 0,25","× 4"], correct:1,
+   expl:{ar:"10 ÷ 40 = 0,25",fr:"10 ÷ 40 = 0,25.",en:"10 ÷ 40 = 0.25."}},
+  {q:{ar:"من 5 إلى 25، ما المعامل؟",fr:"De 5 à 25, quel est le coefficient ?",en:"From 5 to 25, what is the coefficient?"},
+   opts:["× 4","× 5","× 10"], correct:1,
+   expl:{ar:"25 ÷ 5 = 5",fr:"25 ÷ 5 = 5.",en:"25 ÷ 5 = 5."}},
+  {q:{ar:"من 100 إلى 10، ما المعامل؟",fr:"De 100 à 10, quel est le coefficient ?",en:"From 100 to 10, what is the coefficient?"},
+   opts:["× 0,1","× 0,5","× 10"], correct:0,
+   expl:{ar:"10 ÷ 100 = 0,1",fr:"10 ÷ 100 = 0,1.",en:"10 ÷ 100 = 0.1."}},
+  {q:{ar:"من 12 إلى 36، ما المعامل؟",fr:"De 12 à 36, quel est le coefficient ?",en:"From 12 to 36, what is the coefficient?"},
+   opts:["× 2","× 3","× 4"], correct:1,
+   expl:{ar:"36 ÷ 12 = 3",fr:"36 ÷ 12 = 3.",en:"36 ÷ 12 = 3."}},
+  {q:{ar:"من 50 إلى 25، ما المعامل؟",fr:"De 50 à 25, quel est le coefficient ?",en:"From 50 to 25, what is the coefficient?"},
+   opts:["× 0,25","× 0,5","× 2"], correct:1,
+   expl:{ar:"25 ÷ 50 = 0,5",fr:"25 ÷ 50 = 0,5.",en:"25 ÷ 50 = 0.5."}},
+  {q:{ar:"من 3 إلى 15، ما المعامل؟",fr:"De 3 à 15, quel est le coefficient ?",en:"From 3 to 15, what is the coefficient?"},
+   opts:["× 3","× 5","× 10"], correct:1,
+   expl:{ar:"15 ÷ 3 = 5",fr:"15 ÷ 3 = 5.",en:"15 ÷ 3 = 5."}}
+];
+const EXAM1 = [
+  {q:{ar:"جدول: 2 قطعة = 6 €. ما سعر 4 قطع؟",fr:"Tableau : 2 pièces = 6 €. Prix de 4 pièces ?",en:"Table: 2 items = €6. Price of 4 items?"},
+   opts:["10 €","12 €","14 €"], correct:1,
+   expl:{ar:"المعامل 3 — 4 × 3 = 12 €",fr:"Coefficient 3 → 4 × 3 = 12 €.",en:"Coefficient 3 → 4 × 3 = €12."}},
+  {q:{ar:"ما معامل التناسب في الجدول نفسه؟",fr:"Quel est le coefficient de proportionnalité ?",en:"What is the coefficient?"},
+   opts:["2","3","4"], correct:1,
+   expl:{ar:"6 ÷ 2 = 3",fr:"6 ÷ 2 = 3.",en:"6 ÷ 2 = 3."}},
+  {q:{ar:"5 كيلو تفاح بـ 12 €. ما سعر 8 كيلو؟",fr:"5 kg de pommes coûtent 12 €. Combien coûtent 8 kg ?",en:"5 kg of apples cost €12. How much do 8 kg cost?"},
+   opts:["16,20 €","19,20 €","20 €"], correct:1,
+   expl:{ar:"الضرب التبادلي: 8 × 12 ÷ 5 = 19,20 €",fr:"Produit en croix : 8 × 12 ÷ 5 = 19,20 €.",en:"Cross multiplication: 8 × 12 ÷ 5 = €19.20."}},
+  {q:{ar:"عامل يصنع 6 قطع في 30 دقيقة. كم دقيقة للقطعة الواحدة؟",fr:"6 pièces en 30 minutes. Combien de minutes pour une pièce ?",en:"6 items in 30 minutes. How many minutes per item?"},
+   opts:["5 min","6 min","8 min"], correct:0,
+   expl:{ar:"30 ÷ 6 = 5 دقائق",fr:"30 ÷ 6 = 5 minutes.",en:"30 ÷ 6 = 5 minutes."}},
+  {q:{ar:"كم يحتاج لصناعة 20 قطعة؟",fr:"Combien de temps pour fabriquer 20 pièces ?",en:"How long for 20 items?"},
+   opts:["100 min","120 min","150 min"], correct:0,
+   expl:{ar:"20 × 5 = 100 دقيقة",fr:"20 × 5 = 100 minutes.",en:"20 × 5 = 100 minutes."}},
+  {q:{ar:"تخفيض 25% على 80 € — ما قيمة التخفيض؟",fr:"Réduction de 25 % sur 80 €. Quel est le montant ?",en:"25% discount on €80. What is the amount?"},
+   opts:["15 €","20 €","25 €"], correct:1,
+   expl:{ar:"80 × 25/100 = 20 €",fr:"80 × 25/100 = 20 €.",en:"80 × 25/100 = €20."}},
+  {q:{ar:"ما السعر الجديد بعد التخفيض؟",fr:"Quel est le nouveau prix après réduction ?",en:"What is the new price after the discount?"},
+   opts:["50 €","60 €","65 €"], correct:1,
+   expl:{ar:"80 − 20 = 60 €",fr:"80 − 20 = 60 €.",en:"80 − 20 = €60."}},
+  {q:{ar:"2 L = ؟ mL",fr:"2 L = ? mL",en:"2 L = ? mL"},
+   opts:["200 mL","2 000 mL","20 000 mL"], correct:1,
+   expl:{ar:"2 × 1000 = 2000 mL",fr:"2 × 1 000 = 2 000 mL.",en:"2 × 1,000 = 2,000 mL."}},
+  {q:{ar:"750 mL = ؟ L",fr:"750 mL = ? L",en:"750 mL = ? L"},
+   opts:["0,75 L","7,5 L","75 L"], correct:0,
+   expl:{ar:"750 ÷ 1000 = 0,75 L",fr:"750 ÷ 1 000 = 0,75 L.",en:"750 ÷ 1,000 = 0.75 L."}},
+  {q:{ar:"4,5 L = ؟ cL",fr:"4,5 L = ? cL",en:"4.5 L = ? cL"},
+   opts:["45 cL","450 cL","4 500 cL"], correct:1,
+   expl:{ar:"4,5 × 100 = 450 cL",fr:"4,5 × 100 = 450 cL.",en:"4.5 × 100 = 450 cL."}}
+];
+const EXAM2 = [
+  {q:{ar:"زجاجة فيها 1,5 لتر عصير. كم لتراً في 8 زجاجات؟",fr:"Une bouteille contient 1,5 L. Combien de litres dans 8 bouteilles ?",en:"One bottle contains 1.5 L. How many litres in 8 bottles?"},
+   opts:["10 L","12 L","14 L"], correct:1,
+   expl:{ar:"8 × 1,5 = 12 L",fr:"8 × 1,5 = 12 L.",en:"8 × 1.5 = 12 L."}},
+  {q:{ar:"3 كيلو جبن بـ 24 €. ما سعر الكيلو الواحد؟",fr:"3 kg de fromage coûtent 24 €. Quel est le prix au kg ?",en:"3 kg of cheese cost €24. What is the price per kg?"},
+   opts:["6 €","8 €","9 €"], correct:1,
+   expl:{ar:"24 ÷ 3 = 8 €",fr:"24 ÷ 3 = 8 €.",en:"24 ÷ 3 = €8."}},
+  {q:{ar:"كم سعر 5 كيلو جبن؟",fr:"Combien coûtent 5 kg de fromage ?",en:"How much do 5 kg of cheese cost?"},
+   opts:["35 €","40 €","45 €"], correct:1,
+   expl:{ar:"5 × 8 = 40 €",fr:"5 × 8 = 40 €.",en:"5 × 8 = €40."}},
+  {q:{ar:"تخفيض 15% على 60 € — ما قيمة التخفيض؟",fr:"Réduction de 15 % sur 60 €. Quel est le montant ?",en:"15% discount on €60. What is the amount?"},
+   opts:["6 €","9 €","12 €"], correct:1,
+   expl:{ar:"60 × 15/100 = 9 €",fr:"60 × 15/100 = 9 €.",en:"60 × 15/100 = €9."}},
+  {q:{ar:"ما السعر النهائي للبنطال؟",fr:"Quel est le prix final du pantalon ?",en:"What is the final price of the trousers?"},
+   opts:["49 €","51 €","55 €"], correct:1,
+   expl:{ar:"60 − 9 = 51 €",fr:"60 − 9 = 51 €.",en:"60 − 9 = €51."}},
+  {q:{ar:"3 L = ؟ mL",fr:"3 L = ? mL",en:"3 L = ? mL"},
+   opts:["300 mL","3 000 mL","30 000 mL"], correct:1,
+   expl:{ar:"3 × 1000 = 3000 mL",fr:"3 × 1 000 = 3 000 mL.",en:"3 × 1,000 = 3,000 mL."}},
+  {q:{ar:"250 cL = ؟ L",fr:"250 cL = ? L",en:"250 cL = ? L"},
+   opts:["2,5 L","25 L","0,25 L"], correct:0,
+   expl:{ar:"250 ÷ 100 = 2,5 L",fr:"250 ÷ 100 = 2,5 L.",en:"250 ÷ 100 = 2.5 L."}},
+  {q:{ar:"1 500 mL = ؟ L",fr:"1 500 mL = ? L",en:"1,500 mL = ? L"},
+   opts:["15 L","1,5 L","150 L"], correct:1,
+   expl:{ar:"1500 ÷ 1000 = 1,5 L",fr:"1 500 ÷ 1 000 = 1,5 L.",en:"1,500 ÷ 1,000 = 1.5 L."}},
+  {q:{ar:"7,2 L = ؟ dL",fr:"7,2 L = ? dL",en:"7.2 L = ? dL"},
+   opts:["72 dL","7,2 dL","720 dL"], correct:0,
+   expl:{ar:"7,2 × 10 = 72 dL",fr:"7,2 × 10 = 72 dL.",en:"7.2 × 10 = 72 dL."}},
+  {q:{ar:"المدة من 8:15 إلى 12:45؟",fr:"Durée entre 8 h 15 et 12 h 45 ?",en:"Duration between 8:15 and 12:45?"},
+   opts:["4 h 15","4 h 30","5 h"], correct:1,
+   expl:{ar:"من 8:15 إلى 12:15 أربع ساعات + 30 دقيقة",fr:"De 8 h 15 à 12 h 15 = 4 h, plus 30 min.",en:"8:15 to 12:15 = 4 h, plus 30 min."}},
+  {q:{ar:"4 h 30 بالدقائق؟",fr:"4 h 30 en minutes ?",en:"4 h 30 in minutes?"},
+   opts:["240 min","260 min","270 min"], correct:2,
+   expl:{ar:"4 × 60 + 30 = 270 دقيقة",fr:"4 × 60 + 30 = 270 minutes.",en:"4 × 60 + 30 = 270 minutes."}}
+];
+const BANK20 = [
+  {q:{ar:"متى تكون كميتان متناسبتين؟",fr:"Deux grandeurs sont proportionnelles si…",en:"Two quantities are proportional if…"},
+   opts:["نضيف العدد نفسه دائماً — On ajoute le même nombre","نضرب في العدد نفسه — On multiplie par le même nombre","نطرح 2 دائماً — On soustrait 2"], correct:1,
+   expl:{ar:"التناسبية = ضرب في عدد ثابت غير صفري",fr:"Proportionnalité = multiplication par un nombre non nul.",en:"Proportionality = multiplication by a non-zero number."}},
+  {q:{ar:"أي جدول يمثل التناسبية؟",fr:"Quel tableau est un tableau de proportionnalité ?",en:"Which table is a proportionality table?"},
+   opts:["2→5 ; 4→10 ; 6→15","2→5 ; 4→10 ; 6→14","3→6 ; 5→10 ; 7→12"], correct:0,
+   expl:{ar:"كل سطر × 2,5 — نسبة ثابتة",fr:"Chaque ligne × 2,5 — rapport constant.",en:"Each row × 2.5 — constant ratio."}},
+  {q:{ar:"القطعة بـ 3 €. كم سعر 7 قطع؟",fr:"Une pièce coûte 3 €. Combien coûtent 7 pièces ?",en:"One item costs €3. How much do 7 items cost?"},
+   opts:["18 €","21 €","24 €"], correct:1,
+   expl:{ar:"7 × 3 = 21 €",fr:"7 × 3 = 21 €.",en:"7 × 3 = €21."}},
+  {q:{ar:"5 كيلو بـ 20 €. كم سعر 2 كيلو؟",fr:"5 kg coûtent 20 €. 2 kg coûtent…",en:"5 kg cost €20. 2 kg cost…"},
+   opts:["4 €","8 €","10 €"], correct:1,
+   expl:{ar:"2 × 20 ÷ 5 = 8 €",fr:"2 × 20 ÷ 5 = 8 €.",en:"2 × 20 ÷ 5 = €8."}},
+  {q:{ar:"من 4 إلى 28، ما المعامل؟",fr:"On passe de 4 à 28. Quel est le coefficient ?",en:"From 4 to 28, what is the coefficient?"},
+   opts:["× 6","× 7","× 8"], correct:1,
+   expl:{ar:"28 ÷ 4 = 7",fr:"28 ÷ 4 = 7.",en:"28 ÷ 4 = 7."}},
+  {q:{ar:"من 30 إلى 6، ما المعامل؟",fr:"On passe de 30 à 6. Quel est le coefficient ?",en:"From 30 to 6, what is the coefficient?"},
+   opts:["× 0,2","× 2","× 5"], correct:0,
+   expl:{ar:"6 ÷ 30 = 0,2",fr:"6 ÷ 30 = 0,2.",en:"6 ÷ 30 = 0.2."}},
+  {q:{ar:"من 8 إلى 2، ما المعامل؟",fr:"On passe de 8 à 2. Quel est le coefficient ?",en:"From 8 to 2, what is the coefficient?"},
+   opts:["× 2","× 0,25","× 4"], correct:1,
+   expl:{ar:"2 ÷ 8 = 0,25",fr:"2 ÷ 8 = 0,25.",en:"2 ÷ 8 = 0.25."}},
+  {q:{ar:"15 × ؟ = 45",fr:"15 × ? = 45",en:"15 × ? = 45"},
+   opts:["2","3","4"], correct:1,
+   expl:{ar:"45 ÷ 15 = 3",fr:"45 ÷ 15 = 3.",en:"45 ÷ 15 = 3."}},
+  {q:{ar:"4 كيلو بـ 10 €. كم سعر 7 كيلو؟",fr:"4 kg coûtent 10 €. Combien coûtent 7 kg ?",en:"4 kg cost €10. How much do 7 kg cost?"},
+   opts:["15 €","17,50 €","20 €"], correct:1,
+   expl:{ar:"7 × 10 ÷ 4 = 17,50 €",fr:"7 × 10 ÷ 4 = 17,50 €.",en:"7 × 10 ÷ 4 = €17.50."}},
+  {q:{ar:"5 دفاتر بـ 12 €. كم سعر 8؟",fr:"5 cahiers coûtent 12 €. Combien coûtent 8 cahiers ?",en:"5 notebooks cost €12. How much do 8 cost?"},
+   opts:["18,20 €","19,20 €","20,20 €"], correct:1,
+   expl:{ar:"8 × 12 ÷ 5 = 19,20 €",fr:"8 × 12 ÷ 5 = 19,20 €.",en:"8 × 12 ÷ 5 = €19.20."}},
+  {q:{ar:"3 كيلو بـ 9 €. ما سعر 5 كيلو؟",fr:"3 kg coûtent 9 €. Quel est le prix de 5 kg ?",en:"3 kg cost €9. What is the price of 5 kg?"},
+   opts:["12 €","15 €","18 €"], correct:1,
+   expl:{ar:"5 × 9 ÷ 3 = 15 €",fr:"5 × 9 ÷ 3 = 15 €.",en:"5 × 9 ÷ 3 = €15."}},
+  {q:{ar:"8 قطع بـ 12 €. كم سعر 10 قطع؟",fr:"8 objets coûtent 12 €. Combien coûtent 10 objets ?",en:"8 items cost €12. How much do 10 items cost?"},
+   opts:["14 €","15 €","16 €"], correct:1,
+   expl:{ar:"10 × 12 ÷ 8 = 15 €",fr:"10 × 12 ÷ 8 = 15 €.",en:"10 × 12 ÷ 8 = €15."}},
+  {q:{ar:"احسب 20% من 150 €",fr:"Calculez 20 % de 150 €.",en:"Calculate 20% of €150."},
+   opts:["20 €","30 €","40 €"], correct:1,
+   expl:{ar:"150 × 20/100 = 30 €",fr:"150 × 20/100 = 30 €.",en:"150 × 20/100 = €30."}},
+  {q:{ar:"سلعة 80 € بتخفيض 25%. ما قيمة التخفيض؟",fr:"Réduction de 25 % sur 80 €. Quel est le montant ?",en:"25% discount on €80. What is the amount?"},
+   opts:["15 €","20 €","25 €"], correct:1,
+   expl:{ar:"80 × 25/100 = 20 €",fr:"80 × 25/100 = 20 €.",en:"80 × 25/100 = €20."}},
+  {q:{ar:"سلعة 50 € زاد سعرها 10%. ما السعر الجديد؟",fr:"Un article à 50 € augmente de 10 %. Nouveau prix ?",en:"A €50 item increases by 10%. New price?"},
+   opts:["52 €","55 €","60 €"], correct:1,
+   expl:{ar:"50 × 1,10 = 55 €",fr:"50 × 1,10 = 55 €.",en:"50 × 1.10 = €55."}},
+  {q:{ar:"15 تمثل كم بالمئة من 60؟",fr:"15 représente quel pourcentage de 60 ?",en:"15 is what percentage of 60?"},
+   opts:["20 %","25 %","30 %"], correct:1,
+   expl:{ar:"15 ÷ 60 × 100 = 25%",fr:"15 ÷ 60 × 100 = 25 %.",en:"15 ÷ 60 × 100 = 25%."}},
+  {q:{ar:"زيادة 20% — ما معامل الضرب؟",fr:"Augmentation de 20 %. Quel est le coefficient multiplicateur ?",en:"20% increase. What is the multiplier?"},
+   opts:["1,20","0,80","1,02"], correct:0,
+   expl:{ar:"1 + 20/100 = 1,20",fr:"1 + 20/100 = 1,20.",en:"1 + 20/100 = 1.20."}},
+  {q:{ar:"تخفيض 15% — ما معامل الضرب؟",fr:"Réduction de 15 %. Quel est le coefficient multiplicateur ?",en:"15% discount. What is the multiplier?"},
+   opts:["1,15","0,85","0,15"], correct:1,
+   expl:{ar:"1 − 15/100 = 0,85",fr:"1 − 15/100 = 0,85.",en:"1 − 15/100 = 0.85."}},
+  {q:{ar:"120 € × 1,25 = ؟",fr:"Un prix de 120 € est multiplié par 1,25. Nouveau prix ?",en:"€120 multiplied by 1.25. New price?"},
+   opts:["125 €","140 €","150 €"], correct:2,
+   expl:{ar:"120 × 1,25 = 150 €",fr:"120 × 1,25 = 150 €.",en:"120 × 1.25 = €150."}},
+  {q:{ar:"80 € بعد تخفيض 10% — السعر النهائي؟",fr:"80 € après une réduction de 10 %. Prix final ?",en:"€80 after a 10% discount. Final price?"},
+   opts:["70 €","72 €","78 €"], correct:1,
+   expl:{ar:"80 × 0,90 = 72 €",fr:"80 × 0,90 = 72 €.",en:"80 × 0.90 = €72."}}
+];
 let quiz = null;
-window.startPropQuiz = function(){
-  quiz = {qs:[...QUIZ_TABLES, ...[...QUIZ].sort(()=>Math.random()-0.5)], idx:0, score:0, answered:false, fb:'', fbCls:'', results:[]};
+window.startPropQuiz = function(bank){
+  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20};
+  const qs = bank && banks[bank] ? [...banks[bank]] : [...QUIZ_TABLES, ...[...QUIZ].sort(()=>Math.random()-0.5)];
+  quiz = {qs, idx:0, score:0, answered:false, fb:'', fbCls:'', results:[]};
   renderQuizQ();
 };
 window.renderQuizQ = function(){
@@ -606,6 +793,18 @@ window.viewPropMenu = function(){
    </div>
    <div class="lesson" onclick="nav(startPropQuiz,[],'🎯 ${PC('propLesson')}')">
      <div class="lt">🎯 ${PC('pQuiz')}</div><div class="ls">${LANG==='ar'?'أسئلة اختيار من متعدد بنمط الامتحان':LANG==='fr'?'QCM dans le style de l’examen':'MCQ in exam style'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['coef'],'✖️')">
+     <div class="lt">✖️ ${LANG==='ar'?'اختبار المعاملات':LANG==='fr'?'Quiz coefficients':'Coefficient quiz'}</div><div class="ls">${LANG==='ar'?'10 أسئلة — أوجد معامل التناسب':LANG==='fr'?'10 questions — trouve le coefficient':'10 questions — find the coefficient'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['exam1'],'📄')">
+     <div class="lt">📄 ${LANG==='ar'?'الامتحان التجريبي 1':LANG==='fr'?'Examen blanc n° 1':'Practice exam 1'}</div><div class="ls">${LANG==='ar'?'10 أسئلة بنمط CAP — جداول، ضرب تبادلي، نسب، سعة':LANG==='fr'?'10 questions style CAP — tableaux, produit en croix, pourcentages, capacités':'10 CAP-style questions — tables, cross multiplication, percentages, capacities'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['exam2'],'📄')">
+     <div class="lt">📄 ${LANG==='ar'?'الامتحان التجريبي 2':LANG==='fr'?'Examen blanc n° 2':'Practice exam 2'}</div><div class="ls">${LANG==='ar'?'11 سؤالاً — أسعار، نسب، سعة، مدة زمنية':LANG==='fr'?'11 questions — prix, pourcentages, capacités, durées':'11 questions — prices, percentages, capacities, durations'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['bank20'],'🏦')">
+     <div class="lt">🏦 ${LANG==='ar'?'بنك الـ 20 سؤالاً':LANG==='fr'?'Banque de 20 questions':'20-question bank'}</div><div class="ls">${LANG==='ar'?'شامل — الدروس الخمسة من السهل إلى الأصعب':LANG==='fr'?'Complet — les 5 leçons du plus facile au plus difficile':'Complete — the 5 lessons from easy to hard'}</div>
    </div>
    <div class="lesson" onclick="nav(startPropCalc,[],'✏️ ${PC('propLesson')}')">
      <div class="lt">✏️ ${PC('pCalc')}</div><div class="ls">${LANG==='ar'?'10 أسئلة حسابية في الجولة':LANG==='fr'?'10 calculs par partie':'10 calculations per round'}</div>
