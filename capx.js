@@ -397,8 +397,8 @@ function renderSD(){
     else { cls='opacity:.45'; content = `<b dir="ltr">${p.expr} ?</b>`; }
     return `<div style="${cls};font-size:.9rem;margin:4px 0">${i+1}. ${p.label[LANG]}<br>${content}</div>`;
   }).join('');
-  const hint = sdStepHint(prob, st);
   const finished = s.step >= totalSteps;
+  const hint = finished ? null : sdStepHint(prob, st);
   let html = `<div class="qbar"><span>${LANG==='ar'?'مسألة':'Problème'} ${s.idx+1} / ${s.items.length}</span><span>${LANG==='ar'?'خطوة':'Étape'} ${Math.min(s.step+1,totalSteps)} / ${totalSteps}</span></div>
    <div class="card">
     <div style="font-size:2rem;text-align:center">${prob.emoji}</div>
