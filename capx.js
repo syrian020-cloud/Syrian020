@@ -66,11 +66,7 @@ function renderCG(){
   const s = cg; const c = s.items[s.idx];
   const opts = c.opts;
   const name = LANG==='ar'?c.ar:LANG==='fr'?c.fr:c.en;
-  let html = `${s.idx===0 && s.kind==='prix' ? `<div class="card" style="background:#1e3a5f;border:1px solid #38bdf8;margin-bottom:10px;padding:10px;font-size:.85rem;line-height:1.9">${LANG==='ar'
-    ? '📌 <b>القاعدة الذهبية:</b><br>• السعر بالكيلوغرام ← حوّل إلى <bdi>kg</bdi><br>• السعر باللتر ← حوّل إلى <bdi>L</bdi><br>• السعر لكمية محددة ← استعمل <b>التناسبية</b>'
-    : LANG==='fr'
-    ? '📌 <b>Règle d\'or :</b><br>• Prix au kilogramme → convertis en <bdi>kg</bdi><br>• Prix au litre → convertis en <bdi>L</bdi><br>• Prix pour une quantité donnée → utilise la <b>proportionnalité</b>'
-    : '📌 <b>Golden rule:</b><br>• Price per kilogram → convert to <bdi>kg</bdi><br>• Price per liter → convert to <bdi>L</bdi><br>• Price for a given quantity → use <b>proportionality</b>'}</div>` : ''}<div class="qbar"><span>${LANG==='ar'?'سؤال':'Question'} ${s.idx+1} / ${s.items.length}</span><span>${CX('cxScore')}: ${s.score}</span></div>
+  let html = `<div class="qbar"><span>${LANG==='ar'?'سؤال':'Question'} ${s.idx+1} / ${s.items.length}</span><span>${CX('cxScore')}: ${s.score}</span></div>
    <div class="card" style="text-align:center">
      <div style="font-size:3.4rem;margin:4px 0">${c.emoji}</div>
      <div style="font-weight:700;font-size:1.05rem;margin-bottom:12px">${name}</div>
@@ -229,7 +225,12 @@ window.startCapQuiz = function(kind){
 };
 function renderCQ(){
   const s = cq; const q = s.items[s.idx];
-  let html = `<div class="qbar"><span>${LANG==='ar'?'سؤال':'Question'} ${s.idx+1} / ${s.items.length}</span><span>${CX('cxScore')}: ${s.score}</span></div>
+  const rulesBanner = (s.idx===0 && s.kind==='prix') ? `<div class="card" style="background:#1e3a5f;border:1px solid #38bdf8;margin-bottom:10px;padding:10px;font-size:.85rem;line-height:1.9">${LANG==='ar'
+    ? '📌 <b>القاعدة الذهبية:</b><br>• السعر بالكيلوغرام ← حوّل إلى <bdi>kg</bdi><br>• السعر باللتر ← حوّل إلى <bdi>L</bdi><br>• السعر لكمية محددة ← استعمل <b>التناسبية</b>'
+    : LANG==='fr'
+    ? '📌 <b>Règle d\'or :</b><br>• Prix au kilogramme → convertis en <bdi>kg</bdi><br>• Prix au litre → convertis en <bdi>L</bdi><br>• Prix pour une quantité donnée → utilise la <b>proportionnalité</b>'
+    : '📌 <b>Golden rule:</b><br>• Price per kilogram → convert to <bdi>kg</bdi><br>• Price per liter → convert to <bdi>L</bdi><br>• Price for a given quantity → use <b>proportionality</b>'}</div>` : '';
+  let html = rulesBanner + `<div class="qbar"><span>${LANG==='ar'?'سؤال':'Question'} ${s.idx+1} / ${s.items.length}</span><span>${CX('cxScore')}: ${s.score}</span></div>
    <div class="card">
      <div class="qtext" ${LANG==='ar'?'dir="rtl"':''} style="font-size:1.05rem;margin-bottom:12px">${(LANG==='ar'?sdBdi(q.q[LANG]):q.q[LANG])}${q.diff?` <span style="font-size:.7rem;background:#334155;padding:2px 8px;border-radius:99px;vertical-align:middle">${q.diff===1?(LANG==='ar'?'سهل':LANG==='fr'?'Facile':'Easy'):q.diff===2?(LANG==='ar'?'متوسط':LANG==='fr'?'Moyen':'Medium'):(LANG==='ar'?'متقدم':LANG==='fr'?'Difficile':'Hard')}</span>`:''}</div>${!s.answered && q.hint ? `<button class="bigbtn" style="background:#f59e0b;color:#1c2436;margin-bottom:8px;padding:8px" onclick="cqHint()">💡 ${LANG==='ar'?'تلميح':LANG==='fr'?'Indice':'Hint'}</button>` : ''}${s.hintShown && !s.answered ? `<div class="fb" style="background:#1e3a5f;color:#93c5fd;margin-bottom:8px;text-align:${LANG==='ar'?'right':'left'}">${LANG==='ar'?sdBdi(q.hint[LANG]):q.hint[LANG]}</div>` : ''}
      ${q.options.map(o=>{

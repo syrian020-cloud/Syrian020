@@ -124,7 +124,7 @@ table.mini td .cm{position:absolute;bottom:-5px;right:2px;font-size:1.9rem;color
   <button class="hbtn" id="backBtn" style="visibility:hidden" onclick="goBack()">→</button>
   <h1 id="hdr">🎓 CAP</h1>
   <button class="hbtn" id="muteBtn" onclick="toggleMute()">🔊</button>
-  <button class="hbtn" onclick="openSettings()" id="langBtn">🌐 ع</button>
+  <button class="hbtn" onclick="openSettings()" id="langBtn">🇸🇾</button>
   <button class="hbtn" onclick="goHome()">🏠</button>
 </header>
 <main id="root"></main>
@@ -135,9 +135,9 @@ table.mini td .cm{position:absolute;bottom:-5px;right:2px;font-size:1.9rem;color
     <div class="msec">
       <div class="mt" id="setLangT"></div>
       <div class="mrow">
-        <button class="mbtn" id="lng-ar" onclick="setLang('ar')">العربية</button>
-        <button class="mbtn" id="lng-fr" onclick="setLang('fr')">Français</button>
-        <button class="mbtn" id="lng-en" onclick="setLang('en')">English</button>
+        <button class="mbtn" id="lng-ar" onclick="setLang('ar')">🇸🇾 العربية</button>
+        <button class="mbtn" id="lng-fr" onclick="setLang('fr')">🇫🇷 Français</button>
+        <button class="mbtn" id="lng-en" onclick="setLang('en')">🇺🇸 English</button>
       </div>
     </div>
     <div class="msec">
@@ -281,7 +281,7 @@ function applyLang(){
   document.body.className = LANG==='ar' ? 'rtl' : 'ltr';
   document.documentElement.lang = LANG;
   document.documentElement.dir = LANG==='ar' ? 'rtl' : 'ltr';
-  document.getElementById('langBtn').textContent = '🌐 ' + (LANG==='ar'?'ع':LANG.toUpperCase());
+  document.getElementById('langBtn').textContent = LANG==='ar'?'🇸🇾':LANG==='fr'?'🇫🇷':'🇺🇸';
   if(navStack.length===0) document.getElementById('hdr').textContent = T('homeTitle');
 }
 
@@ -398,6 +398,31 @@ function speakTheoryDemo(tk, lang){
   speak(ex.expl[lang], lang);
 }
 function show(html){ R.innerHTML = html; window.scrollTo(0,0); }
+
+/* ---------- android hardware back button ---------- */
+document.addEventListener('deviceready', function(){
+  try{
+    if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App){
+      Capacitor.Plugins.App.addListener('backButton', function(){
+        if(navStack.length>0){ goBack(); }
+        else { Capacitor.Plugins.App.exitApp(); }
+      });
+    }
+  }catch(e){}
+});
+// fallback if deviceready already fired before this script ran
+setTimeout(function(){
+  try{
+    if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App && !window.__capBackBound){
+      window.__capBackBound = true;
+      Capacitor.Plugins.App.addListener('backButton', function(){
+        if(navStack.length>0){ goBack(); }
+        else { Capacitor.Plugins.App.exitApp(); }
+      });
+    }
+  }catch(e){}
+}, 1500);
+
 let navStack = [];
 function goHome(){ navStack=[]; document.getElementById('backBtn').style.visibility='hidden'; document.getElementById('hdr').textContent=T('homeTitle'); viewFolders(); }
 function goBack(){ navStack.pop(); const cur = navStack[navStack.length-1]; if(!cur){ goHome(); return; } cur.fn(...cur.args); if(navStack.length<=0) document.getElementById('backBtn').style.visibility='hidden'; }
