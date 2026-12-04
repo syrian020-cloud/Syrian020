@@ -241,6 +241,24 @@ window.viewPropTheory = function(){
    ⚡ ${LANG==='ar'?'أسرع بمعامل الضرب: السعر النهائي = السعر الأصلي × CM':'Plus rapide : prix final = prix initial × CM'}<br>
    🔁 ${LANG==='ar'?'ولإيجاد السعر الأصلي من النهائي: نقسم على CM بدل الضرب به':'Pour retrouver le prix initial : on divise par le CM'}</div>`;
 
+  // pourcentages: fraction/decimal + values
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">％ ${LANG==='ar'?'النسبة — كسر — عدد عشري':'Taux — fraction — décimal'}</div>`;
+  html += `<div style="font-size:.8rem;margin-bottom:2px">${LANG==='ar'?'للتحويل إلى عدد عشري نقسم على 100':'pourcentage → décimal : on divise par 100'}</div>`;
+  html += `<table class="mini" dir="ltr" style="text-align:center;font-size:.8rem;margin:4px auto">
+   <tr><td>15 %</td><td>15/100</td><td>0,15</td></tr>
+   <tr><td>65 %</td><td>65/100</td><td>0,65</td></tr>
+   <tr><td>28 %</td><td>28/100</td><td>0,28</td></tr>
+   <tr><td>77 %</td><td>77/100</td><td>0,77</td></tr>
+   <tr><td>12 %</td><td>12/100</td><td>0,12</td></tr>
+   <tr><td>53 %</td><td>53/100</td><td>0,53</td></tr></table>`;
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">🧮 ${LANG==='ar'?'حساب قيمة النسبة':'Calculer la valeur'}</div>`;
+  html += `<div dir="ltr" style="text-align:left;font-size:.8rem;margin-bottom:2px">valeur = quantité × t/100</div>`;
+  html += `<table class="mini" dir="ltr" style="text-align:center;font-size:.8rem;margin:4px auto">
+   <tr><td>10 % de 75 €</td><td>75 × 0,10</td><td><b>7,50 €</b></td></tr>
+   <tr><td>5,5 % de 1 200 €</td><td>1 200 × 0,055</td><td><b>66 €</b></td></tr>
+   <tr><td>10 % de 57,90 €</td><td>57,90 × 0,10</td><td><b>5,79 €</b></td></tr>
+   <tr><td>20 % de 196 €</td><td>196 × 0,20</td><td><b>39,20 €</b></td></tr></table>`;
+
   // robot rule + coefficient example
   html += H('🤖', LANG==='ar'?'قاعدة الروبوتات الكاملة — الجزء الصحيح':'La partie entière — robots complets');
   html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
@@ -369,6 +387,11 @@ const VOCAB = [
   {fr:'Nombre total',ar:'العدد الإجمالي',en:'Total number'},
   {fr:'Quantité',ar:'كمية',en:'Quantity'},
   {fr:'Partie entière',ar:'الجزء الصحيح',en:'Integer part'},
+  {fr:'Pourcentage',ar:'نسبة مئوية',en:'Percentage'},
+  {fr:'Taux',ar:'معدل / نسبة',en:'Rate'},
+  {fr:'Fraction',ar:'كسر',en:'Fraction'},
+  {fr:'Nombre décimal',ar:'عدد عشري',en:'Decimal number'},
+  {fr:'Diviser par 100',ar:'القسمة على 100',en:'Divide by 100'},
 ];
 window.viewPropVocab = function(){
   let html = `<div class="card" style="font-size:.85rem;color:var(--text2)">📇 ${VOCAB.length} ${LANG==='ar'?'مصطلحاً للامتحان':LANG==='fr'?'termes pour le CAP':'terms for the CAP'} — 🇫🇷🔊</div>`;
@@ -881,9 +904,23 @@ const CM4 = [
    opts:["8 %","10 %","12 %"], correct:1,
    expl:{ar:"72÷80 = 0,90 ← (1−0,90)×100 = 10%",fr:"72 ÷ 80 = 0,90 → (1 − 0,90) × 100 = 10 %.",en:"72 ÷ 80 = 0.90 → (1 − 0.90) × 100 = 10%."}}
 ];
+const PC4 = [
+  {q:{ar:"25% على شكل عدد عشري؟",fr:"25 % sous forme décimale ?",en:"25% as a decimal?"},
+   opts:["0,25","2,5","0,025"], correct:0,
+   expl:{ar:"25 ÷ 100 = 0,25",fr:"25 ÷ 100 = 0,25.",en:"25 ÷ 100 = 0.25."}},
+  {q:{ar:"15% من 200 €؟",fr:"15 % de 200 € ?",en:"15% of €200?"},
+   opts:["15 €","30 €","45 €"], correct:1,
+   expl:{ar:"200 × 0,15 = 30 €",fr:"200 × 0,15 = 30 €.",en:"200 × 0.15 = €30."}},
+  {q:{ar:"50% من 80 €؟",fr:"50 % de 80 € ?",en:"50% of €80?"},
+   opts:["20 €","40 €","50 €"], correct:1,
+   expl:{ar:"80 × 0,50 = 40 €",fr:"80 × 0,50 = 40 €.",en:"80 × 0.50 = €40."}},
+  {q:{ar:"7% على شكل كسر؟",fr:"7 % sous forme fractionnaire ?",en:"7% as a fraction?"},
+   opts:["7/10","7/100","70/100"], correct:1,
+   expl:{ar:"7% = 7/100",fr:"7 % = 7/100.",en:"7% = 7/100."}}
+];
 let quiz = null;
 window.startPropQuiz = function(bank){
-  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20, rev5:REV5, exam3:EXAM3, cm:CM4};
+  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20, rev5:REV5, exam3:EXAM3, cm:CM4, pc:PC4};
   const qs = bank && banks[bank] ? [...banks[bank]] : [...QUIZ_TABLES, ...[...QUIZ].sort(()=>Math.random()-0.5)];
   quiz = {qs, idx:0, score:0, answered:false, fb:'', fbCls:'', results:[]};
   renderQuizQ();
@@ -1090,6 +1127,9 @@ window.viewPropMenu = function(){
    </div>
    <div class="lesson" onclick="nav(startPropQuiz,['cm'],'📈')">
      <div class="lt">📈 ${LANG==='ar'?'اختبار معامل الضرب':LANG==='fr'?'Quiz coefficient multiplicateur':'Multiplication coefficient quiz'}</div><div class="ls">${LANG==='ar'?'4 أسئلة على القوانين والنسب':LANG==='fr'?'4 questions formules et taux':'4 questions formulas and rates'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['pc'],'%')">
+     <div class="lt">％ ${LANG==='ar'?'اختبار النسب المئوية':LANG==='fr'?'Quiz pourcentages':'Percentages quiz'}</div><div class="ls">${LANG==='ar'?'4 أسئلة: كسر، عدد عشري، قيمة النسبة':LANG==='fr'?'4 questions fraction décimal valeur':'4 questions fraction decimal value'}</div>
    </div>
    <div class="lesson" onclick="nav(startPropCalc,[],'✏️ ${PC('propLesson')}')">
      <div class="lt">✏️ ${PC('pCalc')}</div><div class="ls">${LANG==='ar'?'10 أسئلة حسابية في الجولة':LANG==='fr'?'10 calculs par partie':'10 calculations per round'}</div>
