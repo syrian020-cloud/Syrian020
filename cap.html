@@ -401,6 +401,14 @@ function show(html){ R.innerHTML = html; window.scrollTo(0,0); }
 let navStack = [];
 function goHome(){ navStack=[]; document.getElementById('backBtn').style.visibility='hidden'; document.getElementById('hdr').textContent=T('homeTitle'); viewFolders(); }
 function goBack(){ navStack.pop(); const cur = navStack[navStack.length-1]; if(!cur){ goHome(); return; } cur.fn(...cur.args); if(navStack.length<=0) document.getElementById('backBtn').style.visibility='hidden'; }
+function fabVis(v){
+  const f = document.getElementById('fabConvBtn');
+  if(f) f.style.display = v ? 'flex' : 'none';
+  if(!v){
+    const m = document.getElementById('convFloatingModal');
+    if(m) m.classList.remove('open');
+  }
+}
 function nav(fn,args,title){ navStack.push({fn,args}); document.getElementById('backBtn').style.visibility='visible'; document.getElementById('hdr').textContent = title; fn(...args); }
 
 /* ---------- tables meta ---------- */
@@ -413,7 +421,7 @@ function tb(tk){ return CAP_DATA[tk]; }
 function upow(tk){ const o={}; tb(tk).units.forEach((u,i)=>o[u]=3-i); return o; }
 
 /* ---------- views ---------- */
-function viewFolders(){
+function viewFolders(){ fabVis(false);
   const n = Object.keys(TABLES).length;
   show(`
    <div class="folder" onclick="nav(viewLessons,[],'🧮 ${T('mathFolder')}')">
@@ -421,7 +429,7 @@ function viewFolders(){
      <div><div class="nm">${T('mathFolder')}</div><div class="sub">${n} ${T('lessonsAvail')}</div></div>
    </div>`);
 }
-function viewLessons(){
+function viewLessons(){ fabVis(false);
   const calcCard = `<div class="lesson" style="border-color:var(--gold)" onclick="nav(viewCalcHub,[],'🧮 ${LANG==='ar'?'الآلة الحاسبة':LANG==='fr'?'Calculatrice':'Calculator'}')">
    <div class="lt">🧮 ${LANG==='ar'?'الآلة الحاسبة':LANG==='fr'?'Calculatrice':'Calculator'}</div>
    <div class="ls">${LANG==='ar'?'علمية • معادلات • هندسة • تحويل وحدات':LANG==='fr'?'Scientifique • équations • géométrie • conversions':'Scientific • equations • geometry • conversions'}</div>
@@ -440,7 +448,7 @@ function viewLessons(){
      <div class="ls">${LANG==='ar'?'معامل • ضرب تبادلي • نسب مئوية • سرعة':LANG==='fr'?'coefficient • produit en croix • pourcentages • vitesse':'coefficient • cross product • percentages • speed'}</div>
    </div>`);
 }
-function viewLessonMenu(tk){
+function viewLessonMenu(tk){ fabVis(true);
   const t = TABLES[tk];
   show(`
    <div class="lesson" onclick="nav(viewTheory,['${tk}'],'📖 ${T(t.key)}')">
@@ -514,7 +522,7 @@ function convTableHTML(tk, grid, commaPow){
   });
   return `<table class="conv"><tr>${ths}</tr><tr>${tds}</tr></table>`;
 }
-function viewTheory(tk){
+function viewTheory(tk){ fabVis(true);
   const UP = upow(tk);
   const t = TABLES[tk];
   const demo = tb(tk).examples[0];
@@ -555,7 +563,7 @@ function viewTheory(tk){
 }
 
 /* ---------- examples ---------- */
-function viewExamples(tk){
+function viewExamples(tk){ fabVis(true);
   const t = TABLES[tk];
   let html = `<div class="card" style="font-size:.85rem;color:var(--text2)">📝 ${tb(tk).examples.length} ${LANG==='ar'?'مثالاً':LANG==='fr'?'exemples':'examples'} — 🔊</div>`;
   tb(tk).examples.forEach((ex,i)=>{
@@ -581,7 +589,7 @@ function speakEx(tk,i){
 
 /* ---------- smart table exercise ---------- */
 let exState = null;
-function startExercise(tk){
+function startExercise(tk){ fabVis(true);
   const sorted = [...tb(tk).examples].sort((a,b)=>a.diff-b.diff);
   // progressive difficulty: one random question per decile of the difficulty range
   const qs = [];
