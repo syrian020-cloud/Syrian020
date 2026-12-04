@@ -153,7 +153,12 @@ function buildPropBank(){
         fr:`1 kg de ${it[0]} coûte ${fmtP(price)} €. Pour ${qty} kg : ${qty} × ${fmtP(price)} = ${fmtP(tot)} €. Le coefficient de proportionnalité est ${fmtP(price)}.`,
         ar:`كيلو واحد من ${it[1]} سعره ${LRI}${fmtP(price)} €${PDI}. لحساب ${LRI}${qty} kg${PDI}: ${LRI}${qty} × ${fmtP(price)} = ${fmtP(tot)} €${PDI}. معامل التناسب هو ${LRI}${fmtP(price)}${PDI}.`,
         en:`1 kg of ${it[2]} costs €${fmtP(price)}. For ${qty} kg: ${qty} × ${fmtP(price)} = €${fmtP(tot)}. The coefficient of proportionality is ${fmtP(price)}.`,
-        ans:`${fmtP(tot)} €`
+        ans:`${fmtP(tot)} €`,
+        hint:{
+          fr:`💡 Prix total = quantité × prix d'un kilo.`,
+          ar:`💡 السعر الكلي = الكمية × سعر الكيلو الواحد.`,
+          en:`💡 Total price = quantity × price per kilo.`
+        }
       });
     }
   });
@@ -171,7 +176,12 @@ function buildPropBank(){
       fr:`Produit en croix : X = (${q2} × ${fmtP(p1)}) ÷ ${q1} = ${fmtP(q2*p1)} ÷ ${q1} = ${fmtP(res)} €.`,
       ar:`الضرب التبادلي: ${LRI}X = (${q2} × ${fmtP(p1)}) ÷ ${q1} = ${fmtP(q2*p1)} ÷ ${q1} = ${fmtP(res)} €${PDI}.`,
       en:`Cross multiplication: X = (${q2} × ${fmtP(p1)}) ÷ ${q1} = ${fmtP(q2*p1)} ÷ ${q1} = €${fmtP(res)}.`,
-      ans:`${fmtP(res)} €`
+      ans:`${fmtP(res)} €`,
+      hint:{
+        fr:`💡 Produit en croix : multiplie en diagonale puis divise. X = (grande valeur × petit prix) ÷ petite quantité.`,
+        ar:`💡 الضرب التبادلي: اضرب قطرياً ثم اقسم. X = (الكمية المطلوبة × السعر المعروف) ÷ الكمية المعروفة.`,
+        en:`💡 Cross multiplication: multiply diagonally then divide.`
+      }
     });
   });
   // type C: pourcentages — réductions et augmentations
@@ -197,7 +207,12 @@ function buildPropBank(){
       fr:`${kw.fr} : on calcule ${fmtP(p0)} × ${pct}/100 = ${fmtP(disc)} €, puis ${fmtP(p0)} ${kind==='a'?'+':'−'} ${fmtP(disc)} = ${fmtP(res)} €. Ou directement : × ${fmtP(cm)}.`,
       ar:`${kw.ar}: نحسب ${LRI}${fmtP(p0)} × ${pct}/100 = ${fmtP(disc)} €${PDI} ثم ${LRI}${fmtP(p0)} ${kind==='a'?'+':'−'} ${fmtP(disc)} = ${fmtP(res)} €${PDI}. أو مباشرة: نضرب في ${LRI}${fmtP(cm)}${PDI}.`,
       en:`${kw.en}: compute ${fmtP(p0)} × ${pct}/100 = €${fmtP(disc)}, then ${fmtP(p0)} ${kind==='a'?'+':'−'} ${fmtP(disc)} = €${fmtP(res)}. Or directly: × ${fmtP(cm)}.`,
-      ans:`${fmtP(res)} €`
+      ans:`${fmtP(res)} €`,
+      hint:{
+        fr:`💡 Produit en croix : multiplie en diagonale puis divise. X = (grande valeur × petit prix) ÷ petite quantité.`,
+        ar:`💡 الضرب التبادلي: اضرب قطرياً ثم اقسم. X = (الكمية المطلوبة × السعر المعروف) ÷ الكمية المعروفة.`,
+        en:`💡 Cross multiplication: multiply diagonally then divide.`
+      }
     });
   });
   // type D: vitesse
@@ -214,7 +229,12 @@ function buildPropBank(){
       fr:`Une voiture roule à ${v} km/h pendant ${t} h. Distance = Vitesse × Temps = ${v} × ${t} = ${d} km.`,
       ar:`سيارة تسير بسرعة ${LRI}${v} km/h${PDI} لمدة ${LRI}${t} h${PDI}. المسافة = السرعة × الزمن = ${LRI}${v} × ${t} = ${d} km${PDI}.`,
       en:`A car travels at ${v} km/h for ${t} h. Distance = Speed × Time = ${v} × ${t} = ${d} km.`,
-      ans:`${fmtP(d)} km`
+      ans:`${fmtP(d)} km`,
+      hint:{
+        fr:`💡 Distance = Vitesse × Temps.`,
+        ar:`💡 المسافة = السرعة × الزمن.`,
+        en:`💡 Distance = Speed × Time.`
+      }
     });
   });
   [[120,2],[240,4],[300,5]].forEach(x=>{
@@ -230,7 +250,12 @@ function buildPropBank(){
       fr:`Une voiture parcourt ${d} km en ${t} h. Vitesse = Distance ÷ Temps = ${d} ÷ ${t} = ${fmtP(v)} km/h.`,
       ar:`سيارة تقطع ${LRI}${d} km${PDI} في ${LRI}${t} h${PDI}. السرعة = المسافة ÷ الزمن = ${LRI}${d} ÷ ${t} = ${fmtP(v)} km/h${PDI}.`,
       en:`A car covers ${d} km in ${t} h. Speed = Distance ÷ Time = ${d} ÷ ${t} = ${fmtP(v)} km/h.`,
-      ans:`${fmtP(v)} km/h`
+      ans:`${fmtP(v)} km/h`,
+      hint:{
+        fr:`💡 Vitesse = Distance ÷ Temps.`,
+        ar:`💡 السرعة = المسافة ÷ الزمن.`,
+        en:`💡 Speed = Distance ÷ Time.`
+      }
     });
   });
   // type E: coefficient multiplicateur recognition
@@ -242,7 +267,12 @@ function buildPropBank(){
       fr: kind==='a' ? `Pour une augmentation de ${pct} %, le coefficient multiplicateur est 1 + ${pct}/100 = ${fmtP(cm)}.` : `Pour une réduction de ${pct} %, le coefficient multiplicateur est 1 − ${pct}/100 = ${fmtP(cm)}.`,
       ar: kind==='a' ? `عند زيادة ${LRI}${pct}%${PDI}، المعامل الضربي هو ${LRI}1 + ${pct}/100 = ${fmtP(cm)}${PDI}.` : `عند تخفيض ${LRI}${pct}%${PDI}، المعامل الضربي هو ${LRI}1 − ${pct}/100 = ${fmtP(cm)}${PDI}.`,
       en: kind==='a' ? `For a ${pct}% increase, the multiplier is 1 + ${pct}/100 = ${fmtP(cm)}.` : `For a ${pct}% discount, the multiplier is 1 − ${pct}/100 = ${fmtP(cm)}.`,
-      ans:`× ${fmtP(cm)}`
+      ans:`× ${fmtP(cm)}`,
+      hint:{
+        fr:`💡 Augmentation : 1 + p/100. Réduction : 1 − p/100.`,
+        ar:`💡 زيادة: 1 + p/100. تخفيض: 1 − p/100.`,
+        en:`💡 Increase: 1 + p/100. Discount: 1 − p/100.`
+      }
     });
   });
   return bank;
@@ -356,7 +386,7 @@ window.quizNext = function(){
 let pcx = null;
 window.startPropCalc = function(){
   const shuffled = [...PBANK].sort(()=>Math.random()-0.5).slice(0,10);
-  pcx = {qs:shuffled, idx:0, score:0, input:'', answered:false, results:[], fb:'', fbCls:'', mode:(pcx&&pcx.mode)||'flash'};
+  pcx = {qs:shuffled, idx:0, score:0, input:'', answered:false, results:[], fb:'', fbCls:'', mode:(pcx&&pcx.mode)||'flash', showHint:false};
   renderPCQ();
 };
 function parseAnsNum(ans){
@@ -386,9 +416,11 @@ window.renderPCQ = function(){
        <button class="key" onclick="pcDigit(0)">0</button>
        <button class="key" onclick="pcComma()">,</button>
        <button class="key action" onclick="pcBack()">⌫</button>
-       <button class="key action" style="grid-column:span 2" onclick="pcClearAll()">${PC('pClear')}</button>
+       <button class="key action" onclick="pcClearAll()">${PC('pClear')}</button>
+       <button class="key help" onclick="pcHint()">💡</button>
        <button class="key go" style="grid-column:span 2" onclick="pcCheck()">${PC('pCheck')}</button>
      </div>
+     ${s.showHint && q.hint ? `<div class="fb helpb">${q.hint[LANG]}</div>` : ''}
      ${fb}
      ${s.answered ? `<button class="bigbtn next" onclick="pcNext()">${s.idx+1 < s.qs.length ? PC('pNext') : PC('pResult')}</button>` : ''}
    </div>`);
@@ -407,6 +439,11 @@ window.pcComma = function(){
 };
 window.pcBack = function(){ if(!pcx.answered){ pcx.input = pcx.input.slice(0,-1); renderPCQ(); } };
 window.pcClearAll = function(){ if(!pcx.answered){ pcx.input=''; renderPCQ(); } };
+window.pcHint = function(){
+  if(pcx.answered) return;
+  pcx.showHint = !pcx.showHint;
+  renderPCQ();
+};
 window.pcCheck = function(){
   const s = pcx; if(!s || s.answered) return;
   const q = s.qs[s.idx];
@@ -433,7 +470,7 @@ window.pcCheck = function(){
 window.pcNext = function(){
   const s = pcx;
   if(s.idx+1 < s.qs.length){
-    s.idx++; s.input=''; s.answered=false; s.fb=''; s.fbCls='';
+    s.idx++; s.input=''; s.answered=false; s.fb=''; s.fbCls=''; s.showHint=false;
     renderPCQ();
   } else {
     const wrong = s.results.filter(r=>!r.ok);
