@@ -106,6 +106,30 @@ window.viewPropTheory = function(){
    <div>🔼 ${LANG==='ar'?'من الأسفل إلى الأعلى: نقسم على معامل التناسب':LANG==='fr'?'De bas en haut : diviser par le coefficient':'Bottom to top: divide by the coefficient'}</div>
    <div>✖️ ${LANG==='ar'?'في الضرب التبادلي: نضرب قطرياً، ثم نقسم':LANG==='fr'?'Pour le produit en croix : multiplier en diagonale, puis diviser':'For cross multiplication: multiply diagonally, then divide'}</div></div>`;
 
+  // IV-b. synthèse: compléter un tableau + la plonge
+  html += H('🧩', LANG==='ar'?'إكمال الجدول بالضرب التبادلي':'Compléter le tableau avec un produit en croix');
+  html += `<table class="mini" dir="ltr" style="margin:6px auto;text-align:center">
+   <tr><td style="font-size:.78rem;color:var(--text2)">${LANG==='ar'?'السطر العلوي':LANG==='fr'?'Haut':'Top'}</td><td style="font-weight:800">16</td><td style="font-weight:800">52</td><td style="font-weight:800">75</td></tr>
+   <tr><td style="font-size:.78rem;color:var(--text2)">${LANG==='ar'?'السطر السفلي':LANG==='fr'?'Bas':'Bottom'}</td><td style="font-weight:800;color:var(--gold)">?</td><td style="font-weight:800">36</td><td style="font-weight:800;color:var(--gold)">?</td></tr></table>`;
+  html += tr('La colonne de référence complète est celle qui contient 52 en haut et 36 en bas.',
+             'العمود المرجعي الكامل هو الذي يحتوي على 52 في الأعلى و36 في الأسفل.',
+             'The reference column is the one containing 52 at the top and 36 at the bottom.');
+  html += `<div style="font-size:.85rem;font-weight:700;margin:6px 0 2px">${LANG==='ar'?'أ. الخانة تحت 16':'A. Case sous 16'}</div>`;
+  html += calc('16 × 36 = 576<br>576 ÷ 52 = 11,0769… → '+(LANG==='ar'?'بالتقريب:':'arrondi:')+' <b style="color:var(--green)">11</b>');
+  html += `<div style="font-size:.85rem;font-weight:700;margin:6px 0 2px">${LANG==='ar'?'ب. الخانة تحت 75':'B. Case sous 75'}</div>`;
+  html += calc('75 × 36 = 2700<br>2700 ÷ 52 = 51,923… → '+(LANG==='ar'?'بالتقريب:':'arrondi:')+' <b style="color:var(--green)">52</b>');
+
+  html += H('🍽️', LANG==='ar'?'تمرين: وقت غسل الصحون':'Exercice : le temps de plonge');
+  html += tr('Le temps pour faire la plonge est proportionnel au nombre de clients. Il faut 2,5 minutes par client. Il y a 104 personnes pendant le service.',
+             'وقت غسل الصحون يتناسب مع عدد الزبائن. نحتاج 2,5 دقيقة لكل زبون، ويوجد 104 أشخاص خلال الخدمة.',
+             'Dishwashing time is proportional to the number of customers. It takes 2.5 minutes per customer. There are 104 people during the service.');
+  html += `<div style="font-size:.88rem;line-height:2;margin:4px 0">
+   <div><b>1.</b> ${LANG==='ar'?'الكميتان المتناسبتان: عدد الزبائن ووقت الغسل بالدقائق':LANG==='fr'?'Les deux grandeurs : le nombre de clients et le temps de plonge en minutes':'The two quantities: number of customers and dishwashing time in minutes'}</div>
+   <div><b>2.</b> ${LANG==='ar'?'المعامل = 2,5 — نضرب عدد الزبائن في 2,5':LANG==='fr'?'Le coefficient est 2,5 — on multiplie les clients par 2,5':'The coefficient is 2.5 — multiply customers by 2.5'}</div></div>`;
+  html += calc('Temps = Clients × 2,5<br>104 × 2,5 = <b>260 minutes</b>');
+  html += `<div style="font-size:.85rem;font-weight:700;margin:6px 0 2px">${LANG==='ar'?'التحويل إلى ساعات — نقسم على 60:':'Conversion en heures — on divise par 60 :'}</div>`;
+  html += calc('260 ÷ 60 = 4 h '+(LANG==='ar'?'ويتبقى':'il reste')+' 260 − (4 × 60) = 20 min<br><b style="color:var(--green)">260 minutes = 4 h 20 min</b>');
+
   // V. extras kept: pourcentages
   html += H('٪', LANG==='ar'?'النسب المئوية':'Les pourcentages');
   html += tr('Un pourcentage représente une proportion sur 100.',
@@ -154,6 +178,14 @@ const VOCAB = [
   ['Valeur manquante','قيمة ناقصة','Missing value'],
   ['De haut en bas','من الأعلى للأسفل','Top to bottom'],
   ['De bas en haut','من الأسفل للأعلى','Bottom to top'],
+  ['Compléter','يُكمل','Complete'],
+  ['Une case','خانة','Cell'],
+  ['Une colonne','عمود','Column'],
+  ['Le nombre de clients','عدد الزبائن','Number of customers'],
+  ['La plonge','غسل الصحون','Dishwashing'],
+  ['Une minute','دقيقة','Minute'],
+  ['Une heure','ساعة','Hour'],
+  ['Arrondir à l\'unité','التقريب إلى الوحدة','Round to the nearest whole number'],
 ];
 window.viewPropVocab = function(){
   let html = `<div class="card" style="font-size:.85rem;color:var(--text2)">📇 ${VOCAB.length} ${LANG==='ar'?'مصطلحاً للامتحان':LANG==='fr'?'termes pour le CAP':'terms for the CAP'} — 🇫🇷🔊</div>`;
@@ -374,6 +406,22 @@ const QUIZ_TABLES = [
   {q:{ar:'احسب القيمة المجهولة: 42 ↔ ؟ و 72 ↔ 24', fr:'Calcule la valeur manquante : 42 ↔ ? et 72 ↔ 24', en:'Find the missing value: 42 ↔ ? and 72 ↔ 24'},
    opts:['12','14','16'], correct:1,
    expl:{ar:'الضرب التبادلي: 42 × 24 = 1008 ثم 1008 ÷ 72 = 14', fr:'Produit en croix : 42 × 24 = 1008 puis 1008 ÷ 72 = 14.', en:'Cross multiplication: 42 × 24 = 1008 then 1008 ÷ 72 = 14.'}},
+,
+  {q:{ar:'احسب: 16 × 36 ÷ 52 = ؟', fr:'16 × 36 ÷ 52 = ?', en:'16 × 36 ÷ 52 = ?'},
+   opts:['10','11','12'], correct:1,
+   expl:{ar:'16 × 36 = 576 ثم 576 ÷ 52 ≈ 11,08 ← بالتقريب 11', fr:'16 × 36 = 576 puis 576 ÷ 52 ≈ 11,08 → arrondi 11.', en:'16 × 36 = 576 then 576 ÷ 52 ≈ 11.08 → rounds to 11.'}},
+  {q:{ar:'احسب بالتقريب: 75 × 36 ÷ 52 ≈ ؟', fr:'75 × 36 ÷ 52 ≈ ?', en:'75 × 36 ÷ 52 ≈ ?'},
+   opts:['50','51','52'], correct:2,
+   expl:{ar:'75 × 36 = 2700 ثم 2700 ÷ 52 ≈ 51,9 ← بالتقريب 52', fr:'75 × 36 = 2700 puis 2700 ÷ 52 ≈ 51,9 → arrondi 52.', en:'75 × 36 = 2700 then 2700 ÷ 52 ≈ 51.9 → rounds to 52.'}},
+  {q:{ar:'في مسألة غسل الصحون: ما معامل التناسب؟', fr:'Quel est le coefficient de proportionnalité (plonge) ?', en:'What is the coefficient of proportionality (dishwashing)?'},
+   opts:['2,5','104','60'], correct:0,
+   expl:{ar:'المعامل 2,5 — نضرب عدد الزبائن في 2,5 للحصول على الدقائق', fr:'Le coefficient est 2,5 — on multiplie les clients par 2,5.', en:'The coefficient is 2.5 — multiply customers by 2.5.'}},
+  {q:{ar:'104 × 2,5 = ؟', fr:'104 × 2,5 = ?', en:'104 × 2.5 = ?'},
+   opts:['240 minutes','260 minutes','280 minutes'], correct:1,
+   expl:{ar:'104 × 2,5 = 260 دقيقة', fr:'104 × 2,5 = 260 minutes.', en:'104 × 2.5 = 260 minutes.'}},
+  {q:{ar:'260 minutes = ؟', fr:'260 minutes = ?', en:'260 minutes = ?'},
+   opts:['4 h 10 min','4 h 20 min','5 h'], correct:1,
+   expl:{ar:'260 ÷ 60 = 4 ساعات والباقي 20 دقيقة ← 4h20', fr:'260 ÷ 60 = 4 h et il reste 20 min → 4 h 20.', en:'260 ÷ 60 = 4 h with 20 min left → 4 h 20.'}}
 ];
 let quiz = null;
 window.startPropQuiz = function(){
