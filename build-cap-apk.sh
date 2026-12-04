@@ -16,6 +16,7 @@ cp cap.html www/cap.html
 cp edge-tts.js www/
 cp calc.js www/
 cp time.js www/
+cp prop.js www/
 cp manifest-cap.json www/manifest-cap.json
 cp icon-cap-192.png icon-cap-512.png www/
 
