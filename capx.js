@@ -215,8 +215,7 @@ window.mgTap = function(side, id){
     if(s.selL===s.selR){
       s.done[s.selL]=true;
       s.selL=null; s.selR=null;
-      if(typeof tone==='function') tone(880, 0, 0.09, 'sine', 0.15);
-      if(Object.keys(s.done).length===s.pairs.length && typeof reactCorrect==='function') reactCorrect();
+      if(typeof reactCorrect==='function') reactCorrect();
     } else {
       s.errors++;
       if(typeof reactWrong==='function') reactWrong();
