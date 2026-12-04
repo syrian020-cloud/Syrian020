@@ -66,7 +66,11 @@ function renderCG(){
   const s = cg; const c = s.items[s.idx];
   const opts = c.opts;
   const name = LANG==='ar'?c.ar:LANG==='fr'?c.fr:c.en;
-  let html = `<div class="qbar"><span>${LANG==='ar'?'سؤال':'Question'} ${s.idx+1} / ${s.items.length}</span><span>${CX('cxScore')}: ${s.score}</span></div>
+  let html = `${s.idx===0 && s.kind==='prix' ? `<div class="card" style="background:#1e3a5f;border:1px solid #38bdf8;margin-bottom:10px;padding:10px;font-size:.85rem;line-height:1.9">${LANG==='ar'
+    ? '📌 <b>القاعدة الذهبية:</b><br>• السعر بالكيلوغرام ← حوّل إلى <bdi>kg</bdi><br>• السعر باللتر ← حوّل إلى <bdi>L</bdi><br>• السعر لكمية محددة ← استعمل <b>التناسبية</b>'
+    : LANG==='fr'
+    ? '📌 <b>Règle d\'or :</b><br>• Prix au kilogramme → convertis en <bdi>kg</bdi><br>• Prix au litre → convertis en <bdi>L</bdi><br>• Prix pour une quantité donnée → utilise la <b>proportionnalité</b>'
+    : '📌 <b>Golden rule:</b><br>• Price per kilogram → convert to <bdi>kg</bdi><br>• Price per liter → convert to <bdi>L</bdi><br>• Price for a given quantity → use <b>proportionality</b>'}</div>` : ''}<div class="qbar"><span>${LANG==='ar'?'سؤال':'Question'} ${s.idx+1} / ${s.items.length}</span><span>${CX('cxScore')}: ${s.score}</span></div>
    <div class="card" style="text-align:center">
      <div style="font-size:3.4rem;margin:4px 0">${c.emoji}</div>
      <div style="font-weight:700;font-size:1.05rem;margin-bottom:12px">${name}</div>
@@ -165,11 +169,62 @@ const QUIZ_PRIX = [
   options:['2,21 €','1,23 €','2,46 €'], correct:'2,21 €',
   hint:{fr:'💡 Volume total : 9 × 20 cL, convertis en litres (÷ 100), puis multiplie par 1,23.',ar:'💡 الحجم الإجمالي: 9 × 20 سل، حوّله إلى لتر (÷ 100) ثم اضرب في 1,23.',en:'💡 Total volume: 9 × 20 cL, convert to liters (÷ 100), then multiply by 1.23.'},
   expl:{fr:'9 × 20 = 180 cL = 1,8 L → 1,8 × 1,23 = 2,214 € ≈ 2,21 €',ar:'9 × 20 = 180 سل = 1,8 لتر ← 1,8 × 1,23 = 2,214 € ≈ 2,21 €',en:'9 × 20 = 180 cL = 1.8 L → 1.8 × 1.23 = €2.214 ≈ €2.21'}}
+,
+ {diff:1, q:{fr:"Un morceau de fromage pèse 650 g. Le prix est de 8,40 € le kilogramme. Combien coûte ce morceau ?",ar:"قطعة جبن وزنها 650 غراماً، وسعر الكيلوغرام 8,40 €. كم ثمن القطعة؟",en:"A piece of cheese weighs 650 g. The price is €8.40 per kilogram. How much does it cost?"},
+  options:["5,46 €","6,30 €","4,20 €"], correct:"5,46 €",
+  hint:{fr:"💡 Convertis 650 g en kg (÷ 1 000) puis multiplie par 8,40.",ar:"💡 حوّل 650 غ إلى كيلوغرام (÷ 1000) ثم اضرب في 8,40.",en:"💡 Convert 650 g to kg (÷ 1,000) then multiply by 8.40."},
+  expl:{fr:"650 g = 0,65 kg → 0,65 × 8,40 = 5,46 €",ar:"650 غ = 0,65 كغ ← 0,65 × 8,40 = 5,46 €",en:"650 g = 0.65 kg → 0.65 × 8.40 = €5.46"}},
+ {diff:2, q:{fr:"Un pack contient 12 yaourts de 125 g chacun. Le prix est de 2,40 € le kilogramme. Combien coûte le pack ?",ar:"علبة فيها 12 كوب لبن، وزن كل واحد 125 غراماً. سعر الكيلوغرام 2,40 €. كم ثمن العلبة؟",en:"A pack contains 12 yogurts of 125 g each. The price is €2.40 per kilogram. How much does the pack cost?"},
+  options:["3,60 €","2,40 €","4,20 €"], correct:"3,60 €",
+  hint:{fr:"💡 Masse totale : 12 × 125 g, convertis en kg, puis multiplie par 2,40.",ar:"💡 الكتلة الإجمالية: 12 × 125 غ، حوّلها إلى كغ ثم اضرب في 2,40.",en:"💡 Total mass: 12 × 125 g, convert to kg, then multiply by 2.40."},
+  expl:{fr:"12 × 125 = 1 500 g = 1,5 kg → 1,5 × 2,40 = 3,60 €",ar:"12 × 125 = 1500 غ = 1,5 كغ ← 1,5 × 2,40 = 3,60 €",en:"12 × 125 = 1,500 g = 1.5 kg → 1.5 × 2.40 = €3.60"}},
+ {diff:1, q:{fr:"Une bouteille contient 1,5 L de jus d'orange. Le prix est de 1,20 € le litre. Combien coûte la bouteille ?",ar:"زجاجة فيها 1,5 لتر عصير برتقال. سعر اللتر 1,20 €. كم ثمن الزجاجة؟",en:"A bottle contains 1.5 L of orange juice. The price is €1.20 per liter. How much does the bottle cost?"},
+  options:["1,80 €","1,20 €","2,40 €"], correct:"1,80 €",
+  hint:{fr:"💡 Le volume est déjà en litres : multiplie 1,5 × 1,20.",ar:"💡 الحجم جاهز باللتر: اضرب 1,5 × 1,20 مباشرة.",en:"💡 Volume already in liters: multiply 1.5 × 1.20 directly."},
+  expl:{fr:"1,5 × 1,20 = 1,80 €",ar:"1,5 × 1,20 = 1,80 €",en:"1.5 × 1.20 = €1.80"}},
+ {diff:2, q:{fr:"Un pack contient 6 bouteilles de 1,5 L chacune. Le prix est de 0,45 € le litre. Combien coûte le pack ?",ar:"عبوة فيها 6 زجاجات ماء، سعة كل واحدة 1,5 لتر. سعر اللتر 0,45 €. كم ثمن العبوة؟",en:"A pack contains 6 bottles of 1.5 L each. The price is €0.45 per liter. How much does the pack cost?"},
+  options:["4,05 €","2,70 €","3,45 €"], correct:"4,05 €",
+  hint:{fr:"💡 Volume total : 6 × 1,5 L, puis multiplie par 0,45.",ar:"💡 الحجم الإجمالي: 6 × 1,5 لتر، ثم اضرب في 0,45.",en:"💡 Total volume: 6 × 1.5 L, then multiply by 0.45."},
+  expl:{fr:"6 × 1,5 = 9 L → 9 × 0,45 = 4,05 €",ar:"6 × 1,5 = 9 لتر ← 9 × 0,45 = 4,05 €",en:"6 × 1.5 = 9 L → 9 × 0.45 = €4.05"}},
+ {diff:3, q:{fr:"Une bouteille contient 75 cL de sirop. Le prix est de 3,60 € pour 50 cL. Combien coûte la bouteille ?",ar:"زجاجة فيها 75 سنتيلتراً من الشراب المركز. سعر 50 سنتيلتر هو 3,60 €. كم ثمن الزجاجة؟",en:"A bottle contains 75 cL of syrup. The price is €3.60 per 50 cL. How much does the bottle cost?"},
+  options:["5,40 €","3,60 €","4,80 €"], correct:"5,40 €",
+  hint:{fr:"💡 Proportionnalité : (75 × 3,60) ÷ 50.",ar:"💡 استعمل التناسبية: (75 × 3,60) ÷ 50.",en:"💡 Proportionality: (75 × 3.60) ÷ 50."},
+  expl:{fr:"(75 × 3,60) ÷ 50 = 270 ÷ 50 = 5,40 €",ar:"(75 × 3,60) ÷ 50 = 270 ÷ 50 = 5,40 €",en:"(75 × 3.60) ÷ 50 = 270 ÷ 50 = €5.40"}},
+ {diff:2, q:{fr:"Un paquet contient 5 tablettes de chocolat de 100 g chacune. Le prix est de 12,50 € le kilogramme. Combien coûte le paquet ?",ar:"علبة فيها 5 ألواح شوكولاتة، وزن كل لوح 100 غرام. سعر الكيلوغرام 12,50 €. كم ثمن العلبة؟",en:"A pack contains 5 chocolate bars of 100 g each. The price is €12.50 per kilogram. How much does the pack cost?"},
+  options:["6,25 €","5,00 €","7,50 €"], correct:"6,25 €",
+  hint:{fr:"💡 Masse totale : 5 × 100 g, convertis en kg, puis multiplie par 12,50.",ar:"💡 الكتلة الإجمالية: 5 × 100 غ، حوّلها إلى كغ ثم اضرب في 12,50.",en:"💡 Total mass: 5 × 100 g, convert to kg, then multiply by 12.50."},
+  expl:{fr:"5 × 100 = 500 g = 0,5 kg → 0,5 × 12,50 = 6,25 €",ar:"5 × 100 = 500 غ = 0,5 كغ ← 0,5 × 12,50 = 6,25 €",en:"5 × 100 = 500 g = 0.5 kg → 0.5 × 12.50 = €6.25"}},
+ {diff:1, q:{fr:"Un sac de pommes pèse 1 250 g. Le prix est de 2,80 € le kilogramme. Combien coûte le sac ?",ar:"كيس تفاح وزنه 1250 غراماً. سعر الكيلوغرام 2,80 €. كم ثمن الكيس؟",en:"A bag of apples weighs 1,250 g. The price is €2.80 per kilogram. How much does the bag cost?"},
+  options:["3,50 €","2,80 €","4,20 €"], correct:"3,50 €",
+  hint:{fr:"💡 Convertis 1 250 g en kg (÷ 1 000) puis multiplie par 2,80.",ar:"💡 حوّل 1250 غ إلى كيلوغرام (÷ 1000) ثم اضرب في 2,80.",en:"💡 Convert 1,250 g to kg (÷ 1,000) then multiply by 2.80."},
+  expl:{fr:"1 250 g = 1,25 kg → 1,25 × 2,80 = 3,50 €",ar:"1250 غ = 1,25 كغ ← 1,25 × 2,80 = 3,50 €",en:"1,250 g = 1.25 kg → 1.25 × 2.80 = €3.50"}},
+ {diff:2, q:{fr:"Un paquet contient 4 sachets de riz de 250 g chacun. Le prix est de 3,20 € le kilogramme. Combien coûte le paquet ?",ar:"علبة فيها 4 أكياس أرز، وزن كل كيس 250 غراماً. سعر الكيلوغرام 3,20 €. كم ثمن العلبة؟",en:"A pack contains 4 bags of rice of 250 g each. The price is €3.20 per kilogram. How much does the pack cost?"},
+  options:["3,20 €","2,56 €","4,00 €"], correct:"3,20 €",
+  hint:{fr:"💡 Masse totale : 4 × 250 g, convertis en kg, puis multiplie par 3,20.",ar:"💡 الكتلة الإجمالية: 4 × 250 غ، حوّلها إلى كغ ثم اضرب في 3,20.",en:"💡 Total mass: 4 × 250 g, convert to kg, then multiply by 3.20."},
+  expl:{fr:"4 × 250 = 1 000 g = 1 kg → 1 × 3,20 = 3,20 €",ar:"4 × 250 = 1000 غ = 1 كغ ← 1 × 3,20 = 3,20 €",en:"4 × 250 = 1,000 g = 1 kg → 1 × 3.20 = €3.20"}},
+ {diff:1, q:{fr:"Une bouteille contient 2 L de lait. Le prix est de 1,15 € le litre. Combien coûte la bouteille ?",ar:"زجاجة حليب سعتها لتران. سعر اللتر 1,15 €. كم ثمن الزجاجة؟",en:"A bottle contains 2 L of milk. The price is €1.15 per liter. How much does the bottle cost?"},
+  options:["2,30 €","1,15 €","3,15 €"], correct:"2,30 €",
+  hint:{fr:"💡 Le volume est déjà en litres : multiplie 2 × 1,15.",ar:"💡 الحجم جاهز باللتر: اضرب 2 × 1,15 مباشرة.",en:"💡 Volume already in liters: multiply 2 × 1.15 directly."},
+  expl:{fr:"2 × 1,15 = 2,30 €",ar:"2 × 1,15 = 2,30 €",en:"2 × 1.15 = €2.30"}},
+ {diff:2, q:{fr:"Une brique contient 25 cL de crème liquide. Le prix est de 4,80 € le litre. Combien coûte la brique ?",ar:"علبة كريمة سائلة سعتها 25 سنتيلتراً. سعر اللتر 4,80 €. كم ثمن العلبة؟",en:"A carton contains 25 cL of liquid cream. The price is €4.80 per liter. How much does the carton cost?"},
+  options:["1,20 €","2,40 €","0,80 €"], correct:"1,20 €",
+  hint:{fr:"💡 Convertis 25 cL en litres (÷ 100) puis multiplie par 4,80.",ar:"💡 حوّل 25 سل إلى لتر (÷ 100) ثم اضرب في 4,80.",en:"💡 Convert 25 cL to liters (÷ 100) then multiply by 4.80."},
+  expl:{fr:"25 cL = 0,25 L → 0,25 × 4,80 = 1,20 €",ar:"25 سل = 0,25 لتر ← 0,25 × 4,80 = 1,20 €",en:"25 cL = 0.25 L → 0.25 × 4.80 = €1.20"}},
+ {diff:1, q:{fr:"Un paquet de jambon pèse 180 g. Le prix est de 14,50 € le kilogramme. Combien coûte le paquet ?",ar:"علبة لحم مطبوخ وزنها 180 غراماً. سعر الكيلوغرام 14,50 €. كم ثمن العلبة؟",en:"A pack of ham weighs 180 g. The price is €14.50 per kilogram. How much does the pack cost?"},
+  options:["2,61 €","1,80 €","3,50 €"], correct:"2,61 €",
+  hint:{fr:"💡 Convertis 180 g en kg (÷ 1 000) puis multiplie par 14,50.",ar:"💡 حوّل 180 غ إلى كيلوغرام (÷ 1000) ثم اضرب في 14,50.",en:"💡 Convert 180 g to kg (÷ 1,000) then multiply by 14.50."},
+  expl:{fr:"180 g = 0,18 kg → 0,18 × 14,50 = 2,61 €",ar:"180 غ = 0,18 كغ ← 0,18 × 14,50 = 2,61 €",en:"180 g = 0.18 kg → 0.18 × 14.50 = €2.61"}},
+ {diff:3, q:{fr:"Une bouteille contient 1,25 L de boisson. Le prix est de 2,40 € pour 75 cL. Combien coûte la bouteille ?",ar:"زجاجة مشروب سعتها 1,25 لتر. سعر 75 سنتيلتر هو 2,40 €. كم ثمن الزجاجة؟",en:"A bottle contains 1.25 L of drink. The price is €2.40 per 75 cL. How much does the bottle cost?"},
+  options:["4,00 €","3,20 €","2,40 €"], correct:"4,00 €",
+  hint:{fr:"💡 Convertis 1,25 L en cL (× 100) puis proportionnalité : (125 × 2,40) ÷ 75.",ar:"💡 حوّل 1,25 لتر إلى سنتيلتر (× 100) ثم التناسبية: (125 × 2,40) ÷ 75.",en:"💡 Convert 1.25 L to cL (× 100) then proportionality: (125 × 2.40) ÷ 75."},
+  expl:{fr:"1,25 L = 125 cL → (125 × 2,40) ÷ 75 = 300 ÷ 75 = 4,00 €",ar:"1,25 لتر = 125 سل ← (125 × 2,40) ÷ 75 = 300 ÷ 75 = 4,00 €",en:"1.25 L = 125 cL → (125 × 2.40) ÷ 75 = 300 ÷ 75 = €4.00"}}
 ];
 
 window.startCapQuiz = function(kind){
   const bank = kind==='prix' ? QUIZ_PRIX : kind==='masse' ? QUIZ_MASS : QUIZ;
-  cq = { kind, items:[...bank].sort(()=>Math.random()-0.5).map(q=>({...q, options:[...q.options].sort(()=>Math.random()-0.5)})), idx:0, score:0, answered:false };
+  let pool = [...bank].sort(()=>Math.random()-0.5);
+  if(kind==='prix' && pool.length>6) pool = pool.slice(0,6);
+  cq = { kind, items:pool.map(q=>({...q, options:[...q.options].sort(()=>Math.random()-0.5)})), idx:0, score:0, answered:false };
   renderCQ();
 };
 function renderCQ(){
