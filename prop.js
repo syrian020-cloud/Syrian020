@@ -1141,6 +1141,136 @@ window.pcNext = function(){
 };
 
 /* ---------- lesson menu ---------- */
+
+// ===== GRAPH READING QUIZ (examen-style) =====
+function gqSVG(slope, guide){
+  const W=300,H=250,OX=28,OY=H-24,XU=22,YU=Math.ceil(slope*XU/3)*3+3;
+  const xs=(W-OX-14)/XU, ys=(OY-16)/YU;
+  let g='';
+  for(let x=0;x<=XU;x++){const px=OX+x*xs;g+=`<line x1="${px}" y1="16" x2="${px}" y2="${OY}" stroke="#3a3f55" stroke-width="${x%3?0.5:1}"/>`;}
+  for(let y=0;y<=YU;y++){const py=OY-y*ys;g+=`<line x1="${OX}" y1="${py}" x2="${W-14}" y2="${py}" stroke="#3a3f55" stroke-width="${y%3?0.5:1}"/>`;}
+  for(let x=0;x<=XU;x+=3)g+=`<text x="${OX+x*xs}" y="${OY+13}" fill="#9aa" font-size="8" text-anchor="middle">${x}</text>`;
+  for(let y=0;y<=YU;y+=3)g+=`<text x="${OX-4}" y="${OY-y*ys+3}" fill="#9aa" font-size="8" text-anchor="end">${y}</text>`;
+  g+=`<line x1="${OX}" y1="${OY}" x2="${W-10}" y2="${OY}" stroke="#ccc" stroke-width="1.5"/><line x1="${OX}" y1="${OY}" x2="${OX}" y2="12" stroke="#ccc" stroke-width="1.5"/>`;
+  g+=`<text x="${W-12}" y="${OY+13}" fill="#ccc" font-size="9">x</text>`;
+  g+=`<text x="${OX-14}" y="11" fill="#ccc" font-size="7">milliers €</text>`;
+  const x2=Math.min(XU,(YU-0.5)/slope), px2=OX+x2*xs, py2=OY-x2*slope*ys;
+  g+=`<line x1="${OX}" y1="${OY}" x2="${px2}" y2="${py2}" stroke="#ffd54a" stroke-width="2.5"/>`;
+  if(guide){
+    const gx=guide.x, gy=guide.y;
+    g+=`<line x1="${OX+gx*xs}" y1="${OY}" x2="${OX+gx*xs}" y2="${OY-gy*ys}" stroke="#4fc3f7" stroke-width="1.3" stroke-dasharray="4 3"/>`;
+    g+=`<line x1="${OX}" y1="${OY-gy*ys}" x2="${OX+gx*xs}" y2="${OY-gy*ys}" stroke="#4fc3f7" stroke-width="1.3" stroke-dasharray="4 3"/>`;
+    g+=`<circle cx="${OX+gx*xs}" cy="${OY-gy*ys}" r="4" fill="#4fc3f7"/>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:330px;background:#232738;border-radius:10px;margin:6px auto;display:block" dir="ltr">${g}</svg>`;
+}
+function shuffleQ(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function startGraphQuiz(){
+  const slopes=[0.5,1,1.5,2,2.5,3];
+  const s=slopes[Math.floor(Math.random()*slopes.length)];
+  const euros=v=>{const n=Math.round(v*1000);return n.toLocaleString('fr-FR').replace(/ /g,' ')+' €';};
+  const T=(ar,fr,en)=>LANG==='ar'?ar:LANG==='fr'?fr:en;
+  const qs=[];
+  const x1=[4,6,8,14,16][Math.floor(Math.random()*5)];
+  const y1=x1*s;
+  {
+    const good=euros(y1);
+    const opts=shuffleQ([good,euros(y1+3),euros(Math.max(0.5,y1-3))]);
+    qs.push({args:s,
+      q:T(`اقرأ على الرسم: ما تكلفة الرحلة لـ ${x1} أشخاص؟`,`Lis sur le graphique : quel est le coût pour ${x1} personnes ?`,`Read on the graph: cost for ${x1} people?`),
+      opts,correct:opts.indexOf(good),
+      hint:T('ابحث عن العدد على المحور الأفقي، اصعد عمودياً حتى الخط ثم اقرأ المحور العمودي — تذكر أنه بآلاف اليورو','Repère le nombre sur l’axe horizontal, monte jusqu’à la droite puis lis l’axe vertical — en milliers d’euros','Find the number on the horizontal axis, go up to the line, read the vertical axis — in thousands of euros'),
+      expl:`x = ${x1} → y = ${y1} → ${good}`,guide:{x:x1,y:y1}});
+  }
+  const y2c=[6,9,12,15,18,21].filter(v=>Number.isInteger(v/s)&&v/s<=22);
+  if(y2c.length){
+    const y2=y2c[Math.floor(Math.random()*y2c.length)];
+    const x2=y2/s;
+    const good=x2+' '+T('شخصاً','personnes','people');
+    const opts=shuffleQ([good,(x2+2)+' '+T('شخصاً','personnes','people'),(Math.max(1,x2-2))+' '+T('شخصاً','personnes','people')]);
+    qs.push({args:s,
+      q:T(`اقرأ على الرسم: كم شخصاً يمكن أن يسافر مقابل ${euros(y2)}؟`,`Lis sur le graphique : combien de personnes pour ${euros(y2)} ?`,`Read on the graph: how many people for ${euros(y2)}?`),
+      opts,correct:opts.indexOf(good),
+      hint:T('ابدأ من المحور العمودي هذه المرة وتحرك أفقياً نحو الخط ثم انزل للمحور الأفقي','Pars de l’axe vertical, va horizontalement jusqu’à la droite puis descends vers l’axe horizontal','Start from the vertical axis, go horizontally to the line, then down to the horizontal axis'),
+      expl:`y = ${y2} → x = ${x2}`,guide:{x:x2,y:y2}});
+  }
+  {
+    const per=euros(s);
+    const good=per;
+    const opts=shuffleQ([good,euros(s+0.5),euros(Math.max(0.25,s-0.5))]);
+    qs.push({args:s,
+      q:T('ما تكلفة الشخص الواحد (معامل التناسب)؟','Quel est le coût pour 1 personne (coefficient) ?','What is the cost for 1 person (coefficient)?'),
+      opts,correct:opts.indexOf(good),
+      hint:T('اقرأ قيمة y عندما x = 1 أو احسب y ÷ x من أي نقطة','Lis y quand x = 1, ou calcule y ÷ x depuis n’importe quel point','Read y at x = 1, or compute y ÷ x from any point'),
+      expl:T(`كل شخص = ${per} ← f(x) = ${Math.round(s*1000)}x`,`chaque personne = ${per} → f(x) = ${Math.round(s*1000)}x`,`each person = ${per} → f(x) = ${Math.round(s*1000)}x`)});
+  }
+  {
+    const good=T('نعم — لأن الخط مستقيم ويمر بنقطة الأصل','Oui — la droite passe par l’origine','Yes — the line passes through the origin');
+    const opts=shuffleQ([good,T('لا — الخط لا يمر بالأصل','Non — la droite ne passe pas par l’origine','No — the line does not pass through the origin'),T('لا — النقاط غير متناسبة','Non — les points ne sont pas proportionnels','No — the points are not proportional')]);
+    qs.push({args:s,
+      q:T('هل يمثل هذا الرسم وضعية تناسبية؟','Ce graphique représente-t-il une situation de proportionnalité ?','Does this graph represent a proportional situation?'),
+      opts,correct:opts.indexOf(good),
+      hint:T('انظر: هل الخط مستقيم؟ هل يمر بالنقطة (0؛0)؟','Regarde : la droite est-elle droite ? Passe-t-elle par (0 ; 0) ?','Look: is it a straight line? Does it pass through (0;0)?'),
+      expl:T('كل خط مستقيم يمر بالأصل يمثل تناسبية','Toute droite passant par l’origine représente une proportionnalité','Any straight line through the origin represents proportionality')});
+  }
+  window.__gq={qs,idx:0,score:0};
+  nav(renderGQ,null,'📊');
+}
+function renderGQ(){
+  const gq=window.__gq, q=gq.qs[gq.idx], T=(ar,fr,en)=>LANG==='ar'?ar:LANG==='fr'?fr:en;
+  let html=`<div class="qbar"><div class="qbar-fill" style="width:${gq.idx/gq.qs.length*100}%"></div></div>`;
+  html+=`<div style="font-size:.8rem;opacity:.7;margin:4px 0">${gq.idx+1}/${gq.qs.length}</div>`;
+  html+=gqSVG(q.args);
+  html+=`<div class="qq" style="margin:8px 0">${typeof sdBdi==='function'?sdBdi(q.q):q.q}</div>`;
+  html+=`<div id="gqOpts">`+q.opts.map((o,i)=>`<button class="qopt" onclick="gqPick(${i})">${o}</button>`).join('')+`</div>`;
+  html+=`<button class="btn" style="background:#e08c2e;margin-top:6px" onclick="gqHint()">💡 ${T('تلميح','Indice','Hint')}</button>`;
+  html+=`<div id="gqFeed"></div>`;
+  document.getElementById('app').innerHTML=html;
+  fabVis(false);
+}
+function gqHint(){
+  const q=window.__gq.qs[window.__gq.idx];
+  const d=document.getElementById('gqFeed');
+  if(d)d.innerHTML=`<div style="background:#4a3b1c;border:1px solid #e08c2e;border-radius:8px;padding:8px;margin:6px 0;font-size:.88rem">💡 ${q.hint}</div>`;
+}
+function gqPick(i){
+  const gq=window.__gq, q=gq.qs[gq.idx];
+  const T=(ar,fr,en)=>LANG==='ar'?ar:LANG==='fr'?fr:en;
+  const btns=document.querySelectorAll('#gqOpts .qopt');
+  btns.forEach(b=>b.disabled=true);
+  const ok=i===q.correct;
+  if(ok)gq.score++;
+  btns[q.correct].classList.add('good');
+  if(!ok)btns[i].classList.add('bad');
+  const guideSvg=q.guide?gqSVG(q.args,q.guide):'';
+  document.getElementById('gqFeed').innerHTML=
+    `<div style="background:${ok?'#1e4620':'#5a2323'};border-radius:8px;padding:8px;margin:6px 0;font-size:.88rem">${ok?'✅':'❌'} ${q.expl}</div>`+
+    guideSvg+
+    `<button class="btn" onclick="gqNext()">${gq.idx+1<gq.qs.length?(LANG==='ar'?'التالي ←':'Suivant →'):(LANG==='ar'?'النتيجة':'Résultat')}</button>`;
+  if(typeof tone==='function')tone(ok?880:220,0,0.15,ok?'sine':'sawtooth',0.1);
+}
+function gqNext(){
+  const gq=window.__gq;
+  gq.idx++;
+  if(gq.idx>=gq.qs.length){
+    const T=(ar,fr,en)=>LANG==='ar'?ar:LANG==='fr'?fr:en;
+    const pct=Math.round(gq.score/gq.qs.length*100);
+    document.getElementById('app').innerHTML=
+      `<div style="text-align:center;padding:30px 10px">
+        <div style="font-size:3rem">${pct>=80?'🏆':pct>=50?'💪':'📚'}</div>
+        <div style="font-size:1.4rem;font-weight:800;margin:8px 0">${gq.score}/${gq.qs.length} — ${pct}%</div>
+        <div style="opacity:.8;margin-bottom:14px">${pct>=80?T('ممتاز! قراءتك البيانية جاهزة للامتحان','Excellent ! Ta lecture graphique est prête pour l’examen','Excellent! Your graph reading is exam-ready'):pct>=50?T('جيد — تدرب مرة أخرى','Bien — entraîne-toi encore','Good — practice again'):T('راجع الدرس ثم أعد المحاولة','Revois la leçon puis réessaie','Review the lesson and retry')}</div>
+        <button class="btn" onclick="startGraphQuiz()">🔄 ${T('اختبار جديد','Nouveau test','New test')}</button>
+        <button class="btn" style="background:#555;margin-top:6px" onclick="viewPropMenu()">← ${T('القائمة','Menu','Menu')}</button>
+      </div>`;
+    if(typeof tone==='function'){tone(880,0,0.12,'sine',0.1);tone(1100,0.14,0.2,'sine',0.1);}
+    return;
+  }
+  renderGQ();
+}
+window.startGraphQuiz=startGraphQuiz;
+window.gqPick=gqPick;window.gqNext=gqNext;window.gqHint=gqHint;
+
 window.viewPropMenu = function(){
   show(`
    <div class="lesson" onclick="nav(viewPropTheory,[],'📖 ${PC('propLesson')}')">
@@ -1181,6 +1311,9 @@ window.viewPropMenu = function(){
    </div>
    <div class="lesson" onclick="nav(startPropQuiz,['fn'],'📉')">
      <div class="lt">📉 ${LANG==='ar'?'اختبار الدوال الخطية':LANG==='fr'?'Quiz fonctions linéaires':'Linear functions quiz'}</div><div class="ls">${LANG==='ar'?'5 أسئلة: الرحلة، f(x)=1500x، القراءة البيانية':LANG==='fr'?'5 questions voyage f(x) graphique':'5 questions trip f(x) graph'}</div>
+   </div>
+   <div class="lesson" onclick="startGraphQuiz()">
+     <div class="lt">📊 ${LANG==='ar'?'اختبار القراءة البيانية':LANG==='fr'?'Lecture graphique — examen':'Graph reading exam'}</div><div class="ls">${LANG==='ar'?'مثل الامتحان: اقرأ الرسم — أسئلة متجددة كل مرة':LANG==='fr'?'Comme l’examen : lis le graphique — questions renouvelées':'Like the exam: read the graph — new questions each time'}</div>
    </div>
    <div class="lesson" onclick="nav(startPropCalc,[],'✏️ ${PC('propLesson')}')">
      <div class="lt">✏️ ${PC('pCalc')}</div><div class="ls">${LANG==='ar'?'10 أسئلة حسابية في الجولة':LANG==='fr'?'10 calculs par partie':'10 calculations per round'}</div>
