@@ -800,6 +800,7 @@ viewFolders();
   <div class="conv-modal-header">
     <div style="display:flex;align-items:center;gap:8px">
       <span style="font-weight:bold;font-size:15px" id="convModalTitle">📊 جدول التحويل</span>
+      <button class="conv-close-btn" onclick="toggleConvHelp()" id="convHelpBtn">💡</button>
     </div>
     <button class="conv-close-btn" onclick="toggleConvModal()">✕</button>
   </div>
@@ -812,6 +813,7 @@ viewFolders();
     <table class="conv-floating-table" id="floatingConvTable"></table>
     <div class="conv-hint-bar">← ÷ 10 &nbsp;•&nbsp; × 10 →</div>
   </div>
+  <div id="convHelpPanel" style="display:none;background:#252f45;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12.5px;line-height:1.8;max-height:260px;overflow-y:auto"></div>
   <div class="conv-keypad" dir="ltr">
     <button onclick="pressConvKey('1')">1</button>
     <button onclick="pressConvKey('2')">2</button>
@@ -845,7 +847,33 @@ if(!convState || !convState.data) convState = {
 function saveConvState(){ try{ localStorage.setItem("cap_conv_widget_v1", JSON.stringify(convState)); }catch(e){} }
 function toggleConvModal(){
   document.getElementById("convFloatingModal").classList.toggle("open");
-  renderFloatingTable();
+  function convHelpHTML(){
+  if(LANG==='fr') return `<b>💡 Comment bien utiliser le tableau de conversion ?</b><br>
+   <b>1️⃣ Choisissez le type de mesure en haut :</b> Masse pour les poids et produits, Capacité pour les liquides, Longueur pour les mesures.<br>
+   <b>2️⃣ Placez le nombre dans le tableau :</b> touchez une case puis saisissez au pavé numérique. Sans virgule : le dernier chiffre de droite dans la colonne de l'unité donnée. Avec virgule : le chiffre juste avant la virgule dans l'unité donnée, puis la touche (,).<br>
+   <b>3️⃣ Lisez le résultat :</b> vers une unité plus grande (÷ 10 par colonne) : virgule dans la colonne cible et zéros si besoin. Vers une plus petite (× 10) : complétez avec des zéros jusqu'à la cible.<br>
+   <b>4️⃣ Sauvegarde :</b> vos chiffres sont enregistrés automatiquement. « Tout effacer » avant un nouvel exercice.<br>
+   ✅ Convertir vers plus grand → nombre plus petit ; vers plus petit → nombre plus grand.`;
+  if(LANG==='en') return `<b>💡 How to use the conversion table?</b><br>
+   <b>1️⃣ Choose the measurement type at the top:</b> Mass for weights, Capacity for liquids, Length for distances.<br>
+   <b>2️⃣ Place the number in the table:</b> tap a cell then type on the keypad. No decimal: the rightmost digit goes in the given unit column. With decimal: the digit just before the point goes in the given unit column, then use the (,) key.<br>
+   <b>3️⃣ Read the result:</b> toward a bigger unit (÷ 10 per column): decimal in the target column, add zeros if needed. Toward a smaller unit (× 10): fill with zeros up to the target.<br>
+   <b>4️⃣ Saving:</b> digits are saved automatically. "Clear all" before a new exercise.<br>
+   ✅ Converting to bigger → smaller number; to smaller → bigger number.`;
+  return `<b>💡 كيف أستخدم جدول التحويل بذكاء؟</b><br>
+   <b>1️⃣ اختر نوع القياس من الأعلى:</b> الكتلة للوزن والمنتجات الغذائية، السعة للسوائل والزيوت، الطول للمسافات والأبعاد.<br>
+   <b>2️⃣ اكتب العدد في الجدول:</b> اضغط الخلية المناسبة ثم اكتب من لوحة الأرقام. بدون فاصلة: ضع آخر رقم من اليمين في خانة الوحدة الأصلية. بفاصلة: ضع الرقم الذي يسبق الفاصلة في خانة الوحدة الأصلية واستخدم زر الفاصلة (,).<br>
+   <b>3️⃣ اقرأ النتيجة بالوحدة المطلوبة:</b> نحو وحدة أكبر (يساراً <bdi>÷ 10</bdi> لكل خانة): ضع الفاصلة في خانة الوحدة المطلوبة وأضف أصفاراً عند الحاجة. نحو وحدة أصغر (يميناً <bdi>× 10</bdi> لكل خانة): أكمل بالأصفار حتى الخانة المطلوبة.<br>
+   <b>4️⃣ الحفظ والمسح:</b> تُحفظ أرقامك تلقائياً حتى بعد إغلاق الجدول، واضغط «مسح الكل» قبل مسألة جديدة.<br>
+   ✅ تحقق سريع: التحويل لوحدة أكبر ← العدد يصغر، ولوحدة أصغر ← العدد يكبر.`;
+}
+function toggleConvHelp(){
+  const p = document.getElementById('convHelpPanel');
+  if(!p) return;
+  if(p.style.display==='none'){ p.innerHTML = convHelpHTML(); p.style.display='block'; }
+  else p.style.display='none';
+}
+renderFloatingTable();
 }
 function setConvType(type){
   convState.type = type;
