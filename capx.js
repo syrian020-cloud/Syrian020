@@ -191,6 +191,10 @@ function renderMatch(){
   const tblHtml = s.showTable && typeof convTableHTML==='function' ? `<div class="card" style="padding:8px;margin-bottom:8px">
     ${convTableHTML(tk,null,null)}
     <div dir="ltr" style="text-align:center;font-size:.78rem;color:var(--text2);margin-top:4px">← ÷ 10 &nbsp;•&nbsp; × 10 →</div>
+    <div style="font-size:.78rem;color:var(--text2);margin-top:6px;line-height:1.6">${LANG==='ar'
+      ?'💡 استخدم الجدول عند الأعداد العشرية أو الوحدات المتباعدة — يمنع أخطاء الفاصلة تماماً. ومع الممارسة احسب ذهنياً: كل خطوة يمين ×10 وكل خطوة يسار ÷10.'
+      :LANG==='fr'?'💡 Utilise le tableau pour les nombres décimaux ou les unités éloignées — il évite les erreurs de virgule. Avec l\'entraînement, calcule mentalement : chaque pas à droite ×10, à gauche ÷10.'
+      :'💡 Use the table for decimals or distant units — it prevents decimal-point errors. With practice, calculate mentally: each step right ×10, left ÷10.'}</div>
   </div>` : '';
   let html = `<div class="qbar"><span>${doneCount} / ${s.pairs.length}</span><span>❌ ${s.errors}</span></div>
    ${tblBtn}
