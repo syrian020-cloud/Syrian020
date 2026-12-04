@@ -233,6 +233,14 @@ window.viewPropTheory = function(){
    <tr><td>5,5 %</td><td>1 350 €</td><td>74,25 €</td><td><b>1 424,25 €</b></td></tr>
    <tr><td>20 %</td><td>110 €</td><td>22 €</td><td><b>132 €</b></td></tr></table>`;
 
+  html += `<div style="background:var(--goldbg);border:1px solid var(--gold);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   📌 ${LANG==='ar'?'قاعدة الحفظ':'À retenir'} :
+   <table class="mini" style="margin:4px auto;font-size:.85rem">
+    <tr><td>Remise — ${LANG==='ar'?'تخفيض':'تخفيض'}</td><td><b>${LANG==='ar'?'نطرح':'on soustrait'} (−)</b></td></tr>
+    <tr><td>Augmentation — ${LANG==='ar'?'زيادة':'زيادة'}</td><td><b>${LANG==='ar'?'نضيف':'on ajoute'} (+)</b></td></tr></table>
+   ⚡ ${LANG==='ar'?'أسرع بمعامل الضرب: السعر النهائي = السعر الأصلي × CM':'Plus rapide : prix final = prix initial × CM'}<br>
+   🔁 ${LANG==='ar'?'ولإيجاد السعر الأصلي من النهائي: نقسم على CM بدل الضرب به':'Pour retrouver le prix initial : on divise par le CM'}</div>`;
+
   // robot rule + coefficient example
   html += H('🤖', LANG==='ar'?'قاعدة الروبوتات الكاملة — الجزء الصحيح':'La partie entière — robots complets');
   html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
