@@ -373,7 +373,7 @@ const SHEETD = [
 ];
 let sd = null;
 window.startSheetD = function(){
-  sd = { items:[...SHEETD].sort(()=>Math.random()-0.5), idx:0, step:0, input:'', fb:'', fbCls:'', errors:0, doneSteps:[] };
+  sd = { items:[...SHEETD].sort(()=>Math.random()-0.5), idx:0, step:0, input:'', fb:'', fbCls:'', errors:0, attempts:0, revealed:false };
   renderSD();
 };
 function sdBdi(txt){
@@ -414,7 +414,9 @@ function renderSD(){
       <button class="key" onclick="sdComma()">,</button>
       <button class="key action" onclick="sdBack()">⌫</button>
       <button class="key help" onclick="sdHint()">💡</button>
-      <button class="key go" style="grid-column:span 3" onclick="sdCheck()">${LANG==='ar'?'تحقق':'Vérifier'}</button>
+      ${s.revealed
+        ? `<button class="key go" style="grid-column:span 3" onclick="sdContinue()">${LANG==='ar'?'✔ أكمل':'✔ Continuer'}</button>`
+        : `<button class="key go" style="grid-column:span 3" onclick="sdCheck()">${LANG==='ar'?'تحقق':'Vérifier'}</button>`}
     </div>
     ${s.showHint?`<div class="fb helpb">${hint[LANG]}</div>`:''}
     ` : `
@@ -439,23 +441,35 @@ window.sdCheck = function(){
   const val = parseFloat(s.input.replace(',','.'));
   const tol = st.tolerance || 0.001;
   if(Math.abs(val - st.answer) < tol){
-    s.step++; s.input=''; s.fb=''; s.showHint=false;
+    s.step++; s.input=''; s.fb=''; s.showHint=false; s.attempts=0; s.revealed=false;
     if(s.step >= prob.steps.length){ if(typeof reactCorrect==='function') reactCorrect(); }
     else if(typeof tone==='function') tone(880, 0, 0.09, 'sine', 0.15);
   } else {
     s.errors++;
-    const diff = st.answer>0 ? val/st.answer : 0;
+    s.attempts++;
     let tip = '';
     if(Math.abs(val - st.answer*10) < tol*10 || Math.abs(val - st.answer/10) < tol) tip = LANG==='ar'?'راجع موضع الفاصلة':LANG==='fr'?'Vérifie la virgule':'Check the decimal point';
-    s.fb = `❌ ${LANG==='ar'?'حاول مجدداً':LANG==='fr'?'Essaie encore':'Try again'}${tip?' — '+tip:''}`;
-    s.fbCls='bad';
+    if(s.attempts >= 3){
+      s.revealed = true;
+      const ansTxt = `${st.expr} <b>${fmtSD(st.answer)} ${st.unit}</b>`;
+      s.fb = `📖 ${LANG==='ar'?'الجواب الصحيح':LANG==='fr'?'La bonne réponse':'The correct answer'}: <b dir="ltr">${ansTxt}</b>`;
+      s.fbCls='helpb';
+    } else {
+      s.fb = `❌ ${LANG==='ar'?'حاول مجدداً':LANG==='fr'?'Essaie encore':'Try again'} (${s.attempts}/3)${tip?' — '+tip:''}`;
+      s.fbCls='bad';
+    }
     if(typeof reactWrong==='function') reactWrong();
   }
   renderSD();
 };
+window.sdContinue = function(){
+  const s = sd;
+  s.step++; s.input=''; s.fb=''; s.showHint=false; s.attempts=0; s.revealed=false;
+  renderSD();
+};
 window.sdNext = function(){
   const s = sd;
-  if(s.idx+1 < s.items.length){ s.idx++; s.step=0; s.input=''; s.fb=''; s.showHint=false; renderSD(); }
+  if(s.idx+1 < s.items.length){ s.idx++; s.step=0; s.input=''; s.fb=''; s.showHint=false; s.attempts=0; s.revealed=false; renderSD(); }
   else show(`<div class="card" style="text-align:center"><div style="font-size:2.4rem">${s.errors===0?'🏆':s.errors<=4?'💪':'📖'}</div>
     <div style="font-size:1.15rem;font-weight:800;margin:8px 0">${LANG==='ar'?'أنجزت كل المسائل':'Tous les problèmes terminés'} — ❌ ${s.errors}</div>
     <button class="bigbtn next" onclick="startSheetD()">🔄</button></div>`);
