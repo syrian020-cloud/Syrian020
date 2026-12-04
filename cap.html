@@ -402,7 +402,8 @@ function show(html){ R.innerHTML = html; window.scrollTo(0,0); }
 /* ---------- android hardware back button ---------- */
 document.addEventListener('deviceready', function(){
   try{
-    if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App){
+    if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App && !window.__capBackBound){
+      window.__capBackBound = true;
       Capacitor.Plugins.App.addListener('backButton', function(){
         if(navStack.length>0){ goBack(); }
         else { Capacitor.Plugins.App.exitApp(); }
