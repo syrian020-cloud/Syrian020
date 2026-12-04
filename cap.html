@@ -154,6 +154,7 @@ table.mini td .cm{position:absolute;bottom:-5px;right:2px;font-size:1.9rem;color
 <script src="time.js"></script>
 <script src="prop.js?v=1796405359"></script>
 <script src="capx.js?v=1796405359"></script>
+<script src="month1.js?v=1"></script>
 <script>
 const R = document.getElementById('root');
 /* ---------- language ---------- */
@@ -472,6 +473,9 @@ function viewLessons(){ fabVis(false);
    </div>` + `<div class="lesson" onclick="nav(viewPropMenu,[],'📊 ${LANG==='ar'?'التناسبية':LANG==='fr'?'Proportionnalité':'Proportionality'}')">
      <div class="lt">📊 ${LANG==='ar'?'التناسبية':LANG==='fr'?'Proportionnalité':'Proportionality'}</div>
      <div class="ls">${LANG==='ar'?'معامل • ضرب تبادلي • نسب مئوية • سرعة':LANG==='fr'?'coefficient • produit en croix • pourcentages • vitesse':'coefficient • cross product • percentages • speed'}</div>
+   </div>` + `<div class="lesson" onclick="nav(viewM1Menu,[],'📐 ${LANG==='ar'?'الرياضيات — الشهر 1':LANG==='fr'?'Maths — mois 1':'Maths — month 1'}')">
+     <div class="lt">📐 ${LANG==='ar'?'الشهر 1 — أساسيات الحساب':LANG==='fr'?'Mois 1 — calcul de base':'Month 1 — basic calculation'}</div>
+     <div class="ls">${LANG==='ar'?'أعداد • كسور • أولويات • تقريب':LANG==='fr'?'nombres • fractions • priorités • arrondis':'numbers • fractions • priorities • rounding'}</div>
    </div>`);
 }
 function viewLessonMenu(tk){ fabVis(true);
