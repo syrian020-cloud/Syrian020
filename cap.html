@@ -405,7 +405,7 @@ function viewLessons(){
     const t = TABLES[tk];
     return `<div class="lesson" onclick="nav(viewLessonMenu,['${tk}'],'${t.emoji} ${T(t.key)}')">
      <div class="lt">${t.emoji} ${T(t.key)}</div>
-     <div class="ls">${tb(tk).units.join(' • ')} — 100 ${T('examples').replace('100 ','')} + ${T('exercise')}</div>
+     <div class="ls">${tb(tk).units.join(' • ')} — ${tb(tk).examples.length} ${LANG==='ar'?'مثال':'ex.'} + ${T('exercise')}</div>
    </div>`;
   }).join('') + `<div class="lesson" onclick="nav(viewTimeMenu,[],'⏱️ ${LANG==='ar'?'وحدات الزمن':LANG==='fr'?'Les unités de temps':'Time units'}')">
      <div class="lt">⏱️ ${LANG==='ar'?'وحدات الزمن':LANG==='fr'?'Les unités de temps':'Time units'}</div>
@@ -419,23 +419,23 @@ function viewLessonMenu(tk){
   const t = TABLES[tk];
   show(`
    <div class="lesson" onclick="nav(viewTheory,['${tk}'],'📖 ${T(t.key)}')">
-     <div class="lt">📖 ${T('theory')}</div><div class="ls">${T('theorySub')}</div>
+     <div class="lt">📖 ${T('theory')}</div><div class="ls">${T('theorySub')} — ${tb(tk).units.length} ${LANG==='ar'?'وحدات':LANG==='fr'?'unités':'units'}</div>
    </div>
    <div class="lesson" onclick="nav(viewExamples,['${tk}'],'📝 ${T(t.key)}')">
-     <div class="lt">📝 ${T('examples')}</div><div class="ls">${T('examplesSub')}</div>
+     <div class="lt">📝 ${tb(tk).examples.length} ${LANG==='ar'?'مثال':LANG==='fr'?'exemples':'examples'}</div><div class="ls">${T('examplesSub')} — ${tb(tk).examples.length}×3 ${LANG==='ar'?'لغات':'langues'==='langues'?'langues':'languages'}</div>
    </div>
    <div class="lesson" onclick="nav(startExercise,['${tk}'],'✏️ ${T(t.key)}')">
-     <div class="lt">✏️ ${T('exercise')}</div><div class="ls">${T('exSub')}</div>
+     <div class="lt">✏️ ${T('exercise')}</div><div class="ls">${T('exSub')} — 10 ${LANG==='ar'?'أسئلة في الجولة':LANG==='fr'?'questions par série':'questions per round'}</div>
    </div>
    ${tk==='capacite' ? `
    <div class="lesson" onclick="nav(startCapContainers,[],'🥛')">
-     <div class="lt">🥛 ${LANG==='ar'?'الأوعية الحقيقية':LANG==='fr'?'Les récipients':'Real containers'}</div><div class="ls">${LANG==='ar'?'اختر السعة المناسبة لكل وعاء':LANG==='fr'?'Choisis la capacité adaptée':'Choose the right capacity'}</div>
+     <div class="lt">🥛 ${LANG==='ar'?'الأوعية الحقيقية':LANG==='fr'?'Les récipients':'Real containers'}</div><div class="ls">${LANG==='ar'?'اختر السعة المناسبة لكل وعاء':LANG==='fr'?'Choisis la capacité adaptée':'Choose the right capacity'} — 6 ${LANG==='ar'?'أوعية':LANG==='fr'?'récipients':'containers'}</div>
    </div>
    <div class="lesson" onclick="nav(viewCapVocab,[],'📇')">
      <div class="lt">📇 ${LANG==='ar'?'المفردات':LANG==='fr'?'Vocabulaire':'Vocabulary'}</div><div class="ls">${LANG==='ar'?'29 كلمة أساسية في الدرس':LANG==='fr'?'29 mots clés du cours':'29 key lesson words'}</div>
    </div>
    <div class="lesson" onclick="nav(startCapQuiz,[],'🎯')">
-     <div class="lt">🎯 ${LANG==='ar'?'اختبر نفسك':LANG==='fr'?'Teste-toi':'Test yourself'}</div><div class="ls">${LANG==='ar'?'اختبار CAP — 5 أسئلة':'CAP quiz — 5 questions'}</div>
+     <div class="lt">🎯 ${LANG==='ar'?'اختبر نفسك':LANG==='fr'?'Teste-toi':'Test yourself'}</div><div class="ls">${LANG==='ar'?'اختبار CAP — 5 أسئلة اختيار من متعدد':LANG==='fr'?'Quiz CAP — 5 questions QCM':'CAP quiz — 5 MCQ questions'}</div>
    </div>` : ''}`);
 }
 
@@ -522,7 +522,7 @@ function viewTheory(tk){
 /* ---------- examples ---------- */
 function viewExamples(tk){
   const t = TABLES[tk];
-  let html = `<div class="card" style="font-size:.85rem;color:var(--text2)">📝 100 ${T('examples').replace('100 ','').trim()} — 🔊</div>`;
+  let html = `<div class="card" style="font-size:.85rem;color:var(--text2)">📝 ${tb(tk).examples.length} ${LANG==='ar'?'مثالاً':LANG==='fr'?'exemples':'examples'} — 🔊</div>`;
   tb(tk).examples.forEach((ex,i)=>{
     const g = {}; Object.keys(ex.grid).forEach(k=>g[+k]=ex.grid[k]);
     const UP2 = upow(tk);
