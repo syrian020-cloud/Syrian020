@@ -2229,8 +2229,9 @@ function captionCueHtml(c,section){
 function captionAiUrl(c){
  var names={fr:'French',ar:'Arabic',en:'English'},langs=['fr','ar','en'].filter(function(l){return c[l]}),main=langs[0]||'fr';
  var list=langs.map(function(l){return names[l]}).join(', ').replace(/, ([^,]*)$/,' and $1');
- var trans=langs.slice(1).map(function(l){return names[l]+' translation: "'+c[l]+'"'}).join('\n');
- var q='"'+(c[main]||'')+'"\n'+names[main]+' phrase above'+(trans?'\n'+trans:'')+'\n'+
+ var flagmap={fr:'🇫🇷',ar:'🇸🇾',en:'🇺🇸'};
+ var tri=langs.map(function(l){return flagmap[l]+' '+c[l]}).join('\n');
+ var q=tri+'\n\n'+'For the '+names[main]+' phrase above (with its Arabic and English translations):\n'+
   '1) Translate each individual word ('+langs.map(function(l){return names[l]}).join(' → ')+').\n'+
   '2) Explain the '+names[main]+' grammar rule (verb conjugation, structure, or expression) used in this phrase.\n'+
   '3) Give real-life examples using this phrase in everyday situations.\n'+
