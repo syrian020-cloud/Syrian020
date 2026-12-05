@@ -7,6 +7,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -18,6 +19,9 @@ import java.util.TimeZone;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -154,6 +158,60 @@ public class EdgeTtsPlugin extends Plugin {
                 call.resolve(res);
             } catch (Exception e) {
                 call.reject("edge-tts failed: " + e.getMessage(), e);
+            }
+        }).start();
+    }
+
+    /**
+     * Synthesizes a whole conversation into one MP3 by concatenating the MP3
+     * frames returned for each segment. The Edge service emits raw MP3 frames,
+     * so concatenation is accepted by Android/media players.
+     */
+    @PluginMethod
+    public void exportConversation(PluginCall call) {
+        final String itemsJson = call.getString("itemsJson");
+        final String requestedName = call.getString("name", "conversation");
+        if (itemsJson == null || itemsJson.trim().isEmpty()) {
+            call.reject("missing itemsJson");
+            return;
+        }
+        new Thread(() -> {
+            FileOutputStream outStream = null;
+            try {
+                JSONArray arr = new JSONArray(itemsJson);
+                if (arr.length() == 0) throw new Exception("empty conversation");
+                String safe = requestedName.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "-").trim();
+                if (safe.isEmpty()) safe = "conversation";
+                if (safe.length() > 60) safe = safe.substring(0, 60);
+                File out = new File(getContext().getCacheDir(), safe + "-" + System.currentTimeMillis() + ".mp3");
+                outStream = new FileOutputStream(out);
+                byte[] buf = new byte[16384];
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject it = arr.getJSONObject(i);
+                    String text = it.optString("text", "").trim();
+                    if (text.isEmpty()) continue;
+                    String voice = it.optString("voice", "fr-FR-DeniseNeural");
+                    String rate = it.optString("rate", "+0%");
+                    File part = synth(text, voice, rate);
+                    FileInputStream in = null;
+                    try {
+                        in = new FileInputStream(part);
+                        int n;
+                        while ((n = in.read(buf)) != -1) outStream.write(buf, 0, n);
+                    } finally {
+                        try { if (in != null) in.close(); } catch (Exception ignored) {}
+                        try { part.delete(); } catch (Exception ignored) {}
+                    }
+                }
+                outStream.close();
+                JSObject res = new JSObject();
+                res.put("path", out.getAbsolutePath());
+                res.put("uri", "file://" + out.getAbsolutePath());
+                call.resolve(res);
+            } catch (Exception e) {
+                call.reject("conversation export failed: " + e.getMessage(), e);
+            } finally {
+                try { if (outStream != null) outStream.close(); } catch (Exception ignored) {}
             }
         }).start();
     }
