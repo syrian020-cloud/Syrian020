@@ -1,0 +1,1642 @@
+/* prop.js — Leçon Proportionnalité (CAP) — théorie, exemples, quiz, exercices.
+ * Uses globals: LANG, show, nav, tone, reactCorrect, reactWrong, speak. */
+(function(){
+'use strict';
+
+const PS = {
+  propLesson: {ar:'📊 التناسبية', fr:'📊 Proportionnalité', en:'📊 Proportionality'},
+  pTheory:    {ar:'📖 الدرس', fr:'📖 Théorie', en:'📖 Theory'},
+  pVocab:     {ar:'📇 المفردات', fr:'📇 Vocabulaire', en:'📇 Vocabulary'},
+  pEx:        {ar:'📝 الأمثلة', fr:'📝 Exemples', en:'📝 Examples'},
+  pQuiz:      {ar:'🎯 اختبار CAP', fr:'🎯 Quiz CAP', en:'🎯 CAP Quiz'},
+  pCalc:      {ar:'✏️ تمارين حسابية', fr:'✏️ Exercices de calcul', en:'✏️ Calculation exercises'},
+  pCheck:     {ar:'تحقق', fr:'Vérifier', en:'Check'},
+  pNext:      {ar:'التالي', fr:'Suivant', en:'Next'},
+  pScore:     {ar:'النقاط', fr:'Score', en:'Score'},
+  pCorrect:   {ar:'صحيح!', fr:'Correct !', en:'Correct!'},
+  pWrong:     {ar:'خطأ', fr:'Faux', en:'Wrong'},
+  pResult:    {ar:'النتيجة', fr:'Résultat', en:'Result'},
+  pClear:     {ar:'مسح', fr:'Effacer', en:'Clear'},
+};
+function PC(k){ return (PS[k] && PS[k][LANG]) || k; }
+function fmtP(x){
+  const r = Math.round(x*100)/100;
+  return String(r).replace('.', ',');
+}
+function LTRP(inner){ return '<span dir="ltr" style="unicode-bidi:isolate;display:inline-block">'+inner+'</span>'; }
+
+/* ================= THEORY ================= */
+window.viewPropTheory = function(){
+  const H = (emoji, t)=>`<div style="font-weight:800;color:var(--gold);margin:14px 0 6px;font-size:1rem">${emoji} ${t}</div>`;
+  const tr = (fr,ar,en)=>{
+    if(LANG==='ar') return `<div class="ar-t" style="font-size:.92rem">${ar}</div><div class="fr-t" style="font-size:.82rem">${fr}</div><div class="en-t" style="font-size:.78rem">${en}</div>`;
+    if(LANG==='fr') return `<div class="fr-t">${fr}</div><div class="ar-l" style="font-size:.82rem">${ar}</div><div class="en-t" style="font-size:.78rem">${en}</div>`;
+    return `<div class="en-t" style="font-size:.92rem;color:var(--text-primary)">${en}</div><div class="fr-t" style="font-size:.82rem">${fr}</div><div class="ar-l" style="font-size:.78rem">${ar}</div>`;
+  };
+  const ptable = (top, bot, extra)=>`<table class="mini" dir="ltr" style="margin:6px auto;text-align:center"><tr><th></th>${top.map(()=>'').join('')}</tr>
+   <tr><td style="font-weight:700;color:var(--text2);font-size:.78rem">${LANG==='ar'?'السطر العلوي':LANG==='fr'?'Haut':'Top'}</td>${top.map(v=>`<td dir="ltr" style="font-weight:800">${v}</td>`).join('')}</tr>
+   <tr><td style="font-weight:700;color:var(--text2);font-size:.78rem">${LANG==='ar'?'السطر السفلي':LANG==='fr'?'Bas':'Bottom'}</td>${bot.map(v=>`<td dir="ltr" style="font-weight:800">${v}</td>`).join('')}</tr></table>${extra||''}`;
+  const calc = (inner)=>`<div dir="ltr" style="background:var(--card2);border-radius:10px;padding:10px;margin:6px 0;text-align:center;font-size:.95rem;line-height:2">${inner}</div>`;
+
+  let html = '<div class="card">';
+
+  // I. définitions
+  html += H('1️⃣', LANG==='ar'?'الكمية — Une grandeur':'Une grandeur — الكمية');
+  html += tr('Une grandeur est une quantité mesurable ou comptable. Elle est souvent associée à une unité : euros, mètres, kilogrammes, nombre de pièces.',
+             'الكمية هي شيء يمكن قياسه أو عدّه. غالباً ما ترتبط بوحدة قياس، مثل اليورو، المتر، الكيلوغرام، أو عدد القطع.',
+             'A quantity is something that can be measured or counted. It is often associated with a unit: euros, metres, kilograms, or number of items.');
+  html += `<div style="font-size:.85rem;color:var(--text2);margin-top:4px">${LANG==='ar'?'أمثلة: عدد الأذرع المصنّعة، عدد الأرجل، عدد الكابلات':LANG==='fr'?'Exemples : nombre de bras fabriqués, nombre de jambes, nombre de câbles':'Examples: number of arms manufactured, number of legs, number of cables'}</div>`;
+
+  html += H('2️⃣', LANG==='ar'?'التناسبية — La proportionnalité':'La proportionnalité — التناسبية');
+  html += tr("Deux grandeurs sont proportionnelles quand l'une s'obtient en multipliant l'autre par un même nombre non nul.",
+             'تكون كميتان متناسبتين عندما نحصل على إحداهما بضرب الأخرى في العدد نفسه، بشرط ألا يكون صفراً.',
+             'Two quantities are proportional when one is obtained by multiplying the other by the same non-zero number.');
+  html += `<div style="font-size:.85rem;color:var(--text2);margin-top:4px">${LANG==='ar'?'مثال: لصناعة ذراع واحد نحتاج 6 كابلات — نضرب دائماً في 6':LANG==='fr'?'Exemple : pour fabriquer 1 bras, il faut 6 câbles — on multiplie toujours par 6':'Example: to manufacture 1 arm, we need 6 cables — we always multiply by 6'}</div>`;
+  html += `<table class="mini" dir="ltr" style="margin:6px auto;text-align:center">
+   <tr><td style="font-size:.78rem;color:var(--text2)">Bras</td><td style="font-weight:800">1</td><td style="font-weight:800">2</td><td style="font-weight:800">3</td><td style="font-weight:800">4</td></tr>
+   <tr><td style="font-size:.78rem;color:var(--text2)">Câbles</td><td style="font-weight:800">6</td><td style="font-weight:800">12</td><td style="font-weight:800">18</td><td style="font-weight:800">24</td></tr></table>`;
+
+  html += H('3️⃣', LANG==='ar'?'معامل التناسب — Le coefficient':'Le coefficient de proportionnalité — معامل التناسب');
+  html += tr("C'est le nombre par lequel on multiplie les valeurs de la première ligne pour obtenir celles de la deuxième ligne.",
+             'هو العدد الذي نضرب به قيم السطر الأول للحصول على قيم السطر الثاني.',
+             'It is the number by which we multiply the values in the first row to obtain the values in the second row.');
+  html += calc('5 × 4 = 20 → coefficient = <b style="color:var(--green)">4</b>');
+
+  // II. les tableaux
+  html += H('📊', LANG==='ar'?'جداول التناسبية — Les tableaux':'Les tableaux de proportionnalité — جداول التناسبية');
+  html += tr("Dans un tableau de proportionnalité, on passe d'une ligne à l'autre en multipliant ou en divisant par le même nombre.",
+             'في جدول التناسبية، ننتقل من سطر إلى آخر بالضرب أو القسمة في العدد نفسه.',
+             'In a proportionality table, we move from one row to another by multiplying or dividing by the same number.');
+
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">${LANG==='ar'?'الجدول الأول':'Tableau 1'}</div>`;
+  html += ptable(['1','8','15'],['4','32','60']);
+  html += tr('De haut en bas, on multiplie par 4. De bas en haut, on divise par 4.',
+             'من الأعلى إلى الأسفل نضرب في 4. ومن الأسفل إلى الأعلى نقسم على 4.',
+             'From top to bottom, we multiply by 4. From bottom to top, we divide by 4.');
+  html += calc('1 × 4 = 4 &nbsp;•&nbsp; 8 × 4 = 32 &nbsp;•&nbsp; 15 × 4 = 60 &nbsp;→&nbsp; coefficient = <b style="color:var(--green)">4</b>');
+
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">${LANG==='ar'?'الجدول الثاني':'Tableau 2'}</div>`;
+  html += ptable(['5','7','9'],['40','56','72']);
+  html += tr('De haut en bas, on multiplie par 8.',
+             'من الأعلى إلى الأسفل نضرب في 8.',
+             'From top to bottom, we multiply by 8.');
+  html += calc('5 × 8 = 40 &nbsp;•&nbsp; 7 × 8 = 56 &nbsp;•&nbsp; 9 × 8 = 72 &nbsp;→&nbsp; coefficient = <b style="color:var(--green)">8</b>');
+
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">${LANG==='ar'?'الجدول الثالث':'Tableau 3'}</div>`;
+  html += ptable(['21','33','54'],['7','11','18']);
+  html += tr('De bas en haut, on multiplie par 3. De haut en bas, on divise par 3.',
+             'من الأسفل إلى الأعلى نضرب في 3. ومن الأعلى إلى الأسفل نقسم على 3.',
+             'From bottom to top, we multiply by 3. From top to bottom, we divide by 3.');
+  html += calc('7 × 3 = 21 &nbsp;•&nbsp; 11 × 3 = 33 &nbsp;•&nbsp; 18 × 3 = 54<br>21 ÷ 3 = 7 &nbsp;•&nbsp; 33 ÷ 3 = 11 &nbsp;•&nbsp; 54 ÷ 3 = 18');
+  html += `<div style="font-size:.85rem;color:var(--gold);margin-top:4px">${LANG==='ar'?'معامل التناسب من الأعلى إلى الأسفل:':LANG==='fr'?'Coefficient de haut en bas :':'Coefficient top to bottom:'} <span dir="ltr" style="unicode-bidi:isolate">1/3 ≈ 0,333</span></div>`;
+
+  // III. produit en croix
+  html += H('✖️', LANG==='ar'?'الضرب التبادلي — Le produit en croix':'Le produit en croix — الضرب التبادلي');
+  html += tr('Le produit en croix permet de trouver une valeur inconnue dans un tableau de proportionnalité.',
+             'الضرب التبادلي يسمح بإيجاد قيمة مجهولة في جدول التناسبية.',
+             'Cross multiplication allows us to find an unknown value in a proportionality table.');
+  html += ptable(['42','72'],['?','24']);
+  html += `<div style="font-size:.85rem;color:var(--text2)">${LANG==='ar'?'نريد إيجاد العدد المجهول:':LANG==='fr'?'On cherche la valeur manquante :':'We want the missing value:'}</div>`;
+  html += calc((LANG==='ar'?'الخطوة 1 — نضرب:':'Étape 1 — multiplier:')+' 42 × 24 = <b>1008</b><br>'+(LANG==='ar'?'الخطوة 2 — نقسم:':'Étape 2 — diviser:')+' 1008 ÷ 72 = <b style="color:var(--green)">x = 14</b>');
+
+  // IV. règles à mémoriser
+  html += H('📌', LANG==='ar'?'القواعد التي يجب حفظها':'Les règles à mémoriser');
+  html += `<div style="font-size:.9rem;line-height:2.1">
+   <div>🔽 ${LANG==='ar'?'من الأعلى إلى الأسفل: نضرب بمعامل التناسب':LANG==='fr'?'De haut en bas : multiplier par le coefficient':'Top to bottom: multiply by the coefficient'}</div>
+   <div>🔼 ${LANG==='ar'?'من الأسفل إلى الأعلى: نقسم على معامل التناسب':LANG==='fr'?'De bas en haut : diviser par le coefficient':'Bottom to top: divide by the coefficient'}</div>
+   <div>✖️ ${LANG==='ar'?'في الضرب التبادلي: نضرب قطرياً، ثم نقسم':LANG==='fr'?'Pour le produit en croix : multiplier en diagonale, puis diviser':'For cross multiplication: multiply diagonally, then divide'}</div></div>`;
+
+  // revision exercises 2.1-2.15
+  html += H('📚', LANG==='ar'?'مراجعة شاملة — تمارين محلولة':'Révision — exercices résolus');
+  const rex = (t, lines)=>{
+    let h = `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0">`;
+    h += `<div style="font-weight:800;color:var(--gold);font-size:.9rem;margin-bottom:4px">${t}</div>`;
+    h += lines.map(l=>`<div dir="ltr" style="font-size:.85rem;line-height:1.9;text-align:left">${l}</div>`).join('');
+    return h + '</div>';
+  };
+  html += rex('2.1 — '+(LANG==='ar'?'هل الجدول تناسبية؟':'Tableau de proportionnalité ?'),
+   ['x: 3 | 1,5 | 2,1 | 6,5','y: 2,1 | 1,05 | 1,47 | 4,55','2,1÷3 = 1,05÷1,5 = 1,47÷2,1 = 4,55÷6,5 = <b>0,7</b>','→ <b style="color:var(--green)">OUI</b> — coefficient = 0,7']);
+  html += rex('2.2 — '+(LANG==='ar'?'إكمال الجدول':'Compléter le tableau'),
+   ['x: 2 | 1 | ?','y: 7,2 | ? | 55,8','coefficient: 7,2 ÷ 2 = <b>3,6</b>','y(x=1) = 1 × 3,6 = <b style="color:var(--green)">3,6</b>','x(y=55,8) = 55,8 ÷ 3,6 = <b style="color:var(--green)">15,5</b>']);
+  html += rex('2.3 — '+(LANG==='ar'?'التكلفة بالساعة':'Coût et temps'),
+   ['2 h → 112 € → 1 h = 112 ÷ 2 = <b>56 €/h</b>','98 € → 98 ÷ 56 = 1,75 h = <b style="color:var(--green)">1 h 45 min</b>','4 h 30 = 4,5 h → 4,5 × 56 = <b style="color:var(--green)">252 €</b>','3 h 30 = 3,5 h → 3,5 × 56 = <b style="color:var(--green)">196 €</b>']);
+  html += rex('2.4 — '+(LANG==='ar'?'مقارنة الأسعار':'Comparaison des prix'),
+   ['pack 1: 2,19 € ÷ 6 = <b>0,365 €</b>/pièce','pack 2: 8,39 € ÷ 24 ≈ <b>0,3496 €</b>/pièce','→ NON proportionnels — '+(LANG==='ar'?'العلبة الثانية أرخص':'le 2e pack est moins cher')]);
+  html += rex('2.5 — '+(LANG==='ar'?'مقياس الخريطة':'Échelle de la carte'),
+   ['2 450 m = 245 000 cm','245 000 ÷ 4,9 = 50 000','→ '+(LANG==='ar'?'المقياس':'échelle')+' <b style="color:var(--green)">1/50 000</b> (1 cm = 500 m)']);
+  html += rex('2.6 — '+(LANG==='ar'?'السرعة والمسافة والمدة':'Vitesse, distance, durée'),
+   ['180 km en 1,5 h → V = 180 ÷ 1,5 = <b>120 km/h</b>','D(2,5 h) = 120 × 2,5 = <b style="color:var(--green)">300 km</b>','T(90 km) = 90 ÷ 120 = 0,75 h = <b style="color:var(--green)">45 min</b>']);
+  html += rex('2.7 — '+(LANG==='ar'?'تقسيم المكافأة':'Partage de la prime'),
+   ['2 400 € ÷ 120 h = <b>20 €/h</b>','Alex 58×20 = 1 160 € • Bella 17×20 = 340 €','Céline 19×20 = 380 € • Dris 26×20 = 520 €','total = <b style="color:var(--green)">2 400 €</b> ✓']);
+  html += rex('2.8 — '+(LANG==='ar'?'زيادة ثم تخفيض 10%':'Augmentation puis réduction de 10 %'),
+   ['115 € × 1,10 = 126,50 €','126,50 € × 0,90 = <b style="color:var(--green)">113,85 €</b>','⚠️ '+(LANG==='ar'?'زيادة ثم تخفيض 10% لا تعيد للسعر الأصلي!':'+10 % puis −10 % ne revient pas au prix initial !')]);
+  html += rex('2.9 — '+(LANG==='ar'?'ضرب تبادلي: تفاح':'Produit en croix : pommes'),
+   ['3 kg → 7,50 € — 5 kg → x','x = (5 × 7,50) ÷ 3 = 37,50 ÷ 3 = <b style="color:var(--green)">12,50 €</b>']);
+  html += rex('2.10 — '+(LANG==='ar'?'تخفيض 15% على قميص':'Réduction de 15 %'),
+   ['80 € × 15/100 = 12 €','80 − 12 = <b style="color:var(--green)">68 €</b>']);
+  html += rex('2.11 — '+(LANG==='ar'?'زيادة راتب 8%':'Augmentation de 8 %'),
+   ['1 500 × 0,08 = 120 €','1 500 × 1,08 = <b style="color:var(--green)">1 620 €</b>']);
+  html += rex('2.12 — '+(LANG==='ar'?'إكمال جدول ×4':'Compléter × 4'),
+   ['x: 2 | 4 | 6 | 10','y: 8 | <b>16</b> | <b>24</b> | <b>40</b>','coefficient: 8 ÷ 2 = <b style="color:var(--green)">4</b>']);
+  html += rex('2.13 — '+(LANG==='ar'?'شاحنة 240 km':'Camion 240 km'),
+   ['V = 240 ÷ 3 = <b>80 km/h</b>','D(5 h) = 80 × 5 = <b style="color:var(--green)">400 km</b>','T(120 km) = 120 ÷ 80 = 1,5 h = <b style="color:var(--green)">1 h 30</b>']);
+  html += rex('2.14 — '+(LANG==='ar'?'وصفة الكعكة':'Recette du gâteau'),
+   ['4 → 8 personnes : coefficient = 8 ÷ 4 = <b>2</b>','farine 200→400 g • sucre 100→200 g','beurre 80→160 g • œufs 2→4']);
+  html += rex('2.15 — '+(LANG==='ar'?'تحويل الساعات لدقائق':'Conversion de durées'),
+   ['1 h = 60 min • 1,5 h = 90 min • 2 h = 120 min','2,5 h = 150 min • 3,25 h = 195 min']);
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">📌 ${LANG==='ar'?'جدول اختيار العملية':'Choisir la bonne opération'}</div>`;
+  html += `<table class="mini" style="margin:4px auto;font-size:.8rem">
+   <tr><td>${LANG==='ar'?'السعر الإجمالي':'Prix total'}</td><td dir="ltr">${LANG==='ar'?'الكمية × سعر الوحدة':'quantité × prix unitaire'}</td></tr>
+   <tr><td>${LANG==='ar'?'سعر الوحدة':'Prix unitaire'}</td><td dir="ltr">${LANG==='ar'?'السعر ÷ الكمية':'prix ÷ quantité'}</td></tr>
+   <tr><td>${LANG==='ar'?'النسبة المئوية':'Pourcentage'}</td><td dir="ltr">${LANG==='ar'?'السعر × النسبة ÷ 100':'prix × taux ÷ 100'}</td></tr>
+   <tr><td>${LANG==='ar'?'الزيادة':'Augmentation'}</td><td dir="ltr">× (1 + t/100)</td></tr>
+   <tr><td>${LANG==='ar'?'التخفيض':'Réduction'}</td><td dir="ltr">× (1 − t/100)</td></tr>
+   <tr><td>${LANG==='ar'?'السرعة':'Vitesse'}</td><td dir="ltr">D ÷ T</td></tr>
+   <tr><td>${LANG==='ar'?'المسافة':'Distance'}</td><td dir="ltr">V × T</td></tr>
+   <tr><td>${LANG==='ar'?'المدة':'Durée'}</td><td dir="ltr">D ÷ V</td></tr>
+   <tr><td>${LANG==='ar'?'إكمال جدول':'Compléter un tableau'}</td><td dir="ltr">${LANG==='ar'?'المعامل أو الضرب التبادلي':'coefficient ou produit en croix'}</td></tr></table>`;
+  html += `<table class="mini" dir="ltr" style="margin:4px auto;text-align:center;font-size:.82rem">
+   <tr><td>+5 %</td><td>+10 %</td><td>+20 %</td><td>−5 %</td><td>−10 %</td><td>−20 %</td></tr>
+   <tr><td>× 1,05</td><td>× 1,10</td><td>× 1,20</td><td>× 0,95</td><td>× 0,90</td><td>× 0,80</td></tr></table>`;
+
+  // coefficient multiplicateur lesson
+  html += H('📈', LANG==='ar'?'معامل الضرب — Coefficient multiplicateur':'Le coefficient multiplicateur');
+  html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   <div dir="ltr" style="text-align:left"><b>${LANG==='ar'?'زيادة':'Augmentation'} :</b> CM = 1 + t/100 &nbsp;(ex: +10 % → <b>1,10</b>)</div>
+   <div dir="ltr" style="text-align:left"><b>${LANG==='ar'?'تخفيض':'Diminution'} :</b> CM = 1 − t/100 &nbsp;(ex: −10 % → <b>0,90</b>)</div>
+   <div dir="ltr" style="text-align:left"><b>CM</b> = Prix final ÷ Prix initial</div>
+   <div dir="ltr" style="text-align:left"><b>Taux</b> = (CM − 1) × 100</div></div>`;
+  html += `<div style="font-weight:700;margin:6px 0 2px;font-size:.9rem">✅ ${LANG==='ar'?'تصحيح التمارين الستة — معامل الضرب من السعرين':'Correction — CM à partir des prix'}</div>`;
+  html += `<table class="mini" dir="ltr" style="text-align:center;font-size:.8rem;margin:4px auto">
+   <tr><td>120 → 162 €</td><td>1,35</td><td style="color:var(--green)">+35 %</td></tr>
+   <tr><td>37 → 29,60 €</td><td>0,80</td><td style="color:var(--red,#e66)">−20 %</td></tr>
+   <tr><td>1 100 → 935 €</td><td>0,85</td><td style="color:var(--red,#e66)">−15 %</td></tr>
+   <tr><td>259 → 277,13 €</td><td>1,07</td><td style="color:var(--green)">+7 %</td></tr>
+   <tr><td>60 → 63,30 €</td><td>1,055</td><td style="color:var(--green)">+5,5 %</td></tr>
+   <tr><td>1 580 → 1 382,50 €</td><td>0,875</td><td style="color:var(--red,#e66)">−12,5 %</td></tr></table>`;
+  const cmexp = (t,l)=>'<div dir="ltr" style="font-size:.83rem;line-height:1.9;text-align:left;background:var(--card2);border-radius:8px;padding:8px;margin:6px 0"><b style="color:var(--gold)">'+t+'</b><br>'+l+'</div>';
+  html += cmexp('1. +35 %','162 ÷ 120 = 1,35 → (1,35 − 1) × 100 = 35 %');
+  html += cmexp('2. −20 %','29,60 ÷ 37 = 0,80 → (1 − 0,80) × 100 = 20 %');
+  html += cmexp('3. −15 %','935 ÷ 1 100 = 0,85 → (1 − 0,85) × 100 = 15 %');
+  html += cmexp('4. +7 %','277,13 ÷ 259 = 1,07 → (1,07 − 1) × 100 = 7 %');
+  html += cmexp('5. +5,5 %','63,30 ÷ 60 = 1,055 → (1,055 − 1) × 100 = 5,5 %');
+  html += cmexp('6. −12,5 %','1 382,50 ÷ 1 580 = 0,875 → (1 − 0,875) × 100 = 12,5 % — ⚠️ 0,876 est FAUX');
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">💶 ${LANG==='ar'?'الجدول الأول — إيجاد السعر النهائي':'Trouver le prix final'}</div>`;
+  html += `<div dir="ltr" style="text-align:left;font-size:.83rem;margin-bottom:2px"><b>Prix final = Prix initial × CM</b></div>`;
+  html += `<table class="mini" dir="ltr" style="text-align:center;font-size:.78rem;margin:4px auto">
+   <tr><td>+10 %</td><td>× 1,10</td><td>120 €</td><td><b>132 €</b></td></tr>
+   <tr><td>−30 %</td><td>× 0,70</td><td>120 €</td><td><b>84 €</b></td></tr>
+   <tr><td>+20 %</td><td>× 1,20</td><td>1 030 €</td><td><b>1 236 €</b></td></tr>
+   <tr><td>−8 %</td><td>× 0,92</td><td>346 €</td><td><b>318,32 €</b></td></tr>
+   <tr><td>+5,5 %</td><td>× 1,055</td><td>54 €</td><td><b>56,97 €</b></td></tr>
+   <tr><td>−13,5 %</td><td>× 0,865</td><td>252,59 €</td><td><b>≈ 218,49 €</b></td></tr></table>`;
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">🔍 ${LANG==='ar'?'الجدول الثاني — إيجاد السعر الأصلي':'Retrouver le prix initial'}</div>`;
+  html += `<div dir="ltr" style="text-align:left;font-size:.83rem;margin-bottom:2px"><b>Prix initial = Prix final ÷ CM</b></div>`;
+  html += `<table class="mini" dir="ltr" style="text-align:center;font-size:.78rem;margin:4px auto">
+   <tr><td>+10 %</td><td>× 1,10</td><td>325 €</td><td><b>≈ 295,45 €</b></td></tr>
+   <tr><td>−30 %</td><td>× 0,70</td><td>44,10 €</td><td><b>63 €</b></td></tr>
+   <tr><td>+5,5 %</td><td>× 1,055</td><td>3 220,80 €</td><td><b>≈ 3 052,89 €</b></td></tr>
+   <tr><td>−8 %</td><td>× 0,92</td><td>420,44 €</td><td><b>457 €</b></td></tr></table>`;
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">📌 ${LANG==='ar'?'القواعد الثلاث':'Les trois règles'}</div>`;
+  html += `<table class="mini" dir="ltr" style="font-size:.83rem;margin:4px auto;text-align:left">
+   <tr><td>Prix final</td><td>= Prix initial × CM</td></tr>
+   <tr><td>Prix initial</td><td>= Prix final ÷ CM</td></tr>
+   <tr><td>CM</td><td>= Prix final ÷ Prix initial</td></tr></table>`;
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">📌 ${LANG==='ar'?'جدول الحفظ الكامل':'Tableau à mémoriser'}</div>`;
+  html += `<table class="mini" dir="ltr" style="text-align:center;font-size:.82rem;margin:4px auto">
+   <tr><td>${LANG==='ar'?'النسبة':'taux'}</td><td>+5%</td><td>+7%</td><td>+8%</td><td>+10%</td><td>+12,5%</td><td>+13,5%</td><td>+15%</td><td>+20%</td><td>+25%</td><td>+30%</td><td>+50%</td></tr>
+   <tr><td>${LANG==='ar'?'زيادة':'augm.'}</td><td>1,05</td><td>1,07</td><td>1,08</td><td>1,10</td><td>1,125</td><td>1,135</td><td>1,15</td><td>1,20</td><td>1,25</td><td>1,30</td><td>1,50</td></tr>
+   <tr><td>${LANG==='ar'?'تخفيض':'remise'}</td><td>0,95</td><td>0,93</td><td>0,92</td><td>0,90</td><td>0,875</td><td>0,865</td><td>0,85</td><td>0,80</td><td>0,75</td><td>0,70</td><td>0,50</td></tr></table>`;
+  html += `<div style="background:var(--goldbg);border:1px solid var(--gold);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   💡 ${LANG==='ar'?'ملاحظة مهمة للامتحان: عندما تكون النتيجة فيها أكثر من رقمين بعد الفاصلة، قرّبها إلى أقرب سنتيم (deux chiffres après la virgule).':'Examen : arrondis au centime (deux chiffres après la virgule) sauf indication contraire.'}<br>
+   ⚠️ 1,20 = +20 % &nbsp;•&nbsp; 0,80 = −20 % — ${LANG==='ar'?'لا تخلط بينهما!':'ne les confonds pas !'}</div>`;
+  html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.83rem;line-height:2">
+   🇫🇷 Une augmentation signifie que le prix augmente.<br>🇸🇾 ${LANG==='ar'?'الزيادة تعني أن السعر يرتفع':'الزيادة تعني أن السعر يرتفع'}<br>
+   🇫🇷 Une diminution signifie que le prix baisse.<br>🇸🇾 ${LANG==='ar'?'التخفيض يعني أن السعر ينخفض':'التخفيض يعني أن السعر ينخفض'}<br>
+   🇫🇷 CM = prix final ÷ prix initial.<br>🇸🇾 ${LANG==='ar'?'معامل الضرب = السعر النهائي ÷ السعر الأصلي':'معامل الضرب = السعر النهائي ÷ السعر الأصلي'}</div>`;
+
+  // remises + augmentations corrected tables
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">📉 ${LANG==='ar'?'التخفيضات — قيمة التخفيض ثم السعر النهائي':'Remises — valeur puis prix final'}</div>`;
+  html += `<div dir="ltr" style="text-align:left;font-size:.8rem;margin-bottom:2px">remise = prix × t/100 &nbsp;•&nbsp; prix final = prix − remise</div>`;
+  html += `<table class="mini" dir="ltr" style="text-align:center;font-size:.78rem;margin:4px auto">
+   <tr><td>taux</td><td>prix</td><td>remise</td><td>prix final</td></tr>
+   <tr><td>40 %</td><td>120 €</td><td>48 €</td><td><b>72 €</b></td></tr>
+   <tr><td>1 %</td><td>50 €</td><td>0,50 €</td><td><b>49,50 €</b></td></tr>
+   <tr><td>8 %</td><td>154 €</td><td>12,32 €</td><td><b>141,68 €</b></td></tr>
+   <tr><td>12,5 %</td><td>92 €</td><td>11,50 €</td><td><b>80,50 €</b></td></tr></table>`;
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">📈 ${LANG==='ar'?'الزيادات — قيمة الزيادة ثم السعر النهائي':'Augmentations — valeur puis prix final'}</div>`;
+  html += `<div dir="ltr" style="text-align:left;font-size:.8rem;margin-bottom:2px">augmentation = prix × t/100 &nbsp;•&nbsp; prix final = prix + augmentation</div>`;
+  html += `<table class="mini" dir="ltr" style="text-align:center;font-size:.78rem;margin:4px auto">
+   <tr><td>taux</td><td>prix</td><td>augmentation</td><td>prix final</td></tr>
+   <tr><td>5 %</td><td>20 €</td><td>1 €</td><td><b>21 €</b></td></tr>
+   <tr><td>10 %</td><td>50 €</td><td>5 €</td><td><b>55 €</b></td></tr>
+   <tr><td>5,5 %</td><td>1 350 €</td><td>74,25 €</td><td><b>1 424,25 €</b></td></tr>
+   <tr><td>20 %</td><td>110 €</td><td>22 €</td><td><b>132 €</b></td></tr></table>`;
+
+  html += `<div style="background:var(--goldbg);border:1px solid var(--gold);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   📌 ${LANG==='ar'?'قاعدة الحفظ':'À retenir'} :
+   <table class="mini" style="margin:4px auto;font-size:.85rem">
+    <tr><td>Remise — ${LANG==='ar'?'تخفيض':'تخفيض'}</td><td><b>${LANG==='ar'?'نطرح':'on soustrait'} (−)</b></td></tr>
+    <tr><td>Augmentation — ${LANG==='ar'?'زيادة':'زيادة'}</td><td><b>${LANG==='ar'?'نضيف':'on ajoute'} (+)</b></td></tr></table>
+   ⚡ ${LANG==='ar'?'أسرع بمعامل الضرب: السعر النهائي = السعر الأصلي × CM':'Plus rapide : prix final = prix initial × CM'}<br>
+   🔁 ${LANG==='ar'?'ولإيجاد السعر الأصلي من النهائي: نقسم على CM بدل الضرب به':'Pour retrouver le prix initial : on divise par le CM'}</div>`;
+
+  // pourcentages: fraction/decimal + values
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">％ ${LANG==='ar'?'النسبة — كسر — عدد عشري':'Taux — fraction — décimal'}</div>`;
+  html += `<div style="font-size:.8rem;margin-bottom:2px">${LANG==='ar'?'للتحويل إلى عدد عشري نقسم على 100':'pourcentage → décimal : on divise par 100'}</div>`;
+  html += `<table class="mini" dir="ltr" style="text-align:center;font-size:.8rem;margin:4px auto">
+   <tr><td>15 %</td><td>15/100</td><td>0,15</td></tr>
+   <tr><td>65 %</td><td>65/100</td><td>0,65</td></tr>
+   <tr><td>28 %</td><td>28/100</td><td>0,28</td></tr>
+   <tr><td>77 %</td><td>77/100</td><td>0,77</td></tr>
+   <tr><td>12 %</td><td>12/100</td><td>0,12</td></tr>
+   <tr><td>53 %</td><td>53/100</td><td>0,53</td></tr></table>`;
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">🧮 ${LANG==='ar'?'حساب قيمة النسبة':'Calculer la valeur'}</div>`;
+  html += `<div dir="ltr" style="text-align:left;font-size:.8rem;margin-bottom:2px">valeur = quantité × t/100</div>`;
+  html += `<table class="mini" dir="ltr" style="text-align:center;font-size:.8rem;margin:4px auto">
+   <tr><td>10 % de 75 €</td><td>75 × 0,10</td><td><b>7,50 €</b></td></tr>
+   <tr><td>5,5 % de 1 200 €</td><td>1 200 × 0,055</td><td><b>66 €</b></td></tr>
+   <tr><td>10 % de 57,90 €</td><td>57,90 × 0,10</td><td><b>5,79 €</b></td></tr>
+   <tr><td>20 % de 196 €</td><td>196 × 0,20</td><td><b>39,20 €</b></td></tr></table>`;
+
+  // generalites sur les fonctions
+  html += H('📉', LANG==='ar'?'مبادئ الدوال — Généralités sur les fonctions':'Généralités sur les fonctions');
+  html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   <div style="font-weight:700">✈️ ${LANG==='ar'?'تكلفة الرحلة — الوكالتان':'Coût du voyage — les deux agences'}</div>
+   <div dir="ltr" style="text-align:left">ALEA JACTA EST : 2 750 + 200 + 100 = <b>3 050 €</b></div>
+   <div dir="ltr" style="text-align:left">SITUOUT-VABIEN : <b>3 000 €</b></div>
+   <div dir="ltr" style="text-align:left">3 000 &lt; 3 050 → <b style="color:var(--green)">SITUOUT-VABIEN</b> ${LANG==='ar'?'الأرخص':'la moins chère'}</div>
+   <div style="font-weight:700;margin-top:6px">👤 ${LANG==='ar'?'تكلفة شخص واحد':'Coût pour 1 personne'} : <span dir="ltr">3 000 ÷ 2 = <b>1 500 €</b></span></div>
+   <table class="mini" dir="ltr" style="text-align:center;font-size:.8rem;margin:4px auto">
+    <tr><td>personnes</td><td>1</td><td>2</td><td>10</td><td>12</td><td>20</td></tr>
+    <tr><td>prix €</td><td>1 500</td><td>3 000</td><td>15 000</td><td>18 000</td><td>30 000</td></tr></table>
+   <div dir="ltr" style="text-align:left">k = 3 000 ÷ 2 = <b>1 500</b> — prix = personnes × 1 500</div></div>`;
+  html += `<img src="fonctions-graph.png" style="width:100%;border-radius:10px;margin:8px 0;background:#fff" alt="graphique">`;
+  html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   <div style="font-weight:700">📊 ${LANG==='ar'?'انتبه للمحور العمودي — بآلاف اليورو!':'Attention à l’axe vertical — en milliers d’euros !'}</div>
+   <table class="mini" dir="ltr" style="text-align:center;font-size:.8rem;margin:4px auto">
+    <tr><td>${LANG==='ar'?'على الرسم':'sur le graphique'}</td><td>3</td><td>15</td><td>18</td><td>30</td></tr>
+    <tr><td>${LANG==='ar'?'الحقيقي':'réel'}</td><td>3 000 €</td><td>15 000 €</td><td>18 000 €</td><td>30 000 €</td></tr></table>
+   <div dir="ltr" style="text-align:left">A (2 ; 3) • B (10 ; 15) • C (12 ; 18) • D (20 ; 30)</div>
+   <div style="margin-top:4px">🇫🇷 <i>Les points sont alignés sur une droite qui passe par l'origine.</i><br>🇸🇾 ${LANG==='ar'?'النقاط على خط مستقيم يمر بنقطة الأصل (0،0) — علامة التناسبية':'النقاط على خط مستقيم يمر بنقطة الأصل (0،0)'}</div>
+   <div dir="ltr" style="text-align:center;font-size:1.05rem;margin:6px 0;padding:6px;background:var(--goldbg);border-radius:8px"><b>f(x) = 1 500x</b> — ${LANG==='ar'?'دالة خطية':'fonction linéaire'}</div>
+   <div dir="ltr" style="text-align:left">f(15) = 1 500 × 15 = <b style="color:var(--green)">22 500 €</b> (y = 22,5 ${LANG==='ar'?'على الرسم':'sur le graphique'})</div></div>`;
+
+  // lecture graphique lesson
+  html += H('📊', LANG==='ar'?'درس القراءة البيانية — Lecture graphique':'Lecture graphique');
+  html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   <div style="font-weight:700">1️⃣ ${LANG==='ar'?'يوجد خط مرسوم':'Avec une droite tracée'}</div>
+   🇫🇷 Repérer x sur l'axe horizontal → monter verticalement → lire y<br>
+   🇸🇾 ${LANG==='ar'?'نحدد x على الأفقي ← نصعد عمودياً للخط ← نقرأ y على العمودي':'نحدد x، نصعد، نقرأ y'}<br>
+   <span dir="ltr">${LANG==='ar'?'مثال: 15 شخصاً ← 22,5 ألف ←':'ex: 15 personnes → 22,5 milliers →'} <b>22 500 €</b></span>
+   <div style="font-weight:700;margin-top:6px">2️⃣ ${LANG==='ar'?'لا يوجد خط — حساب مباشر':'Sans droite — calcul direct'}</div>
+   <span dir="ltr">y = 1 500 × 16 = <b>24 000 €</b> → point (16 ; 24)</span>
+   <div style="margin-top:4px">⚠️ ${LANG==='ar'?'بدون خط ولا جدول ولا معامل — لا يمكن القراءة من الرسم وحده!':'Sans droite ni tableau ni coefficient — impossible de lire !'}</div></div>`;
+  html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   <div style="font-weight:700">📐 ${LANG==='ar'?'المحاور والنقاط':'Axes et points'}</div>
+   <table class="mini" dir="ltr" style="font-size:.8rem;margin:4px auto;text-align:left">
+    <tr><td>abscisse</td><td>= x (${LANG==='ar'?'الأفقي':'horizontal'})</td></tr>
+    <tr><td>ordonnée</td><td>= y (${LANG==='ar'?'العمودي':'vertical'})</td></tr>
+    <tr><td>origine</td><td>(0 ; 0)</td></tr></table>
+   ${LANG==='ar'?'النقطة (4 ; 6): نبدأ بـ x=4 أفقياً ثم y=6 عمودياً — دائماً x قبل y':'Point (4 ; 6) : x d’abord, puis y — toujours x avant y'}<br>
+   <div dir="ltr" style="text-align:center;margin:4px 0;padding:5px;background:var(--goldbg);border-radius:8px"><b>f(x) = a × x</b> — a = y ÷ x</div>
+   <table class="mini" style="margin:4px auto;font-size:.8rem">
+    <tr><td>${LANG==='ar'?'إيجاد السعر y':'trouver y'}</td><td dir="ltr">x × a</td></tr>
+    <tr><td>${LANG==='ar'?'إيجاد الأشخاص x':'trouver x'}</td><td dir="ltr">y ÷ a</td></tr>
+    <tr><td>${LANG==='ar'?'إيجاد المعامل a':'trouver a'}</td><td dir="ltr">y ÷ x</td></tr></table></div>`;
+  html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   <div style="font-weight:700">📏 ${LANG==='ar'?'القيم التقريبية وبين التدريجات':'Valeurs approchées'}</div>
+   <span dir="ltr">x = 3,5 → y = 2 × 3,5 = <b>7</b> &nbsp;•&nbsp; y = 9 → x = 9 ÷ 2 = <b>4,5</b></span><br>
+   ${LANG==='ar'?'النقطة بين 2 و3 قد تكون 2,5 ← انظر للمسافة بين التدريجات (graduations)':'entre deux graduations : regarde la distance'}
+   <table class="mini" dir="ltr" style="text-align:center;font-size:.78rem;margin:4px auto">
+    <tr><td>${LANG==='ar'?'على المحور':'axe'}</td><td>5</td><td>7,5</td><td>15</td><td>22,5</td><td>30</td></tr>
+    <tr><td>${LANG==='ar'?'الحقيقي':'réel'}</td><td>5 000 €</td><td>7 500 €</td><td>15 000 €</td><td>22 500 €</td><td>30 000 €</td></tr></table>
+   📌 ${LANG==='ar'?'المحور بالآلاف ← اضرب المقروء في 1000':'axe en milliers → multiplie par 1 000'}</div>`;
+
+  // intro: titre du cours
+  html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   <b>Proportionnalité et conversions</b> = ${LANG==='ar'?'التناسبية والتحويلات':'la proportionnalité et les conversions'}<br>
+   🍎 1 kg = 2 € ← <span dir="ltr">prix = poids × 2</span>
+   <table class="mini" dir="ltr" style="text-align:center;font-size:.78rem;margin:4px auto">
+    <tr><td>kg</td><td>1</td><td>2</td><td>3</td><td>5</td></tr>
+    <tr><td>prix</td><td>2 €</td><td>4 €</td><td>6 €</td><td>10 €</td></tr></table>
+   📌 ${LANG==='ar'?'المفاهيم السبعة':'Les 7 notions'}: grandeur • tableau de proportionnalité • coefficient • produit en croix • pourcentage • fonction linéaire • fonction affine</div>`;
+
+  // seance 3: lineaire vs affine + conversions
+  html += H('📚', LANG==='ar'?'Séance 3 — التناسبية والتحويلات':'Séance 3 — Proportionnalité et conversions');
+  html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   <div dir="ltr" style="text-align:left"><b>linéaire :</b> f(x) = a × x &nbsp;← ${LANG==='ar'?'تناسبية':'proportionnelle'} ✅</div>
+   <div dir="ltr" style="text-align:left"><b>affine :</b> f(x) = a × x + b &nbsp;← ${LANG==='ar'?'ليست تناسبية (b ≠ 0)':'pas proportionnelle'} ❌</div>
+   <table class="mini" dir="ltr" style="text-align:center;font-size:.78rem;margin:4px auto">
+    <tr><td>x</td><td>0</td><td>1</td><td>2</td><td>3</td></tr>
+    <tr><td>f(x)=5x</td><td>0</td><td>5</td><td>10</td><td>15</td></tr>
+    <tr><td>f(x)=5x+2</td><td><b>2</b></td><td>7</td><td>12</td><td>17</td></tr></table>
+   ${LANG==='ar'?'لاحظ: عند x=0 الخطية تعطي 0 (تمر بالأصل) والتآلفية تعطي 2':'à x=0 la linéaire donne 0 (passe par l’origine), l’affine donne 2'}<br>
+   📌 a = coefficient directeur (${LANG==='ar'?'الميل':'pente'}) • b = ordonnée à l'origine (${LANG==='ar'?'التقاطع مع العمودي':'intersection verticale'})</div>`;
+  html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   <div style="font-weight:700">⚖️ kg — hg — dag — <b>g</b> — dg — cg — mg</div>
+   <div style="font-weight:700">🥤 kL — hL — daL — <b>L</b> — dL — cL — mL</div>
+   ${LANG==='ar'?'يميناً ← ×10 لكل خانة • يساراً ← ÷10 لكل خانة':'droite → ×10 • gauche → ÷10'}
+   <table class="mini" dir="ltr" style="font-size:.78rem;margin:4px auto;text-align:left">
+    <tr><td>4,5 kg → g</td><td>× 1000</td><td><b>4 500 g</b></td></tr>
+    <tr><td>3 250 g → kg</td><td>÷ 1000</td><td><b>3,25 kg</b></td></tr>
+    <tr><td>75 cg → g</td><td>÷ 100</td><td><b>0,75 g</b></td></tr>
+    <tr><td>3,5 L → mL</td><td>× 1000</td><td><b>3 500 mL</b></td></tr>
+    <tr><td>250 cL → L</td><td>÷ 100</td><td><b>2,5 L</b></td></tr>
+    <tr><td>0,75 L → cL</td><td>× 100</td><td><b>75 cL</b></td></tr></table>
+   <div style="font-weight:700">${LANG==='ar'?'مسائل مدمجة':'Problèmes combinés'}</div>
+   <span dir="ltr">🍰 500 g / 4 pers → 125 × 8 = 1 000 g = <b>1 kg</b></span><br>
+   <span dir="ltr">🧃 6 × 1,5 L = 9 L → × 1000 = <b>9 000 mL</b></span></div>`;
+
+  // 6-month CAP CIP roadmap
+  html += H('📅', LANG==='ar'?'برنامج الرياضيات — 6 أشهر CAP CIP':'Programme 6 mois — CAP CIP');
+  const mois=(n,t,items,done)=>{
+    const rows=items.map((it,i)=>`<div style="font-size:.78rem;padding:2px 0;${done.includes(i)?'color:#7ddf8a':'opacity:.75'}">${done.includes(i)?'✅':'▫️'} ${it}</div>`).join('');
+    return `<div style="background:var(--card2);border-radius:10px;padding:9px;margin:7px 0">
+     <div style="font-weight:800;color:var(--gold);font-size:.88rem">${n} — ${t}</div>${rows}</div>`;
+  };
+  const ar=LANG==='ar';
+  html += mois(ar?'الشهر 1':'Mois 1', ar?'أساسيات الحساب والتحويلات':'Calcul et conversions',
+   ['Les nombres entiers — الأعداد الصحيحة','Les nombres décimaux — الأعداد العشرية','Les fractions — الكسور','Les priorités opératoires — أولوية العمليات','Les arrondis — التقريب','Conversions masse / capacité — تحويل الكتلة والسعة'],[0,1,2,3,4,5]);
+  html += mois(ar?'الشهر 2':'Mois 2', ar?'التناسبية والنسب المئوية':'Proportionnalité et pourcentages',
+   ['Grandeurs proportionnelles','Tableau de proportionnalité','Coefficient de proportionnalité','Produit en croix','Quatrième proportionnelle','Pourcentages','Coefficient multiplicateur','Vitesse — السرعة'],[0,1,2,3,4,5,6,7]);
+  html += mois(ar?'الشهر 3':'Mois 3', ar?'الدوال والرسوم البيانية':'Fonctions et graphiques',
+   ['Les fonctions','Fonction linéaire','Fonction affine','Tableau de valeurs','Lecture graphique','Équations simples — معادلات'],[0,1,2,3,4,5]);
+  html += mois(ar?'الشهر 4':'Mois 4', ar?'الهندسة والقياسات':'Géométrie et mesures',
+   ['Figures géométriques','Périmètre — المحيط','Aire — المساحة','Volume — الحجم','Pythagore — فيثاغورس','Unités de mesure'],[0,1,2,3,4]);
+  html += mois(ar?'الشهر 5':'Mois 5', ar?'الإحصاء والاحتمالات':'Statistiques et probabilités',
+   ['Effectifs / fréquences','Moyenne — المتوسط','Médiane — الوسيط','Diagrammes — المخططات','Probabilités — الاحتمالات'],[0,1,2,3,4]);
+  html += mois(ar?'الشهر 6':'Mois 6', ar?'مسائل وامتحانات CAP':'Problèmes et examens CAP',
+   ['Problèmes de production','Rendement — المردودية','Exercices mélangés','Sujet blanc CAP — امتحان تجريبي'],[0,1,2]);
+  html += `<div style="font-size:.78rem;opacity:.7;margin:4px 0">📐 EG2 : 1 h maths / 10 points — CAP CIP (GRETA)</div>`;
+
+  // equations + quatrieme proportionnelle
+  html += H('𝑥', LANG==='ar'?'حل المعادلات البسيطة + الرابع المجهول':'Équations simples et quatrième proportionnelle');
+  html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   <div style="font-weight:700">${LANG==='ar'?'المعادلة — القاعدة':'Équation — la règle'}</div>
+   ${LANG==='ar'?'نعزل x: ما زاد نطرحه، ما ضرب نقسم عليه — في الجهتين':'On isole x : ce qui additionne on soustrait, ce qui multiplie on divise'}
+   <table class="mini" dir="ltr" style="font-size:.8rem;margin:4px auto;text-align:left">
+    <tr><td>x + 5 = 12</td><td>x = 12 − 5</td><td><b>7</b></td></tr>
+    <tr><td>3x = 15</td><td>x = 15 ÷ 3</td><td><b>5</b></td></tr>
+    <tr><td>3x + 2 = 14</td><td>3x = 12 → x = 12 ÷ 3</td><td><b>4</b></td></tr>
+    <tr><td>x/3 = 6</td><td>x = 6 × 3</td><td><b>18</b></td></tr></table>
+   <div style="font-weight:700">${LANG==='ar'?'الرابع المجهول — quatrième proportionnelle':'Quatrième proportionnelle'}</div>
+   ${LANG==='ar'?'هو نفس الضرب التبادلي باسم آخر:':'c’est le produit en croix sous un autre nom :'} <span dir="ltr">x = (b × c) ÷ a</span><br>
+   <span dir="ltr">3 kg → 6 € ; 5 kg → x = (5 × 6) ÷ 3 = <b>10 €</b></span></div>`;
+
+  // robot rule + coefficient example
+  html += H('🤖', LANG==='ar'?'قاعدة الروبوتات الكاملة — الجزء الصحيح':'La partie entière — robots complets');
+  html += `<div style="background:var(--card2);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   <div style="font-weight:700">${LANG==='ar'?'معامل التناسب — مثال':'Coefficient — exemple'}</div>
+   <table class="mini" dir="ltr" style="text-align:center;font-size:.82rem;margin:4px auto">
+    <tr><td>x</td><td>2</td><td>4</td><td>6</td></tr>
+    <tr><td>y</td><td>12</td><td>24</td><td>36</td></tr></table>
+   <div dir="ltr" style="text-align:left">12 ÷ 2 = 24 ÷ 4 = 36 ÷ 6 = <b>6</b> → coefficient = 6</div></div>`;
+  html += `<div style="background:var(--goldbg);border:1px solid var(--gold);border-radius:10px;padding:10px;margin:8px 0;font-size:.85rem;line-height:2">
+   📌 ${LANG==='ar'?'قاعدة امتحان مهمة:':'Règle importante pour l’examen :'}<br>
+   🇫🇷 Combien de robots complets peut-on fabriquer ?<br>
+   🇸🇾 ${LANG==='ar'?'كم روبوتاً كاملاً يمكن تصنيعه؟':'كم روبوتاً كاملاً يمكن تصنيعه؟'}<br>
+   ${LANG==='ar'?'إذا كانت النتيجة 4,8 ← نأخذ':'Si le résultat est 4,8 → on prend'} <b>${LANG==='ar'?'الجزء الصحيح':'la partie entière'}</b> :
+   <b style="color:var(--green)">4 robots complets</b> ${LANG==='ar'?'فقط — لا نقرّب للأعلى أبداً في هذا النوع!':'— on ne arrondit jamais vers le haut ici !'}<br>
+   <span dir="ltr" style="display:inline-block">4,8 → <b>4</b> ✅ &nbsp; 7,9 → <b>7</b> ✅</span></div>`;
+
+  // IV-a. types de coefficients
+  html += H('✖️', LANG==='ar'?'أنواع معاملات التناسب':'Les types de coefficients');
+  const ctable = (coefNote, top, bot, noteAr, noteFr, noteEn)=>{
+    let h = `<table class="mini" dir="ltr" style="margin:4px auto;text-align:center">
+     <tr><td style="font-size:.78rem;color:var(--text2)">${LANG==='ar'?'السطر العلوي':'Haut'}</td>${top.map(v=>`<td style="font-weight:800">${v}</td>`).join('')}</tr>
+     <tr><td style="font-size:.78rem;color:var(--text2)">${LANG==='ar'?'السطر السفلي':'Bas'}</td>${bot.map(v=>`<td style="font-weight:800">${v}</td>`).join('')}</tr></table>`;
+    h += `<div style="font-size:.85rem;color:var(--gold)"><bdi>${coefNote}</bdi> — ${LANG==='ar'?noteAr:LANG==='fr'?noteFr:noteEn}</div>`;
+    return h;
+  };
+  html += ctable('× 2',['3','5','8'],['6','10','16'],'نضرب في 2','On multiplie par 2','Multiply by 2');
+  html += ctable('× 5',['2','4','7'],['10','20','35'],'نضرب في 5','On multiplie par 5','Multiply by 5');
+  html += ctable('× 10',['3','6','9'],['30','60','90'],'نضرب في 10','On multiplie par 10','Multiply by 10');
+  html += ctable('× 0,5',['4','8','12'],['2','4','6'],'نضرب في 0,5 — مثل القسمة على 2','On multiplie par 0,5 — comme diviser par 2','Multiply by 0.5 — same as dividing by 2');
+  html += ctable('× 0,1',['10','20','50'],['1','2','5'],'نضرب في 0,1 — مثل القسمة على 10','On multiplie par 0,1 — comme diviser par 10','Multiply by 0.1 — same as dividing by 10');
+  html += ctable('× 0,25',['4','8','20'],['1','2','5'],'الضرب في 0,25 يعادل القسمة على 4','Multiplier par 0,25 revient à diviser par 4','Multiplying by 0.25 is equivalent to dividing by 4');
+  html += `<div style="background:#1e3a5f;border:1px solid #38bdf8;border-radius:10px;padding:10px;margin:8px 0;font-size:.87rem;line-height:2">
+   <b>⚠️ ${LANG==='ar'?'الاتجاه المعاكس':LANG==='fr'?'Sens inverse':'Reverse direction'}</b><br>
+   ${LANG==='ar'?'من 4 إلى 20: نضرب في 5 — ومن 20 إلى 4: نقسم على 5 أي نضرب في 0,2':LANG==='fr'?'De 4 vers 20 : × 5 — et de 20 vers 4 : ÷ 5, c’est-à-dire × 0,2':'From 4 to 20: × 5 — and from 20 to 4: ÷ 5, i.e. × 0.2'}</div>`;
+  html += `<div style="font-weight:700;margin:8px 0 2px;font-size:.9rem">📌 ${LANG==='ar'?'جدول مهم للحفظ':LANG==='fr'?'Tableau à mémoriser':'Table to memorise'}</div>`;
+  html += `<table class="mini" dir="ltr" style="margin:4px auto;text-align:center;font-size:.85rem">
+   <tr><td>× 2</td><td>× 3</td><td>× 4</td><td>× 5</td><td>× 10</td></tr>
+   <tr><td>÷ 2 = × 0,5</td><td>÷ 4 = × 0,25</td><td>÷ 5 = × 0,2</td><td>÷ 10 = × 0,1</td><td>÷ 100 = × 0,01</td></tr></table>`;
+  html += `<div style="font-size:.87rem;margin-top:6px;color:var(--gold)">💡 ${LANG==='ar'?'القاعدة الذهبية: المعامل = القيمة الثانية ÷ القيمة الأولى':LANG==='fr'?'Règle d’or : coefficient = deuxième valeur ÷ première valeur':'Golden rule: coefficient = second value ÷ first value'}</div>`;
+
+  // IV-b. synthèse: compléter un tableau + la plonge
+  html += H('🧩', LANG==='ar'?'إكمال الجدول بالضرب التبادلي':'Compléter le tableau avec un produit en croix');
+  html += `<table class="mini" dir="ltr" style="margin:6px auto;text-align:center">
+   <tr><td style="font-size:.78rem;color:var(--text2)">${LANG==='ar'?'السطر العلوي':LANG==='fr'?'Haut':'Top'}</td><td style="font-weight:800">16</td><td style="font-weight:800">52</td><td style="font-weight:800">75</td></tr>
+   <tr><td style="font-size:.78rem;color:var(--text2)">${LANG==='ar'?'السطر السفلي':LANG==='fr'?'Bas':'Bottom'}</td><td style="font-weight:800;color:var(--gold)">?</td><td style="font-weight:800">36</td><td style="font-weight:800;color:var(--gold)">?</td></tr></table>`;
+  html += tr('La colonne de référence complète est celle qui contient 52 en haut et 36 en bas.',
+             'العمود المرجعي الكامل هو الذي يحتوي على 52 في الأعلى و36 في الأسفل.',
+             'The reference column is the one containing 52 at the top and 36 at the bottom.');
+  html += `<div style="font-size:.85rem;font-weight:700;margin:6px 0 2px">${LANG==='ar'?'أ. الخانة تحت 16':'A. Case sous 16'}</div>`;
+  html += calc('16 × 36 = 576<br>576 ÷ 52 = 11,0769… → '+(LANG==='ar'?'بالتقريب:':'arrondi:')+' <b style="color:var(--green)">11</b>');
+  html += `<div style="font-size:.85rem;font-weight:700;margin:6px 0 2px">${LANG==='ar'?'ب. الخانة تحت 75':'B. Case sous 75'}</div>`;
+  html += calc('75 × 36 = 2700<br>2700 ÷ 52 = 51,923… → '+(LANG==='ar'?'بالتقريب:':'arrondi:')+' <b style="color:var(--green)">52</b>');
+
+  html += H('🍽️', LANG==='ar'?'تمرين: وقت غسل الصحون':'Exercice : le temps de plonge');
+  html += tr('Le temps pour faire la plonge est proportionnel au nombre de clients. Il faut 2,5 minutes par client. Il y a 104 personnes pendant le service.',
+             'وقت غسل الصحون يتناسب مع عدد الزبائن. نحتاج 2,5 دقيقة لكل زبون، ويوجد 104 أشخاص خلال الخدمة.',
+             'Dishwashing time is proportional to the number of customers. It takes 2.5 minutes per customer. There are 104 people during the service.');
+  html += `<div style="font-size:.88rem;line-height:2;margin:4px 0">
+   <div><b>1.</b> ${LANG==='ar'?'الكميتان المتناسبتان: عدد الزبائن ووقت الغسل بالدقائق':LANG==='fr'?'Les deux grandeurs : le nombre de clients et le temps de plonge en minutes':'The two quantities: number of customers and dishwashing time in minutes'}</div>
+   <div><b>2.</b> ${LANG==='ar'?'المعامل = 2,5 — نضرب عدد الزبائن في 2,5':LANG==='fr'?'Le coefficient est 2,5 — on multiplie les clients par 2,5':'The coefficient is 2.5 — multiply customers by 2.5'}</div></div>`;
+  html += calc('Temps = Clients × 2,5<br>104 × 2,5 = <b>260 minutes</b>');
+  html += `<div style="font-size:.85rem;font-weight:700;margin:6px 0 2px">${LANG==='ar'?'التحويل إلى ساعات — نقسم على 60:':'Conversion en heures — on divise par 60 :'}</div>`;
+  html += calc('260 ÷ 60 = 4 h '+(LANG==='ar'?'ويتبقى':'il reste')+' 260 − (4 × 60) = 20 min<br><b style="color:var(--green)">260 minutes = 4 h 20 min</b>');
+
+  // V. extras kept: pourcentages
+  html += H('٪', LANG==='ar'?'النسب المئوية':'Les pourcentages');
+  html += tr('Un pourcentage représente une proportion sur 100.',
+             'النسبة المئوية تعني جزءاً من مئة.',
+             'A percentage represents a proportion out of 100.');
+  html += calc('50 × 20/100 = 10 € → 50 − 10 = <b style="color:var(--green)">40 €</b>');
+  html += tr('Pour une augmentation de 20 %, on multiplie par 1,20. Pour une réduction de 20 %, on multiplie par 0,80.',
+             'عند زيادة 20% نضرب في 1,20. وعند تخفيض 20% نضرب في 0,80.',
+             'For a 20% increase, multiply by 1.20. For a 20% discount, multiply by 0.80.');
+  html += `<table class="mini" dir="ltr" style="margin:6px auto;text-align:center"><tr><td>+10 %</td><td>+20 %</td><td>−10 %</td><td>−20 %</td></tr><tr><td>× 1,10</td><td>× 1,20</td><td>× 0,90</td><td>× 0,80</td></tr></table>`;
+
+  // VI. vitesse
+  html += H('🚗', LANG==='ar'?'السرعة والمسافة والزمن':'Vitesse, distance et temps');
+  html += tr('La vitesse correspond à la distance parcourue pendant un temps donné.',
+             'السرعة هي المسافة المقطوعة خلال زمن معين.',
+             'Speed is the distance travelled during a given time.');
+  html += calc('Distance = Vitesse × Temps<br>Vitesse = Distance ÷ Temps<br>Temps = Distance ÷ Vitesse');
+  html += tr('Une voiture roule à 60 km/h pendant 2 heures. Distance = 60 × 2 = 120 km.',
+             'سيارة تسير بسرعة 60 كم/ساعة لمدة ساعتين. المسافة = 60 × 2 = 120 كم.',
+             'A car travels at 60 km/h for 2 hours. Distance = 60 × 2 = 120 km.');
+  html += '</div>';
+  show(html);
+};
+
+/* ================= VOCABULARY ================= */
+const VOCAB = [
+  ['Proportionnalité','التناسبية','Proportionality'],
+  ['Grandeur','كمية أو مقدار','Quantity'],
+  ['Coefficient','معامل','Coefficient'],
+  ['Produit en croix','الضرب التبادلي','Cross multiplication'],
+  ['Pourcentage','نسبة مئوية','Percentage'],
+  ['Augmentation','زيادة','Increase'],
+  ['Réduction','تخفيض','Discount'],
+  ['Prix initial','السعر الأصلي','Original price'],
+  ['Prix final','السعر النهائي','Final price'],
+  ['Vitesse','السرعة','Speed'],
+  ['Distance','المسافة','Distance'],
+  ['Temps','الزمن','Time'],
+  ['Tableau','جدول','Table'],
+  ['Valeur inconnue','قيمة مجهولة','Unknown value'],
+  ['Quantité','كمية','Amount / Quantity'],
+  ['Mesurable','قابل للقياس','Measurable'],
+  ['Comptable','قابل للعد','Countable'],
+  ['Multiplier','يضرب','Multiply'],
+  ['Diviser','يقسم','Divide'],
+  ['Valeur manquante','قيمة ناقصة','Missing value'],
+  ['De haut en bas','من الأعلى للأسفل','Top to bottom'],
+  ['De bas en haut','من الأسفل للأعلى','Bottom to top'],
+  ['Compléter','يُكمل','Complete'],
+  ['Une case','خانة','Cell'],
+  ['Une colonne','عمود','Column'],
+  ['Le nombre de clients','عدد الزبائن','Number of customers'],
+  ['La plonge','غسل الصحون','Dishwashing'],
+  ['Une minute','دقيقة','Minute'],
+  ['Une heure','ساعة','Hour'],
+  ['Arrondir à l\'unité','التقريب إلى الوحدة','Round to the nearest whole number'],
+  {fr:'Fabrication',ar:'تصنيع',en:'Manufacturing'},
+  {fr:'Robot complet',ar:'روبوت كامل',en:'Complete robot'},
+  {fr:'Bras',ar:'ذراع',en:'Arm'},
+  {fr:'Jambe',ar:'ساق',en:'Leg'},
+  {fr:'Câble',ar:'كابل',en:'Cable'},
+  {fr:'Nombre total',ar:'العدد الإجمالي',en:'Total number'},
+  {fr:'Quantité',ar:'كمية',en:'Quantity'},
+  {fr:'Partie entière',ar:'الجزء الصحيح',en:'Integer part'},
+  {fr:'Pourcentage',ar:'نسبة مئوية',en:'Percentage'},
+  {fr:'Taux',ar:'معدل / نسبة',en:'Rate'},
+  {fr:'Fraction',ar:'كسر',en:'Fraction'},
+  {fr:'Nombre décimal',ar:'عدد عشري',en:'Decimal number'},
+  {fr:'Diviser par 100',ar:'القسمة على 100',en:'Divide by 100'},
+  {fr:'Une fonction',ar:'دالة',en:'A function'},
+  {fr:'Fonction linéaire',ar:'دالة خطية',en:'Linear function'},
+  {fr:'Un repère',ar:'معلم إحداثي',en:'Coordinate system'},
+  {fr:"L'axe horizontal",ar:'المحور الأفقي',en:'Horizontal axis'},
+  {fr:"L'axe vertical",ar:'المحور العمودي',en:'Vertical axis'},
+  {fr:"L'origine",ar:'نقطة الأصل',en:'Origin'},
+  {fr:'Les coordonnées',ar:'الإحداثيات',en:'Coordinates'},
+  {fr:'Les points sont alignés',ar:'النقاط على استقامة واحدة',en:'Points are aligned'},
+  {fr:'Valeur exacte',ar:'قيمة دقيقة',en:'Exact value'},
+  {fr:'Valeur approximative',ar:'قيمة تقريبية',en:'Approximate value'},
+  {fr:'Lire graphiquement',ar:'القراءة من الرسم',en:'Read from the graph'},
+  {fr:'Estimer',ar:'يقدّر',en:'Estimate'},
+  {fr:'Échelle',ar:'مقياس الرسم',en:'Scale'},
+  {fr:'Graduation',ar:'تدريج',en:'Graduation'},
+  {fr:'Abscisse',ar:'الإحداثي الأفقي',en:'x-coordinate'},
+  {fr:'Ordonnée',ar:'الإحداثي العمودي',en:'y-coordinate'},
+];
+window.viewPropVocab = function(){
+  let html = `<div class="card" style="font-size:.85rem;color:var(--text2)">📇 ${VOCAB.length} ${LANG==='ar'?'مصطلحاً للامتحان':LANG==='fr'?'termes pour le CAP':'terms for the CAP'} — 🇫🇷🔊</div>`;
+  VOCAB.forEach((v,i)=>{
+    html += `<div class="ex-item" style="padding:10px">
+      <div class="fr-t" style="font-size:1rem;color:var(--text-primary)"><span class="fl" onclick="speak('${v[0].replace(/'/g,"\\'")}','fr')">🇫🇷</span> <b>${v[0]}</b></div>
+      <div class="ar-l" style="font-size:.88rem">🇸🇾 ${v[1]}</div>
+      <div class="en-t">🇬🇧 ${v[2]}</div>
+    </div>`;
+  });
+  show(html);
+};
+
+function bdiWrap(txt){
+  // wrap latin letters/digits runs (with units like kg, €, km/h, %, and decimal commas) in <bdi>
+  return txt.replace(/([A-Za-z0-9][A-Za-z0-9.,€\/%]*(?:\s*(?:kg|km\/h|km|h|min|s|g|mg|cg|dg|dag|hg|€|%|L|mL|cL|dL|daL|hL|kL))?)/g, '<bdi>$1</bdi>');
+}
+
+/* ================= EXAMPLES BANK ================= */
+function buildPropBank(){
+  const bank = [];
+  const LRI='\u2066', PDI='\u2069';
+  // type A: coefficient — price per kg
+  const items = [['pommes','التفاح','apples'],['poires','الإجاص','pears'],['tomates','البندورة','tomatoes']];
+  const prices = [1.8, 2.2, 2.5, 3, 3.5, 4];
+  items.forEach((it,ii)=>{
+    for(let k=0;k<3;k++){
+      const price = prices[(ii*3+k)%prices.length];
+      const qty = [2,3,4,5,6][(ii+k)%5];
+      const tot = Math.round(price*qty*100)/100;
+      bank.push({
+        pb:`1 kg = ${fmtP(price)} € — ${qty} kg = ?`,
+        pbw:{
+          ar:`سعر الكيلو الواحد من ${it[1]} هو ${fmtP(price)} €. كم يدفع المشتري مقابل ${qty} kg؟`,
+          fr:`Le kilo de ${it[0]} coûte ${fmtP(price)} €. Combien paie-t-on pour ${qty} kg ?`,
+          en:`One kilo of ${it[2]} costs €${fmtP(price)}. How much do you pay for ${qty} kg?`
+        },
+        fr:`1 kg de ${it[0]} coûte ${fmtP(price)} €. Pour ${qty} kg : ${qty} × ${fmtP(price)} = ${fmtP(tot)} €. Le coefficient de proportionnalité est ${fmtP(price)}.`,
+        ar:`كيلو واحد من ${it[1]} سعره ${LRI}${fmtP(price)} €${PDI}. لحساب ${LRI}${qty} kg${PDI}: ${LRI}${qty} × ${fmtP(price)} = ${fmtP(tot)} €${PDI}. معامل التناسب هو ${LRI}${fmtP(price)}${PDI}.`,
+        en:`1 kg of ${it[2]} costs €${fmtP(price)}. For ${qty} kg: ${qty} × ${fmtP(price)} = €${fmtP(tot)}. The coefficient of proportionality is ${fmtP(price)}.`,
+        ans:`${fmtP(tot)} €`,
+        hint:{
+          fr:`💡 Prix total = quantité × prix d'un kilo.`,
+          ar:`💡 السعر الكلي = الكمية × سعر الكيلو الواحد.`,
+          en:`💡 Total price = quantity × price per kilo.`
+        }
+      });
+    }
+  });
+  // type B: produit en croix
+  [[2,4,5],[3,6,7],[4,10,6],[2,5,8],[5,12,4],[3,9,5]].forEach(x=>{
+    const [q1,p1,q2] = x;
+    const res = q2*p1/q1;
+    bank.push({
+      pb:`${q1} kg = ${fmtP(p1)} € — ${q2} kg = ?`,
+      pbw:{
+        ar:`إذا كان سعر ${q1} kg هو ${fmtP(p1)} €، فكم سعر ${q2} kg؟`,
+        fr:`Si ${q1} kg coûtent ${fmtP(p1)} €, combien coûtent ${q2} kg ?`,
+        en:`If ${q1} kg cost €${fmtP(p1)}, how much do ${q2} kg cost?`
+      },
+      fr:`Produit en croix : X = (${q2} × ${fmtP(p1)}) ÷ ${q1} = ${fmtP(q2*p1)} ÷ ${q1} = ${fmtP(res)} €.`,
+      ar:`الضرب التبادلي: ${LRI}X = (${q2} × ${fmtP(p1)}) ÷ ${q1} = ${fmtP(q2*p1)} ÷ ${q1} = ${fmtP(res)} €${PDI}.`,
+      en:`Cross multiplication: X = (${q2} × ${fmtP(p1)}) ÷ ${q1} = ${fmtP(q2*p1)} ÷ ${q1} = €${fmtP(res)}.`,
+      ans:`${fmtP(res)} €`,
+      hint:{
+        fr:`💡 Produit en croix : multiplie en diagonale puis divise. X = (grande valeur × petit prix) ÷ petite quantité.`,
+        ar:`💡 الضرب التبادلي: اضرب قطرياً ثم اقسم. X = (الكمية المطلوبة × السعر المعروف) ÷ الكمية المعروفة.`,
+        en:`💡 Cross multiplication: multiply diagonally then divide.`
+      }
+    });
+  });
+  // type C: pourcentages — réductions et augmentations
+  [[50,20,'r'],[80,10,'r'],[100,20,'r'],[60,10,'a'],[40,20,'a'],[120,10,'r'],[200,20,'r'],[70,10,'a']].forEach(x=>{
+    const [p0,pct,kind] = x;
+    const cm = kind==='a' ? 1+pct/100 : 1-pct/100;
+    const res = Math.round(p0*cm*100)/100;
+    const disc = Math.round(p0*pct/100*100)/100;
+    const kw = kind==='a'
+      ? {fr:`augmentation de ${pct} %`, ar:`زيادة ${pct}%`, en:`${pct}% increase`}
+      : {fr:`réduction de ${pct} %`, ar:`تخفيض ${pct}%`, en:`${pct}% discount`};
+    bank.push({
+      pb:`${fmtP(p0)} € ${kind==='a'?'+':'−'} ${pct} % = ?`,
+      pbw: kind==='a' ? {
+        ar:`سعر منتج ${fmtP(p0)} € زيد عليه بنسبة ${pct}%. ما السعر الجديد؟`,
+        fr:`Un article à ${fmtP(p0)} € augmente de ${pct} %. Quel est le nouveau prix ?`,
+        en:`A €${fmtP(p0)} item increases by ${pct}%. What is the new price?`
+      } : {
+        ar:`سعر منتج ${fmtP(p0)} € عليه تخفيض بنسبة ${pct}%. ما السعر الجديد؟`,
+        fr:`Un article à ${fmtP(p0)} € a une réduction de ${pct} %. Quel est le nouveau prix ?`,
+        en:`A €${fmtP(p0)} item has a ${pct}% discount. What is the new price?`
+      },
+      fr:`${kw.fr} : on calcule ${fmtP(p0)} × ${pct}/100 = ${fmtP(disc)} €, puis ${fmtP(p0)} ${kind==='a'?'+':'−'} ${fmtP(disc)} = ${fmtP(res)} €. Ou directement : × ${fmtP(cm)}.`,
+      ar:`${kw.ar}: نحسب ${LRI}${fmtP(p0)} × ${pct}/100 = ${fmtP(disc)} €${PDI} ثم ${LRI}${fmtP(p0)} ${kind==='a'?'+':'−'} ${fmtP(disc)} = ${fmtP(res)} €${PDI}. أو مباشرة: نضرب في ${LRI}${fmtP(cm)}${PDI}.`,
+      en:`${kw.en}: compute ${fmtP(p0)} × ${pct}/100 = €${fmtP(disc)}, then ${fmtP(p0)} ${kind==='a'?'+':'−'} ${fmtP(disc)} = €${fmtP(res)}. Or directly: × ${fmtP(cm)}.`,
+      ans:`${fmtP(res)} €`,
+      hint:{
+        fr:`💡 Produit en croix : multiplie en diagonale puis divise. X = (grande valeur × petit prix) ÷ petite quantité.`,
+        ar:`💡 الضرب التبادلي: اضرب قطرياً ثم اقسم. X = (الكمية المطلوبة × السعر المعروف) ÷ الكمية المعروفة.`,
+        en:`💡 Cross multiplication: multiply diagonally then divide.`
+      }
+    });
+  });
+  // type D: vitesse
+  [[60,2],[80,3],[50,4],[90,2],[70,3]].forEach(x=>{
+    const [v,t] = x;
+    const d = v*t;
+    bank.push({
+      pb:`${v} km/h × ${t} h = ? km`,
+      pbw:{
+        ar:`سيارة تسير بسرعة ${v} km/h لمدة ${t} ${t===1?'ساعة':'ساعات'}. ما المسافة المقطوعة؟`,
+        fr:`Une voiture roule à ${v} km/h pendant ${t} h. Quelle distance parcourt-elle ?`,
+        en:`A car travels at ${v} km/h for ${t} h. What distance does it cover?`
+      },
+      fr:`Une voiture roule à ${v} km/h pendant ${t} h. Distance = Vitesse × Temps = ${v} × ${t} = ${d} km.`,
+      ar:`سيارة تسير بسرعة ${LRI}${v} km/h${PDI} لمدة ${LRI}${t} h${PDI}. المسافة = السرعة × الزمن = ${LRI}${v} × ${t} = ${d} km${PDI}.`,
+      en:`A car travels at ${v} km/h for ${t} h. Distance = Speed × Time = ${v} × ${t} = ${d} km.`,
+      ans:`${fmtP(d)} km`,
+      hint:{
+        fr:`💡 Distance = Vitesse × Temps.`,
+        ar:`💡 المسافة = السرعة × الزمن.`,
+        en:`💡 Distance = Speed × Time.`
+      }
+    });
+  });
+  [[120,2],[240,4],[300,5]].forEach(x=>{
+    const [d,t] = x;
+    const v = d/t;
+    bank.push({
+      pb:`${d} km ÷ ${t} h = ? km/h`,
+      pbw:{
+        ar:`قطع متحرك مسافة ${d} km خلال ${t} ${t===1?'ساعة':'ساعات'}. ما سرعته المتوسطة؟`,
+        fr:`Un mobile parcourt ${d} km en ${t} h. Quelle est sa vitesse moyenne ?`,
+        en:`An object covers ${d} km in ${t} h. What is its average speed?`
+      },
+      fr:`Une voiture parcourt ${d} km en ${t} h. Vitesse = Distance ÷ Temps = ${d} ÷ ${t} = ${fmtP(v)} km/h.`,
+      ar:`سيارة تقطع ${LRI}${d} km${PDI} في ${LRI}${t} h${PDI}. السرعة = المسافة ÷ الزمن = ${LRI}${d} ÷ ${t} = ${fmtP(v)} km/h${PDI}.`,
+      en:`A car covers ${d} km in ${t} h. Speed = Distance ÷ Time = ${d} ÷ ${t} = ${fmtP(v)} km/h.`,
+      ans:`${fmtP(v)} km/h`,
+      hint:{
+        fr:`💡 Vitesse = Distance ÷ Temps.`,
+        ar:`💡 السرعة = المسافة ÷ الزمن.`,
+        en:`💡 Speed = Distance ÷ Time.`
+      }
+    });
+  });
+  // type E: coefficient multiplicateur recognition
+  [[10,'a'],[20,'a'],[10,'r'],[20,'r']].forEach(x=>{
+    const [pct,kind] = x;
+    const cm = kind==='a' ? 1+pct/100 : 1-pct/100;
+    bank.push({
+      pb:`${kind==='a'?'+':'−'}${pct} % → × ?`,
+      fr: kind==='a' ? `Pour une augmentation de ${pct} %, le coefficient multiplicateur est 1 + ${pct}/100 = ${fmtP(cm)}.` : `Pour une réduction de ${pct} %, le coefficient multiplicateur est 1 − ${pct}/100 = ${fmtP(cm)}.`,
+      ar: kind==='a' ? `عند زيادة ${LRI}${pct}%${PDI}، المعامل الضربي هو ${LRI}1 + ${pct}/100 = ${fmtP(cm)}${PDI}.` : `عند تخفيض ${LRI}${pct}%${PDI}، المعامل الضربي هو ${LRI}1 − ${pct}/100 = ${fmtP(cm)}${PDI}.`,
+      en: kind==='a' ? `For a ${pct}% increase, the multiplier is 1 + ${pct}/100 = ${fmtP(cm)}.` : `For a ${pct}% discount, the multiplier is 1 − ${pct}/100 = ${fmtP(cm)}.`,
+      ans:`× ${fmtP(cm)}`,
+      hint:{
+        fr:`💡 Augmentation (+p%) : coefficient = 1 + p/100. Réduction (−p%) : coefficient = 1 − p/100.`,
+        ar:`💡 زيادة (+p%) ← معامل الضرب = <bdi>1 + p/100</bdi>. تخفيض (−p%) ← معامل الضرب = <bdi>1 − p/100</bdi>.`,
+        en:`💡 Increase (+p%) → coefficient = 1 + p/100. Discount (−p%) → coefficient = 1 − p/100.`
+      }
+    });
+  });
+  return bank;
+}
+const PBANK = buildPropBank();
+
+function arPropHTML(ar){
+  return ar.replace(/\u2066([^\u2069]*)\u2069/g, '<span dir="ltr" style="unicode-bidi:isolate;display:inline-block">$1</span>');
+}
+window.viewPropExamples = function(){
+  let html = `<div class="card" style="font-size:.85rem;color:var(--text2)">📝 ${PBANK.length} ${LANG==='ar'?'مثالاً':LANG==='fr'?'exemples':'examples'}</div>`;
+  PBANK.forEach((b,i)=>{
+    html += `<div class="ex-item">
+      <div class="ex-q" dir="ltr">${i+1}. ${b.pb} = <span style="color:var(--green)">${b.ans}</span>
+        <button class="spk" onclick="speakProp(${i},'fr')">🔊</button></div>
+      <div class="expl">
+        <div class="fr-t"><span class="fl" onclick="speakProp(${i},'fr')">🇫🇷</span> ${b.fr}</div>
+        <div class="ar-l" style="font-size:.85rem;line-height:1.7"><span class="fl" onclick="speakProp(${i},'ar')">🇸🇾</span> ${arPropHTML(b.ar)}</div>
+        <div class="en-t"><span class="fl" onclick="speakProp(${i},'en')">🇬🇧</span> ${b.en}</div>
+      </div>
+    </div>`;
+  });
+  show(html);
+};
+window.speakProp = function(i, lang){ speak(PBANK[i][lang].replace(/[\u2066\u2069]/g,''), lang); };
+
+/* ================= QUIZ (MCQ) ================= */
+const QUIZ = [
+  {q:{ar:'سعر 1 kg هو 3 €، فما سعر 4 kg؟', fr:'Si 1 kg coûte 3 €, combien coûtent 4 kg ?', en:'If 1 kg costs €3, how much do 4 kg cost?'},
+   opts:['7 €','12 €','15 €'], correct:1,
+   expl:{ar:'نضرب الكمية في السعر: 4 × 3 = 12 €', fr:'On multiplie : 4 × 3 = 12 €.', en:'Multiply: 4 × 3 = €12.'}},
+  {q:{ar:'سعر منتج 100 € عليه تخفيض 20%، ما السعر الجديد؟', fr:'Un article à 100 € a une réduction de 20 %. Quel est le nouveau prix ?', en:'A €100 item has a 20% discount. What is the new price?'},
+   opts:['80 €','90 €','120 €'], correct:0,
+   expl:{ar:'100 × 0,80 = 80 € (تخفيض 20% نضرب في 0,80)', fr:'100 × 0,80 = 80 € (réduction de 20 % → × 0,80).', en:'100 × 0.80 = €80 (20% discount → × 0.80).'}},
+  {q:{ar:'قطعت سيارة 120 km خلال ساعتين، فما سرعتها؟', fr:'Une voiture parcourt 120 km en 2 heures. Quelle est sa vitesse ?', en:'A car covers 120 km in 2 hours. What is its speed?'},
+   opts:['60 km/h','120 km/h','240 km/h'], correct:0,
+   expl:{ar:'السرعة = المسافة ÷ الزمن = 120 ÷ 2 = 60 km/h', fr:'Vitesse = Distance ÷ Temps = 120 ÷ 2 = 60 km/h.', en:'Speed = Distance ÷ Time = 120 ÷ 2 = 60 km/h.'}},
+  {q:{ar:'ما المعامل الضربي عند زيادة 10%؟', fr:'Quel est le coefficient multiplicateur pour une augmentation de 10 % ?', en:'What is the multiplier for a 10% increase?'},
+   opts:['0,90','1,10','1,20'], correct:1,
+   expl:{ar:'زيادة 10% ← 1 + 10/100 = 1,10', fr:'Augmentation de 10 % → 1 + 10/100 = 1,10.', en:'10% increase → 1 + 10/100 = 1.10.'}},
+  {q:{ar:'سعر 2 kg هو 4 €، فما سعر 5 kg؟ (ضرب تبادلي)', fr:'Si 2 kg coûtent 4 €, combien coûtent 5 kg ? (produit en croix)', en:'If 2 kg cost €4, how much do 5 kg cost? (cross multiplication)'},
+   opts:['8 €','10 €','12 €'], correct:1,
+   expl:{ar:'X = (5 × 4) ÷ 2 = 20 ÷ 2 = 10 €', fr:'X = (5 × 4) ÷ 2 = 20 ÷ 2 = 10 €.', en:'X = (5 × 4) ÷ 2 = 20 ÷ 2 = €10.'}},
+  {q:{ar:'ما المعامل الضربي عند تخفيض 20%؟', fr:'Quel est le coefficient multiplicateur pour une réduction de 20 % ?', en:'What is the multiplier for a 20% discount?'},
+   opts:['0,80','1,20','0,20'], correct:0,
+   expl:{ar:'تخفيض 20% ← 1 − 20/100 = 0,80', fr:'Réduction de 20 % → 1 − 20/100 = 0,80.', en:'20% discount → 1 − 20/100 = 0.80.'}},
+];
+const QUIZ_TABLES = [
+  {q:{ar:'ما معامل التناسب؟ السطر العلوي: 2 ، 5 — السطر السفلي: 8 ، 20', fr:'Quel est le coefficient ? Haut : 2, 5 — Bas : 8, 20', en:'What is the coefficient? Top: 2, 5 — Bottom: 8, 20'},
+   opts:['× 3','× 4','× 5'], correct:1,
+   expl:{ar:'2 × 4 = 8 و 5 × 4 = 20 — المعامل 4', fr:'2 × 4 = 8 et 5 × 4 = 20 — coefficient 4.', en:'2 × 4 = 8 and 5 × 4 = 20 — coefficient 4.'}},
+  {q:{ar:'ما معامل التناسب؟ السطر العلوي: 3 ، 4 — السطر السفلي: 24 ، 32', fr:'Quel est le coefficient ? Haut : 3, 4 — Bas : 24, 32', en:'What is the coefficient? Top: 3, 4 — Bottom: 24, 32'},
+   opts:['× 6','× 7','× 8'], correct:2,
+   expl:{ar:'3 × 8 = 24 و 4 × 8 = 32 — المعامل 8', fr:'3 × 8 = 24 et 4 × 8 = 32 — coefficient 8.', en:'3 × 8 = 24 and 4 × 8 = 32 — coefficient 8.'}},
+  {q:{ar:'21 أصبحت 7، ما العملية؟', fr:'21 devient 7. Quelle opération ?', en:'21 becomes 7. Which operation?'},
+   opts:['× 3','÷ 3','+ 3'], correct:1,
+   expl:{ar:'21 ÷ 3 = 7 — نقسم على 3 من الأعلى إلى الأسفل', fr:'21 ÷ 3 = 7 — on divise par 3 de haut en bas.', en:'21 ÷ 3 = 7 — divide by 3 from top to bottom.'}},
+  {q:{ar:'احسب القيمة المجهولة: 42 ↔ ؟ و 72 ↔ 24', fr:'Calcule la valeur manquante : 42 ↔ ? et 72 ↔ 24', en:'Find the missing value: 42 ↔ ? and 72 ↔ 24'},
+   opts:['12','14','16'], correct:1,
+   expl:{ar:'الضرب التبادلي: 42 × 24 = 1008 ثم 1008 ÷ 72 = 14', fr:'Produit en croix : 42 × 24 = 1008 puis 1008 ÷ 72 = 14.', en:'Cross multiplication: 42 × 24 = 1008 then 1008 ÷ 72 = 14.'}},
+,
+  {q:{ar:'احسب: 16 × 36 ÷ 52 = ؟', fr:'16 × 36 ÷ 52 = ?', en:'16 × 36 ÷ 52 = ?'},
+   opts:['10','11','12'], correct:1,
+   expl:{ar:'16 × 36 = 576 ثم 576 ÷ 52 ≈ 11,08 ← بالتقريب 11', fr:'16 × 36 = 576 puis 576 ÷ 52 ≈ 11,08 → arrondi 11.', en:'16 × 36 = 576 then 576 ÷ 52 ≈ 11.08 → rounds to 11.'}},
+  {q:{ar:'احسب بالتقريب: 75 × 36 ÷ 52 ≈ ؟', fr:'75 × 36 ÷ 52 ≈ ?', en:'75 × 36 ÷ 52 ≈ ?'},
+   opts:['50','51','52'], correct:2,
+   expl:{ar:'75 × 36 = 2700 ثم 2700 ÷ 52 ≈ 51,9 ← بالتقريب 52', fr:'75 × 36 = 2700 puis 2700 ÷ 52 ≈ 51,9 → arrondi 52.', en:'75 × 36 = 2700 then 2700 ÷ 52 ≈ 51.9 → rounds to 52.'}},
+  {q:{ar:'في مسألة غسل الصحون: ما معامل التناسب؟', fr:'Quel est le coefficient de proportionnalité (plonge) ?', en:'What is the coefficient of proportionality (dishwashing)?'},
+   opts:['2,5','104','60'], correct:0,
+   expl:{ar:'المعامل 2,5 — نضرب عدد الزبائن في 2,5 للحصول على الدقائق', fr:'Le coefficient est 2,5 — on multiplie les clients par 2,5.', en:'The coefficient is 2.5 — multiply customers by 2.5.'}},
+  {q:{ar:'104 × 2,5 = ؟', fr:'104 × 2,5 = ?', en:'104 × 2.5 = ?'},
+   opts:['240 minutes','260 minutes','280 minutes'], correct:1,
+   expl:{ar:'104 × 2,5 = 260 دقيقة', fr:'104 × 2,5 = 260 minutes.', en:'104 × 2.5 = 260 minutes.'}},
+  {q:{ar:'260 minutes = ؟', fr:'260 minutes = ?', en:'260 minutes = ?'},
+   opts:['4 h 10 min','4 h 20 min','5 h'], correct:1,
+   expl:{ar:'260 ÷ 60 = 4 ساعات والباقي 20 دقيقة ← 4h20', fr:'260 ÷ 60 = 4 h et il reste 20 min → 4 h 20.', en:'260 ÷ 60 = 4 h with 20 min left → 4 h 20.'}}
+];
+const QUIZ_COEF = [
+  {q:{ar:"من 4 إلى 20، ما المعامل؟",fr:"De 4 à 20, quel est le coefficient ?",en:"From 4 to 20, what is the coefficient?"},
+   hint:{ar:"💡 المعامل = القيمة الثانية ÷ القيمة الأولى. جرّب القسمة على الآلة إن تعذّر ذهنياً.",fr:"💡 Coefficient = deuxième valeur ÷ première valeur.",en:"💡 Coefficient = second value ÷ first value."},
+   opts:["× 2","× 5","× 10"], correct:1,
+   expl:{ar:"20 ÷ 4 = 5",fr:"20 ÷ 4 = 5.",en:"20 ÷ 4 = 5."}},
+  {q:{ar:"من 6 إلى 30، ما المعامل؟",fr:"De 6 à 30, quel est le coefficient ?",en:"From 6 to 30, what is the coefficient?"},
+   hint:{ar:"💡 المعامل = القيمة الثانية ÷ القيمة الأولى. جرّب القسمة على الآلة إن تعذّر ذهنياً.",fr:"💡 Coefficient = deuxième valeur ÷ première valeur.",en:"💡 Coefficient = second value ÷ first value."},
+   opts:["× 3","× 4","× 5"], correct:2,
+   expl:{ar:"30 ÷ 6 = 5",fr:"30 ÷ 6 = 5.",en:"30 ÷ 6 = 5."}},
+  {q:{ar:"من 8 إلى 4، ما المعامل؟",fr:"De 8 à 4, quel est le coefficient ?",en:"From 8 to 4, what is the coefficient?"},
+   hint:{ar:"💡 المعامل = القيمة الثانية ÷ القيمة الأولى. جرّب القسمة على الآلة إن تعذّر ذهنياً.",fr:"💡 Coefficient = deuxième valeur ÷ première valeur.",en:"💡 Coefficient = second value ÷ first value."},
+   opts:["× 0,5","× 2","× 4"], correct:0,
+   expl:{ar:"4 ÷ 8 = 0,5",fr:"4 ÷ 8 = 0,5.",en:"4 ÷ 8 = 0.5."}},
+  {q:{ar:"من 20 إلى 2، ما المعامل؟",fr:"De 20 à 2, quel est le coefficient ?",en:"From 20 to 2, what is the coefficient?"},
+   hint:{ar:"💡 المعامل = القيمة الثانية ÷ القيمة الأولى. جرّب القسمة على الآلة إن تعذّر ذهنياً.",fr:"💡 Coefficient = deuxième valeur ÷ première valeur.",en:"💡 Coefficient = second value ÷ first value."},
+   opts:["× 0,1","× 0,2","× 2"], correct:0,
+   expl:{ar:"2 ÷ 20 = 0,1",fr:"2 ÷ 20 = 0,1.",en:"2 ÷ 20 = 0.1."}},
+  {q:{ar:"من 40 إلى 10، ما المعامل؟",fr:"De 40 à 10, quel est le coefficient ?",en:"From 40 to 10, what is the coefficient?"},
+   hint:{ar:"💡 المعامل = القيمة الثانية ÷ القيمة الأولى. جرّب القسمة على الآلة إن تعذّر ذهنياً.",fr:"💡 Coefficient = deuxième valeur ÷ première valeur.",en:"💡 Coefficient = second value ÷ first value."},
+   opts:["× 0,5","× 0,25","× 4"], correct:1,
+   expl:{ar:"10 ÷ 40 = 0,25",fr:"10 ÷ 40 = 0,25.",en:"10 ÷ 40 = 0.25."}},
+  {q:{ar:"من 5 إلى 25، ما المعامل؟",fr:"De 5 à 25, quel est le coefficient ?",en:"From 5 to 25, what is the coefficient?"},
+   hint:{ar:"💡 المعامل = القيمة الثانية ÷ القيمة الأولى. جرّب القسمة على الآلة إن تعذّر ذهنياً.",fr:"💡 Coefficient = deuxième valeur ÷ première valeur.",en:"💡 Coefficient = second value ÷ first value."},
+   opts:["× 4","× 5","× 10"], correct:1,
+   expl:{ar:"25 ÷ 5 = 5",fr:"25 ÷ 5 = 5.",en:"25 ÷ 5 = 5."}},
+  {q:{ar:"من 100 إلى 10، ما المعامل؟",fr:"De 100 à 10, quel est le coefficient ?",en:"From 100 to 10, what is the coefficient?"},
+   hint:{ar:"💡 المعامل = القيمة الثانية ÷ القيمة الأولى. جرّب القسمة على الآلة إن تعذّر ذهنياً.",fr:"💡 Coefficient = deuxième valeur ÷ première valeur.",en:"💡 Coefficient = second value ÷ first value."},
+   opts:["× 0,1","× 0,5","× 10"], correct:0,
+   expl:{ar:"10 ÷ 100 = 0,1",fr:"10 ÷ 100 = 0,1.",en:"10 ÷ 100 = 0.1."}},
+  {q:{ar:"من 12 إلى 36، ما المعامل؟",fr:"De 12 à 36, quel est le coefficient ?",en:"From 12 to 36, what is the coefficient?"},
+   hint:{ar:"💡 المعامل = القيمة الثانية ÷ القيمة الأولى. جرّب القسمة على الآلة إن تعذّر ذهنياً.",fr:"💡 Coefficient = deuxième valeur ÷ première valeur.",en:"💡 Coefficient = second value ÷ first value."},
+   opts:["× 2","× 3","× 4"], correct:1,
+   expl:{ar:"36 ÷ 12 = 3",fr:"36 ÷ 12 = 3.",en:"36 ÷ 12 = 3."}},
+  {q:{ar:"من 50 إلى 25، ما المعامل؟",fr:"De 50 à 25, quel est le coefficient ?",en:"From 50 to 25, what is the coefficient?"},
+   hint:{ar:"💡 المعامل = القيمة الثانية ÷ القيمة الأولى. جرّب القسمة على الآلة إن تعذّر ذهنياً.",fr:"💡 Coefficient = deuxième valeur ÷ première valeur.",en:"💡 Coefficient = second value ÷ first value."},
+   opts:["× 0,25","× 0,5","× 2"], correct:1,
+   expl:{ar:"25 ÷ 50 = 0,5",fr:"25 ÷ 50 = 0,5.",en:"25 ÷ 50 = 0.5."}},
+  {q:{ar:"من 3 إلى 15، ما المعامل؟",fr:"De 3 à 15, quel est le coefficient ?",en:"From 3 to 15, what is the coefficient?"},
+   hint:{ar:"💡 المعامل = القيمة الثانية ÷ القيمة الأولى. جرّب القسمة على الآلة إن تعذّر ذهنياً.",fr:"💡 Coefficient = deuxième valeur ÷ première valeur.",en:"💡 Coefficient = second value ÷ first value."},
+   opts:["× 3","× 5","× 10"], correct:1,
+   expl:{ar:"15 ÷ 3 = 5",fr:"15 ÷ 3 = 5.",en:"15 ÷ 3 = 5."}}
+];
+const EXAM1 = [
+  {q:{ar:"جدول: 2 قطعة = 6 €. ما سعر 4 قطع؟",fr:"Tableau : 2 pièces = 6 €. Prix de 4 pièces ?",en:"Table: 2 items = €6. Price of 4 items?"},
+   hint:{ar:"💡 استعمل معامل الوحدة: كم وحدة صغيرة في الكبيرة؟ اضرب أو اقسم حسب الاتجاه.",fr:"💡 Utilise le facteur de conversion selon le sens.",en:"💡 Use the conversion factor according to the direction."},
+   opts:["10 €","12 €","14 €"], correct:1,
+   expl:{ar:"المعامل 3 — 4 × 3 = 12 €",fr:"Coefficient 3 → 4 × 3 = 12 €.",en:"Coefficient 3 → 4 × 3 = €12."}},
+  {q:{ar:"ما معامل التناسب في الجدول نفسه؟",fr:"Quel est le coefficient de proportionnalité ?",en:"What is the coefficient?"},
+   hint:{ar:"💡 المعامل = القيمة الثانية ÷ القيمة الأولى. جرّب القسمة على الآلة إن تعذّر ذهنياً.",fr:"💡 Coefficient = deuxième valeur ÷ première valeur.",en:"💡 Coefficient = second value ÷ first value."},
+   opts:["2","3","4"], correct:1,
+   expl:{ar:"6 ÷ 2 = 3",fr:"6 ÷ 2 = 3.",en:"6 ÷ 2 = 3."}},
+  {q:{ar:"5 كيلو تفاح بـ 12 €. ما سعر 8 كيلو؟",fr:"5 kg de pommes coûtent 12 €. Combien coûtent 8 kg ?",en:"5 kg of apples cost €12. How much do 8 kg cost?"},
+   hint:{ar:"💡 الضرب التبادلي: اضرب القيمة المعروفة قطرياً ثم اقسم على القيمة المتبقية.",fr:"💡 Produit en croix : multiplie en diagonale puis divise.",en:"💡 Cross multiplication: multiply diagonally then divide."},
+   opts:["16,20 €","19,20 €","20 €"], correct:1,
+   expl:{ar:"الضرب التبادلي: 8 × 12 ÷ 5 = 19,20 €",fr:"Produit en croix : 8 × 12 ÷ 5 = 19,20 €.",en:"Cross multiplication: 8 × 12 ÷ 5 = €19.20."}},
+  {q:{ar:"عامل يصنع 6 قطع في 30 دقيقة. كم دقيقة للقطعة الواحدة؟",fr:"6 pièces en 30 minutes. Combien de minutes pour une pièce ?",en:"6 items in 30 minutes. How many minutes per item?"},
+   hint:{ar:"💡 حوّل الساعات إلى دقائق (× 60) ثم اجمع الدقائق المتبقية.",fr:"💡 Convertis les heures en minutes (× 60) puis ajoute le reste.",en:"💡 Convert hours to minutes (× 60) then add the remainder."},
+   opts:["5 min","6 min","8 min"], correct:0,
+   expl:{ar:"30 ÷ 6 = 5 دقائق",fr:"30 ÷ 6 = 5 minutes.",en:"30 ÷ 6 = 5 minutes."}},
+  {q:{ar:"كم يحتاج لصناعة 20 قطعة؟",fr:"Combien de temps pour fabriquer 20 pièces ?",en:"How long for 20 items?"},
+   hint:{ar:"💡 استعمل معامل الوحدة: كم وحدة صغيرة في الكبيرة؟ اضرب أو اقسم حسب الاتجاه.",fr:"💡 Utilise le facteur de conversion selon le sens.",en:"💡 Use the conversion factor according to the direction."},
+   opts:["100 min","120 min","150 min"], correct:0,
+   expl:{ar:"20 × 5 = 100 دقيقة",fr:"20 × 5 = 100 minutes.",en:"20 × 5 = 100 minutes."}},
+  {q:{ar:"تخفيض 25% على 80 € — ما قيمة التخفيض؟",fr:"Réduction de 25 % sur 80 €. Quel est le montant ?",en:"25% discount on €80. What is the amount?"},
+   hint:{ar:"💡 النسبة المئوية: اضرب السعر في النسبة ثم اقسم على 100.",fr:"💡 Pourcentage : multiplie le prix par le taux puis divise par 100.",en:"💡 Percentage: multiply the price by the rate then divide by 100."},
+   opts:["15 €","20 €","25 €"], correct:1,
+   expl:{ar:"80 × 25/100 = 20 €",fr:"80 × 25/100 = 20 €.",en:"80 × 25/100 = €20."}},
+  {q:{ar:"ما السعر الجديد بعد التخفيض؟",fr:"Quel est le nouveau prix après réduction ?",en:"What is the new price after the discount?"},
+   hint:{ar:"💡 استعمل معامل الوحدة: كم وحدة صغيرة في الكبيرة؟ اضرب أو اقسم حسب الاتجاه.",fr:"💡 Utilise le facteur de conversion selon le sens.",en:"💡 Use the conversion factor according to the direction."},
+   opts:["50 €","60 €","65 €"], correct:1,
+   expl:{ar:"80 − 20 = 60 €",fr:"80 − 20 = 60 €.",en:"80 − 20 = €60."}},
+  {q:{ar:"2 L = ؟ mL",fr:"2 L = ? mL",en:"2 L = ? mL"},
+   hint:{ar:"💡 من L إلى mL نضرب في 1000 (ثلاث خانات يميناً في الجدول).",fr:"💡 De L vers mL : on multiplie par 1 000.",en:"💡 From L to mL: multiply by 1,000."},
+   opts:["200 mL","2 000 mL","20 000 mL"], correct:1,
+   expl:{ar:"2 × 1000 = 2000 mL",fr:"2 × 1 000 = 2 000 mL.",en:"2 × 1,000 = 2,000 mL."}},
+  {q:{ar:"750 mL = ؟ L",fr:"750 mL = ? L",en:"750 mL = ? L"},
+   hint:{ar:"💡 إلى اللتر: نقسم على معامل الوحدة الأصلية (cL÷100, mL÷1000).",fr:"💡 Vers le litre : divise par le facteur de l\\u2019unité (cL ÷ 100, mL ÷ 1 000).",en:"💡 To liters: divide by the unit factor (cL ÷ 100, mL ÷ 1,000)."},
+   opts:["0,75 L","7,5 L","75 L"], correct:0,
+   expl:{ar:"750 ÷ 1000 = 0,75 L",fr:"750 ÷ 1 000 = 0,75 L.",en:"750 ÷ 1,000 = 0.75 L."}},
+  {q:{ar:"4,5 L = ؟ cL",fr:"4,5 L = ? cL",en:"4.5 L = ? cL"},
+   hint:{ar:"💡 من اللتر لوحدة أصغر نضرب (×10 لكل خانة يميناً).",fr:"💡 Du litre vers une unité plus petite : on multiplie (× 10 par colonne).",en:"💡 From liters to a smaller unit: multiply (× 10 per column)."},
+   opts:["45 cL","450 cL","4 500 cL"], correct:1,
+   expl:{ar:"4,5 × 100 = 450 cL",fr:"4,5 × 100 = 450 cL.",en:"4.5 × 100 = 450 cL."}}
+];
+const EXAM2 = [
+  {q:{ar:"زجاجة فيها 1,5 لتر عصير. كم لتراً في 8 زجاجات؟",fr:"Une bouteille contient 1,5 L. Combien de litres dans 8 bouteilles ?",en:"One bottle contains 1.5 L. How many litres in 8 bottles?"},
+   hint:{ar:"💡 استعمل معامل الوحدة: كم وحدة صغيرة في الكبيرة؟ اضرب أو اقسم حسب الاتجاه.",fr:"💡 Utilise le facteur de conversion selon le sens.",en:"💡 Use the conversion factor according to the direction."},
+   opts:["10 L","12 L","14 L"], correct:1,
+   expl:{ar:"8 × 1,5 = 12 L",fr:"8 × 1,5 = 12 L.",en:"8 × 1.5 = 12 L."}},
+  {q:{ar:"3 كيلو جبن بـ 24 €. ما سعر الكيلو الواحد؟",fr:"3 kg de fromage coûtent 24 €. Quel est le prix au kg ?",en:"3 kg of cheese cost €24. What is the price per kg?"},
+   hint:{ar:"💡 الضرب التبادلي: اضرب القيمة المعروفة قطرياً ثم اقسم على القيمة المتبقية.",fr:"💡 Produit en croix : multiplie en diagonale puis divise.",en:"💡 Cross multiplication: multiply diagonally then divide."},
+   opts:["6 €","8 €","9 €"], correct:1,
+   expl:{ar:"24 ÷ 3 = 8 €",fr:"24 ÷ 3 = 8 €.",en:"24 ÷ 3 = €8."}},
+  {q:{ar:"كم سعر 5 كيلو جبن؟",fr:"Combien coûtent 5 kg de fromage ?",en:"How much do 5 kg of cheese cost?"},
+   hint:{ar:"💡 الضرب التبادلي: اضرب القيمة المعروفة قطرياً ثم اقسم على القيمة المتبقية.",fr:"💡 Produit en croix : multiplie en diagonale puis divise.",en:"💡 Cross multiplication: multiply diagonally then divide."},
+   opts:["35 €","40 €","45 €"], correct:1,
+   expl:{ar:"5 × 8 = 40 €",fr:"5 × 8 = 40 €.",en:"5 × 8 = €40."}},
+  {q:{ar:"تخفيض 15% على 60 € — ما قيمة التخفيض؟",fr:"Réduction de 15 % sur 60 €. Quel est le montant ?",en:"15% discount on €60. What is the amount?"},
+   hint:{ar:"💡 النسبة المئوية: اضرب السعر في النسبة ثم اقسم على 100.",fr:"💡 Pourcentage : multiplie le prix par le taux puis divise par 100.",en:"💡 Percentage: multiply the price by the rate then divide by 100."},
+   opts:["6 €","9 €","12 €"], correct:1,
+   expl:{ar:"60 × 15/100 = 9 €",fr:"60 × 15/100 = 9 €.",en:"60 × 15/100 = €9."}},
+  {q:{ar:"ما السعر النهائي للبنطال؟",fr:"Quel est le prix final du pantalon ?",en:"What is the final price of the trousers?"},
+   hint:{ar:"💡 استعمل معامل الوحدة: كم وحدة صغيرة في الكبيرة؟ اضرب أو اقسم حسب الاتجاه.",fr:"💡 Utilise le facteur de conversion selon le sens.",en:"💡 Use the conversion factor according to the direction."},
+   opts:["49 €","51 €","55 €"], correct:1,
+   expl:{ar:"60 − 9 = 51 €",fr:"60 − 9 = 51 €.",en:"60 − 9 = €51."}},
+  {q:{ar:"3 L = ؟ mL",fr:"3 L = ? mL",en:"3 L = ? mL"},
+   hint:{ar:"💡 من L إلى mL نضرب في 1000 (ثلاث خانات يميناً في الجدول).",fr:"💡 De L vers mL : on multiplie par 1 000.",en:"💡 From L to mL: multiply by 1,000."},
+   opts:["300 mL","3 000 mL","30 000 mL"], correct:1,
+   expl:{ar:"3 × 1000 = 3000 mL",fr:"3 × 1 000 = 3 000 mL.",en:"3 × 1,000 = 3,000 mL."}},
+  {q:{ar:"250 cL = ؟ L",fr:"250 cL = ? L",en:"250 cL = ? L"},
+   hint:{ar:"💡 إلى اللتر: نقسم على معامل الوحدة الأصلية (cL÷100, mL÷1000).",fr:"💡 Vers le litre : divise par le facteur de l\\u2019unité (cL ÷ 100, mL ÷ 1 000).",en:"💡 To liters: divide by the unit factor (cL ÷ 100, mL ÷ 1,000)."},
+   opts:["2,5 L","25 L","0,25 L"], correct:0,
+   expl:{ar:"250 ÷ 100 = 2,5 L",fr:"250 ÷ 100 = 2,5 L.",en:"250 ÷ 100 = 2.5 L."}},
+  {q:{ar:"1 500 mL = ؟ L",fr:"1 500 mL = ? L",en:"1,500 mL = ? L"},
+   hint:{ar:"💡 إلى اللتر: نقسم على معامل الوحدة الأصلية (cL÷100, mL÷1000).",fr:"💡 Vers le litre : divise par le facteur de l\\u2019unité (cL ÷ 100, mL ÷ 1 000).",en:"💡 To liters: divide by the unit factor (cL ÷ 100, mL ÷ 1,000)."},
+   opts:["15 L","1,5 L","150 L"], correct:1,
+   expl:{ar:"1500 ÷ 1000 = 1,5 L",fr:"1 500 ÷ 1 000 = 1,5 L.",en:"1,500 ÷ 1,000 = 1.5 L."}},
+  {q:{ar:"7,2 L = ؟ dL",fr:"7,2 L = ? dL",en:"7.2 L = ? dL"},
+   hint:{ar:"💡 من اللتر لوحدة أصغر نضرب (×10 لكل خانة يميناً).",fr:"💡 Du litre vers une unité plus petite : on multiplie (× 10 par colonne).",en:"💡 From liters to a smaller unit: multiply (× 10 per column)."},
+   opts:["72 dL","7,2 dL","720 dL"], correct:0,
+   expl:{ar:"7,2 × 10 = 72 dL",fr:"7,2 × 10 = 72 dL.",en:"7.2 × 10 = 72 dL."}},
+  {q:{ar:"المدة من 8:15 إلى 12:45؟",fr:"Durée entre 8 h 15 et 12 h 45 ?",en:"Duration between 8:15 and 12:45?"},
+   hint:{ar:"💡 حوّل الساعات إلى دقائق (× 60) ثم اجمع الدقائق المتبقية.",fr:"💡 Convertis les heures en minutes (× 60) puis ajoute le reste.",en:"💡 Convert hours to minutes (× 60) then add the remainder."},
+   opts:["4 h 15","4 h 30","5 h"], correct:1,
+   expl:{ar:"من 8:15 إلى 12:15 أربع ساعات + 30 دقيقة",fr:"De 8 h 15 à 12 h 15 = 4 h, plus 30 min.",en:"8:15 to 12:15 = 4 h, plus 30 min."}},
+  {q:{ar:"4 h 30 بالدقائق؟",fr:"4 h 30 en minutes ?",en:"4 h 30 in minutes?"},
+   hint:{ar:"💡 حوّل الساعات إلى دقائق (× 60) ثم اجمع الدقائق المتبقية.",fr:"💡 Convertis les heures en minutes (× 60) puis ajoute le reste.",en:"💡 Convert hours to minutes (× 60) then add the remainder."},
+   opts:["240 min","260 min","270 min"], correct:2,
+   expl:{ar:"4 × 60 + 30 = 270 دقيقة",fr:"4 × 60 + 30 = 270 minutes.",en:"4 × 60 + 30 = 270 minutes."}}
+];
+const BANK20 = [
+  {q:{ar:"متى تكون كميتان متناسبتين؟",fr:"Deux grandeurs sont proportionnelles si…",en:"Two quantities are proportional if…"},
+   hint:{ar:"💡 التناسبية تعني ضرباً في عدد ثابت — ابحث عن النسبة الثابتة بين السطرين.",fr:"💡 Proportionnalité = multiplication par un nombre constant.",en:"💡 Proportionality = multiplication by a constant number."},
+   opts:["نضيف العدد نفسه دائماً — On ajoute le même nombre","نضرب في العدد نفسه — On multiplie par le même nombre","نطرح 2 دائماً — On soustrait 2"], correct:1,
+   expl:{ar:"التناسبية = ضرب في عدد ثابت غير صفري",fr:"Proportionnalité = multiplication par un nombre non nul.",en:"Proportionality = multiplication by a non-zero number."}},
+  {q:{ar:"أي جدول يمثل التناسبية؟",fr:"Quel tableau est un tableau de proportionnalité ?",en:"Which table is a proportionality table?"},
+   hint:{ar:"💡 التناسبية تعني ضرباً في عدد ثابت — ابحث عن النسبة الثابتة بين السطرين.",fr:"💡 Proportionnalité = multiplication par un nombre constant.",en:"💡 Proportionality = multiplication by a constant number."},
+   opts:["2→5 ; 4→10 ; 6→15","2→5 ; 4→10 ; 6→14","3→6 ; 5→10 ; 7→12"], correct:0,
+   expl:{ar:"كل سطر × 2,5 — نسبة ثابتة",fr:"Chaque ligne × 2,5 — rapport constant.",en:"Each row × 2.5 — constant ratio."}},
+  {q:{ar:"القطعة بـ 3 €. كم سعر 7 قطع؟",fr:"Une pièce coûte 3 €. Combien coûtent 7 pièces ?",en:"One item costs €3. How much do 7 items cost?"},
+   hint:{ar:"💡 الضرب التبادلي: اضرب القيمة المعروفة قطرياً ثم اقسم على القيمة المتبقية.",fr:"💡 Produit en croix : multiplie en diagonale puis divise.",en:"💡 Cross multiplication: multiply diagonally then divide."},
+   opts:["18 €","21 €","24 €"], correct:1,
+   expl:{ar:"7 × 3 = 21 €",fr:"7 × 3 = 21 €.",en:"7 × 3 = €21."}},
+  {q:{ar:"5 كيلو بـ 20 €. كم سعر 2 كيلو؟",fr:"5 kg coûtent 20 €. 2 kg coûtent…",en:"5 kg cost €20. 2 kg cost…"},
+   hint:{ar:"💡 الضرب التبادلي: اضرب القيمة المعروفة قطرياً ثم اقسم على القيمة المتبقية.",fr:"💡 Produit en croix : multiplie en diagonale puis divise.",en:"💡 Cross multiplication: multiply diagonally then divide."},
+   opts:["4 €","8 €","10 €"], correct:1,
+   expl:{ar:"2 × 20 ÷ 5 = 8 €",fr:"2 × 20 ÷ 5 = 8 €.",en:"2 × 20 ÷ 5 = €8."}},
+  {q:{ar:"من 4 إلى 28، ما المعامل؟",fr:"On passe de 4 à 28. Quel est le coefficient ?",en:"From 4 to 28, what is the coefficient?"},
+   hint:{ar:"💡 المعامل = القيمة الثانية ÷ القيمة الأولى. جرّب القسمة على الآلة إن تعذّر ذهنياً.",fr:"💡 Coefficient = deuxième valeur ÷ première valeur.",en:"💡 Coefficient = second value ÷ first value."},
+   opts:["× 6","× 7","× 8"], correct:1,
+   expl:{ar:"28 ÷ 4 = 7",fr:"28 ÷ 4 = 7.",en:"28 ÷ 4 = 7."}},
+  {q:{ar:"من 30 إلى 6، ما المعامل؟",fr:"On passe de 30 à 6. Quel est le coefficient ?",en:"From 30 to 6, what is the coefficient?"},
+   hint:{ar:"💡 المعامل = القيمة الثانية ÷ القيمة الأولى. جرّب القسمة على الآلة إن تعذّر ذهنياً.",fr:"💡 Coefficient = deuxième valeur ÷ première valeur.",en:"💡 Coefficient = second value ÷ first value."},
+   opts:["× 0,2","× 2","× 5"], correct:0,
+   expl:{ar:"6 ÷ 30 = 0,2",fr:"6 ÷ 30 = 0,2.",en:"6 ÷ 30 = 0.2."}},
+  {q:{ar:"من 8 إلى 2، ما المعامل؟",fr:"On passe de 8 à 2. Quel est le coefficient ?",en:"From 8 to 2, what is the coefficient?"},
+   hint:{ar:"💡 المعامل = القيمة الثانية ÷ القيمة الأولى. جرّب القسمة على الآلة إن تعذّر ذهنياً.",fr:"💡 Coefficient = deuxième valeur ÷ première valeur.",en:"💡 Coefficient = second value ÷ first value."},
+   opts:["× 2","× 0,25","× 4"], correct:1,
+   expl:{ar:"2 ÷ 8 = 0,25",fr:"2 ÷ 8 = 0,25.",en:"2 ÷ 8 = 0.25."}},
+  {q:{ar:"15 × ؟ = 45",fr:"15 × ? = 45",en:"15 × ? = 45"},
+   hint:{ar:"💡 المعامل = القيمة الثانية ÷ القيمة الأولى. جرّب القسمة على الآلة إن تعذّر ذهنياً.",fr:"💡 Coefficient = deuxième valeur ÷ première valeur.",en:"💡 Coefficient = second value ÷ first value."},
+   opts:["2","3","4"], correct:1,
+   expl:{ar:"45 ÷ 15 = 3",fr:"45 ÷ 15 = 3.",en:"45 ÷ 15 = 3."}},
+  {q:{ar:"4 كيلو بـ 10 €. كم سعر 7 كيلو؟",fr:"4 kg coûtent 10 €. Combien coûtent 7 kg ?",en:"4 kg cost €10. How much do 7 kg cost?"},
+   hint:{ar:"💡 الضرب التبادلي: اضرب القيمة المعروفة قطرياً ثم اقسم على القيمة المتبقية.",fr:"💡 Produit en croix : multiplie en diagonale puis divise.",en:"💡 Cross multiplication: multiply diagonally then divide."},
+   opts:["15 €","17,50 €","20 €"], correct:1,
+   expl:{ar:"7 × 10 ÷ 4 = 17,50 €",fr:"7 × 10 ÷ 4 = 17,50 €.",en:"7 × 10 ÷ 4 = €17.50."}},
+  {q:{ar:"5 دفاتر بـ 12 €. كم سعر 8؟",fr:"5 cahiers coûtent 12 €. Combien coûtent 8 cahiers ?",en:"5 notebooks cost €12. How much do 8 cost?"},
+   hint:{ar:"💡 الضرب التبادلي: اضرب القيمة المعروفة قطرياً ثم اقسم على القيمة المتبقية.",fr:"💡 Produit en croix : multiplie en diagonale puis divise.",en:"💡 Cross multiplication: multiply diagonally then divide."},
+   opts:["18,20 €","19,20 €","20,20 €"], correct:1,
+   expl:{ar:"8 × 12 ÷ 5 = 19,20 €",fr:"8 × 12 ÷ 5 = 19,20 €.",en:"8 × 12 ÷ 5 = €19.20."}},
+  {q:{ar:"3 كيلو بـ 9 €. ما سعر 5 كيلو؟",fr:"3 kg coûtent 9 €. Quel est le prix de 5 kg ?",en:"3 kg cost €9. What is the price of 5 kg?"},
+   hint:{ar:"💡 الضرب التبادلي: اضرب القيمة المعروفة قطرياً ثم اقسم على القيمة المتبقية.",fr:"💡 Produit en croix : multiplie en diagonale puis divise.",en:"💡 Cross multiplication: multiply diagonally then divide."},
+   opts:["12 €","15 €","18 €"], correct:1,
+   expl:{ar:"5 × 9 ÷ 3 = 15 €",fr:"5 × 9 ÷ 3 = 15 €.",en:"5 × 9 ÷ 3 = €15."}},
+  {q:{ar:"8 قطع بـ 12 €. كم سعر 10 قطع؟",fr:"8 objets coûtent 12 €. Combien coûtent 10 objets ?",en:"8 items cost €12. How much do 10 items cost?"},
+   hint:{ar:"💡 الضرب التبادلي: اضرب القيمة المعروفة قطرياً ثم اقسم على القيمة المتبقية.",fr:"💡 Produit en croix : multiplie en diagonale puis divise.",en:"💡 Cross multiplication: multiply diagonally then divide."},
+   opts:["14 €","15 €","16 €"], correct:1,
+   expl:{ar:"10 × 12 ÷ 8 = 15 €",fr:"10 × 12 ÷ 8 = 15 €.",en:"10 × 12 ÷ 8 = €15."}},
+  {q:{ar:"احسب 20% من 150 €",fr:"Calculez 20 % de 150 €.",en:"Calculate 20% of €150."},
+   hint:{ar:"💡 النسبة المئوية: اضرب السعر في النسبة ثم اقسم على 100.",fr:"💡 Pourcentage : multiplie le prix par le taux puis divise par 100.",en:"💡 Percentage: multiply the price by the rate then divide by 100."},
+   opts:["20 €","30 €","40 €"], correct:1,
+   expl:{ar:"150 × 20/100 = 30 €",fr:"150 × 20/100 = 30 €.",en:"150 × 20/100 = €30."}},
+  {q:{ar:"سلعة 80 € بتخفيض 25%. ما قيمة التخفيض؟",fr:"Réduction de 25 % sur 80 €. Quel est le montant ?",en:"25% discount on €80. What is the amount?"},
+   hint:{ar:"💡 النسبة المئوية: اضرب السعر في النسبة ثم اقسم على 100.",fr:"💡 Pourcentage : multiplie le prix par le taux puis divise par 100.",en:"💡 Percentage: multiply the price by the rate then divide by 100."},
+   opts:["15 €","20 €","25 €"], correct:1,
+   expl:{ar:"80 × 25/100 = 20 €",fr:"80 × 25/100 = 20 €.",en:"80 × 25/100 = €20."}},
+  {q:{ar:"سلعة 50 € زاد سعرها 10%. ما السعر الجديد؟",fr:"Un article à 50 € augmente de 10 %. Nouveau prix ?",en:"A €50 item increases by 10%. New price?"},
+   hint:{ar:"💡 النسبة المئوية: اضرب السعر في النسبة ثم اقسم على 100.",fr:"💡 Pourcentage : multiplie le prix par le taux puis divise par 100.",en:"💡 Percentage: multiply the price by the rate then divide by 100."},
+   opts:["52 €","55 €","60 €"], correct:1,
+   expl:{ar:"50 × 1,10 = 55 €",fr:"50 × 1,10 = 55 €.",en:"50 × 1.10 = €55."}},
+  {q:{ar:"15 تمثل كم بالمئة من 60؟",fr:"15 représente quel pourcentage de 60 ?",en:"15 is what percentage of 60?"},
+   hint:{ar:"💡 النسبة المئوية: اضرب السعر في النسبة ثم اقسم على 100.",fr:"💡 Pourcentage : multiplie le prix par le taux puis divise par 100.",en:"💡 Percentage: multiply the price by the rate then divide by 100."},
+   opts:["20 %","25 %","30 %"], correct:1,
+   expl:{ar:"15 ÷ 60 × 100 = 25%",fr:"15 ÷ 60 × 100 = 25 %.",en:"15 ÷ 60 × 100 = 25%."}},
+  {q:{ar:"زيادة 20% — ما معامل الضرب؟",fr:"Augmentation de 20 %. Quel est le coefficient multiplicateur ?",en:"20% increase. What is the multiplier?"},
+   hint:{ar:"💡 المعامل = القيمة الثانية ÷ القيمة الأولى. جرّب القسمة على الآلة إن تعذّر ذهنياً.",fr:"💡 Coefficient = deuxième valeur ÷ première valeur.",en:"💡 Coefficient = second value ÷ first value."},
+   opts:["1,20","0,80","1,02"], correct:0,
+   expl:{ar:"1 + 20/100 = 1,20",fr:"1 + 20/100 = 1,20.",en:"1 + 20/100 = 1.20."}},
+  {q:{ar:"تخفيض 15% — ما معامل الضرب؟",fr:"Réduction de 15 %. Quel est le coefficient multiplicateur ?",en:"15% discount. What is the multiplier?"},
+   hint:{ar:"💡 المعامل = القيمة الثانية ÷ القيمة الأولى. جرّب القسمة على الآلة إن تعذّر ذهنياً.",fr:"💡 Coefficient = deuxième valeur ÷ première valeur.",en:"💡 Coefficient = second value ÷ first value."},
+   opts:["1,15","0,85","0,15"], correct:1,
+   expl:{ar:"1 − 15/100 = 0,85",fr:"1 − 15/100 = 0,85.",en:"1 − 15/100 = 0.85."}},
+  {q:{ar:"120 € × 1,25 = ؟",fr:"Un prix de 120 € est multiplié par 1,25. Nouveau prix ?",en:"€120 multiplied by 1.25. New price?"},
+   hint:{ar:"💡 استعمل معامل الوحدة: كم وحدة صغيرة في الكبيرة؟ اضرب أو اقسم حسب الاتجاه.",fr:"💡 Utilise le facteur de conversion selon le sens.",en:"💡 Use the conversion factor according to the direction."},
+   opts:["125 €","140 €","150 €"], correct:2,
+   expl:{ar:"120 × 1,25 = 150 €",fr:"120 × 1,25 = 150 €.",en:"120 × 1.25 = €150."}},
+  {q:{ar:"80 € بعد تخفيض 10% — السعر النهائي؟",fr:"80 € après une réduction de 10 %. Prix final ?",en:"€80 after a 10% discount. Final price?"},
+   hint:{ar:"💡 النسبة المئوية: اضرب السعر في النسبة ثم اقسم على 100.",fr:"💡 Pourcentage : multiplie le prix par le taux puis divise par 100.",en:"💡 Percentage: multiply the price by the rate then divide by 100."},
+   opts:["70 €","72 €","78 €"], correct:1,
+   expl:{ar:"80 × 0,90 = 72 €",fr:"80 × 0,90 = 72 €.",en:"80 × 0.90 = €72."}}
+];
+const REV5 = [
+  {q:{ar:"معامل التناسب: 2 × ؟ = 8",fr:"Le coefficient : 2 × ? = 8",en:"The coefficient: 2 × ? = 8"},
+   opts:["2","4","6"], correct:1,
+   expl:{ar:"8 ÷ 2 = 4",fr:"8 ÷ 2 = 4.",en:"8 ÷ 2 = 4."}},
+  {q:{ar:"سعر 5 قطع هو 20 €. ما سعر القطعة الواحدة؟",fr:"5 pièces coûtent 20 €. Quel est le prix unitaire ?",en:"5 items cost €20. What is the unit price?"},
+   opts:["2 €","4 €","5 €"], correct:1,
+   expl:{ar:"20 ÷ 5 = 4 €",fr:"20 ÷ 5 = 4 €.",en:"20 ÷ 5 = €4."}},
+  {q:{ar:"زيادة 100 € بنسبة 10% تعطي:",fr:"100 € augmentés de 10 % donnent :",en:"€100 increased by 10% gives:"},
+   opts:["110 €","90 €","120 €"], correct:0,
+   expl:{ar:"100 × 1,10 = 110 €",fr:"100 × 1,10 = 110 €.",en:"100 × 1.10 = €110."}},
+  {q:{ar:"تخفيض 200 € بنسبة 20% يعطي:",fr:"200 € réduits de 20 % donnent :",en:"€200 reduced by 20% gives:"},
+   opts:["180 €","160 €","150 €"], correct:1,
+   expl:{ar:"200 × 0,80 = 160 €",fr:"200 × 0,80 = 160 €.",en:"200 × 0.80 = €160."}},
+  {q:{ar:"سيارة قطعت 150 km في ساعتين. سرعتها؟",fr:"Une voiture parcourt 150 km en 2 h. Quelle est sa vitesse ?",en:"A car covers 150 km in 2 h. What is its speed?"},
+   opts:["60 km/h","75 km/h","100 km/h"], correct:1,
+   expl:{ar:"150 ÷ 2 = 75 km/h",fr:"150 ÷ 2 = 75 km/h.",en:"150 ÷ 2 = 75 km/h."}}
+];
+const EXAM3 = [
+  {q:{ar:"4 كيلو تفاح بـ 12 €. كم سعر 7 كيلو؟",fr:"4 kg de pommes coûtent 12 €. Combien coûtent 7 kg ?",en:"4 kg of apples cost €12. How much do 7 kg cost?"},
+   opts:["18 €","21 €","24 €"], correct:1,
+   expl:{ar:"7 × 12 ÷ 4 = 21 €",fr:"7 × 12 ÷ 4 = 21 €.",en:"7 × 12 ÷ 4 = €21."}},
+  {q:{ar:"سلعة 100 € بتخفيض 25%. السعر النهائي؟",fr:"Un article à 100 €, réduction de 25 %. Prix final ?",en:"A €100 item, 25% discount. Final price?"},
+   opts:["75 €","80 €","25 €"], correct:0,
+   expl:{ar:"100 × 0,75 = 75 €",fr:"100 × 0,75 = 75 €.",en:"100 × 0.75 = €75."}},
+  {q:{ar:"راتب 2000 € زاد 5%. الراتب الجديد؟",fr:"Un salaire de 2 000 € augmente de 5 %. Nouveau salaire ?",en:"A €2,000 salary increases by 5%. New salary?"},
+   opts:["2 050 €","2 100 €","2 500 €"], correct:1,
+   expl:{ar:"2000 × 1,05 = 2100 €",fr:"2 000 × 1,05 = 2 100 €.",en:"2,000 × 1.05 = €2,100."}},
+  {q:{ar:"معامل التناسب من 3 إلى 15؟",fr:"Le coefficient de proportionnalité de 3 vers 15 ?",en:"The coefficient from 3 to 15?"},
+   opts:["3","5","12"], correct:1,
+   expl:{ar:"15 ÷ 3 = 5",fr:"15 ÷ 3 = 5.",en:"15 ÷ 3 = 5."}},
+  {q:{ar:"سيارة قطعت 180 km في ساعتين. سرعتها؟",fr:"Une voiture parcourt 180 km en 2 h. Vitesse ?",en:"A car covers 180 km in 2 h. Speed?"},
+   opts:["90 km/h","100 km/h","80 km/h"], correct:0,
+   expl:{ar:"180 ÷ 2 = 90 km/h",fr:"180 ÷ 2 = 90 km/h.",en:"180 ÷ 2 = 90 km/h."}},
+  {q:{ar:"2,5 ساعة بالدقائق؟",fr:"2,5 heures en minutes ?",en:"2.5 hours in minutes?"},
+   opts:["120 min","150 min","250 min"], correct:1,
+   expl:{ar:"2,5 × 60 = 150 دقيقة",fr:"2,5 × 60 = 150 minutes.",en:"2.5 × 60 = 150 minutes."}},
+  {q:{ar:"6 زجاجات بـ 9 €. كم سعر 12 زجاجة؟",fr:"6 bouteilles coûtent 9 €. Combien coûtent 12 bouteilles ?",en:"6 bottles cost €9. How much do 12 bottles cost?"},
+   opts:["12 €","18 €","24 €"], correct:1,
+   expl:{ar:"12 × 9 ÷ 6 = 18 €",fr:"12 × 9 ÷ 6 = 18 €.",en:"12 × 9 ÷ 6 = €18."}},
+  {q:{ar:"20% من 150 €؟",fr:"20 % de 150 € ?",en:"20% of €150?"},
+   opts:["20 €","25 €","30 €"], correct:2,
+   expl:{ar:"150 × 20/100 = 30 €",fr:"150 × 20/100 = 30 €.",en:"150 × 20/100 = €30."}},
+  {q:{ar:"300 km بسرعة 100 km/h. المدة؟",fr:"300 km parcourus à 100 km/h. Durée ?",en:"300 km at 100 km/h. Duration?"},
+   opts:["2 h","3 h","4 h"], correct:1,
+   expl:{ar:"300 ÷ 100 = 3 ساعات",fr:"300 ÷ 100 = 3 h.",en:"300 ÷ 100 = 3 h."}},
+  {q:{ar:"80 € زادت 10%. السعر الجديد؟",fr:"Un article à 80 € augmente de 10 %. Nouveau prix ?",en:"A €80 item increases by 10%. New price?"},
+   opts:["88 €","90 €","70 €"], correct:0,
+   expl:{ar:"80 × 1,10 = 88 €",fr:"80 × 1,10 = 88 €.",en:"80 × 1.10 = €88."}}
+];
+const CM4 = [
+  {q:{ar:"سعر 100 € زاد 20%. ما معامل الضرب؟",fr:"Un prix de 100 € augmente de 20 %. Quel est le coefficient ?",en:"A €100 price increases by 20%. What is the coefficient?"},
+   opts:["1,20","0,80","1,02"], correct:0,
+   expl:{ar:"1 + 20/100 = 1,20",fr:"1 + 20/100 = 1,20.",en:"1 + 20/100 = 1.20."}},
+  {q:{ar:"سعر 200 € انخفض 15%. ما معامل الضرب؟",fr:"Un prix de 200 € diminue de 15 %. Quel est le coefficient ?",en:"A €200 price decreases by 15%. What is the coefficient?"},
+   opts:["1,15","0,85","0,15"], correct:1,
+   expl:{ar:"1 − 15/100 = 0,85",fr:"1 − 15/100 = 0,85.",en:"1 − 15/100 = 0.85."}},
+  {q:{ar:"سعر انتقل من 50 € إلى 60 €. ما نسبة التغير؟",fr:"Un prix passe de 50 € à 60 €. Quel est le taux ?",en:"A price goes from €50 to €60. What is the rate?"},
+   opts:["10 %","15 %","20 %"], correct:2,
+   expl:{ar:"60÷50 = 1,20 ← (1,20−1)×100 = +20%",fr:"60 ÷ 50 = 1,20 → (1,20 − 1) × 100 = +20 %.",en:"60 ÷ 50 = 1.20 → (1.20 − 1) × 100 = +20%."}},
+  {q:{ar:"سعر انتقل من 80 € إلى 72 €. ما نسبة التخفيض؟",fr:"Un prix passe de 80 € à 72 €. Quelle est la diminution ?",en:"A price goes from €80 to €72. What is the decrease?"},
+   opts:["8 %","10 %","12 %"], correct:1,
+   expl:{ar:"72÷80 = 0,90 ← (1−0,90)×100 = 10%",fr:"72 ÷ 80 = 0,90 → (1 − 0,90) × 100 = 10 %.",en:"72 ÷ 80 = 0.90 → (1 − 0.90) × 100 = 10%."}}
+];
+const PC4 = [
+  {q:{ar:"25% على شكل عدد عشري؟",fr:"25 % sous forme décimale ?",en:"25% as a decimal?"},
+   opts:["0,25","2,5","0,025"], correct:0,
+   expl:{ar:"25 ÷ 100 = 0,25",fr:"25 ÷ 100 = 0,25.",en:"25 ÷ 100 = 0.25."}},
+  {q:{ar:"15% من 200 €؟",fr:"15 % de 200 € ?",en:"15% of €200?"},
+   opts:["15 €","30 €","45 €"], correct:1,
+   expl:{ar:"200 × 0,15 = 30 €",fr:"200 × 0,15 = 30 €.",en:"200 × 0.15 = €30."}},
+  {q:{ar:"50% من 80 €؟",fr:"50 % de 80 € ?",en:"50% of €80?"},
+   opts:["20 €","40 €","50 €"], correct:1,
+   expl:{ar:"80 × 0,50 = 40 €",fr:"80 × 0,50 = 40 €.",en:"80 × 0.50 = €40."}},
+  {q:{ar:"7% على شكل كسر؟",fr:"7 % sous forme fractionnaire ?",en:"7% as a fraction?"},
+   opts:["7/10","7/100","70/100"], correct:1,
+   expl:{ar:"7% = 7/100",fr:"7 % = 7/100.",en:"7% = 7/100."}}
+];
+const FN5 = [
+  {q:{ar:"ما معامل التناسب في مسألة الرحلة؟",fr:"Quel est le coefficient de proportionnalité ?",en:"What is the proportionality coefficient?"},
+   opts:["150","1 500","3 000"], correct:1,
+   expl:{ar:"3000 ÷ 2 = 1500",fr:"3 000 ÷ 2 = 1 500.",en:"3,000 ÷ 2 = 1,500."}},
+  {q:{ar:"ما سعر الرحلة لـ 10 أشخاص؟",fr:"Quel est le prix pour 10 personnes ?",en:"What is the price for 10 people?"},
+   opts:["10 000 €","12 000 €","15 000 €"], correct:2,
+   expl:{ar:"10 × 1500 = 15 000 €",fr:"10 × 1 500 = 15 000 €.",en:"10 × 1,500 = €15,000."}},
+  {q:{ar:"ما صيغة الدالة؟",fr:"Quelle est la formule de la fonction ?",en:"What is the function formula?"},
+   opts:["f(x)=1500x","f(x)=x+1500","f(x)=1500÷x"], correct:0,
+   expl:{ar:"f(x) = 1500x — دالة خطية",fr:"f(x) = 1 500x — fonction linéaire.",en:"f(x) = 1500x — linear function."}},
+  {q:{ar:"ما سعر الرحلة لـ 15 شخصاً؟",fr:"Quel est le prix pour 15 personnes ?",en:"What is the price for 15 people?"},
+   opts:["15 000 €","22 500 €","30 000 €"], correct:1,
+   expl:{ar:"15 × 1500 = 22 500 €",fr:"15 × 1 500 = 22 500 €.",en:"15 × 1,500 = €22,500."}},
+  {q:{ar:"خط التناسبية يمر بـ...",fr:"Une droite de proportionnalité passe par…",en:"A proportionality line passes through…"},
+   opts:["النقطة (0 ; 0)","النقطة (1 ; 5) فقط","أي نقطة"], correct:0,
+   expl:{ar:"تمر بنقطة الأصل (0 ; 0)",fr:"Elle passe par l’origine (0 ; 0).",en:"It passes through the origin (0 ; 0)."}}
+];
+const FX5 = [
+  {q:{ar:"إذا كان x = 3 فما قيمة y؟ (f(x)=2x)",fr:"Si x = 3, quelle est la valeur de y ? (f(x)=2x)",en:"If x = 3, what is y? (f(x)=2x)"},
+   opts:["3","6","9"], correct:1,
+   expl:{ar:"2 × 3 = 6",fr:"2 × 3 = 6.",en:"2 × 3 = 6."}},
+  {q:{ar:"إذا كان x = 5 فما قيمة y؟",fr:"Si x = 5, quelle est la valeur de y ?",en:"If x = 5, what is y?"},
+   opts:["7","10","15"], correct:1,
+   expl:{ar:"2 × 5 = 10",fr:"2 × 5 = 10.",en:"2 × 5 = 10."}},
+  {q:{ar:"إذا كان y = 12 فما قيمة x؟",fr:"Si y = 12, quelle est la valeur de x ?",en:"If y = 12, what is x?"},
+   opts:["4","6","8"], correct:1,
+   expl:{ar:"12 ÷ 2 = 6",fr:"12 ÷ 2 = 6.",en:"12 ÷ 2 = 6."}},
+  {q:{ar:"ما معامل التناسبية في f(x)=2x؟",fr:"Quel est le coefficient de proportionnalité ?",en:"What is the proportionality coefficient?"},
+   opts:["1","2","3"], correct:1,
+   expl:{ar:"المعامل هو الرقم المضروب في x ← 2",fr:"Le coefficient est le nombre multiplié par x → 2.",en:"The coefficient is the number multiplied by x → 2."}},
+  {q:{ar:"هل المستقيم يمر بنقطة الأصل؟",fr:"Le droite passe-t-elle par l’origine ?",en:"Does the line pass through the origin?"},
+   opts:["نعم","لا"], correct:0,
+   expl:{ar:"كل دالة خطية f(x)=ax تمر بالأصل",fr:"Toute fonction linéaire f(x)=ax passe par l’origine.",en:"Every linear function f(x)=ax passes through the origin."}}
+];
+const APPR6 = [
+  {q:{ar:"قيمة y عندما x = 2؟ (f(x)=3x)",fr:"Valeur de y pour x = 2 ? (f(x)=3x)",en:"Value of y for x = 2?"},
+   opts:["3","6","9"], correct:1,
+   expl:{ar:"3 × 2 = 6",fr:"3 × 2 = 6.",en:"3 × 2 = 6."}},
+  {q:{ar:"قيمة y عندما x = 4؟",fr:"Valeur de y pour x = 4 ?",en:"Value of y for x = 4?"},
+   opts:["7","12","15"], correct:1,
+   expl:{ar:"3 × 4 = 12",fr:"3 × 4 = 12.",en:"3 × 4 = 12."}},
+  {q:{ar:"قيمة x عندما y = 15؟",fr:"Valeur de x pour y = 15 ?",en:"Value of x for y = 15?"},
+   opts:["3","5","15"], correct:1,
+   expl:{ar:"15 ÷ 3 = 5",fr:"15 ÷ 3 = 5.",en:"15 ÷ 3 = 5."}},
+  {q:{ar:"قيمة y عندما x = 2,5؟",fr:"Valeur de y pour x = 2,5 ?",en:"Value of y for x = 2.5?"},
+   opts:["5","7,5","10"], correct:1,
+   expl:{ar:"3 × 2,5 = 7,5",fr:"3 × 2,5 = 7,5.",en:"3 × 2.5 = 7.5."}},
+  {q:{ar:"ما معامل التناسبية؟",fr:"Quel est le coefficient ?",en:"What is the coefficient?"},
+   opts:["2","3","4"], correct:1,
+   expl:{ar:"المعامل 3",fr:"Le coefficient est 3.",en:"The coefficient is 3."}},
+  {q:{ar:"هل هي دالة خطية؟",fr:"Est-ce une fonction linéaire ?",en:"Is it a linear function?"},
+   opts:["نعم","لا"], correct:0,
+   expl:{ar:"f(x)=3x على شكل ax ← دالة خطية",fr:"f(x)=3x est de la forme ax → linéaire.",en:"f(x)=3x is of the form ax → linear."}}
+];
+const SC3 = [
+  {q:{ar:"الدالة f(x) = 7x هي:",fr:"f(x) = 7x est :",en:"f(x) = 7x is:"},
+   opts:["fonction linéaire","fonction affine non linéaire","conversion"], correct:0,
+   expl:{ar:"شكل ax بدون إضافة ← خطية وتناسبية",fr:"شكل ax بدون إضافة ← خطية وتناسبية",en:"شكل ax بدون إضافة ← خطية وتناسبية"}},
+  {q:{ar:"الدالة f(x) = 7x + 4 هي:",fr:"f(x) = 7x + 4 est :",en:"f(x) = 7x + 4 is:"},
+   opts:["fonction linéaire","fonction affine","situation de proportionnalité"], correct:1,
+   expl:{ar:"فيها +4 ← تآلفية، ليست تناسبية",fr:"فيها +4 ← تآلفية، ليست تناسبية",en:"فيها +4 ← تآلفية، ليست تناسبية"}},
+  {q:{ar:"إذا كان f(x) = 4x + 3 فما قيمة f(2)؟",fr:"Si f(x) = 4x + 3, quelle est f(2) ?",en:"If f(x) = 4x + 3, what is f(2)?"},
+   opts:["8","11","14"], correct:1,
+   expl:{ar:"4 × 2 + 3 = 8 + 3 = 11",fr:"4 × 2 + 3 = 8 + 3 = 11",en:"4 × 2 + 3 = 8 + 3 = 11"}},
+  {q:{ar:"5,2 kg = ? g",fr:"5,2 kg = ? g",en:"5,2 kg = ? g"},
+   opts:["520 g","5 200 g","52 000 g"], correct:1,
+   expl:{ar:"5,2 × 1000 = 5200 g — ثلاث خانات يميناً",fr:"5,2 × 1000 = 5200 g — ثلاث خانات يميناً",en:"5,2 × 1000 = 5200 g — ثلاث خانات يميناً"}},
+  {q:{ar:"840 g = ? kg",fr:"840 g = ? kg",en:"840 g = ? kg"},
+   opts:["8,4 kg","0,84 kg","0,084 kg"], correct:1,
+   expl:{ar:"840 ÷ 1000 = 0,84 kg",fr:"840 ÷ 1000 = 0,84 kg",en:"840 ÷ 1000 = 0,84 kg"}},
+  {q:{ar:"4,25 L = ? mL",fr:"4,25 L = ? mL",en:"4,25 L = ? mL"},
+   opts:["425 mL","4 250 mL","42 500 mL"], correct:1,
+   expl:{ar:"4,25 × 1000 = 4250 mL",fr:"4,25 × 1000 = 4250 mL",en:"4,25 × 1000 = 4250 mL"}},
+  {q:{ar:"375 cL = ? L",fr:"375 cL = ? L",en:"375 cL = ? L"},
+   opts:["37,5 L","3,75 L","0,375 L"], correct:1,
+   expl:{ar:"375 ÷ 100 = 3,75 L — خانتان يساراً",fr:"375 ÷ 100 = 3,75 L — خانتان يساراً",en:"375 ÷ 100 = 3,75 L — خانتان يساراً"}},
+  {q:{ar:"2,5 kg = ? g",fr:"2,5 kg = ? g",en:"2,5 kg = ? g"},
+   opts:["250 g","2 500 g","25 000 g"], correct:1,
+   expl:{ar:"2,5 × 1000 = 2500 g",fr:"2,5 × 1000 = 2500 g",en:"2,5 × 1000 = 2500 g"}},
+  {q:{ar:"3 L = ? cL",fr:"3 L = ? cL",en:"3 L = ? cL"},
+   opts:["30 cL","300 cL","3 000 cL"], correct:1,
+   expl:{ar:"3 × 100 = 300 cL — خانتان يميناً",fr:"3 × 100 = 300 cL — خانتان يميناً",en:"3 × 100 = 300 cL — خانتان يميناً"}},
+  {q:{ar:"1 500 mg = ? g",fr:"1 500 mg = ? g",en:"1 500 mg = ? g"},
+   opts:["15 g","1,5 g","0,15 g"], correct:1,
+   expl:{ar:"1500 ÷ 1000 = 1,5 g",fr:"1500 ÷ 1000 = 1,5 g",en:"1500 ÷ 1000 = 1,5 g"}},
+  {q:{ar:"الدالة f(x) = 6x. ما قيمة f(4)؟",fr:"f(x) = 6x. Quelle est f(4) ?",en:"f(x) = 6x. What is f(4)?"},
+   opts:["10","64","24"], correct:2,
+   expl:{ar:"6 × 4 = 24",fr:"6 × 4 = 24",en:"6 × 4 = 24"}}
+];
+const COMP4 = [
+  {q:{ar:"ما معنى Proportionnalité؟",fr:"Que signifie Proportionnalité ?",en:"What does Proportionnalité mean?"},
+   opts:["التحويلات","التناسبية","الكتلة"], correct:1,
+   expl:{ar:"Proportionnalité = التناسبية",fr:"Proportionnalité = التناسبية",en:"Proportionnalité = التناسبية"}},
+  {q:{ar:"ما معنى Conversions؟",fr:"Que signifie Conversions ?",en:"What does Conversions mean?"},
+   opts:["التحويلات","النسب المئوية","الدالة الخطية"], correct:0,
+   expl:{ar:"Conversions = التحويلات",fr:"Conversions = التحويلات",en:"Conversions = التحويلات"}},
+  {q:{ar:"إذا كان 1 kg = 1 000 g فإن 4 kg تساوي:",fr:"Si 1 kg = 1 000 g, alors 4 kg = ?",en:"If 1 kg = 1,000 g, then 4 kg = ?"},
+   opts:["400 g","4 000 g","40 000 g"], correct:1,
+   expl:{ar:"4 × 1000 = 4000 g",fr:"4 × 1000 = 4000 g",en:"4 × 1000 = 4000 g"}},
+  {q:{ar:"إذا كان 1 L = 1 000 mL فإن 3 L تساوي:",fr:"Si 1 L = 1 000 mL, alors 3 L = ?",en:"If 1 L = 1,000 mL, then 3 L = ?"},
+   opts:["300 mL","3 000 mL","30 000 mL"], correct:1,
+   expl:{ar:"3 × 1000 = 3000 mL",fr:"3 × 1000 = 3000 mL",en:"3 × 1000 = 3000 mL"}}
+];
+const EQ6 = [
+  {q:{ar:"حل: x + 5 = 12",fr:"Résous : x + 5 = 12",en:"Solve: x + 5 = 12"},
+   opts:["5","7","17"], correct:1,
+   expl:{ar:"x = 12 − 5 = 7",fr:"x = 12 − 5 = 7",en:"x = 12 − 5 = 7"}},
+  {q:{ar:"حل: 3x = 15",fr:"Résous : 3x = 15",en:"Solve: 3x = 15"},
+   opts:["3","5","45"], correct:1,
+   expl:{ar:"x = 15 ÷ 3 = 5",fr:"x = 15 ÷ 3 = 5",en:"x = 15 ÷ 3 = 5"}},
+  {q:{ar:"حل: 3x + 2 = 14",fr:"Résous : 3x + 2 = 14",en:"Solve: 3x + 2 = 14"},
+   opts:["4","5","6"], correct:0,
+   expl:{ar:"3x = 14 − 2 = 12 ← x = 12 ÷ 3 = 4",fr:"3x = 14 − 2 = 12 ← x = 12 ÷ 3 = 4",en:"3x = 14 − 2 = 12 ← x = 12 ÷ 3 = 4"}},
+  {q:{ar:"حل: x − 7 = 10",fr:"Résous : x − 7 = 10",en:"Solve: x − 7 = 10"},
+   opts:["3","17","70"], correct:1,
+   expl:{ar:"x = 10 + 7 = 17",fr:"x = 10 + 7 = 17",en:"x = 10 + 7 = 17"}},
+  {q:{ar:"حل: 2x + 4 = 20",fr:"Résous : 2x + 4 = 20",en:"Solve: 2x + 4 = 20"},
+   opts:["6","8","12"], correct:1,
+   expl:{ar:"2x = 16 ← x = 8",fr:"2x = 16 ← x = 8",en:"2x = 16 ← x = 8"}},
+  {q:{ar:"حل: x/3 = 6",fr:"Résous : x/3 = 6",en:"Solve: x/3 = 6"},
+   opts:["2","9","18"], correct:2,
+   expl:{ar:"x = 6 × 3 = 18",fr:"x = 6 × 3 = 18",en:"x = 6 × 3 = 18"}}
+];
+const QP3 = [
+  {q:{ar:"3kg بـ 6€ — كم سعر 5kg؟ (الرابع المجهول)",fr:"3 kg coûtent 6 € — prix de 5 kg ? (quatrième proportionnelle)",en:"3 kg cost €6 — price of 5 kg?"},
+   opts:["9 €","10 €","12 €"], correct:1,
+   expl:{ar:"x = (5 × 6) ÷ 3 = 30 ÷ 3 = 10 €",fr:"x = (5 × 6) ÷ 3 = 30 ÷ 3 = 10 €",en:"x = (5 × 6) ÷ 3 = 30 ÷ 3 = 10 €"}},
+  {q:{ar:"4 عمال في 6 ساعات — بنفس النسبة 8 عمال في؟ الأجور تتناسب مع الساعات: 6×8÷4",fr:"Tableau : 4 → 6 et 8 → ? (proportionnel)",en:"4 → 6 and 8 → ? (proportional)"},
+   opts:["10","12","14"], correct:1,
+   expl:{ar:"x = (8 × 6) ÷ 4 = 48 ÷ 4 = 12",fr:"x = (8 × 6) ÷ 4 = 48 ÷ 4 = 12",en:"x = (8 × 6) ÷ 4 = 48 ÷ 4 = 12"}},
+  {q:{ar:"2m قماش بـ 14€ — سعر 5m؟",fr:"2 m de tissu coûtent 14 € — prix de 5 m ?",en:"2 m of fabric cost €14 — price of 5 m?"},
+   opts:["28 €","35 €","42 €"], correct:1,
+   expl:{ar:"x = (5 × 14) ÷ 2 = 70 ÷ 2 = 35 €",fr:"x = (5 × 14) ÷ 2 = 70 ÷ 2 = 35 €",en:"x = (5 × 14) ÷ 2 = 70 ÷ 2 = 35 €"}}
+];
+let quiz = null;
+window.startPropQuiz = function(bank){
+  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20, rev5:REV5, exam3:EXAM3, cm:CM4, pc:PC4, fn:FN5, fx:FX5, appr:APPR6, sc3:SC3, comp:COMP4, eq:EQ6, qp:QP3};
+  const qs = bank && banks[bank] ? [...banks[bank]] : [...QUIZ_TABLES, ...[...QUIZ].sort(()=>Math.random()-0.5)];
+  quiz = {qs, idx:0, score:0, answered:false, fb:'', fbCls:'', results:[]};
+  renderQuizQ();
+};
+window.renderQuizQ = function(){
+  const s = quiz; if(!s) return;
+  const q = s.qs[s.idx];
+  const optsHtml = q.opts.map((o,i)=>{
+    let cls = 'mbtn';
+    if(s.answered){
+      if(i === q.correct) cls += ' on';
+      else if(i === s.picked) cls += ' wrongpick';
+    }
+    return `<button class="${cls}" style="width:100%;margin-bottom:8px;padding:13px;font-size:1rem;${s.answered&&i===q.correct?'border-color:var(--green);background:#052e16':''}${s.answered&&i===s.picked&&i!==q.correct?';border-color:var(--red);background:#450a0a':''}" onclick="quizPick(${i})" ${s.answered?'disabled':''}>${o}</button>`;
+  }).join('');
+  let fb = '';
+  if(s.fb) fb = `<div class="fb ${s.fbCls}">${s.fb}</div>`;
+  show(`
+   <div class="qbar"><span>${LANG==='ar'?'سؤال':'Question'} ${s.idx+1} / ${s.qs.length}</span><span>${PC('pScore')}: ${s.score}</span></div>
+   <div class="card">
+     <div style="font-size:1.05rem;line-height:1.7;margin-bottom:14px">${q.q[LANG]}</div>
+     ${!s.answered ? `<button class="bigbtn" style="background:#f59e0b;color:#1c2436;margin-bottom:8px;padding:8px" onclick="pqHint()">💡 ${LANG==='ar'?'تلميح':LANG==='fr'?'Indice':'Hint'}</button>` : ''}
+     ${s.hintShown && !s.answered ? `<div class="fb" style="background:#1e3a5f;color:#93c5fd;margin-bottom:8px;text-align:${LANG==='ar'?'right':'left'}">${(q.hint && q.hint[LANG]) || (LANG==='ar'?'💡 ابحث عن النسبة الثابتة بين السطرين أو استعمل الضرب التبادلي حسب نوع المسألة.':LANG==='fr'?'💡 Cherche le rapport constant entre les lignes ou utilise le produit en croix selon le type.':'💡 Look for the constant ratio between rows or use cross multiplication depending on the type.')}</div>` : ''}
+     ${optsHtml}
+     ${fb}
+     ${s.answered ? `<button class="bigbtn next" onclick="quizNext()">${s.idx+1 < s.qs.length ? PC('pNext') : PC('pResult')}</button>` : ''}
+   </div>`);
+};
+window.pqHint = function(){ quiz.hintShown = true; renderQuizQ(); try{ if(typeof tone==='function') tone(880,0,0.08,'sine',0.12); }catch(e){} };
+window.quizPick = function(i){
+  const s = quiz; if(!s || s.answered) return;
+  const q = s.qs[s.idx];
+  s.picked = i; s.answered = true;
+  if(i === q.correct){
+    s.score++; s.results.push({q, ok:true});
+    s.fb = `✅ <b>${PC('pCorrect')}</b><br><span style="font-size:.85rem">${q.expl[LANG]}</span>`;
+    s.fbCls = 'ok';
+    if(typeof reactCorrect==='function') reactCorrect();
+  } else {
+    s.results.push({q, ok:false});
+    s.fb = `❌ ${PC('pWrong')}<br><span style="font-size:.85rem">${q.expl[LANG]}</span>`;
+    s.fbCls = 'bad';
+    if(typeof reactWrong==='function') reactWrong();
+  }
+  renderQuizQ();
+};
+window.quizNext = function(){
+  const s = quiz;
+  if(s.idx+1 < s.qs.length){
+    s.idx++; s.answered=false; s.fb=''; s.fbCls=''; s.picked=-1; s.hintShown=false;
+    renderQuizQ();
+  } else {
+    const wrong = s.results.filter(r=>!r.ok);
+    let html = `<div class="card" style="text-align:center"><div style="font-size:2rem">${s.score>=5?'🏆':s.score>=3?'💪':'📖'}</div>
+      <div style="font-size:1.3rem;font-weight:800;margin:8px 0">${s.score} / ${s.qs.length}</div></div>`;
+    if(wrong.length){
+      html += `<div class="card"><b>${LANG==='ar'?'راجع أخطاءك':LANG==='fr'?'Revois tes erreurs':'Review your mistakes'}</b>` +
+        wrong.map(r=>`<div style="padding:4px 0;border-bottom:1px solid var(--line);font-size:.85rem">${r.q.q[LANG]}<br><span style="color:var(--green)" dir="ltr">${r.q.opts[r.q.correct]}</span></div>`).join('')+'</div>';
+    }
+    html += `<button class="bigbtn" onclick="startPropQuiz()">${LANG==='ar'?'🔄 جولة جديدة':LANG==='fr'?'🔄 Nouveau quiz':'🔄 New quiz'}</button>`;
+    show(html);
+  }
+};
+
+/* ================= CALC EXERCISES (numeric input) ================= */
+let pcx = null;
+window.startPropCalc = function(){
+  const shuffled = [...PBANK].sort(()=>Math.random()-0.5).slice(0,10);
+  pcx = {qs:shuffled, idx:0, score:0, input:'', answered:false, results:[], fb:'', fbCls:'', mode:(pcx&&pcx.mode)||'flash', showHint:false};
+  renderPCQ();
+};
+function parseAnsNum(ans){
+  // extract first number from answer string like "6,60 €" or "× 1,10"
+  const m = ans.match(/[\d]+(?:[.,]\d+)?/);
+  return m ? parseFloat(m[0].replace(',','.')) : NaN;
+}
+window.renderPCQ = function(){
+  const s = pcx; if(!s) return;
+  const q = s.qs[s.idx];
+  const unit = q.ans.replace(/[\d.,\s×]/g,'').trim();
+  let fb = '';
+  if(s.fb) fb = `<div class="fb ${s.fbCls}">${s.fb}</div>`;
+  show(`
+   <div class="qbar"><span>${LANG==='ar'?'سؤال':'Question'} ${s.idx+1} / ${s.qs.length}</span><span>${PC('pScore')}: ${s.score}</span></div>
+   <div class="card">
+     <div class="mrow" style="margin-bottom:10px;justify-content:center">
+       <button class="mbtn${s.mode==='flash'?' on':''}" style="font-size:.8rem;padding:6px 10px" onclick="pcMode('flash')">⚡ ${LANG==='ar'?'تدريب سريع':LANG==='fr'?'Calcul flash':'Flash drill'}</button>
+       <button class="mbtn${s.mode==='exam'?' on':''}" style="font-size:.8rem;padding:6px 10px" onclick="pcMode('exam')">📄 ${LANG==='ar'?'نمط الامتحان':LANG==='fr'?'Style examen':'Exam style'}</button>
+     </div>
+     <div class="qtext" ${(s.mode==='exam'&&q.pbw)?(LANG==='ar'?'dir="rtl"':''):"dir=\"ltr\""} style="${(s.mode==='exam'&&q.pbw)?"font-size:1.1rem;line-height:1.8":""}">${(s.mode==='exam'&&q.pbw) ? bdiWrap(q.pbw[LANG]) : q.pb}</div>
+     <div dir="ltr" style="background:#020617;border:2px solid var(--accent);border-radius:12px;padding:14px;text-align:center;font-size:1.5rem;font-weight:800;min-height:60px;color:#f8fafc;margin-bottom:10px">
+       ${s.input || '<span style="color:var(--line)">?</span>'} <span style="color:var(--accent);font-size:1rem">${unit}</span>
+     </div>
+     <div class="keypad">
+       ${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" onclick="pcDigit(${n})">${n}</button>`).join('')}
+       <button class="key" onclick="pcDigit(0)">0</button>
+       <button class="key" onclick="pcComma()">,</button>
+       <button class="key action" onclick="pcBack()">⌫</button>
+       <button class="key action" onclick="pcClearAll()">${PC('pClear')}</button>
+       <button class="key help" onclick="pcHint()">💡</button>
+       <button class="key go" style="grid-column:span 2" onclick="pcCheck()">${PC('pCheck')}</button>
+     </div>
+     ${s.showHint && q.hint ? `<div class="fb helpb">${q.hint[LANG]}</div>` : ''}
+     ${fb}
+     ${s.answered ? `<button class="bigbtn next" onclick="pcNext()">${s.idx+1 < s.qs.length ? PC('pNext') : PC('pResult')}</button>` : ''}
+   </div>`);
+};
+window.pcMode = function(m){ pcx.mode = m; renderPCQ(); };
+window.pcDigit = function(d){
+  if(pcx.answered) return;
+  if(typeof tone==='function') tone(660, 0, 0.03, 'sine', 0.06);
+  if(pcx.input.replace(/[.,]/,'').length < 7) pcx.input += String(d);
+  renderPCQ();
+};
+window.pcComma = function(){
+  if(pcx.answered) return;
+  if(!pcx.input.includes(',')) pcx.input += (pcx.input==='' ? '0,' : ',');
+  renderPCQ();
+};
+window.pcBack = function(){ if(!pcx.answered){ pcx.input = pcx.input.slice(0,-1); renderPCQ(); } };
+window.pcClearAll = function(){ if(!pcx.answered){ pcx.input=''; renderPCQ(); } };
+window.pcHint = function(){
+  if(pcx.answered) return;
+  pcx.showHint = !pcx.showHint;
+  if(pcx.showHint && typeof tone === 'function'){
+    tone(880, 0, 0.08, 'sine', 0.12);
+    setTimeout(() => tone(1174, 0, 0.12, 'sine', 0.1), 90);
+  }
+  renderPCQ();
+};
+window.pcCheck = function(){
+  const s = pcx; if(!s || s.answered) return;
+  const q = s.qs[s.idx];
+  if(!s.input){ s.fb = LANG==='ar'?'اكتب جواباً أولاً':LANG==='fr'?'Écris d’abord une réponse':'Write an answer first'; s.fbCls='warn'; renderPCQ(); return; }
+  const userVal = parseFloat(s.input.replace(',','.'));
+  const expect = parseAnsNum(q.ans);
+  const ansLine = `<b dir="ltr" style="unicode-bidi:isolate;display:inline-block">${q.ans}</b>`;
+  const explLine = LANG==='ar' ? arPropHTML(q.ar) : q[LANG];
+  s.answered = true;
+  if(Math.abs(userVal - expect) < 0.011){
+    s.score++;
+    s.results.push({q, ok:true});
+    s.fb = `✅ <b>${PC('pCorrect')}</b> ${ansLine}<br><span style="font-size:.85rem">${explLine}</span>`;
+    s.fbCls = 'ok';
+    if(typeof reactCorrect==='function') reactCorrect();
+  } else {
+    s.results.push({q, ok:false});
+    s.fb = `❌ ${PC('pWrong')} — ${LANG==='ar'?'الصحيح':'Correct'}: ${ansLine}<br><span style="font-size:.85rem">${explLine}</span>`;
+    s.fbCls = 'bad';
+    if(typeof reactWrong==='function') reactWrong();
+  }
+  renderPCQ();
+};
+window.pcNext = function(){
+  const s = pcx;
+  if(s.idx+1 < s.qs.length){
+    s.idx++; s.input=''; s.answered=false; s.fb=''; s.fbCls=''; s.showHint=false;
+    renderPCQ();
+  } else {
+    const wrong = s.results.filter(r=>!r.ok);
+    let html = `<div class="card" style="text-align:center"><div style="font-size:2rem">${s.score>=8?'🏆':s.score>=5?'💪':'📖'}</div>
+      <div style="font-size:1.3rem;font-weight:800;margin:8px 0">${s.score} / ${s.qs.length}</div></div>`;
+    if(wrong.length){
+      html += `<div class="card"><b>${LANG==='ar'?'راجع أخطاءك':LANG==='fr'?'Revois tes erreurs':'Review your mistakes'}</b>` +
+        wrong.map(r=>`<div dir="ltr" style="padding:4px 0;border-bottom:1px solid var(--line);font-size:.9rem">${r.q.pb} = <b style="color:var(--green)">${r.q.ans}</b></div>`).join('')+'</div>';
+    }
+    html += `<button class="bigbtn" onclick="startPropCalc()">${LANG==='ar'?'🔄 جولة جديدة':LANG==='fr'?'🔄 Nouvelle partie':'🔄 New round'}</button>`;
+    show(html);
+  }
+};
+
+/* ---------- lesson menu ---------- */
+
+// ===== GRAPH READING QUIZ (examen-style) =====
+function gqSVG(slope, guide, off){
+  const W=300,H=250,OX=28,OY=H-24,XU=22,YU=Math.ceil(slope*XU/3)*3+3;
+  const xs=(W-OX-14)/XU, ys=(OY-16)/YU;
+  let g='';
+  for(let x=0;x<=XU;x++){const px=OX+x*xs;g+=`<line x1="${px}" y1="16" x2="${px}" y2="${OY}" stroke="#3a3f55" stroke-width="${x%3?0.5:1}"/>`;}
+  for(let y=0;y<=YU;y++){const py=OY-y*ys;g+=`<line x1="${OX}" y1="${py}" x2="${W-14}" y2="${py}" stroke="#3a3f55" stroke-width="${y%3?0.5:1}"/>`;}
+  for(let x=0;x<=XU;x+=3)g+=`<text x="${OX+x*xs}" y="${OY+13}" fill="#9aa" font-size="8" text-anchor="middle">${x}</text>`;
+  for(let y=0;y<=YU;y+=3)g+=`<text x="${OX-4}" y="${OY-y*ys+3}" fill="#9aa" font-size="8" text-anchor="end">${y}</text>`;
+  g+=`<line x1="${OX}" y1="${OY}" x2="${W-10}" y2="${OY}" stroke="#ccc" stroke-width="1.5"/><line x1="${OX}" y1="${OY}" x2="${OX}" y2="12" stroke="#ccc" stroke-width="1.5"/>`;
+  g+=`<text x="${W-12}" y="${OY+13}" fill="#ccc" font-size="9">x</text>`;
+  g+=`<text x="${OX-14}" y="11" fill="#ccc" font-size="7">milliers €</text>`;
+  const x2=Math.min(XU,(YU-0.5)/slope), px2=OX+x2*xs, py2=OY-x2*slope*ys;
+  const oy=off?off*ys:0;
+  g+=`<line x1="${OX}" y1="${OY-oy}" x2="${px2}" y2="${py2}" stroke="#ffd54a" stroke-width="2.5"/>`;
+  if(guide){
+    const gx=guide.x, gy=guide.y;
+    g+=`<line x1="${OX+gx*xs}" y1="${OY}" x2="${OX+gx*xs}" y2="${OY-gy*ys}" stroke="#4fc3f7" stroke-width="1.3" stroke-dasharray="4 3"/>`;
+    g+=`<line x1="${OX}" y1="${OY-gy*ys}" x2="${OX+gx*xs}" y2="${OY-gy*ys}" stroke="#4fc3f7" stroke-width="1.3" stroke-dasharray="4 3"/>`;
+    g+=`<circle cx="${OX+gx*xs}" cy="${OY-gy*ys}" r="4" fill="#4fc3f7"/>`;
+  }
+  window.__gqgeo={OX,OY,xs,ys,XU,YU,slope};
+  if(gqTap.ch){
+    const cx=OX+gqTap.ch.x*xs, cy=OY-gqTap.ch.y*ys;
+    g+=`<line x1="${cx}" y1="${OY}" x2="${cx}" y2="${cy}" stroke="#ef5350" stroke-width="1.6"/>`;
+    g+=`<line x1="${OX}" y1="${cy}" x2="${cx}" y2="${cy}" stroke="#42a5f5" stroke-width="1.6"/>`;
+    g+=`<circle cx="${cx}" cy="${cy}" r="4" fill="#ef5350" stroke="#fff" stroke-width="1"/>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" onclick="gqTap(event)" style="width:100%;max-width:330px;background:#232738;border-radius:10px;margin:6px auto;display:block;cursor:crosshair" dir="ltr">${g}</svg>`;
+}
+function shuffleQ(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function gqTap(ev){
+  const geo=window.__gqgeo; if(!geo)return;
+  const svg=ev.currentTarget.getBoundingClientRect?ev.currentTarget:ev.target.closest('svg');
+  const r=svg.getBoundingClientRect();
+  const vbW=300, vbH=250;
+  const px=(ev.clientX-r.left)/r.width*vbW, py=(ev.clientY-r.top)/r.height*vbH;
+  let gx=(px-geo.OX)/geo.xs, gy=(geo.OY-py)/geo.ys;
+  gx=Math.round(gx*2)/2; gy=Math.round(gy*2)/2;
+  if(gx<0||gy<0||gx>geo.XU||gy>geo.YU)return;
+  gqTap.ch={x:gx,y:gy};
+  const T=(ar,fr,en)=>LANG==='ar'?ar:LANG==='fr'?fr:en;
+  const box=document.getElementById('gqSvgBox');
+  if(box)box.innerHTML=gqSVG(window.__gq.qs[window.__gq.idx].args,null,window.__gq.qs[window.__gq.idx].off)+( `<div dir="ltr" style="text-align:center;font-size:.8rem;color:#42a5f5;margin-top:2px">x = ${gx} &nbsp;•&nbsp; y = ${gy} &nbsp;→&nbsp; ${Math.round(gy*1000).toLocaleString('fr-FR')} €</div>` );
+}
+window.gqTap=gqTap; gqTap.ch=null;
+
+function startGraphQuiz(){
+  const slopes=[0.5,1,1.5,2,2.5,3];
+  const s=slopes[Math.floor(Math.random()*slopes.length)];
+  const euros=v=>{const n=Math.round(v*1000);return n.toLocaleString('fr-FR').replace(/ /g,' ')+' €';};
+  const T=(ar,fr,en)=>LANG==='ar'?ar:LANG==='fr'?fr:en;
+  const qs=[];
+  const x1=[4,6,8,14,16][Math.floor(Math.random()*5)];
+  const y1=x1*s;
+  {
+    const good=euros(y1);
+    const opts=shuffleQ([good,euros(y1+3),euros(Math.max(0.5,y1-3))]);
+    qs.push({args:s,
+      q:T(`اقرأ على الرسم: ما تكلفة الرحلة لـ ${x1} أشخاص؟`,`Lis sur le graphique : quel est le coût pour ${x1} personnes ?`,`Read on the graph: cost for ${x1} people?`),
+      opts,correct:opts.indexOf(good),
+      hint:T('ابحث عن العدد على المحور الأفقي، اصعد عمودياً حتى الخط ثم اقرأ المحور العمودي — تذكر أنه بآلاف اليورو','Repère le nombre sur l’axe horizontal, monte jusqu’à la droite puis lis l’axe vertical — en milliers d’euros','Find the number on the horizontal axis, go up to the line, read the vertical axis — in thousands of euros'),
+      expl:`📖 <b>${T('الشرح خطوة بخطوة','Explication étape par étape','Step-by-step explanation')}:</b><br>`+
+        T(`1️⃣ أقف عند <b>x = ${x1}</b> على المحور الأفقي — هذا محور عدد الأشخاص<br>2️⃣ أصعد عمودياً بخط مستقيم حتى ألمس الخط الذهبي (الخطوط الزرقاء المتقطعة على الرسم تريك الطريق)<br>3️⃣ من تلك النقطة أتحرك أفقياً نحو المحور العمودي وأقرأ الرقم: <b>y = ${y1}</b><br>4️⃣ انتبه! المحور العمودي مكتوب <b>بآلاف اليورو</b> — أي أن ${y1} على الرسم تعني ${y1} × 1000 يورو<br>5️⃣ إذن التكلفة = <b>${good}</b><br>✔️ تحقق بالحساب: ${x1} أشخاص × ${Math.round(s*1000)} € للشخص = ${good}`,
+        `1️⃣ Je me place sur <b>x = ${x1}</b> sur l'axe horizontal — l'axe des personnes<br>2️⃣ Je monte verticalement jusqu'à la droite (les pointillés bleus montrent le chemin)<br>3️⃣ Je vais horizontalement vers l'axe vertical et je lis : <b>y = ${y1}</b><br>4️⃣ Attention ! L'axe vertical est <b>en milliers d'euros</b> — ${y1} sur le graphique = ${y1} × 1000 €<br>5️⃣ Donc le coût = <b>${good}</b><br>✔️ Vérification : ${x1} × ${Math.round(s*1000)} € = ${good}`,
+        `1️⃣ Stand at <b>x = ${x1}</b> on the horizontal axis — the people axis<br>2️⃣ Go straight up to the gold line (blue dashes show the path)<br>3️⃣ Move horizontally to the vertical axis and read: <b>y = ${y1}</b><br>4️⃣ Careful! The vertical axis is <b>in thousands of euros</b> — ${y1} on the graph means ${y1} × 1000 €<br>5️⃣ So the cost = <b>${good}</b><br>✔️ Check: ${x1} × ${Math.round(s*1000)} € = ${good}`),
+      guide:{x:x1,y:y1}});
+  }
+  const y2c=[6,9,12,15,18,21].filter(v=>Number.isInteger(v/s)&&v/s<=22);
+  if(y2c.length){
+    const y2=y2c[Math.floor(Math.random()*y2c.length)];
+    const x2=y2/s;
+    const good=x2+' '+T('شخصاً','personnes','people');
+    const opts=shuffleQ([good,(x2+2)+' '+T('شخصاً','personnes','people'),(Math.max(1,x2-2))+' '+T('شخصاً','personnes','people')]);
+    qs.push({args:s,
+      q:T(`اقرأ على الرسم: كم شخصاً يمكن أن يسافر مقابل ${euros(y2)}؟`,`Lis sur le graphique : combien de personnes pour ${euros(y2)} ?`,`Read on the graph: how many people for ${euros(y2)}?`),
+      opts,correct:opts.indexOf(good),
+      hint:T('ابدأ من المحور العمودي هذه المرة وتحرك أفقياً نحو الخط ثم انزل للمحور الأفقي','Pars de l’axe vertical, va horizontalement jusqu’à la droite puis descends vers l’axe horizontal','Start from the vertical axis, go horizontally to the line, then down to the horizontal axis'),
+      expl:`📖 <b>${T('الشرح خطوة بخطوة','Explication étape par étape','Step-by-step explanation')}:</b><br>`+
+        T(`1️⃣ هذه المرة نعرف <b>المبلغ</b> ونبحث عن <b>عدد الأشخاص</b> — الاتجاه معكوس!<br>2️⃣ المبلغ ${euros(y2)} يعني <b>y = ${y2}</b> على الرسم (لأن المحور بآلاف اليورو)<br>3️⃣ أقف عند y = ${y2} على المحور العمودي وأتحرك <b>أفقياً</b> حتى ألمس الخط الذهبي<br>4️⃣ من تلك النقطة أنزل <b>عمودياً</b> نحو المحور الأفقي وأقرأ: <b>x = ${x2}</b><br>5️⃣ إذن ${euros(y2)} تكفي لـ <b>${x2} ${T('أشخاص','personnes','people')}</b><br>✔️ تحقق: ${x2} × ${Math.round(s*1000)} € = ${euros(y2)}`,
+        `1️⃣ Cette fois on connaît <b>le montant</b> et on cherche <b>le nombre de personnes</b> — sens inverse !<br>2️⃣ ${euros(y2)} correspond à <b>y = ${y2}</b> sur le graphique (axe en milliers)<br>3️⃣ Je me place à y = ${y2} sur l'axe vertical et je vais <b>horizontalement</b> jusqu'à la droite<br>4️⃣ Je descends <b>verticalement</b> vers l'axe horizontal et je lis : <b>x = ${x2}</b><br>5️⃣ Donc ${euros(y2)} suffit pour <b>${x2} personnes</b><br>✔️ Vérification : ${x2} × ${Math.round(s*1000)} € = ${euros(y2)}`,
+        `1️⃣ This time we know <b>the amount</b> and look for <b>the number of people</b> — reverse direction!<br>2️⃣ ${euros(y2)} means <b>y = ${y2}</b> on the graph (axis in thousands)<br>3️⃣ Stand at y = ${y2} on the vertical axis, move <b>horizontally</b> to the gold line<br>4️⃣ Go <b>down</b> to the horizontal axis and read: <b>x = ${x2}</b><br>5️⃣ So ${euros(y2)} covers <b>${x2} people</b><br>✔️ Check: ${x2} × ${Math.round(s*1000)} € = ${euros(y2)}`),
+      guide:{x:x2,y:y2}});
+  }
+  {
+    const per=euros(s);
+    const good=per;
+    const opts=shuffleQ([good,euros(s+0.5),euros(Math.max(0.25,s-0.5))]);
+    qs.push({args:s,
+      q:T('ما تكلفة الشخص الواحد (معامل التناسب)؟','Quel est le coût pour 1 personne (coefficient) ?','What is the cost for 1 person (coefficient)?'),
+      opts,correct:opts.indexOf(good),
+      hint:T('اقرأ قيمة y عندما x = 1 أو احسب y ÷ x من أي نقطة','Lis y quand x = 1, ou calcule y ÷ x depuis n’importe quel point','Read y at x = 1, or compute y ÷ x from any point'),
+      expl:`📖 <b>${T('الشرح خطوة بخطوة','Explication étape par étape','Step-by-step explanation')}:</b><br>`+
+        T(`1️⃣ معامل التناسب هو <b>سعر الشخص الواحد</b> — أي قيمة y عندما x = 1<br>2️⃣ على الرسم: عند x = 1 نصعد للخط ونقرأ y = ${s} ← أي <b>${per}</b><br>3️⃣ طريقة أخرى بالحساب من أي نقطة: نختار نقطة واضحة على الخط مثلاً y ÷ x<br>4️⃣ النتيجة دائماً نفسها لأن الخط مستقيم يمر بالأصل<br>5️⃣ إذن المعامل = <b>${per}</b> والدالة هي <b>f(x) = ${Math.round(s*1000)}x</b><br>📌 احفظ: المعامل هو الرقم المضروب في x داخل الدالة`,
+        `1️⃣ Le coefficient est <b>le prix pour 1 personne</b> — la valeur de y quand x = 1<br>2️⃣ Sur le graphique : à x = 1 on monte à la droite et on lit y = ${s} → <b>${per}</b><br>3️⃣ Autre méthode : depuis n'importe quel point, calcule y ÷ x<br>4️⃣ Le résultat est toujours le même car la droite passe par l'origine<br>5️⃣ Donc coefficient = <b>${per}</b> et la fonction est <b>f(x) = ${Math.round(s*1000)}x</b><br>📌 À retenir : le coefficient est le nombre multiplié par x dans la fonction`,
+        `1️⃣ The coefficient is <b>the price for 1 person</b> — y when x = 1<br>2️⃣ On the graph: at x = 1 go up to the line and read y = ${s} → <b>${per}</b><br>3️⃣ Another method: from any point compute y ÷ x<br>4️⃣ The result is always the same because the line passes through the origin<br>5️⃣ So coefficient = <b>${per}</b> and the function is <b>f(x) = ${Math.round(s*1000)}x</b><br>📌 Remember: the coefficient is the number multiplied by x`)});
+  }
+  const useOff=Math.random()<0.45;
+  {
+    const good=useOff
+      ?T('لا — الخط لا يمر بنقطة الأصل','Non — la droite ne passe pas par l’origine','No — the line does not pass through the origin')
+      :T('نعم — لأن الخط مستقيم ويمر بنقطة الأصل','Oui — la droite passe par l’origine','Yes — the line passes through the origin');
+    const wrong=useOff
+      ?T('نعم — لأن الخط مستقيم ويمر بنقطة الأصل','Oui — la droite passe par l’origine','Yes — the line passes through the origin')
+      :T('لا — الخط لا يمر بنقطة الأصل','Non — la droite ne passe pas par l’origine','No — the line does not pass through the origin');
+    const opts=shuffleQ([good,wrong,T('لا — النقاط غير متناسبة','Non — les points ne sont pas proportionnels','No — the points are not proportional')]);
+    const offv=useOff?4:0;
+    qs.push({args:s,
+      off:offv,
+      q:T('هل يمثل هذا الرسم وضعية تناسبية؟','Ce graphique représente-t-il une situation de proportionnalité ?','Does this graph represent a proportional situation?'),
+      opts,correct:opts.indexOf(good),
+      hint:T('انظر: هل الخط مستقيم؟ هل يمر بالنقطة (0؛0)؟','Regarde : la droite est-elle droite ? Passe-t-elle par (0 ; 0) ?','Look: is it a straight line? Does it pass through (0;0)?'),
+      expl:useOff?`📖 <b>${T('الشرح خطوة بخطوة','Explication étape par étape','Step-by-step explanation')}:</b><br>`+T(`1️⃣ الخط <b>مستقيم</b> ✅ لكن...<br>2️⃣ انظر أين يبدأ عند x = 0: إنه يبدأ <b>فوق</b> نقطة الأصل — لا يمر بالنقطة (0؛0) ❌<br>3️⃣ القاعدة الذهبية: التناسبية تتطلب خطاً مستقيماً <b>يمر بالأصل</b><br>4️⃣ إذن هذه <b>ليست</b> وضعية تناسبية (هذه دالة تآلفية affine — ستدرسها لاحقاً)<br>📌 في الامتحان: خط مستقيم لا يمر بالأصل ← اكتب «ce n'est pas une situation de proportionnalité»`,`1️⃣ La droite est <b>droite</b> ✅ mais…<br>2️⃣ À x = 0 elle commence <b>au-dessus</b> de l'origine — elle ne passe pas par (0 ; 0) ❌<br>3️⃣ Règle : la proportionnalité exige une droite <b>passant par l'origine</b><br>4️⃣ Donc ce n'est <b>pas</b> une situation de proportionnalité<br>📌 À l'examen : droite ne passant pas par l'origine → «ce n'est pas une situation de proportionnalité»`,`1️⃣ The line is <b>straight</b> ✅ but…<br>2️⃣ At x = 0 it starts <b>above</b> the origin — not through (0;0) ❌<br>3️⃣ Rule: proportionality requires a line <b>through the origin</b><br>4️⃣ So this is <b>not</b> proportional<br>📌 In the exam: «ce n'est pas une situation de proportionnalité»`):`📖 <b>${T('الشرح خطوة بخطوة','Explication étape par étape','Step-by-step explanation')}:</b><br>`+
+        T(`1️⃣ انظر إلى الخط الذهبي: هل هو <b>مستقيم</b>؟ نعم ✅<br>2️⃣ هل يمر <b>بنقطة الأصل (0؛0)</b> — أي الزاوية السفلية اليسرى حيث يلتقي المحوران؟ نعم ✅<br>3️⃣ القاعدة الذهبية: <b>كل خط مستقيم يمر بالأصل = وضعية تناسبية</b><br>4️⃣ لو كان الخط مستقيماً لكنه لا يمر بالأصل ← ليست تناسبية<br>5️⃣ لو كان منحنياً أو متعرجاً ← ليست تناسبية أيضاً<br>📌 في الامتحان اكتب الجملة: <i>«Les points sont alignés sur une droite qui passe par l'origine»</i>`,
+        `1️⃣ Regarde la droite : est-elle <b>droite</b> ? Oui ✅<br>2️⃣ Passe-t-elle <b>par l'origine (0 ; 0)</b> ? Oui ✅<br>3️⃣ Règle d'or : <b>toute droite passant par l'origine = proportionnalité</b><br>4️⃣ Si la droite ne passe pas par l'origine → pas de proportionnalité<br>5️⃣ Si la ligne est courbe → pas de proportionnalité non plus<br>📌 À l'examen écris : <i>«Les points sont alignés sur une droite qui passe par l'origine»</i>`,
+        `1️⃣ Look at the line: is it <b>straight</b>? Yes ✅<br>2️⃣ Does it pass <b>through the origin (0;0)</b>? Yes ✅<br>3️⃣ Golden rule: <b>any straight line through the origin = proportionality</b><br>4️⃣ A straight line not through the origin → not proportional<br>5️⃣ A curved line → not proportional either<br>📌 In the exam write: <i>«Les points sont alignés sur une droite qui passe par l'origine»</i>`)});
+  }
+  // Q5 thousands axis
+  {
+    const yv=[3,6,9,12,15,21][Math.floor(Math.random()*6)];
+    const good=euros(yv);
+    const opts=shuffleQ([good, yv+' €', euros(yv/10)]);
+    qs.push({args:s,
+      q:T(`على المحور العمودي قرأنا الرقم ${yv}. ما قيمته الحقيقية باليورو؟`,`Sur l’axe vertical on lit ${yv}. Quelle est la vraie valeur en euros ?`,`On the vertical axis we read ${yv}. What is the real value in euros?`),
+      opts,correct:opts.indexOf(good),
+      hint:T('المحور مكتوب بآلاف اليورو ← اضرب في 1000','L’axe est en milliers d’euros → multiplie par 1 000','The axis is in thousands of euros → multiply by 1,000'),
+      expl:T(`${yv} على المحور = ${yv} × 1000 = <b>${good}</b> — احفظ: en milliers d’euros تعني بالآلاف`,`${yv} sur l’axe = ${yv} × 1 000 = <b>${good}</b>`,`${yv} on the axis = ${yv} × 1,000 = <b>${good}</b>`)});
+  }
+  // Q6 approximate reading
+  {
+    const xh=[2.5,3.5,4.5,5.5][Math.floor(Math.random()*4)];
+    const yh=xh*s;
+    const good=euros(yh);
+    const opts=shuffleQ([good,euros(yh+2),euros(Math.max(0.5,yh-2))]);
+    qs.push({args:s,
+      q:T(`اقرأ قيمة تقريبية: ما التكلفة عند x = ${String(xh).replace('.',',')}؟`,`Lis une valeur approchée : coût pour x = ${String(xh).replace('.',',')} ?`,`Read an approximate value: cost at x = ${xh}?`),
+      opts,correct:opts.indexOf(good),
+      hint:T('x بين تدريجتين ← قدّر موضعه بينهما ثم اصعد للخط','x est entre deux graduations → estime sa position puis monte à la droite','x is between two graduations → estimate its position then go up to the line'),
+      expl:T(`x = ${String(xh).replace('.',',')} بين تدريجتين ← y ≈ ${String(yh).replace('.',',')} ← <b>${good}</b><br>تحقق: ${String(xh).replace('.',',')} × ${Math.round(s*1000)} = ${good}`,`x = ${String(xh).replace('.',',')} → y ≈ ${String(yh).replace('.',',')} → <b>${good}</b>`,`x = ${xh} → y ≈ ${yh} → <b>${good}</b>`),guide:{x:xh,y:yh}});
+  }
+  window.__gq={qs,idx:0,score:0}; gqTap.ch=null;
+  nav(renderGQ,[],'📊');
+}
+function renderGQ(){
+  const gq=window.__gq, q=gq.qs[gq.idx], T=(ar,fr,en)=>LANG==='ar'?ar:LANG==='fr'?fr:en;
+  let html=`<div class="qbar"><div class="qbar-fill" style="width:${gq.idx/gq.qs.length*100}%"></div></div>`;
+  html+=`<div style="font-size:.8rem;opacity:.7;margin:4px 0">${gq.idx+1}/${gq.qs.length}</div>`;
+  gqTap.ch=null;
+  html+=`<div id="gqSvgBox">`+gqSVG(q.args,null,q.off)+`</div>`;
+  html+=`<div style="font-size:.72rem;opacity:.65;text-align:center">${LANG==='ar'?'👆 المس الرسم لإظهار خطوط التحديد':LANG==='fr'?'👆 Touche le graphique pour afficher les lignes de repérage':'👆 Touch the graph to show guide lines'}</div>`;
+  html+=`<div class="qq" style="margin:8px 0">${typeof sdBdi==='function'?sdBdi(q.q):q.q}</div>`;
+  html+=`<div id="gqOpts">`+q.opts.map((o,i)=>`<button class="qopt" onclick="gqPick(${i})">${o}</button>`).join('')+`</div>`;
+  html+=`<button class="btn" style="background:#e08c2e;margin-top:6px" onclick="gqHint()">💡 ${T('تلميح','Indice','Hint')}</button>`;
+  html+=`<div id="gqFeed"></div>`;
+  document.getElementById('root').innerHTML=html;
+  fabVis(false);
+}
+function gqHint(){
+  const q=window.__gq.qs[window.__gq.idx];
+  const d=document.getElementById('gqFeed');
+  if(d)d.innerHTML=`<div style="background:#4a3b1c;border:1px solid #e08c2e;border-radius:8px;padding:8px;margin:6px 0;font-size:.88rem">💡 ${q.hint}</div>`;
+}
+function gqPick(i){
+  const gq=window.__gq, q=gq.qs[gq.idx];
+  const T=(ar,fr,en)=>LANG==='ar'?ar:LANG==='fr'?fr:en;
+  const btns=document.querySelectorAll('#gqOpts .qopt');
+  btns.forEach(b=>b.disabled=true);
+  const ok=i===q.correct;
+  if(ok)gq.score++;
+  btns[q.correct].classList.add('good');
+  if(!ok)btns[i].classList.add('bad');
+  const guideSvg=q.guide?gqSVG(q.args,q.guide,q.off):'';
+  document.getElementById('gqFeed').innerHTML=
+    `<div style="text-align:center;font-size:3.2rem;margin:4px 0;animation:gqpop .5s ease">${ok?'👏':'😢'}</div>`+
+    `<div style="text-align:center;font-weight:800;margin-bottom:4px;color:${ok?'#7ddf8a':'#ff9a9a'}">${ok?(LANG==='ar'?'أحسنت! إجابة صحيحة':'Bravo ! Bonne réponse'):(LANG==='ar'?'إجابة خاطئة — انظر الشرح':'Mauvaise réponse — lis l’explication')}</div>`+
+    `<div style="background:${ok?'#1e4620':'#5a2323'};border-radius:8px;padding:10px;margin:6px 0;font-size:.85rem;line-height:1.9;text-align:left" dir="auto">${q.expl}</div>`+
+    guideSvg+
+    `<button class="btn" style="font-size:1.05rem;padding:12px" onclick="gqNext()">${gq.idx+1<gq.qs.length?(LANG==='ar'?'التالي ←':'Suivant →'):(LANG==='ar'?'🏁 النتيجة':'🏁 Résultat')}</button>
+     <style>@keyframes gqpop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}</style>`;
+  if(typeof tone==='function')tone(ok?880:220,0,0.15,ok?'sine':'sawtooth',0.1);
+}
+function gqNext(){
+  const gq=window.__gq;
+  gq.idx++;
+  if(gq.idx>=gq.qs.length){
+    const T=(ar,fr,en)=>LANG==='ar'?ar:LANG==='fr'?fr:en;
+    const pct=Math.round(gq.score/gq.qs.length*100);
+    document.getElementById('root').innerHTML=
+      `<div style="text-align:center;padding:30px 10px">
+        <div style="font-size:3rem">${pct>=80?'🏆':pct>=50?'💪':'📚'}</div>
+        <div style="font-size:1.4rem;font-weight:800;margin:8px 0">${gq.score}/${gq.qs.length} — ${pct}%</div>
+        <div style="opacity:.8;margin-bottom:14px">${pct>=80?T('ممتاز! قراءتك البيانية جاهزة للامتحان','Excellent ! Ta lecture graphique est prête pour l’examen','Excellent! Your graph reading is exam-ready'):pct>=50?T('جيد — تدرب مرة أخرى','Bien — entraîne-toi encore','Good — practice again'):T('راجع الدرس ثم أعد المحاولة','Revois la leçon puis réessaie','Review the lesson and retry')}</div>
+        <button class="btn" onclick="startGraphQuiz()">🔄 ${T('اختبار جديد','Nouveau test','New test')}</button>
+        <button class="btn" style="background:#555;margin-top:6px" onclick="viewPropMenu()">← ${T('القائمة','Menu','Menu')}</button>
+      </div>`;
+    if(typeof tone==='function'){tone(880,0,0.12,'sine',0.1);tone(1100,0.14,0.2,'sine',0.1);}
+    return;
+  }
+  renderGQ();
+}
+window.startGraphQuiz=startGraphQuiz;
+window.gqPick=gqPick;window.gqNext=gqNext;window.gqHint=gqHint;
+
+window.viewPropMenu = function(){
+  show(`
+   <div class="lesson" onclick="nav(viewPropTheory,[],'📖 ${PC('propLesson')}')">
+     <div class="lt">📖 ${PC('pTheory')}</div><div class="ls">${LANG==='ar'?'سبعة أقسام كاملة للامتحان':LANG==='fr'?'Sept sections complètes pour le CAP':'Seven complete sections for the CAP'}</div>
+   </div>
+   <div class="lesson" onclick="nav(viewPropVocab,[],'📇 ${PC('propLesson')}')">
+     <div class="lt">📇 ${PC('pVocab')}</div><div class="ls">${VOCAB.length} ${LANG==='ar'?'مصطلحاً فرنسياً للامتحان':LANG==='fr'?'termes français pour l’examen':'French exam terms'}</div>
+   </div>
+   <div class="lesson" onclick="nav(viewPropExamples,[],'📝 ${PC('propLesson')}')">
+     <div class="lt">📝 ${PC('pEx')}</div><div class="ls">${PBANK.length} ${LANG==='ar'?'مثالاً مشروحاً':LANG==='fr'?'exemples expliqués':'explained examples'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,[],'🎯 ${PC('propLesson')}')">
+     <div class="lt">🎯 ${PC('pQuiz')}</div><div class="ls">${LANG==='ar'?'أسئلة اختيار من متعدد بنمط الامتحان':LANG==='fr'?'QCM dans le style de l’examen':'MCQ in exam style'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['coef'],'✖️')">
+     <div class="lt">✖️ ${LANG==='ar'?'اختبار المعاملات':LANG==='fr'?'Quiz coefficients':'Coefficient quiz'}</div><div class="ls">${LANG==='ar'?'10 أسئلة — أوجد معامل التناسب':LANG==='fr'?'10 questions — trouve le coefficient':'10 questions — find the coefficient'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['exam1'],'📄')">
+     <div class="lt">📄 ${LANG==='ar'?'الامتحان التجريبي 1':LANG==='fr'?'Examen blanc n° 1':'Practice exam 1'}</div><div class="ls">${LANG==='ar'?'10 أسئلة بنمط CAP — جداول، ضرب تبادلي، نسب، سعة':LANG==='fr'?'10 questions style CAP — tableaux, produit en croix, pourcentages, capacités':'10 CAP-style questions — tables, cross multiplication, percentages, capacities'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['exam2'],'📄')">
+     <div class="lt">📄 ${LANG==='ar'?'الامتحان التجريبي 2':LANG==='fr'?'Examen blanc n° 2':'Practice exam 2'}</div><div class="ls">${LANG==='ar'?'11 سؤالاً — أسعار، نسب، سعة، مدة زمنية':LANG==='fr'?'11 questions — prix, pourcentages, capacités, durées':'11 questions — prices, percentages, capacities, durations'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['bank20'],'🏦')">
+     <div class="lt">🏦 ${LANG==='ar'?'بنك الـ 20 سؤالاً':LANG==='fr'?'Banque de 20 questions':'20-question bank'}</div><div class="ls">${LANG==='ar'?'شامل — الدروس الخمسة من السهل إلى الأصعب':LANG==='fr'?'Complet — les 5 leçons du plus facile au plus difficile':'Complete — the 5 lessons from easy to hard'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['rev5'],'📝')">
+     <div class="lt">📝 ${LANG==='ar'?'اختبار المراجعة الصغير':LANG==='fr'?'Petit quiz de révision':'Quick revision quiz'}</div><div class="ls">${LANG==='ar'?'5 أسئلة سريعة للتأكد من الفهم':LANG==='fr'?'5 questions rapides':'5 quick questions'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['exam3'],'📄')">
+     <div class="lt">📄 ${LANG==='ar'?'الامتحان التجريبي 3':LANG==='fr'?'Examen blanc n° 3':'Practice exam 3'}</div><div class="ls">${LANG==='ar'?'10 أسئلة شاملة بنمط CAP':LANG==='fr'?'10 questions complètes style CAP':'10 comprehensive CAP-style questions'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['cm'],'📈')">
+     <div class="lt">📈 ${LANG==='ar'?'اختبار معامل الضرب':LANG==='fr'?'Quiz coefficient multiplicateur':'Multiplication coefficient quiz'}</div><div class="ls">${LANG==='ar'?'4 أسئلة على القوانين والنسب':LANG==='fr'?'4 questions formules et taux':'4 questions formulas and rates'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['pc'],'%')">
+     <div class="lt">％ ${LANG==='ar'?'اختبار النسب المئوية':LANG==='fr'?'Quiz pourcentages':'Percentages quiz'}</div><div class="ls">${LANG==='ar'?'4 أسئلة: كسر، عدد عشري، قيمة النسبة':LANG==='fr'?'4 questions fraction décimal valeur':'4 questions fraction decimal value'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['fn'],'📉')">
+     <div class="lt">📉 ${LANG==='ar'?'اختبار الدوال الخطية':LANG==='fr'?'Quiz fonctions linéaires':'Linear functions quiz'}</div><div class="ls">${LANG==='ar'?'5 أسئلة: الرحلة، f(x)=1500x، القراءة البيانية':LANG==='fr'?'5 questions voyage f(x) graphique':'5 questions trip f(x) graph'}</div>
+   </div>
+   <div class="lesson" onclick="startGraphQuiz()">
+     <div class="lt">📊 ${LANG==='ar'?'اختبار القراءة البيانية':LANG==='fr'?'Lecture graphique — examen':'Graph reading exam'}</div><div class="ls">${LANG==='ar'?'مثل الامتحان: اقرأ الرسم — أسئلة متجددة كل مرة':LANG==='fr'?'Comme l’examen : lis le graphique — questions renouvelées':'Like the exam: read the graph — new questions each time'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['fx'],'📐')">
+     <div class="lt">📐 ${LANG==='ar'?'اختبار الدالة f(x)=2x':LANG==='fr'?'Quiz fonction f(x)=2x':'Function f(x)=2x quiz'}</div><div class="ls">${LANG==='ar'?'5 أسئلة: قراءة وحساب القيم':LANG==='fr'?'5 questions lecture et calcul':'5 questions reading and calculation'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['appr'],'📏')">
+     <div class="lt">📏 ${LANG==='ar'?'اختبار القيم التقريبية':LANG==='fr'?'Quiz valeurs approchées':'Approximate values quiz'}</div><div class="ls">${LANG==='ar'?'6 أسئلة: بين التدريجات والكسور':LANG==='fr'?'6 questions entre graduations':'6 questions between graduations'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['sc3'],'📚')">
+     <div class="lt">📚 ${LANG==='ar'?'اختبار Séance 3 — دوال وتحويلات':LANG==='fr'?'Quiz séance 3 — fonctions et conversions':'Session 3 quiz'}</div><div class="ls">${LANG==='ar'?'11 سؤالاً: خطية/تآلفية + كتلة وسعة':LANG==='fr'?'11 questions linéaire affine masse capacité':'11 questions'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['comp'],'🧠')">
+     <div class="lt">🧠 ${LANG==='ar'?'اختبار فهم الدرس':LANG==='fr'?'Quiz de compréhension':'Comprehension quiz'}</div><div class="ls">${LANG==='ar'?'4 أسئلة أساسية':LANG==='fr'?'4 questions de base':'4 basic questions'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['eq'],'𝑥')">
+     <div class="lt">𝑥 ${LANG==='ar'?'اختبار المعادلات البسيطة':LANG==='fr'?'Quiz équations simples':'Simple equations quiz'}</div><div class="ls">${LANG==='ar'?'6 معادلات: أوجد x خطوة بخطوة':LANG==='fr'?'6 équations trouve x':'6 equations find x'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['qp'],'🔢')">
+     <div class="lt">🔢 ${LANG==='ar'?'الرابع المجهول':LANG==='fr'?'Quatrième proportionnelle':'Fourth proportional'}</div><div class="ls">${LANG==='ar'?'3 مسائل بالضرب التبادلي':LANG==='fr'?'3 problèmes produit en croix':'3 cross-product problems'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropCalc,[],'✏️ ${PC('propLesson')}')">
+     <div class="lt">✏️ ${PC('pCalc')}</div><div class="ls">${LANG==='ar'?'10 أسئلة حسابية في الجولة':LANG==='fr'?'10 calculs par partie':'10 calculations per round'}</div>
+   </div>`);
+};
+})();
