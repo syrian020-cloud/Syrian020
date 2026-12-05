@@ -1216,7 +1216,7 @@ window.renderQuizQ = function(){
   show(`
    <div class="qbar"><span>${LANG==='ar'?'سؤال':'Question'} ${s.idx+1} / ${s.qs.length}</span><span>${PC('pScore')}: ${s.score}</span></div>
    <div class="card">
-     <div style="font-size:1.05rem;line-height:1.7;margin-bottom:14px">${q.q[LANG]}</div>
+     <div style="font-size:1.05rem;line-height:1.7;margin-bottom:14px">${q.q[LANG]} <button onclick="event.stopPropagation();speak((quiz.qs[quiz.idx].q.fr||''),'fr')" style="background:var(--gold);border:none;border-radius:8px;font-size:1.1rem;padding:4px 8px;cursor:pointer;vertical-align:middle" title="Écouter">🔊</button></div>
      ${!s.answered ? `<button class="bigbtn" style="background:#f59e0b;color:#1c2436;margin-bottom:8px;padding:8px" onclick="pqHint()">💡 ${LANG==='ar'?'تلميح':LANG==='fr'?'Indice':'Hint'}</button>` : ''}
      ${s.hintShown && !s.answered ? `<div class="fb" style="background:#1e3a5f;color:#93c5fd;margin-bottom:8px;text-align:${LANG==='ar'?'right':'left'}">${(q.hint && q.hint[LANG]) || (LANG==='ar'?'💡 ابحث عن النسبة الثابتة بين السطرين أو استعمل الضرب التبادلي حسب نوع المسألة.':LANG==='fr'?'💡 Cherche le rapport constant entre les lignes ou utilise le produit en croix selon le type.':'💡 Look for the constant ratio between rows or use cross multiplication depending on the type.')}</div>` : ''}
      ${optsHtml}
@@ -1520,7 +1520,7 @@ function renderGQ(){
   gqTap.ch=null;
   html+=`<div id="gqSvgBox">`+gqSVG(q.args,null,q.off)+`</div>`;
   html+=`<div style="font-size:.72rem;opacity:.65;text-align:center">${LANG==='ar'?'👆 المس الرسم لإظهار خطوط التحديد':LANG==='fr'?'👆 Touche le graphique pour afficher les lignes de repérage':'👆 Touch the graph to show guide lines'}</div>`;
-  html+=`<div class="qq" style="margin:8px 0">${typeof sdBdi==='function'?sdBdi(q.q):q.q}</div>`;
+  html+=`<div class="qq" style="margin:8px 0">${typeof sdBdi==='function'?sdBdi(q.q):q.q} <button onclick="speak(this.parentNode.textContent.replace('🔊','').trim(),LANG==='ar'?'ar':'fr')" style="background:var(--gold);border:none;border-radius:8px;font-size:1.1rem;padding:4px 8px;cursor:pointer">🔊</button></div>`;
   html+=`<div id="gqOpts">`+q.opts.map((o,i)=>`<button class="qopt" onclick="gqPick(${i})">${o}</button>`).join('')+`</div>`;
   html+=`<button class="btn" style="background:#e08c2e;margin-top:6px" onclick="gqHint()">💡 ${T('تلميح','Indice','Hint')}</button>`;
   html+=`<div id="gqFeed"></div>`;
