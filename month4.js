@@ -81,11 +81,12 @@ window.viewM4Theory=function(){
    '<br><b>'+(ar?'مثال 2 — إيجاد ضلع':'Exemple 2 — un côté')+':</b> '+(ar?'وتر 13 وضلع 5':'hypoténuse 13, côté 5')+'<br>'+
    step('1️⃣','13² − 5² = 169 − 25 = 144 ⚠️ '+(ar?'نطرح هنا!':'on soustrait ici !'))+
    step('2️⃣','√144 = <b>12</b>')+
-   '📌 '+(ar?'احفظ الثلاثيتين: 3-4-5 و 5-12-13 — تتكرر كثيراً في CAP':'retiens 3-4-5 et 5-12-13 — très fréquent au CAP'));
+   '📌 '+(ar?'احفظ الثلاثيتين: 3-4-5 و 5-12-13 — تتكرر كثيراً في الامتحان':'retiens 3-4-5 et 5-12-13 — très fréquent à l’examen'));
   h+='</div>';
   document.getElementById('root').innerHTML=h;
   fabVis(false);
 };
+window.M4Q=M4Q;
 window.startM4Quiz=function(){
   const qs=M4Q.slice().sort(()=>Math.random()-0.5);
   window.__m4={qs,idx:0,score:0};
@@ -97,7 +98,7 @@ window.renderM4Q=function(){
   let html='<div style="max-width:520px;margin:0 auto;padding:4px">';
   html+=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
     <span style="background:var(--gold);color:#1a1a2e;font-weight:800;border-radius:20px;padding:4px 14px;font-size:.95rem">${LANG==='ar'?'سؤال':'Q'} ${qz.idx+1} / ${qz.qs.length}</span>
-    <span style="font-size:.95rem;color:var(--gold);font-weight:700">🏛️ CAP</span></div>`;
+    <span style="font-size:.95rem;color:var(--gold);font-weight:700">${LANG==='ar'?'🎓 امتحان':'🎓 Examen'}</span></div>`;
   html+=`<div style="background:#2e3552;border-radius:12px;height:10px;overflow:hidden;margin-bottom:14px"><div style="background:linear-gradient(90deg,#ffd54a,#ffb74a);height:100%;width:${qz.idx/qz.qs.length*100}%;transition:width .4s"></div></div>`;
   html+=`<div style="background:var(--card2);border-right:4px solid var(--gold);border-radius:14px;padding:18px 16px;font-size:1.2rem;font-weight:700;line-height:1.9;margin-bottom:16px;position:relative">${q.q[LANG]||q.q.ar}<button onclick="event.stopPropagation();speak((window.__m4.qs[window.__m4.idx].q.fr||'').replace(/<[^>]*>/g,''),'fr')" style="float:left;background:var(--gold);border:none;border-radius:10px;font-size:1.1rem;padding:4px 8px;cursor:pointer;margin-left:8px;margin-bottom:4px" title="Écouter">🔊</button></div>`;
   html+='<div id="m4Opts">'+q.opts.map((o,i)=>`<button onclick="m4Pick(${i})" style="display:flex;align-items:center;width:100%;text-align:start;background:var(--card2);border:2px solid #3a4160;border-radius:14px;padding:15px 14px;margin-bottom:10px;font-size:1.15rem;font-weight:600;color:inherit;cursor:pointer;transition:border-color .15s"><span style="background:var(--gold);color:#1a1a2e;font-weight:800;border-radius:8px;min-width:34px;height:34px;display:flex;align-items:center;justify-content:center;margin-inline-end:12px;font-size:1.05rem">${letters[i]}</span><span>${o}</span></button>`).join('')+'</div>';

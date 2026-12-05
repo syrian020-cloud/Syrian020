@@ -1,4 +1,4 @@
-/* prop.js — Leçon Proportionnalité (CAP) — théorie, exemples, quiz, exercices.
+/* prop.js — Leçon Proportionnalité — théorie, exemples, quiz, exercices.
  * Uses globals: LANG, show, nav, tone, reactCorrect, reactWrong, speak. */
 (function(){
 'use strict';
@@ -8,7 +8,7 @@ const PS = {
   pTheory:    {ar:'📖 الدرس', fr:'📖 Théorie', en:'📖 Theory'},
   pVocab:     {ar:'📇 المفردات', fr:'📇 Vocabulaire', en:'📇 Vocabulary'},
   pEx:        {ar:'📝 الأمثلة', fr:'📝 Exemples', en:'📝 Examples'},
-  pQuiz:      {ar:'🎯 اختبار CAP', fr:'🎯 Quiz CAP', en:'🎯 CAP Quiz'},
+  pQuiz:      {ar:'🎯 الاختبار', fr:'🎯 Quiz d’examen', en:'🎯 Exam Quiz'},
   pCalc:      {ar:'✏️ تمارين حسابية', fr:'✏️ Exercices de calcul', en:'✏️ Calculation exercises'},
   pCheck:     {ar:'تحقق', fr:'Vérifier', en:'Check'},
   pNext:      {ar:'التالي', fr:'Suivant', en:'Next'},
@@ -366,9 +366,9 @@ window.viewPropTheory = function(){
    ['Figures géométriques','Périmètre — المحيط','Aire — المساحة','Volume — الحجم','Pythagore — فيثاغورس','Unités de mesure'],[0,1,2,3,4]);
   html += mois(ar?'الشهر 5':'Mois 5', ar?'الإحصاء والاحتمالات':'Statistiques et probabilités',
    ['Effectifs / fréquences','Moyenne — المتوسط','Médiane — الوسيط','Diagrammes — المخططات','Probabilités — الاحتمالات'],[0,1,2,3,4]);
-  html += mois(ar?'الشهر 6':'Mois 6', ar?'مسائل وامتحانات CAP':'Problèmes et examens CAP',
-   ['Problèmes de production','Rendement — المردودية','Exercices mélangés','Sujet blanc CAP — امتحان تجريبي'],[0,1,2]);
-  html += `<div style="font-size:.78rem;opacity:.7;margin:4px 0">📐 EG2 : 1 h maths / 10 points — CAP CIP (GRETA)</div>`;
+  html += mois(ar?'الشهر 6':'Mois 6', ar?'مسائل وامتحانات':'Problèmes et examens',
+   ['Problèmes de production','Rendement — المردودية','Exercices mélangés','Examen blanc — امتحان تجريبي'],[0,1,2]);
+  html += `<div style="font-size:.78rem;opacity:.7;margin:4px 0">📐 EG2 : 1 h maths / 10 points</div>`;
 
   // equations + quatrieme proportionnelle
   html += H('𝑥', LANG==='ar'?'حل المعادلات البسيطة + الرابع المجهول':'Équations simples et quatrième proportionnelle');
@@ -535,7 +535,7 @@ const VOCAB = [
   {fr:'Ordonnée',ar:'الإحداثي العمودي',en:'y-coordinate'},
 ];
 window.viewPropVocab = function(){
-  let html = `<div class="card" style="font-size:.85rem;color:var(--text2)">📇 ${VOCAB.length} ${LANG==='ar'?'مصطلحاً للامتحان':LANG==='fr'?'termes pour le CAP':'terms for the CAP'} — 🇫🇷🔊</div>`;
+  let html = `<div class="card" style="font-size:.85rem;color:var(--text2)">📇 ${VOCAB.length} ${LANG==='ar'?'مصطلحاً للامتحان':LANG==='fr'?'termes pour l’examen':'terms for the exam'} — 🇫🇷🔊</div>`;
   VOCAB.forEach((v,i)=>{
     const fr=Array.isArray(v)?v[0]:v.fr, ar=Array.isArray(v)?v[1]:v.ar, en=Array.isArray(v)?v[2]:v.en;
     if(!fr)return;
@@ -1599,7 +1599,7 @@ window.gqPick=gqPick;window.gqNext=gqNext;window.gqHint=gqHint;
 window.viewPropMenu = function(){
   show(`
    <div class="lesson" onclick="nav(viewPropTheory,[],'📖 ${PC('propLesson')}')">
-     <div class="lt">📖 ${PC('pTheory')}</div><div class="ls">${LANG==='ar'?'سبعة أقسام كاملة للامتحان':LANG==='fr'?'Sept sections complètes pour le CAP':'Seven complete sections for the CAP'}</div>
+     <div class="lt">📖 ${PC('pTheory')}</div><div class="ls">${LANG==='ar'?'سبعة أقسام كاملة للامتحان':LANG==='fr'?'Sept sections complètes pour l’examen':'Seven complete sections for the exam'}</div>
    </div>
    <div class="lesson" onclick="nav(viewPropVocab,[],'📇 ${PC('propLesson')}')">
      <div class="lt">📇 ${PC('pVocab')}</div><div class="ls">${VOCAB.length} ${LANG==='ar'?'مصطلحاً فرنسياً للامتحان':LANG==='fr'?'termes français pour l’examen':'French exam terms'}</div>
@@ -1611,7 +1611,7 @@ window.viewPropMenu = function(){
      <div class="lt">📈 ${LANG==='ar'?'درس الزيادة والنقصان':LANG==='fr'?'Augmentation et diminution':'Increase and decrease'}</div><div class="ls">${LANG==='ar'?'قوانين • معاملات • مفردات — بالنطق':LANG==='fr'?'formules • coefficients • vocabulaire — audio':'formulas • multipliers • vocabulary — audio'}</div>
    </div>
    <div class="lesson" onclick="nav(startPropQuiz,['augdim'],'📈')">
-     <div class="lt">🎯 ${LANG==='ar'?'اختبار الزيادة والنقصان':LANG==='fr'?'Quiz augmentation/diminution':'Increase/decrease quiz'}</div><div class="ls">${LANG==='ar'?'4 أسئلة بنمط CAP مع شرح مفصل':LANG==='fr'?'4 questions style CAP avec explications':'4 CAP-style questions with explanations'}</div>
+     <div class="lt">🎯 ${LANG==='ar'?'اختبار الزيادة والنقصان':LANG==='fr'?'Quiz augmentation/diminution':'Increase/decrease quiz'}</div><div class="ls">${LANG==='ar'?'4 أسئلة بنمط الامتحان مع شرح مفصل':LANG==='fr'?'4 questions style examen avec explications':'4 exam-style questions with explanations'}</div>
    </div>
    <div class="lesson" onclick="nav(viewPropExamples,[],'📝 ${PC('propLesson')}')">
      <div class="lt">📝 ${PC('pEx')}</div><div class="ls">${PBANK.length} ${LANG==='ar'?'مثالاً مشروحاً':LANG==='fr'?'exemples expliqués':'explained examples'}</div>
@@ -1623,7 +1623,7 @@ window.viewPropMenu = function(){
      <div class="lt">✖️ ${LANG==='ar'?'اختبار المعاملات':LANG==='fr'?'Quiz coefficients':'Coefficient quiz'}</div><div class="ls">${LANG==='ar'?'10 أسئلة — أوجد معامل التناسب':LANG==='fr'?'10 questions — trouve le coefficient':'10 questions — find the coefficient'}</div>
    </div>
    <div class="lesson" onclick="nav(startPropQuiz,['exam1'],'📄')">
-     <div class="lt">📄 ${LANG==='ar'?'الامتحان التجريبي 1':LANG==='fr'?'Examen blanc n° 1':'Practice exam 1'}</div><div class="ls">${LANG==='ar'?'10 أسئلة بنمط CAP — جداول، ضرب تبادلي، نسب، سعة':LANG==='fr'?'10 questions style CAP — tableaux, produit en croix, pourcentages, capacités':'10 CAP-style questions — tables, cross multiplication, percentages, capacities'}</div>
+     <div class="lt">📄 ${LANG==='ar'?'الامتحان التجريبي 1':LANG==='fr'?'Examen blanc n° 1':'Practice exam 1'}</div><div class="ls">${LANG==='ar'?'10 أسئلة بنمط الامتحان — جداول، ضرب تبادلي، نسب، سعة':LANG==='fr'?'10 questions style examen — tableaux, produit en croix, pourcentages, capacités':'10 exam-style questions — tables, cross multiplication, percentages, capacities'}</div>
    </div>
    <div class="lesson" onclick="nav(startPropQuiz,['exam2'],'📄')">
      <div class="lt">📄 ${LANG==='ar'?'الامتحان التجريبي 2':LANG==='fr'?'Examen blanc n° 2':'Practice exam 2'}</div><div class="ls">${LANG==='ar'?'11 سؤالاً — أسعار، نسب، سعة، مدة زمنية':LANG==='fr'?'11 questions — prix, pourcentages, capacités, durées':'11 questions — prices, percentages, capacities, durations'}</div>
@@ -1635,7 +1635,10 @@ window.viewPropMenu = function(){
      <div class="lt">📝 ${LANG==='ar'?'اختبار المراجعة الصغير':LANG==='fr'?'Petit quiz de révision':'Quick revision quiz'}</div><div class="ls">${LANG==='ar'?'5 أسئلة سريعة للتأكد من الفهم':LANG==='fr'?'5 questions rapides':'5 quick questions'}</div>
    </div>
    <div class="lesson" onclick="nav(startPropQuiz,['exam3'],'📄')">
-     <div class="lt">📄 ${LANG==='ar'?'الامتحان التجريبي 3':LANG==='fr'?'Examen blanc n° 3':'Practice exam 3'}</div><div class="ls">${LANG==='ar'?'10 أسئلة شاملة بنمط CAP':LANG==='fr'?'10 questions complètes style CAP':'10 comprehensive CAP-style questions'}</div>
+     <div class="lt">📄 ${LANG==='ar'?'الامتحان التجريبي 3':LANG==='fr'?'Examen blanc n° 3':'Practice exam 3'}</div><div class="ls">${LANG==='ar'?'10 أسئلة شاملة بنمط الامتحان':LANG==='fr'?'10 questions complètes style examen':'10 comprehensive exam-style questions'}</div>
+   <div class="lesson" onclick="nav(startSujetBlanc,[],'🎓')">
+     <div class="lt">🎓 ${LANG==='ar'?'الامتحان النهائي الشامل':LANG==='fr'?'Examen blanc final':'Final practice exam'}</div><div class="ls">${LANG==='ar'?'20 سؤالاً من كل الوحدات الست — بنمط الامتحان الحقيقي':LANG==='fr'?'20 questions de toutes les unités — style examen réel':'20 questions from all six units — real exam style'}</div>
+   </div>
    </div>
    <div class="lesson" onclick="nav(startPropQuiz,['cm'],'📈')">
      <div class="lt">📈 ${LANG==='ar'?'اختبار معامل الضرب':LANG==='fr'?'Quiz coefficient multiplicateur':'Multiplication coefficient quiz'}</div><div class="ls">${LANG==='ar'?'4 أسئلة على القوانين والنسب':LANG==='fr'?'4 questions formules et taux':'4 questions formulas and rates'}</div>
@@ -1747,7 +1750,7 @@ window.viewAugDim=function(){
    '<b>1.</b> '+tr("Augmentation = Valeur finale − Valeur initiale","الزيادة = القيمة النهائية − القيمة الأصلية","Increase = Final value − Initial value")+
    '<b>2.</b> '+tr("Diminution = Valeur initiale − Valeur finale","النقصان = القيمة الأصلية − القيمة النهائية","Decrease = Initial value − Final value")+
    '<b>3.</b> '+tr("Taux d'évolution = (Variation ÷ Valeur initiale) × 100","نسبة التغير = (مقدار التغير ÷ القيمة الأصلية) × 100","Percentage change = (Change ÷ Initial value) × 100")+
-   '⚠️ '+(LANG==='ar'?'القسمة دائماً على القيمة <b>الأصلية</b> وليس النهائية — أشهر خطأ في الامتحان':'on divise toujours par la valeur <b>initiale</b> — l’erreur la plus fréquente au CAP'));
+   '⚠️ '+(LANG==='ar'?'القسمة دائماً على القيمة <b>الأصلية</b> وليس النهائية — أشهر خطأ في الامتحان':'on divise toujours par la valeur <b>initiale</b> — l’erreur la plus fréquente à l’examen'));
 
   h+=H2('✖️','Coefficient multiplicateur — '+(LANG==='ar'?'معامل الضرب':'multiplier'));
   h+=card((LANG==='ar'?'كيف نحسبه؟ عند الزيادة 1 + t/100 وعند النقصان 1 − t/100':'comment ? augmentation : 1 + t/100 — diminution : 1 − t/100')+'<br>'+
@@ -1769,6 +1772,18 @@ window.viewAugDim=function(){
   h+='</div>';
   document.getElementById('root').innerHTML=h;
   fabVis(false);
+};
+
+
+/* ============ EXAMEN BLANC FINAL — 20 questions mélangées ============ */
+window.startSujetBlanc=function(){
+  const pick=(arr,n)=>arr?[...arr].sort(()=>Math.random()-0.5).slice(0,n):[];
+  const qs=[
+    ...pick(window.M1Q,3),...pick(window.M2Q,4),...pick(window.M3Q,3),
+    ...pick(window.M4Q,3),...pick(window.M5Q,3),...pick(window.M6Q,4)
+  ].sort(()=>Math.random()-0.5);
+  quiz = {qs, idx:0, score:0, answered:false, fb:'', fbCls:'', results:[]};
+  nav(renderQuizQ,[],'🎓');
 };
 
 })();

@@ -1,4 +1,4 @@
-/* capx.js — capacité extras: containers game, vocab, CAP quiz */
+/* capx.js — capacité extras: containers game, vocab, quiz */
 (function(){
 'use strict';
 
@@ -9,7 +9,7 @@ function CX(k){
     cxVocab:{fr:'Vocabulaire',ar:'المفردات',en:'Vocabulary'},
     cxVocabSub:{fr:'29 mots clés du cours',ar:'29 كلمة أساسية في الدرس',en:'29 key lesson words'},
     cxQuiz:{fr:'Teste-toi',ar:'اختبر نفسك',en:'Test yourself'},
-    cxQuizSub:{fr:'Quiz CAP — 5 questions',ar:'اختبار CAP — 5 أسئلة',en:'CAP quiz — 5 questions'},
+    cxQuizSub:{fr:'Quiz d’examen — 5 questions',ar:'اختبار شامل — 5 أسئلة',en:'Exam quiz — 5 questions'},
     cxScore:{fr:'Score',ar:'النقاط',en:'Score'},
     cxNext:{fr:'Suivant',ar:'التالي',en:'Next'},
     cxResult:{fr:'Résultat',ar:'النتيجة',en:'Result'},

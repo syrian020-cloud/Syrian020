@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>CAP — دروس مهنية</title>
+<title>دروس مهنية — Leçons pro</title>
 <style>
 :root{--bg:#0f172a;--card:#1e293b;--card2:#273549;--text-primary:#f1f5f9;--text2:#94a3b8;--accent:#38bdf8;--gold:#fbbf24;--green:#34d399;--red:#f87171;--line:#334155}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -122,7 +122,7 @@ table.mini td .cm{position:absolute;bottom:-5px;right:2px;font-size:1.9rem;color
 <body class="rtl">
 <header>
   <button class="hbtn" id="backBtn" style="visibility:hidden" onclick="goBack()">→</button>
-  <h1 id="hdr">🎓 CAP</h1>
+  <h1 id="hdr">🎓 دروس مهنية</h1>
   <button class="hbtn" id="muteBtn" onclick="toggleMute()">🔊</button>
   <button class="hbtn" onclick="openSettings()" id="langBtn">🇸🇾</button>
   <button class="hbtn" onclick="goHome()">🏠</button>
@@ -166,7 +166,7 @@ const R = document.getElementById('root');
 const LANGS = ['ar','fr','en'];
 let LANG = localStorage.getItem('caplang') || 'ar';
 const STR = {
-  homeTitle: {ar:'🎓 CAP دروس مهنية', fr:'🎓 CAP Leçons pro', en:'🎓 CAP Pro lessons'},
+  homeTitle: {ar:'🎓 دروس مهنية', fr:'🎓 Leçons pro', en:'🎓 Pro lessons'},
   mathFolder: {ar:'الرياضيات — Mathématiques', fr:'Mathématiques', en:'Mathematics'},
   lessonsAvail: {ar:'دروس متاحة — اضغط للدخول', fr:'leçons disponibles', en:'lessons available'},
   capLesson: {ar:'وحدات السعة', fr:'Les unités de capacité', en:'Units of capacity'},
@@ -219,7 +219,7 @@ var VOICES_CFG = {
     {id:'en-GB-SoniaNeural', label:'Sonia ♀ UK'}
   ]
 };
-var VOICE_SAMPLE = {fr:'Bonjour, bienvenue !', ar:'مرحباً بك في دروس CAP', en:'Hello, welcome!'};
+var VOICE_SAMPLE = {fr:'Bonjour, bienvenue !', ar:'مرحباً بك في الدروس المهنية', en:'Hello, welcome!'};
 function getVoicePrefs(){
   try{ return JSON.parse(localStorage.getItem('capvoices')||'{}'); }catch(e){ return {}; }
 }
@@ -517,11 +517,11 @@ function viewLessonMenu(tk){ fabVis(true);
      <div class="lt">🧮 ${LANG==='ar'?'الحساب بالتحويل':LANG==='fr'?'Calculer avec les conversions':'Calculate with conversions'}</div><div class="ls">${LANG==='ar'?'مسائل أسعار خطوة بخطوة — 30 مسألة':LANG==='fr'?'Problèmes de prix étape par étape — 30 problèmes':'Step-by-step price problems — 30 problems'}</div>
    </div>
    <div class="lesson" onclick="nav(startCapQuiz,['prix'],'📝')">
-     <div class="lt">📝 ${LANG==='ar'?'اختبار الأسعار':LANG==='fr'?'Quiz Calculer un prix':'Price quiz'}</div><div class="ls">${LANG==='ar'?'اختبار CAP — 6 أسئلة بثلاثة مستويات مع تلميحات':LANG==='fr'?'Quiz CAP — 6 questions en 3 niveaux avec indices':'CAP quiz — 6 questions in 3 levels with hints'}</div>
+     <div class="lt">📝 ${LANG==='ar'?'اختبار الأسعار':LANG==='fr'?'Quiz Calculer un prix':'Price quiz'}</div><div class="ls">${LANG==='ar'?'اختبار شامل — 6 أسئلة بثلاثة مستويات مع تلميحات':LANG==='fr'?'Quiz d’examen — 6 questions en 3 niveaux avec indices':'Exam quiz — 6 questions in 3 levels with hints'}</div>
    </div>
    ${tk==='masse' ? `
    <div class="lesson" onclick="nav(startCapQuiz,['masse'],'🎯')">
-     <div class="lt">🎯 ${LANG==='ar'?'اختبر نفسك':LANG==='fr'?'Teste-toi':'Test yourself'}</div><div class="ls">${LANG==='ar'?'اختبار CAP — 6 أسئلة اختيار من متعدد':LANG==='fr'?'Quiz CAP — 6 questions QCM':'CAP quiz — 6 MCQ questions'}</div>
+     <div class="lt">🎯 ${LANG==='ar'?'اختبر نفسك':LANG==='fr'?'Teste-toi':'Test yourself'}</div><div class="ls">${LANG==='ar'?'اختبار شامل — 6 أسئلة اختيار من متعدد':LANG==='fr'?'Quiz d’examen — 6 questions QCM':'Exam quiz — 6 MCQ questions'}</div>
    </div>` : ''}
    ${tk==='capacite' ? `
    <div class="lesson" onclick="nav(startCapContainers,[],'🥛')">
@@ -531,7 +531,7 @@ function viewLessonMenu(tk){ fabVis(true);
      <div class="lt">📇 ${LANG==='ar'?'المفردات':LANG==='fr'?'Vocabulaire':'Vocabulary'}</div><div class="ls">${LANG==='ar'?'29 كلمة أساسية في الدرس':LANG==='fr'?'29 mots clés du cours':'29 key lesson words'}</div>
    </div>
    <div class="lesson" onclick="nav(startCapQuiz,['capacite'],'🎯')">
-     <div class="lt">🎯 ${LANG==='ar'?'اختبر نفسك':LANG==='fr'?'Teste-toi':'Test yourself'}</div><div class="ls">${LANG==='ar'?'اختبار CAP — 5 أسئلة اختيار من متعدد':LANG==='fr'?'Quiz CAP — 5 questions QCM':'CAP quiz — 5 MCQ questions'}</div>
+     <div class="lt">🎯 ${LANG==='ar'?'اختبر نفسك':LANG==='fr'?'Teste-toi':'Test yourself'}</div><div class="ls">${LANG==='ar'?'اختبار شامل — 5 أسئلة اختيار من متعدد':LANG==='fr'?'Quiz d’examen — 5 questions QCM':'Exam quiz — 5 MCQ questions'}</div>
    </div>` : ''}`);
 }
 
