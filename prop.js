@@ -1220,7 +1220,7 @@ let quiz = null;
 window.startPropQuiz = function(bank){
   const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20, rev5:REV5, exam3:EXAM3, cm:CM4, pc:PC4, fn:FN5, fx:FX5, appr:APPR6, sc3:SC3, comp:COMP4, eq:EQ6, qp:QP3, augdim:AUGDIM4, ad5:AD5, ad8:AD8, ad10:AD10, adqcm:ADQCM5};
   const qs = bank && banks[bank] ? [...banks[bank]] : [...QUIZ_TABLES, ...[...QUIZ].sort(()=>Math.random()-0.5)];
-  quiz = {qs, idx:0, score:0, answered:false, fb:'', fbCls:'', results:[]};
+  quiz = {qs, idx:0, score:0, answered:false, fb:'', fbCls:'', results:[]}; window.__pq = quiz;
   renderQuizQ();
 };
 window.renderQuizQ = function(){
@@ -1239,15 +1239,15 @@ window.renderQuizQ = function(){
   show(`
    <div class="qbar"><span>${LANG==='ar'?'سؤال':'Question'} ${s.idx+1} / ${s.qs.length}</span><span>${PC('pScore')}: ${s.score}</span></div>
    <div class="card">
-     <div style="font-size:1.05rem;line-height:1.7;margin-bottom:14px">${q.q[LANG]} <button onclick="event.stopPropagation();speak((quiz.qs[quiz.idx].q.fr||''),'fr')" style="background:var(--gold);border:none;border-radius:8px;font-size:1.1rem;padding:4px 8px;cursor:pointer;vertical-align:middle" title="Écouter">🔊</button></div>
+     <div style="font-size:1.05rem;line-height:1.7;margin-bottom:14px">${q.q[LANG]} <button onclick="event.stopPropagation();speak(((window.__pq&&__pq.qs[__pq.idx].q.fr)||''),'fr')" style="background:var(--gold);border:none;border-radius:8px;font-size:1.1rem;padding:4px 8px;cursor:pointer;vertical-align:middle" title="Écouter">🔊</button></div>
      ${!s.answered ? `<button class="bigbtn" style="background:#f59e0b;color:#1c2436;margin-bottom:8px;padding:8px" onclick="pqHint()">💡 ${LANG==='ar'?'تلميح':LANG==='fr'?'Indice':'Hint'}</button>` : ''}
-     ${s.hintShown && !s.answered ? `<div class="fb" style="background:#1e3a5f;color:#93c5fd;margin-bottom:8px;text-align:${LANG==='ar'?'right':'left'}">${(q.hint && q.hint[LANG]) || (LANG==='ar'?'💡 ابحث عن النسبة الثابتة بين السطرين أو استعمل الضرب التبادلي حسب نوع المسألة.':LANG==='fr'?'💡 Cherche le rapport constant entre les lignes ou utilise le produit en croix selon le type.':'💡 Look for the constant ratio between rows or use cross multiplication depending on the type.')}</div>` : ''}
+     ${!s.answered ? `<div id="pqhintbox" class="fb" style="display:${s.hintShown?'block':'none'};background:#1e3a5f;color:#93c5fd;margin-bottom:8px;text-align:${LANG==='ar'?'right':'left'}">${(q.hint && q.hint[LANG]) || (LANG==='ar'?'💡 ابحث عن النسبة الثابتة بين السطرين أو استعمل الضرب التبادلي حسب نوع المسألة.':LANG==='fr'?'💡 Cherche le rapport constant entre les lignes ou utilise le produit en croix selon le type.':'💡 Look for the constant ratio between rows or use cross multiplication depending on the type.')}</div>` : ''}
      ${optsHtml}
      ${fb}
      ${s.answered ? `<button class="bigbtn next" onclick="quizNext()">${s.idx+1 < s.qs.length ? PC('pNext') : PC('pResult')}</button>` : ''}
    </div>`);
 };
-window.pqHint = function(){ quiz.hintShown = true; renderQuizQ(); try{ if(typeof tone==='function') tone(880,0,0.08,'sine',0.12); }catch(e){} };
+window.pqHint = function(){ try{ quiz.hintShown = true; }catch(e){} const b=document.getElementById('pqhintbox'); if(b){ b.style.display='block'; b.scrollIntoView({block:'nearest'}); } else { try{ renderQuizQ(); }catch(e){} } try{ if(typeof tone==='function') tone(880,0,0.08,'sine',0.12); }catch(e){} };
 window.quizPick = function(i){
   const s = quiz; if(!s || s.answered) return;
   const q = s.qs[s.idx];
@@ -1920,7 +1920,7 @@ window.startSujetBlanc=function(){
     ...pick(window.M1Q,3),...pick(window.M2Q,4),...pick(window.M3Q,3),
     ...pick(window.M4Q,3),...pick(window.M5Q,3),...pick(window.M6Q,4)
   ].sort(()=>Math.random()-0.5);
-  quiz = {qs, idx:0, score:0, answered:false, fb:'', fbCls:'', results:[]};
+  quiz = {qs, idx:0, score:0, answered:false, fb:'', fbCls:'', results:[]}; window.__pq = quiz;
   nav(renderQuizQ,[],'🎓');
 };
 
