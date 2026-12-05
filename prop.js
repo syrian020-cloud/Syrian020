@@ -537,11 +537,23 @@ const VOCAB = [
 window.viewPropVocab = function(){
   let html = `<div class="card" style="font-size:.85rem;color:var(--text2)">📇 ${VOCAB.length} ${LANG==='ar'?'مصطلحاً للامتحان':LANG==='fr'?'termes pour le CAP':'terms for the CAP'} — 🇫🇷🔊</div>`;
   VOCAB.forEach((v,i)=>{
+    const fr=Array.isArray(v)?v[0]:v.fr, ar=Array.isArray(v)?v[1]:v.ar, en=Array.isArray(v)?v[2]:v.en;
+    if(!fr)return;
     html += `<div class="ex-item" style="padding:10px">
-      <div class="fr-t" style="font-size:1rem;color:var(--text-primary)"><span class="fl" onclick="speak('${v[0].replace(/'/g,"\\'")}','fr')">🇫🇷</span> <b>${v[0]}</b></div>
-      <div class="ar-l" style="font-size:.88rem">🇸🇾 ${v[1]}</div>
-      <div class="en-t">🇬🇧 ${v[2]}</div>
+      <div class="fr-t" style="font-size:1rem;color:var(--text-primary)"><span class="fl" onclick="speak('${fr.replace(/'/g,"\\'")}','fr')">🇫🇷</span> <b>${fr}</b> <span class="fl" onclick="speak('${(ar||'').replace(/'/g,"\\'")}','ar')">🇸🇾</span> <span class="fl" onclick="speak('${(en||'').replace(/'/g,"\\'")}','en')">🇬🇧</span></div>
+      <div class="ar-l" style="font-size:.88rem">🇸🇾 ${ar||''}</div>
+      <div class="en-t">🇬🇧 ${en||''}</div>
     </div>`;
+  });
+  // append full phrases sections (same folder, as requested)
+  const btn2=(txt,lang)=>'<button onclick="speak(this.dataset.t,this.dataset.l)" data-t="'+txt.replace(/"/g,'&quot;')+'" data-l="'+lang+'" style="background:none;border:none;font-size:.95rem;cursor:pointer;padding:0 2px">🔊</button>';
+  VPROP_SECTIONS.forEach(sec=>{
+    html+='<div style="font-weight:800;color:var(--gold);margin:12px 0 4px;font-size:1rem">'+sec.fr+' — '+(LANG==='ar'?sec.ar:sec.fr)+'</div>';
+    sec.rows.forEach(r=>{
+      html+='<div style="background:var(--card2);border-radius:10px;padding:8px 10px;margin:5px 0;line-height:1.9">'+
+       '<div>🇫🇷 <b dir="ltr">'+r.fr+'</b>'+btn2(r.fr,'fr')+'</div>'+
+       '<div style="font-size:.85rem;color:var(--text2)">🇸🇾 <span dir="rtl">'+r.ar+'</span>'+btn2(r.ar,'ar')+' &nbsp; 🇬🇧 <span dir="ltr">'+r.en+'</span>'+btn2(r.en,'en')+'</div></div>';
+    });
   });
   show(html);
 };
