@@ -1218,7 +1218,7 @@ const QP3 = [
 ];
 let quiz = null;
 window.startPropQuiz = function(bank){
-  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20, rev5:REV5, exam3:EXAM3, cm:CM4, pc:PC4, fn:FN5, fx:FX5, appr:APPR6, sc3:SC3, comp:COMP4, eq:EQ6, qp:QP3};
+  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20, rev5:REV5, exam3:EXAM3, cm:CM4, pc:PC4, fn:FN5, fx:FX5, appr:APPR6, sc3:SC3, comp:COMP4, eq:EQ6, qp:QP3, augdim:AUGDIM4};
   const qs = bank && banks[bank] ? [...banks[bank]] : [...QUIZ_TABLES, ...[...QUIZ].sort(()=>Math.random()-0.5)];
   quiz = {qs, idx:0, score:0, answered:false, fb:'', fbCls:'', results:[]};
   renderQuizQ();
@@ -1607,6 +1607,12 @@ window.viewPropMenu = function(){
    <div class="lesson" onclick="nav(viewVocabProp,[],'📚')">
      <div class="lt">📚 ${LANG==='ar'?'المفردات والعبارات':LANG==='fr'?'Vocabulaire et expressions':'Vocabulary and phrases'}</div><div class="ls">${LANG==='ar'?'9 أقسام مع النطق بثلاث لغات':LANG==='fr'?'9 sections avec audio en 3 langues':'9 sections with audio in 3 languages'}</div>
    </div>
+   <div class="lesson" onclick="nav(viewAugDim,[],'📈')">
+     <div class="lt">📈 ${LANG==='ar'?'درس الزيادة والنقصان':LANG==='fr'?'Augmentation et diminution':'Increase and decrease'}</div><div class="ls">${LANG==='ar'?'قوانين • معاملات • مفردات — بالنطق':LANG==='fr'?'formules • coefficients • vocabulaire — audio':'formulas • multipliers • vocabulary — audio'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startPropQuiz,['augdim'],'📈')">
+     <div class="lt">🎯 ${LANG==='ar'?'اختبار الزيادة والنقصان':LANG==='fr'?'Quiz augmentation/diminution':'Increase/decrease quiz'}</div><div class="ls">${LANG==='ar'?'4 أسئلة بنمط CAP مع شرح مفصل':LANG==='fr'?'4 questions style CAP avec explications':'4 CAP-style questions with explanations'}</div>
+   </div>
    <div class="lesson" onclick="nav(viewPropExamples,[],'📝 ${PC('propLesson')}')">
      <div class="lt">📝 ${PC('pEx')}</div><div class="ls">${PBANK.length} ${LANG==='ar'?'مثالاً مشروحاً':LANG==='fr'?'exemples expliqués':'explained examples'}</div>
    </div>
@@ -1695,6 +1701,71 @@ window.viewVocabProp=function(){
    '<div dir="ltr" style="text-align:center;font-weight:700">3 × 2,20 = 6,60</div>'+
    '<div>🇫🇷 <span dir="ltr">Le prix de 3 kilogrammes est de 6,60 €.</span>'+btn('Le prix de 3 kilogrammes est de 6,60 euros.','fr')+'</div>'+
    '<div style="color:var(--text2);font-size:.85rem">🇸🇾 <span dir="rtl">سعر ثلاثة كيلوغرامات هو 6,60 يورو</span> • 🇬🇧 <span dir="ltr">The price of three kilograms is €6.60.</span></div></div>';
+  h+='</div>';
+  document.getElementById('root').innerHTML=h;
+  fabVis(false);
+};
+
+
+/* ============ LEÇON AUGMENTATION ET DIMINUTION ============ */
+const AUGDIM4 = [
+ {q:{ar:"سلعة سعرها 100 € ارتفع سعرها 15% — السعر الجديد؟",fr:"Un article coûte 100 €. Son prix augmente de 15 %. Quel est le nouveau prix ?",en:"An item costs 100 €. Its price increases by 15%. New price?"},opts:["105 €","115 €","125 €"],correct:1,
+  hint:{ar:`معامل الزيادة أكبر من 1: 1 + 0,15`,fr:`Le coefficient d'augmentation est plus grand que 1 : 1 + 0,15`,en:`Increase multiplier is above 1: 1 + 0.15`},
+  expl:{ar:`الخطوة 1: معامل الزيادة = 1 + 15/100 = 1,15<br>الخطوة 2: 100 × 1,15 = 115<br>الناتج: 115 €<br>تحقق بالطريقة الأخرى: الزيادة = 100 × 15 ÷ 100 = 15، و100 + 15 = 115 ✔<br>فخ الامتحان: 105 ناتج خطأ في حساب النسبة (5 بدل 15)`,fr:`Étape 1 : coefficient d'augmentation = 1 + 15/100 = 1,15<br>Étape 2 : 100 × 1,15 = 115<br>Résultat : 115 €<br>Vérification : augmentation = 100 × 15 ÷ 100 = 15, et 100 + 15 = 115 ✔<br>Piège d'examen : 105 vient d'une erreur sur le taux (5 au lieu de 15)`,en:`Step 1: increase multiplier = 1 + 15/100 = 1.15<br>Step 2: 100 × 1.15 = 115<br>Result: 115 €<br>Check: increase = 100 × 15 ÷ 100 = 15, and 100 + 15 = 115 ✔<br>Exam trap: 105 comes from a rate error (5 instead of 15)`}},
+ {q:{ar:"منتج سعره 200 € انخفض 10% — السعر الجديد؟",fr:"Un produit coûte 200 €. Son prix diminue de 10 %. Quel est le nouveau prix ?",en:"A product costs 200 €. Its price decreases by 10%. New price?"},opts:["180 €","190 €","210 €"],correct:0,
+  hint:{ar:`معامل النقصان أصغر من 1: 1 − 0,10`,fr:`Le coefficient de diminution est plus petit que 1 : 1 − 0,10`,en:`Decrease multiplier is below 1: 1 − 0.10`},
+  expl:{ar:`الخطوة 1: معامل النقصان = 1 − 10/100 = 0,90<br>الخطوة 2: 200 × 0,90 = 180<br>الناتج: 180 €<br>تحقق: التخفيض = 200 × 10 ÷ 100 = 20، و200 − 20 = 180 ✔<br>انتبه: 210 هو جواب من زاد بدل أن ينقص!`,fr:`Étape 1 : coefficient de diminution = 1 − 10/100 = 0,90<br>Étape 2 : 200 × 0,90 = 180<br>Résultat : 180 €<br>Vérification : remise = 200 × 10 ÷ 100 = 20, et 200 − 20 = 180 ✔<br>Attention : 210 c'est la réponse de celui qui a augmenté au lieu de diminuer !`,en:`Step 1: decrease multiplier = 1 − 10/100 = 0.90<br>Step 2: 200 × 0.90 = 180<br>Result: 180 €<br>Check: discount = 200 × 10 ÷ 100 = 20, and 200 − 20 = 180 ✔<br>Warning: 210 is what you get if you increase instead of decrease!`}},
+ {q:{ar:"راتب ارتفع من 1500 € إلى 1650 € — نسبة الزيادة؟",fr:"Un salaire passe de 1 500 € à 1 650 €. Quel est le taux d'augmentation ?",en:"A salary goes from 1,500 € to 1,650 €. What is the rate of increase?"},opts:["5 %","10 %","15 %"],correct:1,
+  hint:{ar:`النسبة = مقدار التغير ÷ القيمة الأصلية × 100`,fr:`Taux = variation ÷ valeur initiale × 100`,en:`Rate = change ÷ initial value × 100`},
+  expl:{ar:`الخطوة 1: مقدار الزيادة = النهائية − الأصلية = 1650 − 1500 = 150<br>الخطوة 2: النسبة = (150 ÷ 1500) × 100<br>الخطوة 3: 150 ÷ 1500 = 0,1 ثم × 100 = 10<br>الناتج: 10%<br>فخ الامتحان: القسمة على القيمة النهائية 1650 بدل الأصلية تعطي 9% خطأً`,fr:`Étape 1 : augmentation = finale − initiale = 1650 − 1500 = 150<br>Étape 2 : taux = (150 ÷ 1500) × 100<br>Étape 3 : 150 ÷ 1500 = 0,1 puis × 100 = 10<br>Résultat : 10 %<br>Piège d'examen : diviser par la valeur finale 1650 au lieu de l'initiale donne 9 % — faux !`,en:`Step 1: increase = final − initial = 1650 − 1500 = 150<br>Step 2: rate = (150 ÷ 1500) × 100<br>Step 3: 150 ÷ 1500 = 0.1 then × 100 = 10<br>Result: 10%<br>Exam trap: dividing by the final value 1650 instead of the initial gives 9% — wrong!`}},
+ {q:{ar:"سعر انخفض من 80 € إلى 60 € — نسبة النقصان؟",fr:"Un prix passe de 80 € à 60 €. Quel est le taux de diminution ?",en:"A price goes from 80 € to 60 €. What is the rate of decrease?"},opts:["20 %","25 %","30 %"],correct:1,
+  hint:{ar:`مقدار النقصان = 80 − 60 = 20 — ثم اقسمه على الأصلي`,fr:`Diminution = 80 − 60 = 20 — puis divise par la valeur initiale`,en:`Decrease = 80 − 60 = 20 — then divide by initial value`},
+  expl:{ar:`الخطوة 1: مقدار النقصان = الأصلية − النهائية = 80 − 60 = 20<br>الخطوة 2: النسبة = (20 ÷ 80) × 100<br>الخطوة 3: 20 ÷ 80 = 0,25 ثم × 100 = 25<br>الناتج: 25%<br>فخ الامتحان الشهير: 20 هو مقدار النقصان باليورو وليس النسبة! والقسمة على 60 تعطي 33% — كلاهما خطأ`,fr:`Étape 1 : diminution = initiale − finale = 80 − 60 = 20<br>Étape 2 : taux = (20 ÷ 80) × 100<br>Étape 3 : 20 ÷ 80 = 0,25 puis × 100 = 25<br>Résultat : 25 %<br>Piège d'examen classique : 20 c'est le montant en euros, pas le pourcentage ! Et diviser par 60 donne 33 % — les deux sont faux`,en:`Step 1: decrease = initial − final = 80 − 60 = 20<br>Step 2: rate = (20 ÷ 80) × 100<br>Step 3: 20 ÷ 80 = 0.25 then × 100 = 25<br>Result: 25%<br>Classic exam trap: 20 is the amount in euros, not the percentage! And dividing by 60 gives 33% — both wrong`}},
+];
+
+window.viewAugDim=function(){
+  const spk=(txt,lang)=>'<button onclick="speak(this.dataset.t,this.dataset.l)" data-t="'+txt.replace(/"/g,'&quot;')+'" data-l="'+lang+'" style="background:none;border:none;font-size:.95rem;cursor:pointer;padding:0 2px">🔊</button>';
+  const tr=(fr,ar,en)=>'<div style="margin:4px 0">🇫🇷 <span dir="ltr">'+fr+'</span>'+spk(fr,'fr')+'<br><span style="color:var(--text2);font-size:.85rem">🇸🇾 <span dir="rtl">'+ar+'</span>'+spk(ar,'ar')+' &nbsp;🇬🇧 <span dir="ltr">'+en+'</span>'+spk(en,'en')+'</span></div>';
+  let h='<div style="padding:6px;font-size:.9rem">';
+  const H2=(e,t)=>'<div style="font-weight:800;color:var(--gold);margin:12px 0 4px;font-size:1rem">'+e+' '+t+'</div>';
+  const card=c=>'<div style="background:var(--card2);border-radius:10px;padding:10px;margin:7px 0;font-size:.87rem;line-height:2">'+c+'</div>';
+
+  h+=H2('📈','Augmentation — '+(LANG==='ar'?'الزيادة':'Increase'));
+  h+=card(tr("Une augmentation signifie qu'une valeur devient plus grande. On ajoute une quantité à la valeur initiale.","الزيادة تعني أن القيمة تصبح أكبر من قيمتها الأصلية. نضيف مقداراً إلى القيمة الأولى.","An increase means that a value becomes larger. We add an amount to the initial value.")+
+   '<br><b>'+(LANG==='ar'?'مثال':'Exemple')+':</b> 100 € → 120 €<br>'+
+   tr("Le prix augmente de 20 €.","ارتفع السعر بمقدار 20 يورو.","The price increases by €20.")+
+   '<div dir="ltr" style="text-align:center;background:#1c2440;border-radius:8px;padding:6px;margin-top:4px">(120 − 100) ÷ 100 × 100 = <b>20 %</b> ← augmentation</div>');
+
+  h+=H2('📉','Diminution — '+(LANG==='ar'?'النقصان':'Decrease'));
+  h+=card(tr("Une diminution signifie qu'une valeur devient plus petite. On retire une quantité à la valeur initiale.","النقصان يعني أن القيمة تصبح أصغر من قيمتها الأصلية. نطرح مقداراً من القيمة الأولى.","A decrease means that a value becomes smaller. We subtract an amount from the initial value.")+
+   '<br><b>'+(LANG==='ar'?'مثال':'Exemple')+':</b> 100 € → 80 €<br>'+
+   tr("Le prix diminue de 20 €.","انخفض السعر بمقدار 20 يورو.","The price decreases by €20.")+
+   '<div dir="ltr" style="text-align:center;background:#1c2440;border-radius:8px;padding:6px;margin-top:4px">(100 − 80) ÷ 100 × 100 = <b>20 %</b> ← diminution</div>');
+
+  h+=H2('📐','Les formules — '+(LANG==='ar'?'القوانين الثلاثة':'the 3 formulas'));
+  h+=card(
+   '<b>1.</b> '+tr("Augmentation = Valeur finale − Valeur initiale","الزيادة = القيمة النهائية − القيمة الأصلية","Increase = Final value − Initial value")+
+   '<b>2.</b> '+tr("Diminution = Valeur initiale − Valeur finale","النقصان = القيمة الأصلية − القيمة النهائية","Decrease = Initial value − Final value")+
+   '<b>3.</b> '+tr("Taux d'évolution = (Variation ÷ Valeur initiale) × 100","نسبة التغير = (مقدار التغير ÷ القيمة الأصلية) × 100","Percentage change = (Change ÷ Initial value) × 100")+
+   '⚠️ '+(LANG==='ar'?'القسمة دائماً على القيمة <b>الأصلية</b> وليس النهائية — أشهر خطأ في الامتحان':'on divise toujours par la valeur <b>initiale</b> — l’erreur la plus fréquente au CAP'));
+
+  h+=H2('✖️','Coefficient multiplicateur — '+(LANG==='ar'?'معامل الضرب':'multiplier'));
+  h+=card((LANG==='ar'?'كيف نحسبه؟ عند الزيادة 1 + t/100 وعند النقصان 1 − t/100':'comment ? augmentation : 1 + t/100 — diminution : 1 − t/100')+'<br>'+
+   '<table class="mini" dir="ltr" style="font-size:.82rem;margin:6px auto;text-align:left">'+
+   '<tr><td>+10 %</td><td>× 1,10</td><td>−10 %</td><td>× 0,90</td></tr>'+
+   '<tr><td>+20 %</td><td>× 1,20</td><td>−20 %</td><td>× 0,80</td></tr>'+
+   '<tr><td>+30 %</td><td>× 1,30</td><td>−30 %</td><td>× 0,70</td></tr></table>'+
+   '<b>'+(LANG==='ar'?'مثال زيادة 20% على 50 €':'exemple +20 % sur 50 €')+':</b> <span dir="ltr">50 × 1,20 = <b>60 €</b></span><br>'+
+   '<b>'+(LANG==='ar'?'مثال نقصان 20% على 50 €':'exemple −20 % sur 50 €')+':</b> <span dir="ltr">50 × 0,80 = <b>40 €</b></span>');
+
+  h+=H2('📇','Vocabulaire — '+(LANG==='ar'?'مفردات مهمة':'mots importants'));
+  const vv=[["Augmenter","يزيد","To increase"],["Diminuer","ينقص","To decrease"],["Une augmentation","زيادة","An increase"],["Une diminution","نقصان","A decrease"],["La valeur initiale","القيمة الأصلية","Initial value"],["La valeur finale","القيمة النهائية","Final value"],["Le taux d'augmentation","نسبة الزيادة","Increase rate"],["Le taux de diminution","نسبة النقصان","Decrease rate"],["Une hausse de prix","ارتفاع السعر","A price increase"],["Une baisse de prix","انخفاض السعر","A price decrease"],["Le prix augmente de 15 %","يرتفع السعر بنسبة 15%","The price increases by 15%"],["Le prix diminue de 15 %","ينخفض السعر بنسبة 15%","The price decreases by 15%"]];
+  h+=card(vv.map(r=>'<div style="border-bottom:1px solid var(--line);padding:3px 0">🇫🇷 <b dir="ltr">'+r[0]+'</b>'+spk(r[0],'fr')+' <span style="color:var(--text2);font-size:.83rem">🇸🇾 <span dir="rtl">'+r[1]+'</span>'+spk(r[1],'ar')+' 🇬🇧 <span dir="ltr">'+r[2]+'</span>'+spk(r[2],'en')+'</span></div>').join(''));
+
+  h+=H2('🎯','Conseil — '+(LANG==='ar'?'نصيحة الامتحان':'conseil d’examen'));
+  h+=card((LANG==='ar'?'احفظ الفرق جيداً':'retiens bien la différence')+':<br>'+
+   '• <b>Augmentation</b> = '+(LANG==='ar'?'نضيف ← نضرب في معامل <b>أكبر من 1</b>':'on ajoute → coefficient <b>plus grand que 1</b>')+'<br>'+
+   '• <b>Diminution</b> = '+(LANG==='ar'?'نطرح ← نضرب في معامل <b>أصغر من 1</b>':'on retire → coefficient <b>plus petit que 1</b>'));
   h+='</div>';
   document.getElementById('root').innerHTML=h;
   fabVis(false);
