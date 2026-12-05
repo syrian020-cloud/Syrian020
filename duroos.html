@@ -2230,7 +2230,7 @@ function captionAiUrl(c){
  var names={fr:'French',ar:'Arabic',en:'English'},langs=['fr','ar','en'].filter(function(l){return c[l]}),main=langs[0]||'fr';
  var list=langs.map(function(l){return names[l]}).join(', ').replace(/, ([^,]*)$/,' and $1');
  var trans=langs.slice(1).map(function(l){return names[l]+' translation: "'+c[l]+'"'}).join('\n');
- var q=names[main]+' phrase: "'+(c[main]||'')+'"\n'+(trans?trans+'\n':'')+
+ var q='"'+(c[main]||'')+'"\n'+names[main]+' phrase above'+(trans?'\n'+trans:'')+'\n'+
   '1) Translate each individual word ('+langs.map(function(l){return names[l]}).join(' → ')+').\n'+
   '2) Explain the '+names[main]+' grammar rule (verb conjugation, structure, or expression) used in this phrase.\n'+
   '3) Give real-life examples using this phrase in everyday situations.\n'+
@@ -2801,7 +2801,7 @@ function mountLessonMedia(n){
    if(segLoop){clearCueLoop()}else{activateCueLoop(p.idx)}
   };
   window.__cuePainterStopFn=function(){clearCueLoop();stopSpeech()};
-  box.querySelectorAll('[data-cueai]').forEach(function(btn){btn.onclick=function(e){e.stopPropagation();var c=cues[Number(btn.dataset.cueai)||0];if(c)openExternal(captionAiUrl(c))}});
+  box.querySelectorAll('[data-cueai]').forEach(function(btn){btn.onclick=function(e){e.stopPropagation();var c=cues[Number(btn.dataset.cueai)||0];if(!c)return;var url=captionAiUrl(c);try{var m=/[?&]q=([^&]*)/.exec(url);if(m&&navigator.clipboard)navigator.clipboard.writeText(decodeURIComponent(m[1])).catch(function(){})}catch(ex){}openExternal(url)}});
   box.querySelectorAll('[data-cueflag]').forEach(function(btn){
    btn.onclick=function(e){
     e.stopPropagation();
@@ -3695,7 +3695,7 @@ function openExternal(url) {
   if (B && B.open) { B.open({ url }); return; }
   try{
    var a=document.createElement('a');
-   a.href=url;a.rel='noopener';a.style.display='none';
+   a.href=url;a.target='_blank';a.rel='noopener';a.style.display='none';
    document.body.appendChild(a);a.click();
    setTimeout(function(){if(a.parentNode)a.parentNode.removeChild(a)},500);
    return;
