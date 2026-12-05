@@ -35,19 +35,56 @@ window.viewM1Menu=function(){
 };
 window.viewM1Theory=function(){
   const ar=LANG==='ar';
-  let h='<div style="padding:6px">';
-  const H2=(e,t)=>'<div style="font-weight:800;color:var(--gold);margin:10px 0 4px">'+e+' '+t+'</div>';
-  const card=c=>'<div style="background:var(--card2);border-radius:10px;padding:10px;margin:7px 0;font-size:.86rem;line-height:2">'+c+'</div>';
+  let h='<div style="padding:6px;font-size:.9rem">';
+  const H2=(e,t)=>'<div style="font-weight:800;color:var(--gold);margin:12px 0 4px;font-size:1rem">'+e+' '+t+'</div>';
+  const card=c=>'<div style="background:var(--card2);border-radius:10px;padding:10px;margin:7px 0;font-size:.87rem;line-height:2">'+c+'</div>';
+  const step=(n,t)=>'<div>'+n+' '+t+'</div>';
+
   h+=H2('1️⃣','Les nombres entiers — '+(ar?'الأعداد الصحيحة':'entiers'));
-  h+=card((ar?'قراءة وكتابة، مقارنة وترتيب، العمليات الأربع. مثال الترتيب: 35 < 53 < 305 < 350':'lecture, comparaison, 4 opérations. Ex : 35 < 53 < 305 < 350')+'<br><span dir="ltr">457 + 268 = <b>725</b> • 1 000 − 357 = <b>643</b></span>');
+  h+=card('<b>'+(ar?'ما هي؟':'Qu’est-ce ?')+'</b> '+(ar?'أعداد بلا فاصلة: 0، 1، 2، 350... نقرؤها ونرتبها ونجري عليها العمليات الأربع':'des nombres sans virgule : 0, 1, 2, 350...')+'<br><br>'+
+   '<b>'+(ar?'كيف نرتّب؟':'Comment ranger ?')+'</b> '+(ar?'القاعدة: العدد الأكثر أرقاماً هو الأكبر. وإن تساويا بالأرقام قارن من اليسار رقماً رقماً':'plus il y a de chiffres, plus le nombre est grand — à chiffres égaux, compare de gauche à droite')+'<br>'+
+   step('','35 < 53 < 305 < 350 — '+(ar?'ثنائية قبل ثلاثية، و305 قبل 350 لأن 0<5 في خانة العشرات':'2 chiffres avant 3, et 305 < 350 car 0 < 5 aux dizaines'))+
+   '<br><b>'+(ar?'الجمع مع الحمل':'Addition avec retenue')+':</b> 457 + 268<br>'+
+   step('1️⃣','7+8 = 15 ← '+(ar?'نكتب 5 ونحمل 1':'on écrit 5, retenue 1'))+
+   step('2️⃣','5+6+1 = 12 ← '+(ar?'نكتب 2 ونحمل 1':'on écrit 2, retenue 1'))+
+   step('3️⃣','4+2+1 = 7 ← <b>725</b>')+
+   '<br><b>'+(ar?'الطرح':'Soustraction')+':</b> 1 000 − 357 = <b>643</b>');
+
   h+=H2('2️⃣','Les nombres décimaux — '+(ar?'الأعداد العشرية':'décimaux'));
-  h+=card((ar?'الفاصلة العشرية: الرقم بعدها = الأعشار. × 10 نحركها يميناً، ÷ 10 يساراً':'la virgule : × 10 vers la droite, ÷ 10 vers la gauche')+'<br><span dir="ltr">0,5 + 0,25 = <b>0,75</b> • 2,4 × 10 = <b>24</b></span>');
+  h+=card('<b>'+(ar?'ما هي؟':'Qu’est-ce ?')+'</b> '+(ar?'أعداد فيها فاصلة: 0,5 يعني نصف — الرقم الأول بعد الفاصلة هو الأعشار (من 10)، والثاني الأجزاء من مئة':'des nombres avec virgule : 0,5 = la moitié — le 1er chiffre = dixièmes, le 2e = centièmes')+'<br><br>'+
+   '<b>'+(ar?'قاعدة ×10 و ÷10':'Règle × 10 et ÷ 10')+':</b><br>'+
+   step('','× 10 ← '+(ar?'الفاصلة تتحرك خانة يميناً':'la virgule bouge à droite')+': 2,4 × 10 = <b>24</b>')+
+   step('','÷ 10 ← '+(ar?'خانة يساراً':'à gauche')+': 45 ÷ 10 = <b>4,5</b>')+
+   '<br><b>'+(ar?'الجمع العشري — انتبه!':'Addition décimale — attention !')+'</b> '+(ar?'ساوِ عدد الأرقام بعد الفاصلة بإضافة أصفار':'égalise les chiffres après la virgule avec des zéros')+':<br>'+
+   step('','0,50 + 0,25 = <b>0,75</b> ⚠️ '+(ar?'وليس 0,100!':'pas 0,100 !')));
+
   h+=H2('3️⃣','Les fractions — '+(ar?'الكسور':'fractions'));
-  h+=card((ar?'البسط فوق والمقام تحت. التبسيط: نقسمهما على العدد نفسه':'numérateur / dénominateur — simplifier = diviser les deux par le même nombre')+'<br><span dir="ltr">4/8 = <b>1/2</b> • 3/4 = <b>0,75</b> • 1/2 = <b>0,5</b></span>');
+  h+=card('<b>'+(ar?'ما هو الكسر؟':'Qu’est-ce ?')+'</b> '+(ar?'جزء من كلّ: 3/4 يعني قسمنا شيئاً 4 أجزاء وأخذنا 3. البسط فوق (كم أخذنا) والمقام تحت (كم جزءاً)':'une partie d’un tout : 3/4 = 3 parts sur 4 — numérateur en haut, dénominateur en bas')+'<br><br>'+
+   '<b>'+(ar?'التبسيط':'Simplifier')+':</b> '+(ar?'نقسم البسط والمقام على العدد نفسه حتى لا يعود ممكناً':'divise le numérateur et le dénominateur par le même nombre')+'<br>'+
+   step('','4/8 ← ÷4 ← <b>1/2</b>')+
+   '<br><b>'+(ar?'التحويل لعشري':'En décimal')+':</b> '+(ar?'اقسم البسط على المقام':'divise le numérateur par le dénominateur')+'<br>'+
+   step('','3/4 = 3 ÷ 4 = <b>0,75</b> • 1/2 = <b>0,5</b> • 1/4 = <b>0,25</b>')+
+   '📌 '+(ar?'احفظ الثلاثة — تتكرر دائماً':'retiens ces trois'));
+
   h+=H2('4️⃣','Les priorités opératoires — '+(ar?'أولوية العمليات':'priorités'));
-  h+=card((ar?'📌 القاعدة: 1) الأقواس 2) الضرب والقسمة 3) الجمع والطرح':'📌 1) parenthèses 2) × ÷ 3) + −')+'<br><span dir="ltr">3 + 4 × 2 = 3 + 8 = <b>11</b> ⚠️ (pas 14)</span><br><span dir="ltr">(5 + 3) × 2 = 8 × 2 = <b>16</b></span>');
+  h+=card('<b>'+(ar?'لماذا؟':'Pourquoi ?')+'</b> '+(ar?'بدون قاعدة، كل واحد يحسب بطريقة ويختلف الجواب! اتفق العالم على ترتيب ثابت':'sans règle, chacun calculerait différemment')+'<br><br>'+
+   '📌 <b>'+(ar?'الترتيب':'L’ordre')+':</b><br>'+
+   step('1️⃣',(ar?'الأقواس ( )':'les parenthèses ( )'))+
+   step('2️⃣',(ar?'الضرب والقسمة × ÷':'× et ÷'))+
+   step('3️⃣',(ar?'الجمع والطرح + −':'+ et −'))+
+   '<br><b>'+(ar?'المثال الشهير':'L’exemple célèbre')+':</b> 3 + 4 × 2<br>'+
+   step('1️⃣','4 × 2 = 8 ← '+(ar?'الضرب أولاً رغم أنه على اليمين!':'la multiplication d’abord !'))+
+   step('2️⃣','3 + 8 = <b>11</b> ⚠️ '+(ar?'من يحسب 3+4 أولاً يجد 14 — خطأ!':'qui calcule 3+4 d’abord trouve 14 — FAUX !'))+
+   '<br><b>'+(ar?'مع الأقواس':'Avec parenthèses')+':</b> (5 + 3) × 2 = 8 × 2 = <b>16</b>');
+
   h+=H2('5️⃣','Les arrondis — '+(ar?'التقريب':'arrondis'));
-  h+=card((ar?'انظر الرقم التالي: إن كان 5 أو أكثر نرفع، وإلا نبقي':'regarde le chiffre suivant : ≥ 5 on monte, sinon on garde')+'<br><span dir="ltr">3,87 → <b>3,9</b> (dixième) • 12,4 → <b>12</b> (unité)</span><br>📌 '+(ar?'في الامتحان: قرّب للسنتيم (رقمان بعد الفاصلة)':'à l’examen : arrondis au centime'));
+  h+=card('<b>'+(ar?'كيف؟':'Comment ?')+'</b> '+(ar?'انظر الرقم الذي بعد الخانة المطلوبة مباشرة':'regarde le chiffre juste après la position demandée')+':<br>'+
+   step('','<b>5 أو أكثر</b> ← '+(ar?'نرفع الخانة درجة':'on monte'))+
+   step('','<b>أقل من 5</b> ← '+(ar?'نبقي كما هو':'on garde'))+
+   '<br><b>'+(ar?'مثال 1':'Exemple 1')+':</b> 3,8<b>7</b> '+(ar?'للعُشر':'au dixième')+' ← 7≥5 ← <b>3,9</b><br>'+
+   '<b>'+(ar?'مثال 2':'Exemple 2')+':</b> 12,<b>4</b> '+(ar?'للوحدة':'à l’unité')+' ← 4<5 ← <b>12</b><br>'+
+   '<b>'+(ar?'مثال 3':'Exemple 3')+':</b> 7,2<b>5</b>1 '+(ar?'للسنتيم':'au centime')+' ← 5 ← '+(ar?'نرفع':'on monte')+' <b>7,26</b>'+
+   '<br>📌 '+(ar?'في امتحان CAP الأسعار تُقرّب للسنتيم = رقمان بعد الفاصلة':'au CAP les prix s’arrondissent au centime'));
   h+='</div>';
   document.getElementById('root').innerHTML=h;
   fabVis(false);
