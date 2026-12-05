@@ -29,7 +29,7 @@ window.viewM1Menu=function(){
   html+=`<div class="lesson" onclick="nav(viewM1Theory,[],'📖')">
    <div class="lt">📖 ${T3('نظرية الشهر الأول','Théorie du mois 1','Month 1 theory')}</div>
    <div class="ls">${T3('أعداد صحيحة • عشرية • كسور • أولويات • تقريب','entiers • décimaux • fractions • priorités • arrondis','integers • decimals • fractions • priorities • rounding')}</div></div>`;
-  html+=`<div class="lesson" onclick="nav(startM1Quiz,[],'🎯')">
+  html+=`<div class="lesson" onclick="startM1Quiz()">
    <div class="lt">🎯 ${T3('اختبار الشهر الأول','Quiz du mois 1','Month 1 quiz')}</div>
    <div class="ls">10 ${T3('أسئلة','questions','questions')}</div></div>`;
   show(html);
