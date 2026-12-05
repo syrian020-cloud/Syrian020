@@ -3691,6 +3691,8 @@ function phraseLangMap(p) {
 
 // open a URL in a real browser (Capacitor Browser plugin on Android)
 function openExternal(url) {
+  const AL = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.AppLauncher;
+  if (AL && AL.openUrl) { AL.openUrl({ url }).catch(function(){}); return; }
   const B = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Browser;
   if (B && B.open) { B.open({ url }); return; }
   try{
