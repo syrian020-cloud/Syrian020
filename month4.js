@@ -14,8 +14,10 @@ const M4Q=[
  {q:{ar:"مثلث قائم: وتر 13 وضلع 5 — الضلع الآخر؟",fr:"Hypoténuse 13, côté 5 — autre côté ?",en:"Hypotenuse 13, side 5 — other side?"},opts:["8","12","10"],correct:1,expl:{ar:"√(169−25) = √144 = 12",fr:"√(169−25) = √144 = 12",en:"√(169−25) = √144 = 12"}}
 ];
 function attachHintsM4(){
-  M4Q.forEach(q=>{
-    if(!q.hint)q.hint={ar:'فكّر خطوة خطوة: ما العملية الأولى؟',fr:'Réfléchis étape par étape : quelle opération d’abord ?',en:'Think step by step: which operation first?'};
+  const HM={0:'المحيط = مجموع الأضلاع الأربعة المتساوية',1:'لا تنسَ أن للمستطيل ضلعين من كل نوع',2:'محيط الدائرة يحتاج نصف القطر — 2πr',3:'المساحة = الضلع × نفسه، والوحدة مربعة',4:'الطول × العرض مباشرة',5:'المثلث نصف مستطيل — اضرب ثم اقسم على 2',6:'الحجم ثلاثي الأبعاد: اضرب الضلع بنفسه 3 مرات',7:'ثلاثة أبعاد = ثلاثة أعداد مضروبة',8:'اجمع مربعي الضلعين ثم خذ الجذر',9:'هنا نعرف الوتر — اطرح المربعين بدل الجمع'};
+  M4Q.forEach((q,i)=>{
+    const ht=HM[i]||'فكّر خطوة خطوة';
+    q.hint={ar:ht,fr:ht,en:ht};
   });
 }
 attachHintsM4();
@@ -91,27 +93,40 @@ window.startM4Quiz=function(){
 };
 window.renderM4Q=function(){
   const qz=window.__m4, q=qz.qs[qz.idx];
-  let html=`<div class="qbar"><div class="qbar-fill" style="width:${qz.idx/qz.qs.length*100}%"></div></div>`;
-  html+=`<div style="font-size:.8rem;opacity:.7;margin:4px 0">${qz.idx+1}/${qz.qs.length}</div>`;
-  html+=`<div class="qq">${q.q[LANG]||q.q.ar}</div>`;
-  html+='<div id="m4Opts">'+q.opts.map((o,i)=>`<button class="qopt" onclick="m4Pick(${i})">${o}</button>`).join('')+'</div>';
-  html+=`<button class="btn" style="background:#e08c2e;margin-top:6px" onclick="document.getElementById('m4Feed').innerHTML='<div style=&quot;background:#4a3b1c;border:1px solid #e08c2e;border-radius:8px;padding:8px;margin:6px 0;font-size:.88rem&quot;>💡 '+window.__m4.qs[window.__m4.idx].hint[LANG||'ar']+'</div>'">💡 ${T3('تلميح','Indice','Hint')}</button>`;
-  html+='<div id="m4Feed"></div>';
+  const letters=['A','B','C','D'];
+  let html='<div style="max-width:520px;margin:0 auto;padding:4px">';
+  html+=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <span style="background:var(--gold);color:#1a1a2e;font-weight:800;border-radius:20px;padding:4px 14px;font-size:.95rem">${LANG==='ar'?'سؤال':'Q'} ${qz.idx+1} / ${qz.qs.length}</span>
+    <span style="font-size:.95rem;color:var(--gold);font-weight:700">🏛️ CAP</span></div>`;
+  html+=`<div style="background:#2e3552;border-radius:12px;height:10px;overflow:hidden;margin-bottom:14px"><div style="background:linear-gradient(90deg,#ffd54a,#ffb74a);height:100%;width:${qz.idx/qz.qs.length*100}%;transition:width .4s"></div></div>`;
+  html+=`<div style="background:var(--card2);border-right:4px solid var(--gold);border-radius:14px;padding:18px 16px;font-size:1.2rem;font-weight:700;line-height:1.9;margin-bottom:16px">${q.q[LANG]||q.q.ar}</div>`;
+  html+='<div id="m4Opts">'+q.opts.map((o,i)=>`<button onclick="m4Pick(${i})" style="display:flex;align-items:center;width:100%;text-align:start;background:var(--card2);border:2px solid #3a4160;border-radius:14px;padding:15px 14px;margin-bottom:10px;font-size:1.15rem;font-weight:600;color:inherit;cursor:pointer;transition:border-color .15s"><span style="background:var(--gold);color:#1a1a2e;font-weight:800;border-radius:8px;min-width:34px;height:34px;display:flex;align-items:center;justify-content:center;margin-inline-end:12px;font-size:1.05rem">${letters[i]}</span><span>${o}</span></button>`).join('')+'</div>';
+  html+=`<button class="btn" style="background:#e08c2e;font-size:1.05rem;padding:11px" onclick="m4HintShow()">💡 ${LANG==='ar'?'تلميح':'Indice'}</button>`;
+  html+='<div id="m4Feed"></div></div>';
   document.getElementById('root').innerHTML=html;
   fabVis(false);
 };
+window.m4HintShow=function(){
+  const q=window.__m4.qs[window.__m4.idx];
+  const d=document.getElementById('m4Feed');
+  if(d)d.innerHTML=`<div style="background:#4a3b1c;border:2px solid #e08c2e;border-radius:14px;padding:14px;margin:10px 0;font-size:1.05rem;line-height:1.9">💡 <b>${LANG==='ar'?'تلميح':'Indice'} :</b> ${q.hint[LANG]||q.hint.ar}</div>`;
+};
 window.m4Pick=function(i){
   const qz=window.__m4, q=qz.qs[qz.idx];
-  const btns=document.querySelectorAll('#m4Opts .qopt');
-  btns.forEach(b=>b.disabled=true);
+  const wrap=document.getElementById('m4Opts');
+  const btns=wrap.querySelectorAll('button');
+  btns.forEach(b=>{b.disabled=true;});
   const ok=i===q.correct;
   if(ok)qz.score++;
-  btns[q.correct].classList.add('good');
-  if(!ok)btns[i].classList.add('bad');
+  btns[q.correct].style.borderColor='#4caf50';
+  btns[q.correct].style.background='#1e4620';
+  if(!ok){btns[i].style.borderColor='#f44336';btns[i].style.background='#5a2323';}
   document.getElementById('m4Feed').innerHTML=
-   `<div style="text-align:center;font-size:3rem;margin:4px 0">${ok?'👏':'😢'}</div>`+
-   `<div style="background:${ok?'#1e4620':'#5a2323'};border-radius:8px;padding:10px;margin:6px 0;font-size:.86rem;line-height:1.9" dir="auto">${q.expl[LANG]||q.expl.ar}</div>`+
-   `<button class="btn" style="font-size:1.05rem;padding:12px" onclick="m4Next()">${qz.idx+1<qz.qs.length?(LANG==='ar'?'التالي ←':'Suivant →'):(LANG==='ar'?'🏁 النتيجة':'🏁 Résultat')}</button>`;
+   `<div style="text-align:center;font-size:3.4rem;margin:8px 0;animation:popm4 .5s ease">${ok?'👏':'😢'}</div>`+
+   `<div style="text-align:center;font-weight:800;font-size:1.15rem;margin-bottom:6px;color:${ok?'#7ddf8a':'#ff9a9a'}">${ok?(LANG==='ar'?'أحسنت! إجابة صحيحة':'Bravo !'):(LANG==='ar'?'إجابة خاطئة — الصحيح موسوم بالأخضر':'Mauvaise réponse')}</div>`+
+   `<div style="background:${ok?'#16351a':'#42201f'};border:2px solid ${ok?'#4caf50':'#f44336'};border-radius:14px;padding:14px;margin:8px 0;font-size:1.02rem;line-height:2" dir="auto"><b>${LANG==='ar'?'📖 الشرح':'📖 Explication'} :</b><br>${q.expl[LANG]||q.expl.ar}</div>`+
+   `<button class="btn" style="font-size:1.15rem;padding:14px;font-weight:800" onclick="m4Next()">${qz.idx+1<qz.qs.length?(LANG==='ar'?'السؤال التالي ←':'Question suivante →'):(LANG==='ar'?'🏁 النتيجة النهائية':'🏁 Résultat final')}</button>
+    <style>@keyframes popm4{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}</style>`;
   if(typeof tone==='function')tone(ok?880:220,0,0.15,ok?'sine':'sawtooth',0.1);
 };
 window.m4Next=function(){

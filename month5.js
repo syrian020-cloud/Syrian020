@@ -14,8 +14,10 @@ const M5Q=[
  {q:{ar:"وسيط: 4، 8، 12، 16؟ (عدد زوجي)",fr:"Médiane de 4, 8, 12, 16 ? (pair)",en:"Median of 4, 8, 12, 16?"},opts:["8","10","12"],correct:1,expl:{ar:"(8+12) ÷ 2 = 10",fr:"(8+12) ÷ 2 = 10",en:"(8+12) ÷ 2 = 10"}}
 ];
 function attachHintsM5(){
-  M5Q.forEach(q=>{
-    if(!q.hint)q.hint={ar:'فكّر خطوة خطوة: ما العملية الأولى؟',fr:'Réfléchis étape par étape : quelle opération d’abord ?',en:'Think step by step: which operation first?'};
+  const HM={0:'اجمع القيم كلها ثم اقسم على عددها',1:'أربع قيم — اقسم المجموع على 4',2:'رتّب أولاً ثم خذ القيمة الوسطى',3:'اجمع إنتاج الأيام الخمسة ثم اقسم على 5',4:'النسبة = الجزء ÷ الكل × 100',5:'الدائري: النسبة × الكمية الكلية',6:'الاحتمال = المواتية ÷ الممكنة — كم كرة حمراء وكم المجموع؟',7:'كم عدداً زوجياً بين 1 و6؟',8:'الفراكنس = الجزء ÷ الكل',9:'عدد زوجي من القيم — الوسيط متوسط الوسطين'};
+  M5Q.forEach((q,i)=>{
+    const ht=HM[i]||'فكّر خطوة خطوة';
+    q.hint={ar:ht,fr:ht,en:ht};
   });
 }
 attachHintsM5();
@@ -86,27 +88,40 @@ window.startM5Quiz=function(){
 };
 window.renderM5Q=function(){
   const qz=window.__m5, q=qz.qs[qz.idx];
-  let html=`<div class="qbar"><div class="qbar-fill" style="width:${qz.idx/qz.qs.length*100}%"></div></div>`;
-  html+=`<div style="font-size:.8rem;opacity:.7;margin:4px 0">${qz.idx+1}/${qz.qs.length}</div>`;
-  html+=`<div class="qq">${q.q[LANG]||q.q.ar}</div>`;
-  html+='<div id="m5Opts">'+q.opts.map((o,i)=>`<button class="qopt" onclick="m5Pick(${i})">${o}</button>`).join('')+'</div>';
-  html+=`<button class="btn" style="background:#e08c2e;margin-top:6px" onclick="document.getElementById('m5Feed').innerHTML='<div style=&quot;background:#4a3b1c;border:1px solid #e08c2e;border-radius:8px;padding:8px;margin:6px 0;font-size:.88rem&quot;>💡 '+window.__m5.qs[window.__m5.idx].hint[LANG||'ar']+'</div>'">💡 ${T3('تلميح','Indice','Hint')}</button>`;
-  html+='<div id="m5Feed"></div>';
+  const letters=['A','B','C','D'];
+  let html='<div style="max-width:520px;margin:0 auto;padding:4px">';
+  html+=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+    <span style="background:var(--gold);color:#1a1a2e;font-weight:800;border-radius:20px;padding:4px 14px;font-size:.95rem">${LANG==='ar'?'سؤال':'Q'} ${qz.idx+1} / ${qz.qs.length}</span>
+    <span style="font-size:.95rem;color:var(--gold);font-weight:700">🏛️ CAP</span></div>`;
+  html+=`<div style="background:#2e3552;border-radius:12px;height:10px;overflow:hidden;margin-bottom:14px"><div style="background:linear-gradient(90deg,#ffd54a,#ffb74a);height:100%;width:${qz.idx/qz.qs.length*100}%;transition:width .4s"></div></div>`;
+  html+=`<div style="background:var(--card2);border-right:4px solid var(--gold);border-radius:14px;padding:18px 16px;font-size:1.2rem;font-weight:700;line-height:1.9;margin-bottom:16px">${q.q[LANG]||q.q.ar}</div>`;
+  html+='<div id="m5Opts">'+q.opts.map((o,i)=>`<button onclick="m5Pick(${i})" style="display:flex;align-items:center;width:100%;text-align:start;background:var(--card2);border:2px solid #3a4160;border-radius:14px;padding:15px 14px;margin-bottom:10px;font-size:1.15rem;font-weight:600;color:inherit;cursor:pointer;transition:border-color .15s"><span style="background:var(--gold);color:#1a1a2e;font-weight:800;border-radius:8px;min-width:34px;height:34px;display:flex;align-items:center;justify-content:center;margin-inline-end:12px;font-size:1.05rem">${letters[i]}</span><span>${o}</span></button>`).join('')+'</div>';
+  html+=`<button class="btn" style="background:#e08c2e;font-size:1.05rem;padding:11px" onclick="m5HintShow()">💡 ${LANG==='ar'?'تلميح':'Indice'}</button>`;
+  html+='<div id="m5Feed"></div></div>';
   document.getElementById('root').innerHTML=html;
   fabVis(false);
 };
+window.m5HintShow=function(){
+  const q=window.__m5.qs[window.__m5.idx];
+  const d=document.getElementById('m5Feed');
+  if(d)d.innerHTML=`<div style="background:#4a3b1c;border:2px solid #e08c2e;border-radius:14px;padding:14px;margin:10px 0;font-size:1.05rem;line-height:1.9">💡 <b>${LANG==='ar'?'تلميح':'Indice'} :</b> ${q.hint[LANG]||q.hint.ar}</div>`;
+};
 window.m5Pick=function(i){
   const qz=window.__m5, q=qz.qs[qz.idx];
-  const btns=document.querySelectorAll('#m5Opts .qopt');
-  btns.forEach(b=>b.disabled=true);
+  const wrap=document.getElementById('m5Opts');
+  const btns=wrap.querySelectorAll('button');
+  btns.forEach(b=>{b.disabled=true;});
   const ok=i===q.correct;
   if(ok)qz.score++;
-  btns[q.correct].classList.add('good');
-  if(!ok)btns[i].classList.add('bad');
+  btns[q.correct].style.borderColor='#4caf50';
+  btns[q.correct].style.background='#1e4620';
+  if(!ok){btns[i].style.borderColor='#f44336';btns[i].style.background='#5a2323';}
   document.getElementById('m5Feed').innerHTML=
-   `<div style="text-align:center;font-size:3rem;margin:4px 0">${ok?'👏':'😢'}</div>`+
-   `<div style="background:${ok?'#1e4620':'#5a2323'};border-radius:8px;padding:10px;margin:6px 0;font-size:.86rem;line-height:1.9" dir="auto">${q.expl[LANG]||q.expl.ar}</div>`+
-   `<button class="btn" style="font-size:1.05rem;padding:12px" onclick="m5Next()">${qz.idx+1<qz.qs.length?(LANG==='ar'?'التالي ←':'Suivant →'):(LANG==='ar'?'🏁 النتيجة':'🏁 Résultat')}</button>`;
+   `<div style="text-align:center;font-size:3.4rem;margin:8px 0;animation:popm5 .5s ease">${ok?'👏':'😢'}</div>`+
+   `<div style="text-align:center;font-weight:800;font-size:1.15rem;margin-bottom:6px;color:${ok?'#7ddf8a':'#ff9a9a'}">${ok?(LANG==='ar'?'أحسنت! إجابة صحيحة':'Bravo !'):(LANG==='ar'?'إجابة خاطئة — الصحيح موسوم بالأخضر':'Mauvaise réponse')}</div>`+
+   `<div style="background:${ok?'#16351a':'#42201f'};border:2px solid ${ok?'#4caf50':'#f44336'};border-radius:14px;padding:14px;margin:8px 0;font-size:1.02rem;line-height:2" dir="auto"><b>${LANG==='ar'?'📖 الشرح':'📖 Explication'} :</b><br>${q.expl[LANG]||q.expl.ar}</div>`+
+   `<button class="btn" style="font-size:1.15rem;padding:14px;font-weight:800" onclick="m5Next()">${qz.idx+1<qz.qs.length?(LANG==='ar'?'السؤال التالي ←':'Question suivante →'):(LANG==='ar'?'🏁 النتيجة النهائية':'🏁 Résultat final')}</button>
+    <style>@keyframes popm5{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}</style>`;
   if(typeof tone==='function')tone(ok?880:220,0,0.15,ok?'sine':'sawtooth',0.1);
 };
 window.m5Next=function(){
