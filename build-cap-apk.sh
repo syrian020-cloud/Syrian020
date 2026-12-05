@@ -16,14 +16,14 @@ cp cap.html www/cap.html
 cp edge-tts.js www/
 cp calc.js www/
 cp time.js www/
-cp prop.js capx.js month1.js month4.js month5.js month6.js www/
+cp prop.js capx.js month1.js month2.js month3.js month4.js month5.js month6.js www/
 cp fonctions-graph.png www/
 # bump versionCode/versionName every build so Android always treats it as a real upgrade
 python3 bump_version.py
 
 # cache-bust: stamp script tags with build timestamp so WebView never serves stale JS
 V=$(date +%s)
-sed -i "s/capdata.js?v=[0-9]*/capdata.js?v=$V/; s/prop.js?v=[0-9]*/prop.js?v=$V/; s/capx.js?v=[0-9]*/capx.js?v=$V/; s/month1.js?v=[0-9]*/month1.js?v=$V/; s/month4.js?v=[0-9]*/month4.js?v=$V/; s/month5.js?v=[0-9]*/month5.js?v=$V/; s/month6.js?v=[0-9]*/month6.js?v=$V/" www/index.html www/cap.html
+sed -i "s/capdata.js?v=[0-9]*/capdata.js?v=$V/; s/prop.js?v=[0-9]*/prop.js?v=$V/; s/capx.js?v=[0-9]*/capx.js?v=$V/; s/month1.js?v=[0-9]*/month1.js?v=$V/; s/month2.js?v=[0-9]*/month2.js?v=$V/; s/month3.js?v=[0-9]*/month3.js?v=$V/; s/month4.js?v=[0-9]*/month4.js?v=$V/; s/month5.js?v=[0-9]*/month5.js?v=$V/; s/month6.js?v=[0-9]*/month6.js?v=$V/" www/index.html www/cap.html
 
 cp manifest-cap.json www/manifest-cap.json
 cp icon-cap-192.png icon-cap-512.png www/

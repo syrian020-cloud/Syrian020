@@ -155,6 +155,8 @@ table.mini td .cm{position:absolute;bottom:-5px;right:2px;font-size:1.9rem;color
 <script src="prop.js?v=1796405359"></script>
 <script src="capx.js?v=1796405359"></script>
 <script src="month1.js?v=1"></script>
+<script src="month2.js?v=1"></script>
+<script src="month3.js?v=1"></script>
 <script src="month4.js?v=1"></script>
 <script src="month5.js?v=1"></script>
 <script src="month6.js?v=1"></script>
@@ -476,17 +478,23 @@ function viewLessons(){ fabVis(false);
    </div>` + `<div class="lesson" onclick="nav(viewPropMenu,[],'📊 ${LANG==='ar'?'التناسبية':LANG==='fr'?'Proportionnalité':'Proportionality'}')">
      <div class="lt">📊 ${LANG==='ar'?'التناسبية':LANG==='fr'?'Proportionnalité':'Proportionality'}</div>
      <div class="ls">${LANG==='ar'?'معامل • ضرب تبادلي • نسب مئوية • سرعة':LANG==='fr'?'coefficient • produit en croix • pourcentages • vitesse':'coefficient • cross product • percentages • speed'}</div>
-   </div>` + `<div class="lesson" onclick="nav(viewM1Menu,[],'📐 ${LANG==='ar'?'الرياضيات — الشهر 1':LANG==='fr'?'Maths — mois 1':'Maths — month 1'}')">
-     <div class="lt">📐 ${LANG==='ar'?'الشهر 1 — أساسيات الحساب':LANG==='fr'?'Mois 1 — calcul de base':'Month 1 — basic calculation'}</div>
+   </div>` + `<div class="lesson" onclick="nav(viewM1Menu,[],'📐')">
+     <div class="lt">📐 ${LANG==='ar'?'أساسيات الحساب':LANG==='fr'?'Calcul de base':'Basic calculation'}</div>
      <div class="ls">${LANG==='ar'?'أعداد • كسور • أولويات • تقريب':LANG==='fr'?'nombres • fractions • priorités • arrondis':'numbers • fractions • priorities • rounding'}</div>
+   </div>` + `<div class="lesson" onclick="nav(viewM2Menu,[],'⚖️')">
+     <div class="lt">⚖️ ${LANG==='ar'?'التناسبية والنسب المئوية':LANG==='fr'?'Proportionnalité et pourcentages':'Proportionality and percentages'}</div>
+     <div class="ls">${LANG==='ar'?'ضرب تبادلي • رابع مجهول • معامل ضرب • سرعة':LANG==='fr'?'produit en croix • quatrième • coefficient • vitesse':'cross product • fourth proportional • multiplier • speed'}</div>
+   </div>` + `<div class="lesson" onclick="nav(viewM3Menu,[],'𝑓')">
+     <div class="lt">𝑓 ${LANG==='ar'?'الدوال والرسوم البيانية':LANG==='fr'?'Fonctions et graphiques':'Functions and graphs'}</div>
+     <div class="ls">${LANG==='ar'?'خطية • تآلفية • جداول • معادلات':LANG==='fr'?'linéaire • affine • tableaux • équations':'linear • affine • tables • equations'}</div>
    </div>` + `<div class="lesson" onclick="nav(viewM4Menu,[],'📐')">
-     <div class="lt">📐 ${LANG==='ar'?'الشهر 4 — الهندسة':LANG==='fr'?'Mois 4 — géométrie':'Month 4 — geometry'}</div>
+     <div class="lt">📐 ${LANG==='ar'?'الهندسة والقياسات':LANG==='fr'?'Géométrie et mesures':'Geometry and measures'}</div>
      <div class="ls">${LANG==='ar'?'محيط • مساحة • حجم • فيثاغورس':LANG==='fr'?'périmètre • aire • volume • Pythagore':'perimeter • area • volume • Pythagoras'}</div>
    </div>` + `<div class="lesson" onclick="nav(viewM5Menu,[],'📊')">
-     <div class="lt">📊 ${LANG==='ar'?'الشهر 5 — الإحصاء والاحتمالات':LANG==='fr'?'Mois 5 — statistiques':'Month 5 — statistics'}</div>
+     <div class="lt">📊 ${LANG==='ar'?'الإحصاء والاحتمالات':LANG==='fr'?'Statistiques et probabilités':'Statistics and probability'}</div>
      <div class="ls">${LANG==='ar'?'متوسط • وسيط • مخططات • احتمالات':LANG==='fr'?'moyenne • médiane • diagrammes • probabilités':'mean • median • charts • probability'}</div>
    </div>` + `<div class="lesson" onclick="nav(viewM6Menu,[],'🏭')">
-     <div class="lt">🏭 ${LANG==='ar'?'الشهر 6 — مسائل الإنتاج':LANG==='fr'?'Mois 6 — production':'Month 6 — production'}</div>
+     <div class="lt">🏭 ${LANG==='ar'?'مسائل الإنتاج الصناعي':LANG==='fr'?'Production industrielle':'Industrial production'}</div>
      <div class="ls">${LANG==='ar'?'مردودية • مخزون • معدلات':LANG==='fr'?'rendement • stocks • taux':'yield • stock • rates'}</div>
    </div>`);
 }

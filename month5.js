@@ -25,10 +25,10 @@ window.viewM5Menu=function(){
   const ar=LANG==='ar';
   let html='';
   html+=`<div class="lesson" onclick="nav(viewM5Theory,[],'📖')">
-   <div class="lt">📖 ${T3('نظرية الشهر الرابع','Théorie du mois 4','Month 4 theory')}</div>
+   <div class="lt">📖 ${T3('نظرية الإحصاء','Théorie : statistiques','Theory: statistics')}</div>
    <div class="ls">${T3('أعداد صحيحة • عشرية • كسور • أولويات • تقريب','entiers • décimaux • fractions • priorités • arrondis','integers • decimals • fractions • priorities • rounding')}</div></div>`;
   html+=`<div class="lesson" onclick="startM5Quiz()">
-   <div class="lt">🎯 ${T3('اختبار الشهر الرابع','Quiz du mois 4','Month 4 quiz')}</div>
+   <div class="lt">🎯 ${T3('اختبار الإحصاء','Quiz statistiques','Statistics quiz')}</div>
    <div class="ls">10 ${T3('أسئلة','questions','questions')}</div></div>`;
   show(html);
   fabVis(false);
