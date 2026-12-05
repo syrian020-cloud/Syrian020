@@ -33,17 +33,53 @@ window.viewM4Menu=function(){
 };
 window.viewM4Theory=function(){
   const ar=LANG==='ar';
-  let h='<div style="padding:6px">';
-  const H2=(e,t)=>'<div style="font-weight:800;color:var(--gold);margin:10px 0 4px">'+e+' '+t+'</div>';
-  const card=c=>'<div style="background:var(--card2);border-radius:10px;padding:10px;margin:7px 0;font-size:.86rem;line-height:2">'+c+'</div>';
-  h+=H2('📐','Périmètre — '+(ar?'المحيط':'périmètre'));
-  h+=card('<table class="mini" dir="ltr" style="font-size:.82rem;margin:0 auto;text-align:left"><tr><td>carré</td><td>4 × côté</td></tr><tr><td>rectangle</td><td>(L + l) × 2</td></tr><tr><td>cercle</td><td>2 × π × r</td></tr></table>'+(ar?'π ≈ 3,14 — المحيط هو طول الحدود الخارجية':'π ≈ 3,14'));
-  h+=H2('🟦','Aire — '+(ar?'المساحة':'aire'));
-  h+=card('<table class="mini" dir="ltr" style="font-size:.82rem;margin:0 auto;text-align:left"><tr><td>carré</td><td>c × c</td></tr><tr><td>rectangle</td><td>L × l</td></tr><tr><td>triangle</td><td>(base × hauteur) ÷ 2</td></tr><tr><td>disque</td><td>π × r × r</td></tr></table>'+(ar?'الوحدة دائماً مربعة: cm²':'unité : cm²'));
-  h+=H2('📦','Volume — '+(ar?'الحجم':'volume'));
-  h+=card('<table class="mini" dir="ltr" style="font-size:.82rem;margin:0 auto;text-align:left"><tr><td>cube</td><td>c × c × c</td></tr><tr><td>pavé</td><td>L × l × h</td></tr></table>'+(ar?'الوحدة مكعبة: cm³ — وللتر: 1 L = 1 dm³ = 1000 cm³':'unité : cm³ — 1 L = 1 dm³'));
+  let h='<div style="padding:6px;font-size:.9rem">';
+  const H2=(e,t)=>'<div style="font-weight:800;color:var(--gold);margin:12px 0 4px;font-size:1rem">'+e+' '+t+'</div>';
+  const card=c=>'<div style="background:var(--card2);border-radius:10px;padding:10px;margin:7px 0;font-size:.87rem;line-height:2">'+c+'</div>';
+  const step=(n,t)=>'<div>'+n+' '+t+'</div>';
+
+  h+=H2('📐','Périmètre — '+(ar?'المحيط':'le périmètre'));
+  h+=card('<b>'+(ar?'ما هو؟':'Qu’est-ce ?')+'</b> '+(ar?'طول الحدود الخارجية للشكل — كأنك تمشي حول سياج حقل وتقيس المسافة':'la longueur du contour — comme marcher autour d’une clôture')+'<br><br>'+
+   '<table class="mini" dir="ltr" style="font-size:.82rem;margin:0 auto;text-align:left">'+
+   '<tr><td>carré</td><td>P = 4 × c</td></tr>'+
+   '<tr><td>rectangle</td><td>P = (L + l) × 2</td></tr>'+
+   '<tr><td>cercle</td><td>P = 2 × π × r</td></tr></table><br>'+
+   '<b>'+(ar?'مثال 1 — مربع':'Exemple 1 — carré')+':</b> c = 5 cm<br>'+step('','P = 4 × 5 = <b>20 cm</b>')+
+   '<br><b>'+(ar?'مثال 2 — مستطيل':'Exemple 2 — rectangle')+':</b> 8 × 3 cm<br>'+
+   step('1️⃣','8 + 3 = 11')+step('2️⃣','11 × 2 = <b>22 cm</b> ⚠️ '+(ar?'لا تنسَ ×2':'n’oublie pas × 2'))+
+   '<br><b>'+(ar?'مثال 3 — دائرة':'Exemple 3 — cercle')+':</b> r = 5 cm, π ≈ 3,14<br>'+
+   step('','2 × 3,14 × 5 = <b>31,4 cm</b>')+
+   '📌 '+(ar?'انتبه: نصف القطر r وليس القطر! إن أعطاك القطر اقسمه على 2':'attention : r = rayon ! Si on donne le diamètre, divise par 2'));
+
+  h+=H2('🟦','Aire — '+(ar?'المساحة':'l’aire'));
+  h+=card('<b>'+(ar?'ما هي؟':'Qu’est-ce ?')+'</b> '+(ar?'مساحة السطح الداخلي — وحدتها دائماً مربعة cm²':'la surface intérieure — unité toujours cm²')+'<br><br>'+
+   '<table class="mini" dir="ltr" style="font-size:.82rem;margin:0 auto;text-align:left">'+
+   '<tr><td>carré</td><td>A = c × c</td></tr>'+
+   '<tr><td>rectangle</td><td>A = L × l</td></tr>'+
+   '<tr><td>triangle</td><td>A = (b × h) ÷ 2</td></tr>'+
+   '<tr><td>disque</td><td>A = π × r × r</td></tr></table><br>'+
+   '<b>'+(ar?'مثال — مثلث':'Exemple — triangle')+':</b> '+(ar?'قاعدة 10 وارتفاع 6':'base 10, hauteur 6')+'<br>'+
+   step('1️⃣','10 × 6 = 60')+step('2️⃣','60 ÷ 2 = <b>30 cm²</b> ⚠️ '+(ar?'المثلث نصف المستطيل — ÷2 إجبارية!':'le triangle = la moitié — ÷ 2 obligatoire !'))+
+   '<br><b>'+(ar?'مثال — دائرة':'Exemple — disque')+':</b> r = 3<br>'+step('','3,14 × 3 × 3 = <b>28,26 cm²</b>')+
+   '📌 '+(ar?'خطأ شائع: كتابة cm بدل cm² — المساحة مربعة دائماً':'erreur : cm au lieu de cm²'));
+
+  h+=H2('📦','Volume — '+(ar?'الحجم':'le volume'));
+  h+=card('<b>'+(ar?'ما هو؟':'Qu’est-ce ?')+'</b> '+(ar?'ما يتسع داخل الشكل ثلاثي الأبعاد — الوحدة مكعبة cm³':'l’espace à l’intérieur d’un solide — unité cm³')+'<br><br>'+
+   '<table class="mini" dir="ltr" style="font-size:.82rem;margin:0 auto;text-align:left">'+
+   '<tr><td>cube</td><td>V = c × c × c</td></tr>'+
+   '<tr><td>pavé</td><td>V = L × l × h</td></tr></table><br>'+
+   '<b>'+(ar?'مثال':'Exemple')+':</b> '+(ar?'صندوق 5×4×2':'une caisse 5 × 4 × 2')+'<br>'+step('','5 × 4 × 2 = <b>40 cm³</b>')+
+   '<br>📌 <b>'+(ar?'مهم للمصنع':'important en usine')+':</b> 1 L = 1 dm³ = 1 000 cm³');
+
   h+=H2('📏','Pythagore — '+(ar?'فيثاغورس':'Pythagore'));
-  h+=card((ar?'في المثلث القائم فقط: الوتر² = الضلع² + الضلع²':'dans un triangle rectangle : hypoténuse² = a² + b²')+'<br><span dir="ltr">c² = a² + b² → 3-4-<b>5</b> • 5-<b>12</b>-13</span><br>📌 '+(ar?'للوتر اجمع المربعين ثم جذر — وللضلع اطرح ثم جذر':'hypoténuse : additionne puis racine — côté : soustrais puis racine'));
+  h+=card('<b>'+(ar?'متى نستخدمه؟':'Quand ?')+'</b> '+(ar?'في المثلث <b>القائم</b> فقط — لإيجاد ضلع مجهول':'uniquement dans un triangle rectangle')+'<br><br>'+
+   '<span dir="ltr" style="font-size:1rem"><b>c² = a² + b²</b></span> ('+(ar?'c = الوتر — أطول ضلع مقابل الزاوية القائمة':'c = hypoténuse')+')<br><br>'+
+   '<b>'+(ar?'مثال 1 — إيجاد الوتر':'Exemple 1 — hypoténuse')+':</b> a=3, b=4<br>'+
+   step('1️⃣','3² + 4² = 9 + 16 = 25')+step('2️⃣','√25 = <b>5</b>')+
+   '<br><b>'+(ar?'مثال 2 — إيجاد ضلع':'Exemple 2 — un côté')+':</b> '+(ar?'وتر 13 وضلع 5':'hypoténuse 13, côté 5')+'<br>'+
+   step('1️⃣','13² − 5² = 169 − 25 = 144 ⚠️ '+(ar?'نطرح هنا!':'on soustrait ici !'))+
+   step('2️⃣','√144 = <b>12</b>')+
+   '📌 '+(ar?'احفظ الثلاثيتين: 3-4-5 و 5-12-13 — تتكرر كثيراً في CAP':'retiens 3-4-5 et 5-12-13 — très fréquent au CAP'));
   h+='</div>';
   document.getElementById('root').innerHTML=h;
   fabVis(false);

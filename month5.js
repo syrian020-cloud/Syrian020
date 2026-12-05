@@ -33,19 +33,48 @@ window.viewM5Menu=function(){
 };
 window.viewM5Theory=function(){
   const ar=LANG==='ar';
-  let h='<div style="padding:6px">';
-  const H2=(e,t)=>'<div style="font-weight:800;color:var(--gold);margin:10px 0 4px">'+e+' '+t+'</div>';
-  const card=c=>'<div style="background:var(--card2);border-radius:10px;padding:10px;margin:7px 0;font-size:.86rem;line-height:2">'+c+'</div>';
-  h+=H2('📊','Moyenne — '+(ar?'المتوسط':'moyenne'));
-  h+=card((ar?'المتوسط = مجموع القيم ÷ عددها':'moyenne = somme ÷ effectif')+'<br><span dir="ltr">(10+12+14) ÷ 3 = <b>12</b></span>');
-  h+=H2('📈','Médiane — '+(ar?'الوسيط':'médiane'));
-  h+=card((ar?'رتّب القيم وخذ الوسطى — وإن كان العدد زوجياً خذ متوسط الوسطين':'range les valeurs, prends celle du milieu — si pair, moyenne des deux')+'<br><span dir="ltr">3,7,9,11,15 → <b>9</b> • 4,8,12,16 → (8+12)÷2 = <b>10</b></span>');
-  h+=H2('🔢','Fréquence — '+(ar?'التكرار النسبي':'fréquence'));
-  h+=card('<span dir="ltr">fréquence = effectif ÷ total</span><br><span dir="ltr">6/30 = 0,2 = <b>20 %</b></span>');
-  h+=H2('🎲','Probabilités — '+(ar?'الاحتمالات':'probabilités'));
-  h+=card((ar?'الاحتمال = الحالات المواتية ÷ كل الحالات':'probabilité = cas favorables ÷ cas possibles')+'<br><span dir="ltr">3 rouges / 10 boules = <b>3/10</b> • pair au dé = 3/6 = <b>1/2</b></span>');
-  h+=H2('📉','Diagrammes — '+(ar?'المخططات':'diagrammes'));
-  h+=card((ar?'أعمدة bâtons • دائري circulaire • منحنى courbe — النسبة في الدائري: النسبة × الكل':'bâtons, circulaire, courbe'));
+  let h='<div style="padding:6px;font-size:.9rem">';
+  const H2=(e,t)=>'<div style="font-weight:800;color:var(--gold);margin:12px 0 4px;font-size:1rem">'+e+' '+t+'</div>';
+  const card=c=>'<div style="background:var(--card2);border-radius:10px;padding:10px;margin:7px 0;font-size:.87rem;line-height:2">'+c+'</div>';
+  const step=(n,t)=>'<div>'+n+' '+t+'</div>';
+
+  h+=H2('📊','Moyenne — '+(ar?'المتوسط الحسابي':'la moyenne'));
+  h+=card('<span dir="ltr">moyenne = somme des valeurs ÷ nombre de valeurs</span><br><br>'+
+   '<b>'+(ar?'مثال من المصنع':'Exemple d’usine')+':</b> '+(ar?'إنتاج 5 أيام: 100، 120، 80، 100، 100':'production 5 jours : 100, 120, 80, 100, 100')+'<br>'+
+   step('1️⃣',(ar?'نجمع':'additionne')+': 100+120+80+100+100 = 500')+
+   step('2️⃣',(ar?'نقسم على العدد':'divise par l’effectif')+': 500 ÷ 5 = <b>100</b>')+
+   '⚠️ '+(ar?'خطأ شائع: القسمة على عدد خاطئ — عُدّ القيم أولاً':'erreur : compte bien le nombre de valeurs'));
+
+  h+=H2('📈','Médiane — '+(ar?'الوسيط':'la médiane'));
+  h+=card('<b>'+(ar?'ما هو؟':'Qu’est-ce ?')+'</b> '+(ar?'القيمة التي في المنتصف <b>بعد الترتيب</b>':'la valeur du milieu <b>après avoir rangé</b>')+'<br><br>'+
+   step('1️⃣',(ar?'رتّب تصاعدياً':'range en ordre croissant')+': 3, 7, 9, 11, 15')+
+   step('2️⃣',(ar?'الوسطى هي الثالثة ← <b>9</b>':'la médiane est la 3e → <b>9</b>'))+
+   '<br><b>'+(ar?'حالة زوجية':'Cas pair')+':</b> 4, 8, 12, 16<br>'+
+   step('1️⃣',(ar?'وسطان: 8 و12':'deux milieux : 8 et 12'))+
+   step('2️⃣','(8 + 12) ÷ 2 = <b>10</b>')+
+   '📌 '+(ar?'الترتيب إجباري دائماً قبل البحث!':'le rangement est obligatoire !'));
+
+  h+=H2('🔢','Fréquence — '+(ar?'التكرار النسبي':'la fréquence'));
+  h+=card('<span dir="ltr">fréquence = effectif ÷ effectif total</span><br><br>'+
+   '<b>'+(ar?'مثال':'Exemple')+':</b> '+(ar?'8 قطع معيبة من 200':'8 pièces défectueuses sur 200')+'<br>'+
+   step('1️⃣','8 ÷ 200 = 0,04')+
+   step('2️⃣','× 100 = <b>4 %</b>')+
+   '📌 '+(ar?'الفرق: effectif عدد (8) — fréquence نسبة (0,04 أو 4%)':'effectif = un nombre (8), fréquence = une proportion'));
+
+  h+=H2('🎲','Probabilités — '+(ar?'الاحتمالات':'les probabilités'));
+  h+=card('<span dir="ltr">probabilité = cas favorables ÷ cas possibles</span><br><br>'+
+   '<b>'+(ar?'مثال 1':'Exemple 1')+':</b> '+(ar?'3 كرات حمر و7 زرق في كيس':'3 boules rouges, 7 bleues')+'<br>'+
+   step('','3 ÷ 10 = <b>3/10</b>')+
+   '<br><b>'+(ar?'مثال 2 — النرد':'Exemple 2 — le dé')+':</b> '+(ar?'عدد زوجي (2،4،6)':'un nombre pair (2, 4, 6)')+'<br>'+
+   step('','3 ÷ 6 = <b>1/2</b>')+
+   '📌 '+(ar?'الاحتمال دائماً بين 0 و1 — مستحيل=0، مؤكد=1':'une probabilité est entre 0 et 1'));
+
+  h+=H2('📉','Diagrammes — '+(ar?'قراءة المخططات':'les diagrammes'));
+  h+=card('<table class="mini" style="font-size:.82rem;margin:0 auto">'+
+   '<tr><td>diagramme en bâtons</td><td>'+(ar?'مخطط أعمدة':'barres')+'</td></tr>'+
+   '<tr><td>diagramme circulaire</td><td>'+(ar?'مخطط دائري':'circulaire')+'</td></tr>'+
+   '<tr><td>courbe</td><td>'+(ar?'منحنى':'courbe')+'</td></tr></table><br>'+
+   '<b>'+(ar?'في الدائري':'Dans le circulaire')+':</b> '+(ar?'النسبة × الكل — مثلاً 50% من 400':'pourcentage × total — ex : 50 % de 400')+' = <b>200</b>');
   h+='</div>';
   document.getElementById('root').innerHTML=h;
   fabVis(false);

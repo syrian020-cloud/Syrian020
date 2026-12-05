@@ -33,17 +33,50 @@ window.viewM6Menu=function(){
 };
 window.viewM6Theory=function(){
   const ar=LANG==='ar';
-  let h='<div style="padding:6px">';
-  const H2=(e,t)=>'<div style="font-weight:800;color:var(--gold);margin:10px 0 4px">'+e+' '+t+'</div>';
-  const card=c=>'<div style="background:var(--card2);border-radius:10px;padding:10px;margin:7px 0;font-size:.86rem;line-height:2">'+c+'</div>';
-  h+=H2('🏭','Production — '+(ar?'مسائل الإنتاج':'production'));
-  h+=card((ar?'معدل الإنتاج = الكمية ÷ الزمن — والكمية = المعدل × الزمن':'taux = quantité ÷ temps — quantité = taux × temps')+'<br><span dir="ltr">240 pièces / 4 h = <b>60/h</b></span>');
-  h+=H2('📈','Rendement — '+(ar?'المردودية':'rendement'));
-  h+=card((ar?'المردودية = الفعلي ÷ الممكن × 100':'rendement = réel ÷ possible × 100')+'<br><span dir="ltr">90/100 = <b>90 %</b></span>');
-  h+=H2('⏱️','Durées — '+(ar?'المدد':'durées'));
-  h+=card((ar?'حوّل دائماً لنفس الوحدة قبل الحساب':'convertis dans la même unité')+'<br><span dir="ltr">7 h 30 = 450 min</span>');
-  h+=H2('📦','Stocks — '+(ar?'المخزون':'stocks'));
-  h+=card((ar?'أيام المخزون = الكمية ÷ الاستهلاك اليومي — خذ الجزء الصحيح':'jours = stock ÷ consommation — partie entière')+'<br><span dir="ltr">500 ÷ 45 = 11,1 → <b>11 jours</b></span>');
+  let h='<div style="padding:6px;font-size:.9rem">';
+  const H2=(e,t)=>'<div style="font-weight:800;color:var(--gold);margin:12px 0 4px;font-size:1rem">'+e+' '+t+'</div>';
+  const card=c=>'<div style="background:var(--card2);border-radius:10px;padding:10px;margin:7px 0;font-size:.87rem;line-height:2">'+c+'</div>';
+  const step=(n,t)=>'<div style="padding-right:4px">'+n+' '+t+'</div>';
+
+  h+=H2('🏭','Production — '+(ar?'مسائل الإنتاج الصناعي':'les problèmes de production'));
+  h+=card('<b>'+(ar?'الفكرة الأساسية':'L’idée de base')+':</b> '+(ar?'كل مسائل الإنتاج تناسبية! آلة تنتج عدداً ثابتاً في وحدة الزمن':'tous les problèmes de production sont des proportionnalités')+'<br><br>'+
+   '<b>'+(ar?'القانونان':'Les deux formules')+':</b><br>'+
+   '<span dir="ltr">taux = quantité ÷ temps</span><br>'+
+   '<span dir="ltr">quantité = taux × temps</span><br><br>'+
+   '<b>'+(ar?'مثال محلول خطوة بخطوة':'Exemple résolu')+':</b> '+(ar?'خط ينتج 240 قطعة في 4 ساعات. ما معدل الساعة؟ وكم في 7 ساعات؟':'une ligne produit 240 pièces en 4 h. Taux ? Et en 7 h ?')+'<br>'+
+   step('1️⃣',(ar?'المعدل = 240 ÷ 4 = <b>60 قطعة/ساعة</b>':'taux = 240 ÷ 4 = <b>60/h</b>'))+
+   step('2️⃣',(ar?'في 7 ساعات: 60 × 7 = <b>420 قطعة</b>':'en 7 h : 60 × 7 = <b>420 pièces</b>'))+
+   '⚠️ '+(ar?'خطأ شائع: لا تقسم الزمن على الكمية — دائماً الكمية ÷ الزمن':'erreur fréquente : toujours quantité ÷ temps'));
+  h+=card('<b>'+(ar?'مثال آخر بتحويل زمني':'Exemple avec conversion')+':</b> '+(ar?'آلة تنتج 60 قطعة في 10 دقائق. كم في ساعة؟':'60 pièces en 10 min — combien en 1 h ?')+'<br>'+
+   step('1️⃣',(ar?'الساعة = 60 دقيقة ← فيها 6 مرات 10 دقائق':'1 h = 60 min → 6 × 10 min'))+
+   step('2️⃣','6 × 60 = <b>360 '+(ar?'قطعة':'pièces')+'</b>')+
+   '📌 '+(ar?'وحّد الزمن أولاً قبل أي حساب!':'unifie le temps d’abord !'));
+
+  h+=H2('📈','Rendement — '+(ar?'المردودية':'le rendement'));
+  h+=card('<b>'+(ar?'ما هي؟':'Qu’est-ce ?')+'</b> '+(ar?'نسبة ما أنتجناه فعلاً إلى ما كان ممكناً إنتاجه — تقيس كفاءة الآلة أو الخط':'le rapport entre la production réelle et la production possible — mesure l’efficacité')+'<br><br>'+
+   '<span dir="ltr">rendement = (réel ÷ possible) × 100</span><br><br>'+
+   '<b>'+(ar?'مثال':'Exemple')+':</b> '+(ar?'آلة يمكنها 500 قطعة يومياً لكنها أنتجت 450':'une machine peut faire 500 pièces/jour, elle en a fait 450')+'<br>'+
+   step('1️⃣','450 ÷ 500 = 0,9')+
+   step('2️⃣','0,9 × 100 = <b>90 %</b>')+
+   '📌 '+(ar?'لا تنسَ × 100 — المردودية نسبة مئوية دائماً':'n’oublie pas × 100 — le rendement est un pourcentage'));
+
+  h+=H2('⏱️','Durées — '+(ar?'حساب المدد':'les durées'));
+  h+=card('<b>'+(ar?'القاعدة الذهبية':'Règle d’or')+':</b> '+(ar?'حوّل كل شيء لنفس الوحدة قبل الحساب':'convertis tout dans la même unité avant de calculer')+'<br><br>'+
+   '<table class="mini" dir="ltr" style="font-size:.82rem;margin:0 auto;text-align:left">'+
+   '<tr><td>1 h</td><td>= 60 min</td></tr><tr><td>1 min</td><td>= 60 s</td></tr><tr><td>0,5 h</td><td>= 30 min</td></tr><tr><td>0,25 h</td><td>= 15 min</td></tr></table><br>'+
+   '<b>'+(ar?'مثال':'Exemple')+':</b> 7 h 30 '+(ar?'بالدقائق؟':'en minutes ?')+'<br>'+
+   step('1️⃣','7 × 60 = 420')+
+   step('2️⃣','420 + 30 = <b>450 min</b>')+
+   '<br><b>'+(ar?'عكسياً':'Inverse')+':</b> 195 min '+(ar?'بالساعات؟':'en heures ?')+'<br>'+
+   step('1️⃣','195 ÷ 60 = 3 '+(ar?'والباقي':'reste')+' 15')+
+   step('2️⃣','= <b>3 h 15 min</b>'));
+
+  h+=H2('📦','Stocks — '+(ar?'المخزون':'les stocks'));
+  h+=card('<span dir="ltr">jours = stock ÷ consommation quotidienne</span><br><br>'+
+   '<b>'+(ar?'مثال':'Exemple')+':</b> '+(ar?'مخزون 500 قطعة واستهلاك 45 يومياً':'stock 500 pièces, 45 par jour')+'<br>'+
+   step('1️⃣','500 ÷ 45 = 11,11...')+
+   step('2️⃣',(ar?'نأخذ <b>الجزء الصحيح</b> فقط ← <b>11 يوماً</b> — اليوم الثاني عشر لا يكتمل!':'partie entière → <b>11 jours</b> — le 12e jour n’est pas complet !'))+
+   '📌 '+(ar?'في مسائل «كم يكفي» لا نقرّب أبداً للأعلى — نفس قاعدة الروبوتات':'comme les robots : jamais arrondi vers le haut'));
   h+='</div>';
   document.getElementById('root').innerHTML=h;
   fabVis(false);
