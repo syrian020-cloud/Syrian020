@@ -336,7 +336,7 @@ function cleanBackup(nd){
  return out;
 }
 
-function backupHasImages(nd){return nd.items.some(function(x){return !!firstImage(x.q)})}
+function backupHasImages(nd){return nd.items.some(function(x){return !!firstImage(x.q)||!!firstImage(x.a)})}
 
 function updateFab(){
  if(view.name==='quiz'){fab.style.display='none';return}
