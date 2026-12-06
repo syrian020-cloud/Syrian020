@@ -1544,6 +1544,13 @@ function latinTitlePart(title){
  for(var i=0;i<parts.length;i++){var x=parts[i].trim();if(/[A-Za-zÀ-ÿ]/.test(x))return x}
  return '';
 }
+function titlePartByLang(title,lang){
+ if(lang==='fr')return latinTitlePart(title);
+ var t=String(title||'').replace(/[*_`#]/g,'').trim().replace(/^\s*\d+\\?\.\s*/,''),parts=t.split(/\s*(?:–|—|\s+-\s+|\s+-|-)\s*/).map(function(x){return x.trim()}).filter(Boolean);
+ if(lang==='ar'){for(var i=0;i<parts.length;i++)if(/[\u0600-\u06FF]/.test(parts[i]))return parts[i]}
+ if(lang==='en'){var latin=parts.filter(function(x){return /[A-Za-zÀ-ÿ]/.test(x)});if(latin.length>1)return latin[latin.length-1]}
+ return '';
+}
 function vocabLines(sc,lang){
  var lines=(sc.lines||[]).filter(function(x){return x[lang]}),vocab=[];
  for(var i=0;i<lines.length;i++){
@@ -1555,17 +1562,17 @@ function vocabLines(sc,lang){
 }
 function imageItems(l,mode,lang){
  var out=[],seen={};
- function add(si,suffix,image,label,line){
+ function add(si,suffix,image,label,line,lineLabel){
   label=String(label||'').trim();if(!label)return;
   var key=norm(label);if(seen[key])return;seen[key]=1;
-  out.push({id:'img'+si+suffix,image:image,label:label,line:line,scene:si});
+  out.push({id:'img'+si+suffix,image:image,label:label,line:line,lineLabel:!!lineLabel,scene:si});
  }
  (l.scenes||[]).forEach(function(sc,si){
   if(!sc.image)return;
   var lines=(sc.lines||[]).filter(function(x){return x[lang]}),vocab=vocabLines(sc,lang);
-  if(mode==='phrases'){lines.slice(vocab.length).forEach(function(line,pi){add(si,'p'+pi,sc.image,line[lang],line)});return}
-  if(vocab.length)vocab.forEach(function(line,vi){add(si,'v'+vi,sc.image,line[lang],line)});
-  else add(si,'',sc.image,latinTitlePart(sc.title),lines[0]);
+  if(mode==='phrases'){lines.slice(vocab.length).forEach(function(line,pi){add(si,'p'+pi,sc.image,line[lang],line,true)});return}
+  if(vocab.length)vocab.forEach(function(line,vi){add(si,'v'+vi,sc.image,line[lang],line,true)});
+  else{var titleLabel=titlePartByLang(sc.title,lang),first=lines[0];if(titleLabel)add(si,'',sc.image,titleLabel,first,false);else if(first)add(si,'',sc.image,first[lang],first,true)}
  });
  return out;
 }
@@ -1592,7 +1599,7 @@ function startImageGame(l,mode,q,a){
  function round(){
   lock=false;ov.querySelector('#gameScore').textContent=(idx+1)+'/'+rounds.length;
   var cur=rounds[idx],opts=fillers(cur);
-  var prompt=cur.line&&cur.line[q]?'<div class="gamecard" dir="'+(q==='ar'?'rtl':'ltr')+'" style="min-height:44px;font-size:.86rem;opacity:.82;margin-bottom:9px">'+esc(cur.line[q])+'</div>':'';
+  var prompt=cur.line&&cur.lineLabel&&cur.line[q]?'<div class="gamecard" dir="'+(q==='ar'?'rtl':'ltr')+'" style="min-height:44px;font-size:.86rem;opacity:.82;margin-bottom:9px">'+esc(cur.line[q])+'</div>':'';
   body.innerHTML='<div style="width:100%"><img class="gameimg" id="gameImg" src="'+esc(cur.image)+'" alt=""><p class="small" style="margin:0 0 10px">'+T('imagePick')+'</p>'+prompt+'<div style="display:grid;gap:9px">'+opts.map(function(x,i){return '<button class="gamecard" data-i="'+i+'" dir="'+(lang==='ar'?'rtl':'ltr')+'">'+esc(x.label)+'</button>'}).join('')+'</div></div>';
   ov.querySelector('#gameImg').onclick=function(){speakImageItem(l,cur,lang)};
   body.querySelectorAll('.gamecard[data-i]').forEach(function(c){c.onclick=function(){
