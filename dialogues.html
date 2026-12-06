@@ -216,7 +216,7 @@ var TXT={
 'الشخصيات والأصوات':{fr:'Personnages et voix',en:'Characters and voices'},'كل شخصية إلها صوت Edge مختلف لكل لغة.':{fr:'Chaque personnage a une voix Edge par langue.',en:'Each character has an Edge voice per language.'},
 'شو بدك تضيف؟':{fr:'Que veux-tu ajouter ?',en:'What do you want to add?'},'النسخة الاحتياطية':{fr:'Sauvegarde',en:'Backup'},
 'صدّر كل المجلدات والمحادثات والأصوات، أو الصق نسخة قديمة لترجيعها.':{fr:'Exporte les dossiers, dialogues et voix, ou colle une ancienne sauvegarde.',en:'Export folders, dialogues and voices, or paste an old backup.'},
-'⤴ تصدير نسخة':{fr:'⤴ Exporter',en:'⤴ Export'},'⤵ استرجاع النسخة':{fr:'⤵ Restaurer',en:'⤵ Restore'},'الصق محتوى النسخة الاحتياطية هون…':{fr:'Colle la sauvegarde ici…',en:'Paste backup content here…'},
+'⤴ تصدير نسخة':{fr:'⤴ Exporter',en:'⤴ Export'},'📄 رفع ملف JSON':{fr:'📄 Choisir un fichier JSON',en:'📄 Upload JSON file'},'⤵ استرجاع النسخة':{fr:'⤵ Restaurer',en:'⤵ Restore'},'الصق محتوى النسخة الاحتياطية هون…':{fr:'Colle la sauvegarde ici…',en:'Paste backup content here…'},
 'بتريد تطلع من parloop؟':{fr:'Quitter parloop ?',en:'Leave parloop?'},'المحادثات محفوظة على الجهاز.':{fr:'Les dialogues sont enregistrés sur l’appareil.',en:'Dialogues are saved on the device.'},'لا، خلّيني':{fr:'Non, rester',en:'No, stay'},'نعم، اخرج':{fr:'Oui, quitter',en:'Yes, exit'},
 'نطق':{fr:'Prononcer',en:'Speak'},'loop متواصل':{fr:'boucle continue',en:'continuous loop'},'تكرار متواصل':{fr:'boucle continue',en:'continuous loop'},'دفتر الملاحظات':{fr:'Carnet',en:'Notebook'},'شرح الجملة بـ Google AI':{fr:'Expliquer avec Google AI',en:'Explain with Google AI'}
 };
@@ -1585,8 +1585,16 @@ function importBackupText(txt){
  }catch(e){toast('الملف غير صالح')}
 }
 $('#backupBtn').onclick=function(){
- openSheet('<h3>النسخة الاحتياطية</h3><p>صدّر كل المجلدات والمحادثات والأصوات، أو الصق نسخة قديمة لترجيعها.</p><div class="actions"><button class="btn main" id="doExport">⤴ تصدير نسخة</button></div><textarea class="field" id="backupText" placeholder="الصق محتوى النسخة الاحتياطية هون…"></textarea><button class="btn" id="doImport">⤵ استرجاع النسخة</button>');
+ openSheet('<h3>النسخة الاحتياطية</h3><p>صدّر كل المجلدات والمحادثات والأصوات، أو الصق نسخة قديمة لترجيعها.</p><div class="actions"><button class="btn main" id="doExport">⤴ تصدير نسخة</button><button class="btn" id="pickBackupFile">📄 رفع ملف JSON</button></div><input type="file" id="backupFile" accept=".json,application/json" style="display:none"><textarea class="field" id="backupText" placeholder="الصق محتوى النسخة الاحتياطية هون…"></textarea><button class="btn" id="doImport">⤵ استرجاع النسخة</button>');
  $('#doExport').onclick=exportBackup;
+ $('#pickBackupFile').onclick=function(){$('#backupFile').click()};
+ $('#backupFile').onchange=function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  var reader=new FileReader();
+  reader.onload=function(){importBackupText(String(reader.result||''))};
+  reader.onerror=function(){toast('الملف غير صالح')};
+  reader.readAsText(f);this.value='';
+ };
  $('#doImport').onclick=function(){importBackupText($('#backupText').value)};
 };
 function shuffleArr(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
