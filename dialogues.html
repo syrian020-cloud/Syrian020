@@ -875,8 +875,8 @@ function folderMenu(id){
  openSheet('<h3>'+esc(f.name)+'</h3><p>اختار شو بدك تعمل بالمجلد.</p><div class="actions"><button class="btn" id="renF">✏️ تغيير الاسم</button><button class="btn" id="imgF">🖼 صورة من المعرض</button>'+(f.image?'<button class="btn" id="delImgF">🗑 حذف الصورة</button>':'')+'<button class="btn bad" id="delF">🗑 حذف المجلد</button></div><input type="file" id="folderImageInput" accept="image/*" style="display:none">');
  $('#renF').onclick=function(){folderSheet(f)};
  $('#imgF').onclick=function(){$('#folderImageInput').click()};
- $('#folderImageInput').onchange=function(){var file=this.files&&this.files[0];if(!file)return;imageFileToDataUrl(file,function(data){f.image=data;if(!save())return;closeSheet();render();toast('انحفظت الصورة')})};
- var di=$('#delImgF');if(di)di.onclick=function(){delete f.image;if(!save())return;closeSheet();render();toast('انحذفت الصورة')};
+ $('#folderImageInput').onchange=function(){var file=this.files&&this.files[0];if(!file)return;imageFileToDataUrl(file,function(data){var cur=folderById(id)||f;cur.image=data;if(!save())return;closeSheet();render();toast('انحفظت الصورة')})};
+ var di=$('#delImgF');if(di)di.onclick=function(){var cur=folderById(id)||f;delete cur.image;if(!save())return;closeSheet();render();toast('انحذفت الصورة')};
  $('#delF').onclick=function(){confirmSheet('حذف المجلد؟','بيحذف المجلد وكل المحادثات اللي فيه.','نعم، احذف',function(){db.lessons=db.lessons.filter(function(l){return l.folderId!==id});db.folders=db.folders.filter(function(x){return x.id!==id});if(!save())return;state.view='home';render();toast('انحذف المجلد')})};
 }
 function lessonMenu(id){
