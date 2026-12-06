@@ -190,7 +190,7 @@ var TXT={
 '🇫🇷 الفرنسي':{fr:'🇫🇷 Français',en:'🇫🇷 French'},'🇸🇾 العربي':{fr:'🇸🇾 Arabe',en:'🇸🇾 Arabic'},'🇺🇸 الإنكليزي':{fr:'🇺🇸 Anglais',en:'🇺🇸 English'},
 'تعديل المحادثة':{fr:'Modifier le dialogue',en:'Edit dialogue'},'محادثة جديدة':{fr:'Nouveau dialogue',en:'New dialogue'},
 'اختار عدد الشخصيات وأسماءهن وأصواتهن، والصق الحوار بأي صيغة. الأفضل: اسم الشخصية ثم 🇫🇷 🇸🇾 🇺🇸.':{fr:'Choisis le nombre de personnages, leurs noms et voix, puis colle le dialogue.',en:'Choose character count, names and voices, then paste the dialogue.'},
-'اسم المحادثة، مثلاً: بالمطعم':{fr:'Nom du dialogue, ex. au restaurant',en:'Dialogue name, e.g. at the restaurant'},'📋 نموذج':{fr:'📋 Modèle',en:'📋 Template'},'📋 نموذج محادثة':{fr:'📋 Modèle de dialogue',en:'📋 Dialogue template'},'📋 النماذج':{fr:'📋 Modèles',en:'📋 Templates'},'💬 نموذج محادثة':{fr:'💬 Modèle de dialogue',en:'💬 Dialogue template'},'🖼 نموذج مفردات بالصور':{fr:'🖼 Modèle de vocabulaire avec images',en:'🖼 Picture vocabulary template'},'🖼 نموذج مفردة وصورة':{fr:'🖼 Modèle mot + image',en:'🖼 Word + picture template'},'نسخ':{fr:'Copier',en:'Copy'},'الصق المحادثة هون…':{fr:'Colle le dialogue ici…',en:'Paste the dialogue here…'},
+'اسم المحادثة، مثلاً: بالمطعم':{fr:'Nom du dialogue, ex. au restaurant',en:'Dialogue name, e.g. at the restaurant'},'📋 نموذج':{fr:'📋 Modèle',en:'📋 Template'},'📋 نموذج محادثة':{fr:'📋 Modèle de dialogue',en:'📋 Dialogue template'},'📋 النماذج':{fr:'📋 Modèles',en:'📋 Templates'},'💬 نموذج محادثة':{fr:'💬 Modèle de dialogue',en:'💬 Dialogue template'},'🖼 نموذج مفردات بالصور':{fr:'🖼 Modèle de vocabulaire avec images',en:'🖼 Picture vocabulary template'},'🖼 نموذج مفردة وصورة':{fr:'🖼 Modèle mot + image',en:'🖼 Word + picture template'},'🍽 نموذج قصير':{fr:'🍽 Modèle court',en:'🍽 Short template'},'نسخ':{fr:'Copier',en:'Copy'},'الصق المحادثة هون…':{fr:'Colle le dialogue ici…',en:'Paste the dialogue here…'},
 'شخصية واحدة':{fr:'Un personnage',en:'One character'},'شخصيتين':{fr:'Deux personnages',en:'Two characters'},
 'صوت ':{fr:'Voix de ',en:'Voice of '},'اختار صوت Edge لكل لغة، وجرّب الصوت قبل ما تحفظ.':{fr:'Choisis une voix Edge par langue et teste-la.',en:'Choose an Edge voice per language and test it.'},'▶ تجربة':{fr:'▶ Tester',en:'▶ Test'},
 'الشخصيات والأصوات':{fr:'Personnages et voix',en:'Characters and voices'},'كل شخصية إلها صوت Edge مختلف لكل لغة.':{fr:'Chaque personnage a une voix Edge par langue.',en:'Each character has an Edge voice per language.'},
@@ -532,6 +532,7 @@ function scanLangs(text){
 function guessLang(t){return /[\u0600-\u06FF]/.test(t)?'ar':'fr'}
 function parseConversation(raw){
  var scenes=[],scene={title:'البداية',lines:[],image:null},metaTitle='',speaker='',cur=null,seenHeading=false;
+ var rawText=String(raw||''),singleImageHeading=(rawText.match(/^#{2,4}\s+/gm)||[]).length===1&&/!\[[^\]]*\]\(https?:\/\//.test(rawText);
  scenes.push(scene);
  function flush(){if(cur&&(cur.fr||cur.ar||cur.en||cur.note)){cur.id=uid();scene.lines.push(cur)}cur=null}
  function newScene(title){flush();if(!scene.lines.length&&scene.title==='البداية'&&scenes.length===1){scene.title=title;return}scene={title:title,lines:[],image:null};scenes.push(scene)}
@@ -549,10 +550,11 @@ function parseConversation(raw){
   if(im){scene.image=im[1];return}
   if(/^#{2,4}\s+/.test(line)){
    var title=line.replace(/^#{2,4}\s+/,'').trim();
-   if(!seenHeading&&!/(الموقف|scene|scène)/i.test(title)){metaTitle=title;seenHeading=true;return}
+   if(!seenHeading&&!singleImageHeading&&!/(الموقف|scene|scène)/i.test(title)){metaTitle=title;seenHeading=true;return}
    seenHeading=true;newScene(title);return;
   }
   if(/^(?:العبارات|عبارات|أمثلة|examples?|phrases?)\s*[:：]\s*$/i.test(line))return;
+  if(/^(?:العبارات|عبارات|أمثلة)\s*[-–—]\s*(?:phrases?|examples?)\s*[:：]?\s*$/i.test(line))return;
   if(/^سنبدأ\s+بمفردات\s+[^:：]*بالطريقة[^:：]*[:：]/.test(line))return;
   var sp=null,rest='';
   var sm=line.match(/^([^:：]{1,45})[:：]\s*(.*)$/),startsLang=/^(?:🇫🇷|🇸🇾|🇺🇸|🇬🇧|(?:FR|AR|EN)\b)/i.test(line);
@@ -916,6 +918,17 @@ function drawCharEditors(chars,count){
  return chars;
 }
 function starterNames(){var l=uiLang();return l==='fr'?['Marie','Mohamed']:l==='en'?['Mary','Mohammed']:['مريم','محمد']}
+var PLATE_TEMPLATE_TEXT=`### 🍽️ Assiette – طبق – Plate
+
+![White plate](https://images.openai.com/static-rsc-4/W72RkMvsyDdcRFXsJYrR9NrTCMD_fmnMRrS0-TJDeKKeKHN5YfpXPIAd35N5c2U2s7RFGp6Hb-V-nlthVURdqV1TfYU7v2PxbQvcnT-BSuOLZ_NEtzSZxDVr-NXYaooMF1i1hd3kx0jqUiUABJEuaRJqJs4XxD3N1KN-JXe7dABf8taqS--a6HaJRk4iQbtc?purpose=fullsize)
+
+العبارات – Phrases
+
+🇫🇷 Je prends une assiette. 🇸🇾 آخذ طبقاً. 🇺🇸 I take a plate.
+
+🇫🇷 Je mets la nourriture dans l'assiette. 🇸🇾 أضع الطعام في الطبق. 🇺🇸 I put the food on the plate.
+
+🇫🇷 L'assiette est propre. 🇸🇾 الطبق نظيف. 🇺🇸 The plate is clean.`;
 var SINGLE_VOCAB_TEMPLATE_TEXT=`### 🍳 Vocabulaire de la cuisine – مفردات المطبخ
 
 ### 1. Casserole – قدر الطبخ
@@ -1320,10 +1333,10 @@ function lessonSheet(existing){
  if(!folderId){toast('ضيف مجلد أولاً');return}
  var sn=starterNames(),chars=(existing?existing.characters.map(function(c){return {id:c.id,name:c.name,color:c.color,voices:Object.assign({},c.voices)}}):[defaultChar(sn[0],0),defaultChar(sn[1],1)]);
  var count=chars.length;
- openSheet('<h3>'+(existing?'تعديل المحادثة':'محادثة جديدة')+'</h3><p>اختار عدد الشخصيات وأسماءهن وأصواتهن، والصق الحوار بأي صيغة. الأفضل: اسم الشخصية ثم 🇫🇷 🇸🇾 🇺🇸.</p><input class="field" id="lessonName" placeholder="اسم المحادثة، مثلاً: بالمطعم" value="'+esc(existing?existing.name:'')+'"><div class="row"><select class="field" id="charCount">'+Array.from({length:8},function(_,i){var n=i+1,label=charCountLabel(n);return '<option value="'+n+'" '+(n===count?'selected':'')+'>'+label+'</option>'}).join('')+'</select><button class="btn" id="templateBtn">📋 النماذج</button></div><div class="templatebox" id="templateBox" style="display:none"><div class="templaterow"><span>💬 نموذج محادثة</span><button class="templatecopy" id="copyDialogueTemplate" title="نسخ">📋</button></div><div class="templaterow"><span>🖼 نموذج مفردات بالصور</span><button class="templatecopy" id="copyKitchenTemplate" title="نسخ">📋</button></div><div class="templaterow"><span>🖼 نموذج مفردة وصورة</span><button class="templatecopy" id="copySingleTemplate" title="نسخ">📋</button></div></div><div id="charsEdit"></div><textarea class="field" id="raw" placeholder="الصق المحادثة هون…">'+esc(existing?existing.raw:'')+'</textarea><div class="row"><button class="btn" id="cancel">إلغاء</button><button class="btn main" id="saveL">'+(existing?'حفظ':'إضافة')+'</button></div>');
+ openSheet('<h3>'+(existing?'تعديل المحادثة':'محادثة جديدة')+'</h3><p>اختار عدد الشخصيات وأسماءهن وأصواتهن، والصق الحوار بأي صيغة. الأفضل: اسم الشخصية ثم 🇫🇷 🇸🇾 🇺🇸.</p><input class="field" id="lessonName" placeholder="اسم المحادثة، مثلاً: بالمطعم" value="'+esc(existing?existing.name:'')+'"><div class="row"><select class="field" id="charCount">'+Array.from({length:8},function(_,i){var n=i+1,label=charCountLabel(n);return '<option value="'+n+'" '+(n===count?'selected':'')+'>'+label+'</option>'}).join('')+'</select><button class="btn" id="templateBtn">📋 النماذج</button></div><div class="templatebox" id="templateBox" style="display:none"><div class="templaterow"><span>💬 نموذج محادثة</span><button class="templatecopy" id="copyDialogueTemplate" title="نسخ">📋</button></div><div class="templaterow"><span>🖼 نموذج مفردات بالصور</span><button class="templatecopy" id="copyKitchenTemplate" title="نسخ">📋</button></div><div class="templaterow"><span>🖼 نموذج مفردة وصورة</span><button class="templatecopy" id="copySingleTemplate" title="نسخ">📋</button></div><div class="templaterow"><span>🍽 نموذج قصير</span><button class="templatecopy" id="copyPlateTemplate" title="نسخ">📋</button></div></div><div id="charsEdit"></div><textarea class="field" id="raw" placeholder="الصق المحادثة هون…">'+esc(existing?existing.raw:'')+'</textarea><div class="row"><button class="btn" id="cancel">إلغاء</button><button class="btn main" id="saveL">'+(existing?'حفظ':'إضافة')+'</button></div>');
  var cur=drawCharEditors(chars,count);
  $('#charCount').onchange=function(){cur=readCharEditors();cur=drawCharEditors(cur,parseInt(this.value,10))};
- $('#templateBtn').onclick=function(){var box=$('#templateBox');box.style.display=box.style.display==='none'?'grid':'none'};$('#copyDialogueTemplate').onclick=function(){copyTemplateText()};$('#copyKitchenTemplate').onclick=function(){copyTemplateText(KITCHEN_TEMPLATE_TEXT)};$('#copySingleTemplate').onclick=function(){copyTemplateText(SINGLE_VOCAB_TEMPLATE_TEXT)};
+ $('#templateBtn').onclick=function(){var box=$('#templateBox');box.style.display=box.style.display==='none'?'grid':'none'};$('#copyDialogueTemplate').onclick=function(){copyTemplateText()};$('#copyKitchenTemplate').onclick=function(){copyTemplateText(KITCHEN_TEMPLATE_TEXT)};$('#copySingleTemplate').onclick=function(){copyTemplateText(SINGLE_VOCAB_TEMPLATE_TEXT)};$('#copyPlateTemplate').onclick=function(){copyTemplateText(PLATE_TEMPLATE_TEXT)};
  $('#cancel').onclick=closeSheet;
  $('#saveL').onclick=function(){
   var typed=readCharEditors(),raw=$('#raw').value.trim(),name=$('#lessonName').value.trim();
