@@ -1619,6 +1619,7 @@ function startImageGame(l,mode,q,a){
    body.querySelectorAll('.gamecard').forEach(function(x){if(opts[+x.dataset.i]===cur)x.classList.add('done')});
    setTimeout(function(){idx++;idx<rounds.length?round():endGame(ov,score,rounds.length,function(){startImageGame(l,gameMode,q,a)})},900);
   }});
+  if(cur.line&&cur.lineLabel&&cur.line[q])speakImagePrompt(l,cur,q,lang);
  }
  round();
 }
