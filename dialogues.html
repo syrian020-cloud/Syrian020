@@ -38,7 +38,7 @@ a{color:var(--mint)}
 .back{display:flex;align-items:center;gap:8px;margin:14px 0 10px}.back .title{flex:1;min-width:0}.back h2{margin:0;font-size:1.25rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.back p{margin:2px 0 0;color:var(--muted);font-size:.72rem}
 .toolbar{display:flex;gap:8px;align-items:center;margin:11px 0 14px;overflow-x:auto;padding-bottom:3px}.toolbar::-webkit-scrollbar{display:none}.pill{white-space:nowrap;border-radius:999px;padding:8px 12px;background:#ffffff0c;border:1px solid var(--line);font-size:.76rem}.pill.on{background:linear-gradient(135deg,var(--mint),var(--blue));color:#06101f;font-weight:800;border-color:transparent}.pill select{background:transparent;border:0;outline:0;color:inherit;font-size:.76rem}.pill select option{color:#111}
 .scene{margin:16px 0 10px;padding:10px 13px;border-radius:20px;background:linear-gradient(90deg,#42e8c71c,#ffffff06);border:1px solid #42e8c733;color:var(--mint);font-weight:800;font-size:.9rem}.sceneimg{width:100%;max-height:220px;object-fit:cover;border-radius:22px;margin:8px 0 12px;border:1px solid var(--line);box-shadow:0 10px 30px #0006}
-.turn{display:grid;grid-template-columns:48px 1fr;gap:10px;margin:12px 0;padding:12px;border-radius:25px;background:linear-gradient(145deg,var(--card),#0e1529);border:1px solid var(--line);transition:.2s}.turn.active{border-color:var(--mint);box-shadow:0 0 0 1px #42e8c766,0 12px 35px #42e8c71c}.avatar{width:45px;height:45px;border-radius:17px;display:grid;place-items:center;font-weight:900;font-size:1.05rem;color:#07111f;background:var(--c,#42e8c7);box-shadow:inset 0 4px 9px #fff5,0 8px 16px #0007}.who{display:flex;align-items:center;gap:7px;margin-bottom:8px}.who b{flex:1;font-size:.88rem}.who button{border-radius:11px;background:#ffffff0e;border:1px solid var(--line);padding:4px 8px;font-size:.7rem;color:var(--muted)}
+.turn{display:grid;grid-template-columns:48px 1fr;gap:10px;margin:12px 0;padding:12px;border-radius:25px;background:linear-gradient(145deg,var(--card),#0e1529);border:1px solid var(--line);transition:.2s}.turn.active{border-color:var(--mint);box-shadow:0 0 0 1px #42e8c766,0 12px 35px #42e8c71c}.avatar{width:45px;height:45px;border-radius:17px;display:grid;place-items:center;font-weight:900;font-size:1.05rem;color:#07111f;background:var(--c,#42e8c7);box-shadow:inset 0 4px 9px #fff5,0 8px 16px #0007}.who{display:flex;align-items:center;gap:7px;margin-bottom:8px}.who b{flex:1;font-size:.88rem}.who button{border-radius:11px;background:#ffffff0e;border:1px solid var(--line);padding:4px 8px;font-size:.7rem;color:var(--muted)}.who .turnact{width:30px;height:30px;padding:0;border-radius:11px;font-size:.95rem;color:var(--text)}.who .turnact.note-on{color:var(--mint);border-color:var(--mint)}
 .langrow{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start;padding:8px;border-radius:17px;margin-top:6px;background:#ffffff08;border:1px solid #ffffff0d}.langrow.active{background:#42e8c714;border-color:#42e8c755}.langrow .flag{width:38px;height:38px;border-radius:14px;display:grid;place-items:center;background:#ffffff12;font-size:1.1rem}.langrow .txt{margin:0;line-height:1.75;font-size:.9rem;word-break:break-word}.langrow .txt[dir=ltr]{font-family:KufiLatin,Kufi,Arial,sans-serif;text-align:left}.w{border-radius:7px;padding:0 2px;margin:0 -2px;cursor:pointer}.w:active,.w.on{background:#42e8c72e;color:var(--mint)}.langrow .loop{width:34px;height:34px;border-radius:13px;background:#ffffff0e;border:1px solid var(--line);font-size:.9rem;color:var(--muted)}.langrow .loop.on{background:linear-gradient(135deg,var(--coral),var(--gold));color:#111;border-color:transparent}.note{margin:10px 0;padding:11px 14px;border-radius:18px;background:#ffd16613;border:1px solid #ffd16635;color:#ffe2a0;font-size:.85rem;line-height:1.8;text-align:center}
 .playerbar{position:fixed;right:50%;transform:translateX(50%);bottom:10px;z-index:40;width:min(920px,calc(100% - 20px));display:none;align-items:center;gap:7px;padding:9px;border:1px solid var(--line);border-radius:26px;background:#0c1326f2;backdrop-filter:blur(18px);box-shadow:var(--shadow)}.playerbar.show{display:flex}.pbtn{height:45px;min-width:45px;padding:0 12px;border-radius:17px;background:#ffffff0e;border:1px solid var(--line);font-size:1rem}.pbtn.main{flex:1;background:linear-gradient(135deg,var(--mint),var(--blue));color:#06101f;font-weight:900}.pbtn.stop.on{background:linear-gradient(135deg,var(--coral),#ff4d6d);color:#fff}.pstatus{position:absolute;top:-24px;right:16px;font-size:.66rem;color:var(--muted);background:#0c1326e8;padding:3px 9px;border-radius:999px;border:1px solid var(--line)}
 .fab{position:fixed;bottom:18px;left:18px;z-index:50;width:61px;height:61px;border-radius:23px;background:linear-gradient(145deg,var(--coral),var(--gold));color:#111;font-size:2rem;font-weight:900;box-shadow:0 13px 30px #ff7d8d55}.fab.hide{display:none}
@@ -46,6 +46,7 @@ a{color:var(--mint)}
 .charbox{border:1px solid var(--line);border-radius:19px;padding:9px;margin:8px 0;background:#ffffff07}.charhead{display:grid;grid-template-columns:42px 1fr auto;gap:8px;align-items:center}.charhead input{margin:0}.charhead .avatar{width:39px;height:39px;border-radius:14px;font-size:.9rem}.voicesedit{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}.voicesedit label{font-size:.68rem;color:var(--muted)}.voicesedit select{width:100%;margin-top:2px;padding:8px;border-radius:12px;background:#0b1122;border:1px solid var(--line)}
 .empty{margin:25px 0;padding:24px;border-radius:25px;text-align:center;color:var(--muted);border:1px dashed #ffffff2a;background:#ffffff06}.toast{position:fixed;right:50%;transform:translateX(50%) translateY(20px);bottom:88px;z-index:200;background:#eafaf4;color:#07111f;padding:10px 15px;border-radius:999px;font-size:.78rem;font-weight:800;opacity:0;pointer-events:none;transition:.2s;box-shadow:0 10px 30px #0008;max-width:88vw}.toast.show{opacity:1;transform:translateX(50%) translateY(0)}
 .actions{display:grid;gap:8px}.actions .btn{text-align:right}.small{font-size:.68rem;color:var(--muted)}
+.modal{position:fixed;inset:0;z-index:180;display:none;background:#fff}.modal.show{display:flex}.note-shell{width:100%;height:100%;display:flex;flex-direction:column;background:#f3f4f6;color:#111827}.note-topbar{display:flex;align-items:center;gap:5px;padding:7px;background:#fff;border-bottom:1px solid #e5e7eb;flex-wrap:wrap}.note-title{font-weight:900;margin-inline:4px}.note-icon{width:34px;height:34px;border-radius:50%;border:1px solid #e5e7eb;background:#fff;color:#0f766e;font-size:1rem;display:inline-flex;align-items:center;justify-content:center}.note-icon.active{background:#0f766e;color:#fff;border-color:#0f766e}.note-icon:disabled{opacity:.35}.note-icon.danger{color:#e53935}.note-palette{display:none;gap:8px;flex-wrap:wrap;padding:8px;background:#fff;border-bottom:1px solid #e5e7eb}.note-palette.show{display:flex}.note-palette .note-tool{width:31px;height:31px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #d1d5db}.note-palette .note-tool.active{box-shadow:0 0 0 3px #0f766e}.note-phrase-bar{display:flex;gap:6px;padding:8px;background:#f3f4f6}.note-phrase-card{flex:1;min-width:0;background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:7px 5px;text-align:center;font-weight:700;font-size:.78rem;line-height:1.4;color:#111827}.note-canvas-wrap{flex:1;min-height:0;position:relative;background:#fff}.note-canvas-wrap.lined{background-color:#fffdf5;background-image:linear-gradient(to right,transparent 0,transparent 42px,#f4a3a3 42px,#f4a3a3 44px,transparent 44px),repeating-linear-gradient(to bottom,transparent 0,transparent 34px,#9fc5e8 34px,#9fc5e8 35px)}#noteCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;background:transparent}
 @media(max-width:520px){#app{padding-inline:9px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.turn{grid-template-columns:42px 1fr;padding:10px}.avatar{width:40px;height:40px}.playerbar{gap:5px}.pbtn{min-width:40px;padding:0 9px}.hero h2{font-size:1.25rem}}
 </style>
 </head>
@@ -67,6 +68,22 @@ a{color:var(--mint)}
  <button class="pbtn" id="mp3Btn" title="مشاركة MP3">🎧</button>
  <button class="pbtn stop" id="stopAll" title="إيقاف">⏹</button>
 </div>
+<div class="modal" id="noteModal">
+ <div class="note-shell">
+  <div class="note-topbar">
+   <button class="note-icon" id="noteClose" title="رجوع">←</button><span class="note-title">دفتر الملاحظات</span><span style="flex:1"></span>
+   <button class="note-icon" id="notePaper" title="الورق">📓</button><button class="note-icon active" id="notePen" title="قلم">✏️</button><button class="note-icon" id="noteHl" title="تحديد">🖍️</button><button class="note-icon" id="noteErase" title="ممحاة">✕</button>
+   <button class="note-icon" id="noteSwatch" title="الألوان"><span id="noteDot" style="display:block;width:20px;height:20px;border-radius:6px;background:#111827"></span></button>
+   <button class="note-icon" id="noteThin" title="أرفع">−</button><input type="range" id="noteSize" min="1" max="16" value="3" style="width:64px"><button class="note-icon" id="noteThick" title="أسمك">+</button>
+   <button class="note-icon" id="noteUndo" title="تراجع">↶</button><button class="note-icon" id="noteRedo" title="إعادة">↷</button><button class="note-icon danger" id="noteClear" title="مسح">🗑</button><button class="note-icon" id="noteSave" title="حفظ">⬇</button>
+  </div>
+  <div class="note-palette" id="notePalette">
+   <button class="note-tool active" data-color="#111827" style="background:#111827"></button><button class="note-tool" data-color="#e53935" style="background:#e53935"></button><button class="note-tool" data-color="#fb8c00" style="background:#fb8c00"></button><button class="note-tool" data-color="#fdd835" style="background:#fdd835"></button><button class="note-tool" data-color="#43a047" style="background:#43a047"></button><button class="note-tool" data-color="#00acc1" style="background:#00acc1"></button><button class="note-tool" data-color="#1e88e5" style="background:#1e88e5"></button><button class="note-tool" data-color="#3949ab" style="background:#3949ab"></button><button class="note-tool" data-color="#8e24aa" style="background:#8e24aa"></button><button class="note-tool" data-color="#d81b60" style="background:#d81b60"></button><button class="note-tool" data-color="#6d4c41" style="background:#6d4c41"></button><button class="note-tool" data-color="#9e9e9e" style="background:#9e9e9e"></button>
+  </div>
+  <div class="note-phrase-bar" id="notePhraseBar"></div>
+  <div class="note-canvas-wrap" id="noteWrap"><canvas id="noteCanvas"></canvas></div>
+ </div>
+</div>
 <div class="sheetback" id="sheetback"></div>
 <section class="sheet" id="sheet"></section>
 <div class="toast" id="toast"></div>
@@ -77,7 +94,7 @@ a{color:var(--mint)}
 var $=function(s){return document.querySelector(s)},$$=function(s){return Array.from(document.querySelectorAll(s))};
 var view=$('#view'),sheet=$('#sheet'),sheetback=$('#sheetback'),toastEl=$('#toast'),fab=$('#fab'),playerbar=$('#playerbar');
 var DBKEY='hiwarat_db_v1',UIPLAY='hiwarat_play_mode';
-var db={folders:[],lessons:[]};
+var db={folders:[],lessons:[],notes:{}};
 var state={view:'home',folderId:null,lessonId:null,search:''};
 var playback={run:0,loopKey:null,full:false,loop:false,exporting:false};
 var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
@@ -85,7 +102,7 @@ var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){r
 var norm=function(s){return String(s||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLowerCase()};
 var toast=function(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(toastEl.t);toastEl.t=setTimeout(function(){toastEl.classList.remove('show')},2300)};
 function save(){try{localStorage.setItem(DBKEY,JSON.stringify(db))}catch(e){toast('ما في مساحة كافية للحفظ')}}
-function load(){try{var x=JSON.parse(localStorage.getItem(DBKEY)||'null');if(x&&x.folders&&x.lessons)db=x}catch(e){}}
+function load(){try{var x=JSON.parse(localStorage.getItem(DBKEY)||'null');if(x&&x.folders&&x.lessons)db=x}catch(e){}if(!db.notes)db.notes={}}
 var PALETTE=['#42e8c7','#ff9aa8','#ffd166','#69b7ff','#a78bfa','#7ef29d','#ffab70','#8be9fd'];
 var FEMALE=['مريم','ماريا','زينب','سارة','نور','ليلى','سلمى','هند','رنا','اماني','أماني','لانا','ريم','amina','maria','marie','sara','zeinab'];
 var MALE=['محمد','احمد','أحمد','علي','عمر','خالد','نادل','رامي','سامي','ليث','تيم','mohamed','mohammed','ali','omar','garcon','serveur'];
@@ -522,11 +539,20 @@ window.loopLine=function(lineId,lang,btn){
 };
 var wordTap={key:'',time:0,timer:null};
 function resetWordTap(){if(wordTap.timer)clearTimeout(wordTap.timer);wordTap.key='';wordTap.time=0;wordTap.timer=null}
-function openClipart(word){
- var url='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(word+' clipart'),cap=window.Capacitor,Browser=cap&&cap.Plugins&&cap.Plugins.Browser;
- activeStatus('بحث Google Images: '+word);
+function openExternal(url){
+ var cap=window.Capacitor,Browser=cap&&cap.Plugins&&cap.Plugins.Browser;
  if(Browser&&Browser.open)Browser.open({url:url}).catch(function(){window.open(url,'_blank')});
  else window.open(url,'_blank');
+}
+function openClipart(word){
+ var url='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(word+' clipart');
+ activeStatus('بحث Google Images: '+word);openExternal(url);
+}
+function openGoogleAi(lineId){
+ var lesson=lessonById(state.lessonId);if(!lesson)return;
+ var line=allLines(lesson).filter(function(x){return x.id===lineId})[0];if(!line)return;
+ var query='French phrase: "'+(line.fr||'')+'"\nArabic translation: "'+(line.ar||'')+'"\nEnglish translation: "'+(line.en||'')+'"\n1) Translate each individual word (French → Arabic → English).\n2) Explain the French grammar rule (verb conjugation, structure, or expression) used in this phrase.\n3) Provide a short practical conversation in French, Arabic and English using this phrase so it can be memorized as a conversation.\nOutput in French, Arabic and English.';
+ activeStatus('بحث Google AI عن الجملة');openExternal('https://www.google.com/search?q='+encodeURIComponent(query)+'&udm=50&hl=ar');
 }
 window.tapWord=function(el){
  var word=el.dataset.word||el.textContent.trim(),lineId=el.dataset.line,lang=el.dataset.lang,key=lineId+'|'+lang+'|'+word,now=Date.now();
@@ -608,6 +634,44 @@ window.exportMp3=async function(){
   toast('صار الملف جاهز');
  }catch(e){console.error(e);toast('تصدير MP3 بيشتغل داخل APK أو لما يتوفر النت')}finally{playback.exporting=false;activeStatus('')}
 };
+var note={ctx:null,lineId:null,drawing:false,color:'#111827',size:3,erase:false,hl:false,undo:[],redo:[]};
+function noteEls(){return {modal:$('#noteModal'),canvas:$('#noteCanvas'),bar:$('#notePhraseBar'),wrap:$('#noteWrap')}}
+function noteButtons(){$('#noteUndo').disabled=!note.undo.length;$('#noteRedo').disabled=!note.redo.length}
+function noteSnapshot(){if(!note.ctx)return;var c=noteEls().canvas;note.undo.push(note.ctx.getImageData(0,0,c.width,c.height));if(note.undo.length>30)note.undo.shift();note.redo=[];noteButtons()}
+function noteRestore(img){var c=noteEls().canvas,x=note.ctx;x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,c.width,c.height);x.putImageData(img,0,0);x.restore()}
+function undoNote(){if(!note.ctx||!note.undo.length)return;var c=noteEls().canvas;note.redo.push(note.ctx.getImageData(0,0,c.width,c.height));noteRestore(note.undo.pop());noteButtons()}
+function redoNote(){if(!note.ctx||!note.redo.length)return;var c=noteEls().canvas;note.undo.push(note.ctx.getImageData(0,0,c.width,c.height));noteRestore(note.redo.pop());noteButtons()}
+function setNoteSize(n){note.size=Math.min(16,Math.max(1,n));$('#noteSize').value=note.size}
+function setNoteTool(tool){note.erase=tool==='erase';note.hl=tool==='hl';$('#notePen').classList.toggle('active',tool==='pen');$('#noteHl').classList.toggle('active',tool==='hl');$('#noteErase').classList.toggle('active',tool==='erase')}
+function applyNotePaper(){var lined=localStorage.getItem('hiwarat_note_paper')==='lined',w=noteEls().wrap;w.classList.toggle('lined',lined);$('#notePaper').textContent=lined?'📄':'📓';$('#notePaper').classList.toggle('active',lined)}
+function setupNoteCanvas(){var c=noteEls().canvas,dpr=window.devicePixelRatio||1,w=c.clientWidth||window.innerWidth,h=c.clientHeight||Math.round(window.innerHeight*.55);c.width=Math.max(1,Math.round(w*dpr));c.height=Math.max(1,Math.round(h*dpr));note.ctx=c.getContext('2d');note.ctx.setTransform(dpr,0,0,dpr,0,0);note.ctx.lineCap='round';note.ctx.lineJoin='round'}
+function noteLine(lineId){var lesson=lessonById(state.lessonId);return lesson?allLines(lesson).filter(function(x){return x.id===lineId})[0]:null}
+function openNote(lineId){
+ var line=noteLine(lineId);if(!line)return;
+ note.lineId=lineId;note.undo=[];note.redo=[];noteButtons();
+ var e=noteEls();e.modal.classList.add('show');
+ e.bar.innerHTML=['fr','ar','en'].map(function(l){return line[l]?'<div class="note-phrase-card" dir="'+(l==='ar'?'rtl':'ltr')+'">'+esc(line[l])+'</div>':''}).join('');
+ setTimeout(function(){
+  setupNoteCanvas();var c=e.canvas,dpr=window.devicePixelRatio||1,w=c.width/dpr,h=c.height/dpr;note.ctx.clearRect(0,0,w,h);
+  if(db.notes[lineId]){var img=new Image();img.onload=function(){note.ctx.drawImage(img,0,0,w,h)};img.src=db.notes[lineId]}
+ },60);
+ setNoteTool('pen');setNoteSize(note.size);$('#noteDot').style.background=note.color;$('#notePalette').classList.remove('show');applyNotePaper();
+}
+function closeNote(){noteEls().modal.classList.remove('show');note.lineId=null;note.ctx=null}
+function saveNote(){if(!note.lineId||!note.ctx)return;db.notes[note.lineId]=noteEls().canvas.toDataURL('image/png');save();var id=note.lineId;closeNote();render();toast('انحفظت الملاحظة')}
+function clearNote(){if(!note.ctx)return;noteSnapshot();var c=noteEls().canvas,dpr=window.devicePixelRatio||1;note.ctx.clearRect(0,0,c.width/dpr,c.height/dpr)}
+function notePos(ev){var c=noteEls().canvas,r=c.getBoundingClientRect();return {x:ev.clientX-r.left,y:ev.clientY-r.top}}
+function noteStart(ev){if(!note.ctx)return;ev.preventDefault();noteSnapshot();note.drawing=true;var p=notePos(ev),x=note.ctx;x.beginPath();x.moveTo(p.x,p.y);x.globalCompositeOperation=note.erase?'destination-out':'source-over';x.globalAlpha=note.hl?.35:1;x.lineCap=note.hl?'square':'round';x.strokeStyle=note.color;x.lineWidth=note.erase?note.size*4:(note.hl?note.size*3:note.size)}
+function noteMove(ev){if(!note.drawing||!note.ctx)return;ev.preventDefault();var p=notePos(ev);note.ctx.lineTo(p.x,p.y);note.ctx.stroke()}
+function noteEnd(){if(!note.ctx)return;note.drawing=false;note.ctx.closePath()}
+function bindNotebook(){
+ var c=noteEls().canvas;c.addEventListener('pointerdown',noteStart);c.addEventListener('pointermove',noteMove);window.addEventListener('pointerup',noteEnd);c.addEventListener('pointercancel',noteEnd);
+ $('#noteClose').onclick=closeNote;$('#noteSave').onclick=saveNote;$('#noteClear').onclick=clearNote;$('#noteUndo').onclick=undoNote;$('#noteRedo').onclick=redoNote;
+ $('#notePen').onclick=function(){setNoteTool('pen');$('#notePalette').classList.toggle('show')};$('#noteHl').onclick=function(){setNoteTool('hl')};$('#noteErase').onclick=function(){setNoteTool('erase')};$('#noteSwatch').onclick=function(){$('#notePalette').classList.toggle('show')};
+ $('#noteThin').onclick=function(){setNoteSize(note.size-1)};$('#noteThick').onclick=function(){setNoteSize(note.size+1)};$('#noteSize').oninput=function(){note.size=+this.value};
+ $('#notePaper').onclick=function(){localStorage.setItem('hiwarat_note_paper',localStorage.getItem('hiwarat_note_paper')==='lined'?'plain':'lined');applyNotePaper()};
+ $('#notePalette').addEventListener('click',function(ev){var t=ev.target.closest('.note-tool');if(!t)return;note.color=t.dataset.color;if(note.erase)setNoteTool('pen');$$('.note-tool').forEach(function(x){x.classList.remove('active')});t.classList.add('active');$('#noteDot').style.background=note.color;$('#notePalette').classList.remove('show')});
+}
 function statHtml(){var nl=db.lessons.reduce(function(n,l){return n+countLines(l)},0);return '<div class="stats"><span class="stat">📁 '+db.folders.length+' مجلد</span><span class="stat">💬 '+db.lessons.length+' محادثة</span><span class="stat">🔊 '+nl+' جملة</span></div>'}
 function lessonCard(l){
  var folder=folderById(l.folderId),lines=countLines(l),chars=(l.characters||[]).map(function(c){return c.name}).slice(0,4).join('، ');
@@ -649,7 +713,7 @@ function renderLesson(){
   sc.lines.forEach(function(line){
    if(line.note&&!line.fr&&!line.ar&&!line.en){html+='<div class="note">'+esc(line.note)+'</div>';return}
    var ch=charOf(l,line),initial=(ch.name||'؟').trim().charAt(0);
-   html+='<div class="turn" data-turn="'+line.id+'"><div class="avatar" style="--c:'+esc(ch.color||'#42e8c7')+'">'+esc(initial)+'</div><div><div class="who"><b>'+esc(ch.name)+'</b><button data-edit-char="'+ch.id+'">🎙 الصوت</button></div>'+rowHtml(line,'fr','🇫🇷')+rowHtml(line,'ar','🇸🇾')+rowHtml(line,'en','🇺🇸')+'</div></div>';
+   html+='<div class="turn" data-turn="'+line.id+'"><div class="avatar" style="--c:'+esc(ch.color||'#42e8c7')+'">'+esc(initial)+'</div><div><div class="who"><b>'+esc(ch.name)+'</b><button class="turnact" data-ai-line="'+line.id+'" title="شرح الجملة بـ Google AI">✨</button><button class="turnact '+(db.notes[line.id]?'note-on':'')+'" data-note-line="'+line.id+'" title="دفتر الملاحظات">'+(db.notes[line.id]?'📔':'📓')+'</button><button data-edit-char="'+ch.id+'">🎙 الصوت</button></div>'+rowHtml(line,'fr','🇫🇷')+rowHtml(line,'ar','🇸🇾')+rowHtml(line,'en','🇺🇸')+'</div></div>';
   });
  });
  view.innerHTML=html;
@@ -665,6 +729,8 @@ function bindCards(){
  $$('[data-menu-lesson]').forEach(function(el){el.onclick=function(e){e.stopPropagation();lessonMenu(el.dataset.menuLesson)}});
  $$('[data-edit-chars]').forEach(function(el){el.onclick=function(){charsSheet(el.dataset.editChars)}});
  $$('[data-edit-char]').forEach(function(el){el.onclick=function(){charVoiceSheet(state.lessonId,el.dataset.editChar)}});
+ $$('[data-ai-line]').forEach(function(el){el.onclick=function(e){e.stopPropagation();stopAll();openGoogleAi(el.dataset.aiLine)}});
+ $$('[data-note-line]').forEach(function(el){el.onclick=function(e){e.stopPropagation();stopAll();openNote(el.dataset.noteLine)}});
 }
 function openSheet(html){sheet.innerHTML=html;sheetback.classList.add('show');sheet.classList.add('show')}
 function closeSheet(){sheetback.classList.remove('show');sheet.classList.remove('show');sheet.innerHTML=''}
@@ -781,7 +847,7 @@ function androidBack(){
   $('#stay').onclick=closeSheet;$('#exit').onclick=function(){app.exitApp()};
  });
 }
-load();seed();render();androidBack();if(window.EdgeTTS)EdgeTTS.prewarm();
+bindNotebook();load();seed();render();androidBack();if(window.EdgeTTS)EdgeTTS.prewarm();
 })();
 </script>
 </body>
