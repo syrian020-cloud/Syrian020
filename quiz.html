@@ -99,8 +99,9 @@ function removeImageMd(s){return String(s||'').replace(IMGRE,' ').replace(/[ \t]
 function firstImage(s){var m=new RegExp(IMGRE.source,'i').exec(String(s||''));return m?m[2]:''}
 function onlyImages(s){return !!firstImage(s)&&!removeImageMd(s)}
 function replaceFirstImageUrl(q,img){var m=new RegExp(IMGRE.source,'i').exec(String(q||''));if(!m)return q;return q.slice(0,m.index)+'!['+m[1]+']('+img+')'+q.slice(m.index+m[0].length)}
-function removeFirstImageMd(q){return String(q||'').replace(new RegExp(IMGRE.source,'i'),' ').replace(/[ \t]+/g,' ').trim()}
-function withImage(q,img,initialImg){q=String(q||'').trim();img=String(img||'').trim();initialImg=String(initialImg||'').trim();var existing=firstImage(q);if(initialImg&&img!==initialImg){if(!img)return removeFirstImageMd(q);if(/^https?:\/\/\S+$/.test(img))return existing?replaceFirstImageUrl(q,img):(q?q+'\n':'')+'![image]('+img+')';return q}if(!initialImg&&/^https?:\/\/\S+$/.test(img)&&!existing)q=(q?q+'\n':'')+'![image]('+img+')';return q}
+function removeImageUrl(q,target){var removed=false;return String(q||'').replace(new RegExp(IMGRE.source,'gi'),function(m,alt,url){if(!removed&&url===target){removed=true;return ''}return m})}
+function appendImage(q,img){return (q?q+'\n':'')+'![image]('+img+')'}
+function withImage(q,img,initialImg){q=String(q||'').trim();img=String(img||'').trim();initialImg=String(initialImg||'').trim();var existing=firstImage(q),valid=/^https?:\/\/\S+$/.test(img);if(initialImg&&img!==initialImg){if(!img)return removeImageUrl(q,initialImg);if(valid)return existing?replaceFirstImageUrl(q,img):appendImage(q,img);return q}if(valid&&!existing)return appendImage(q,img);return q}
 function maskImages(line){var imgs=[];var masked=String(line||'').replace(IMGRE,function(m){imgs.push(m);return '\u0001'+(imgs.length-1)+'\u0001'});return {masked:masked,imgs:imgs}}
 function unmaskImages(s,imgs){return String(s||'').replace(/\u0001(\d+)\u0001/g,function(m,i){return imgs[+i]||''})}
 function cleanSpeak(s){return String(s||'').replace(IMGRE,function(m,alt){return ' '+alt+' '}).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(/[=\/\\|_*#@~`«»\[\]()!]/g,' ').replace(/\s+/g,' ').trim()}
