@@ -129,12 +129,15 @@ function detectLang(text,l){
 function counts(){return {folders:data.folders.length,lessons:data.lessons.length,items:data.items.length}}
 
 function stopAudio(){speechRun++;if(window.EdgeTTS)EdgeTTS.stop();if('speechSynthesis' in window)try{speechSynthesis.cancel()}catch(e){}}
+function webSpeak(text,lang){
+ if(!('speechSynthesis' in window))return Promise.resolve();
+ return new Promise(function(res){var u=new SpeechSynthesisUtterance(text);u.lang=(lang||'fr')==='ar'?'ar-SA':(lang==='en'?'en-US':'fr-FR');u.onend=res;u.onerror=res;speechSynthesis.speak(u)});
+}
 function speak(text,lang){
  text=cleanSpeak(text);if(!text)return Promise.resolve();
  stopAudio();var run=++speechRun;
- if(window.EdgeTTS){EdgeTTS.revive();return EdgeTTS.play(text,lang||'fr').catch(function(){})}
- if('speechSynthesis' in window){return new Promise(function(res){var u=new SpeechSynthesisUtterance(text);u.lang=(lang||'fr')==='ar'?'ar-SA':(lang==='en'?'en-US':'fr-FR');u.onend=res;u.onerror=res;speechSynthesis.speak(u)})}
- return Promise.resolve();
+ if(window.EdgeTTS){EdgeTTS.revive();return EdgeTTS.play(text,lang||'fr').catch(function(){return webSpeak(text,lang)})}
+ return webSpeak(text,lang);
 }
 function tone(kind){
  try{
