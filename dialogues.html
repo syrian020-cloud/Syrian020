@@ -643,8 +643,9 @@ function findChar(lesson,name){var n=norm(name);return (lesson.characters||[]).f
 function ensureChars(lesson){
  var found=[];lesson.scenes.forEach(function(s){s.lines.forEach(function(l){if(found.indexOf(l.speaker)<0)found.push(l.speaker)})});
  lesson.characters=lesson.characters||[];
- var onlyNarrator=found.length===1&&norm(found[0])===norm('راوي'),explicitNarrator=/(^|\n)\s*راوي\s*[:：]/.test(lesson.raw||'');
- lesson.scenes.forEach(function(s){s.lines.forEach(function(l){if(norm(l.speaker)===norm('راوي')&&l._autoSpeaker===0)explicitNarrator=true})});
+ var onlyNarrator=found.length===1&&norm(found[0])===norm('راوي'),explicitNarrator=false,hasSpeakerMeta=false;
+ lesson.scenes.forEach(function(s){s.lines.forEach(function(l){if(norm(l.speaker)===norm('راوي')){if(l._autoSpeaker!=null)hasSpeakerMeta=true;if(l._autoSpeaker===0)explicitNarrator=true}})});
+ if(!hasSpeakerMeta&&/(^|\n)\s*راوي\s*[:：]/.test(lesson.raw||''))explicitNarrator=true;
  var narratorOnly=lesson.characters.length>1&&onlyNarrator&&!explicitNarrator;
  if(lesson.characters.length&&onlyNarrator&&!explicitNarrator)found=[];
  found.forEach(function(name,idx){
