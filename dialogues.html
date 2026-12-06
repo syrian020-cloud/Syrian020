@@ -107,6 +107,43 @@ var norm=function(s){return String(s||'').replace(/[أإآ]/g,'ا').replace(/ة/
 var toast=function(m){toastEl.textContent=ux(m);toastEl.classList.add('show');clearTimeout(toastEl.t);toastEl.t=setTimeout(function(){toastEl.classList.remove('show')},2300)};
 function save(){try{localStorage.setItem(DBKEY,JSON.stringify(db))}catch(e){toast('ما في مساحة كافية للحفظ')}}
 function load(){try{var x=JSON.parse(localStorage.getItem(DBKEY)||'null');if(x&&x.folders&&x.lessons)db=x}catch(e){}if(!db.notes)db.notes={}}
+function validId(v){v=String(v||'');return /^[A-Za-z0-9_-]{1,80}$/.test(v)?v:''}
+function validColor(v,i){v=String(v||'');return /^#[0-9a-f]{6}$/i.test(v)?v:PALETTE[i%PALETTE.length]}
+function validImageUrl(v){v=String(v||'');return /^https?:\/\//i.test(v)||/^data:image\/(?:png|jpe?g|webp);base64,[a-z0-9+/=]+$/i.test(v)?v:null}
+function sanitizeBackupDb(x){
+ var out={folders:[],lessons:[],notes:{}},folderMap={},charMap={},lineMap={};
+ (x.folders||[]).forEach(function(f,i){
+  if(!f||typeof f!=='object')return;
+  var oldId=String(f.id||''),id=validId(oldId)||uid();folderMap[oldId]=id;
+  out.folders.push({id:id,name:String(f.name||'مجلد'),icon:String(f.icon||'📁'),color:validColor(f.color,i),image:validImageUrl(f.image),created:+f.created||Date.now()});
+ });
+ (x.lessons||[]).forEach(function(l,li){
+  if(!l||typeof l!=='object')return;
+  var oldLessonId=String(l.id||''),lessonId=validId(oldLessonId)||uid();
+  var nl={id:lessonId,folderId:folderMap[String(l.folderId)]||validId(l.folderId)||'',name:String(l.name||'محادثة'),raw:String(l.raw||''),scenes:[],characters:[],created:+l.created||Date.now()};
+  (Array.isArray(l.characters)?l.characters:[]).forEach(function(c,ci){
+   if(!c||typeof c!=='object')return;
+   var oldCharId=String(c.id||''),charId=validId(oldCharId)||uid();charMap[oldLessonId+':'+oldCharId]=charId;
+   var voices=c.voices||{};
+   nl.characters.push({id:charId,name:String(c.name||defaultPersonName(ci)),color:validColor(c.color,ci),voices:{fr:String(voices.fr||''),ar:String(voices.ar||''),en:String(voices.en||'')}});
+  });
+  (Array.isArray(l.scenes)?l.scenes:[]).forEach(function(sc){
+   if(!sc||typeof sc!=='object')return;
+   var ns={title:String(sc.title||''),image:validImageUrl(sc.image),lines:[]};
+   (Array.isArray(sc.lines)?sc.lines:[]).forEach(function(line){
+    if(!line||typeof line!=='object')return;
+    var oldLineId=String(line.id||''),lineId=validId(oldLineId)||uid();lineMap[oldLineId]=lineId;
+    ns.lines.push({id:lineId,speaker:String(line.speaker||'راوي'),speakerId:charMap[oldLessonId+':'+String(line.speakerId)]||validId(line.speakerId)||'',fr:String(line.fr||''),ar:String(line.ar||''),en:String(line.en||''),note:String(line.note||'')});
+   });
+   nl.scenes.push(ns);
+  });
+  ensureChars(nl);out.lessons.push(nl);
+ });
+ if(x.notes&&typeof x.notes==='object')Object.keys(x.notes).forEach(function(k){
+  var id=lineMap[String(k)]||validId(k),img=validImageUrl(x.notes[k]);if(id&&img)out.notes[id]=img;
+ });
+ return out;
+}
 function imageFileToDataUrl(file,cb){
  var reader=new FileReader();
  reader.onload=function(){var img=new Image();img.onload=function(){
@@ -933,7 +970,7 @@ async function exportBackup(){
 function importBackupText(txt){
  try{
   var x=JSON.parse(txt);if(!x||x.type!=='hiwarat-backup'||!x.db||!Array.isArray(x.db.folders)||!Array.isArray(x.db.lessons))throw new Error('bad backup');
-  db=x.db;save();closeSheet();state={view:'home',folderId:null,lessonId:null,search:''};render();toast('رجعت النسخة');
+  db=sanitizeBackupDb(x.db);save();closeSheet();state={view:'home',folderId:null,lessonId:null,search:''};render();toast('رجعت النسخة');
  }catch(e){toast('الملف غير صالح')}
 }
 $('#backupBtn').onclick=function(){
