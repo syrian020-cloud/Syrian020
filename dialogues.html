@@ -836,7 +836,7 @@ function playConversation(loop){
  (async function(){do{await round()}while(loop&&run===playback.run);if(run===playback.run)stopAll()})();
 }
 function exportItems(lesson){
- var items=seqItems(lesson).map(function(it){var voice=it.voice||EdgeTTS.voiceOf(edgeLang(it.lang));if(EdgeTTS.currentVoice)voice=EdgeTTS.currentVoice(voice);return {text:cleanSpeak(it.text),lang:it.lang,voice:voice,rate:EdgeTTS.rateOf(edgeLang(it.lang))}});
+ var items=seqItems(lesson).map(function(it){var elang=edgeLang(it.lang),voice=it.voice||EdgeTTS.voiceOf(elang);if(EdgeTTS.currentVoice)voice=EdgeTTS.currentVoice(voice);return {text:cleanSpeak(it.text),lang:elang,locale:EdgeTTS.localeOf?EdgeTTS.localeOf(elang):elang,voice:voice,rate:EdgeTTS.rateOf(elang)}});
  return items;
 }
 async function blobToBase64(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1]||'')};r.onerror=rej;r.readAsDataURL(blob)})}

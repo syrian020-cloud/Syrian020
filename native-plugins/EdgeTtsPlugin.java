@@ -143,6 +143,7 @@ public class EdgeTtsPlugin extends Plugin {
         String text = call.getString("text");
         String voice = call.getString("voice", "fr-FR-YvetteNeural");
         String rate = call.getString("rate", "+0%");
+        String lang = call.getString("lang", "fr-FR");
         if (text == null || text.trim().isEmpty()) {
             call.reject("missing text");
             return;
@@ -150,9 +151,10 @@ public class EdgeTtsPlugin extends Plugin {
         final String t = text;
         final String v = voice;
         final String r = rate;
+        final String l = lang;
         new Thread(() -> {
             try {
-                File out = synth(t, v, r);
+                File out = synth(t, v, r, l);
                 JSObject res = new JSObject();
                 res.put("path", out.getAbsolutePath());
                 call.resolve(res);
@@ -192,7 +194,8 @@ public class EdgeTtsPlugin extends Plugin {
                     if (text.isEmpty()) continue;
                     String voice = it.optString("voice", "fr-FR-YvetteNeural");
                     String rate = it.optString("rate", "+0%");
-                    File part = synth(text, voice, rate);
+                    String lang = it.optString("locale", it.optString("lang", "fr-FR"));
+                    File part = synth(text, voice, rate, lang);
                     FileInputStream in = null;
                     try {
                         in = new FileInputStream(part);
@@ -465,9 +468,15 @@ public class EdgeTtsPlugin extends Plugin {
         }
     }
 
-    private File synth(String text, String voice, String rate) throws Exception {
+    private static String xmlLang(String lang, String voice) {
+        if (lang != null && lang.matches("[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*")) return lang;
+        String[] parts = String.valueOf(voice).split("-");
+        return parts.length >= 2 ? parts[0] + "-" + parts[1] : "fr-FR";
+    }
+
+    private File synth(String text, String voice, String rate, String lang) throws Exception {
         String ssml = "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis'"
-                + " xml:lang='en-US'><voice name='" + fullVoiceName(voice)
+                + " xml:lang='" + xmlLang(lang, voice) + "'><voice name='" + fullVoiceName(voice)
                 + "'><prosody pitch='+0Hz' rate='" + rate + "' volume='+0%'>"
                 + escXml(text) + "</prosody></voice></speak>";
 
