@@ -2023,7 +2023,8 @@ function phraseEditor(f, l, p) {
     (window.EdgeTTS && EdgeTTS.voices ? EdgeTTS.voices(lg) : []).forEach(function (v) {
       var o = document.createElement('option');
       o.value = v; o.textContent = v;
-      if (p.voice === v) o.selected = true;
+      var pv = window.EdgeTTS && EdgeTTS.currentVoice ? EdgeTTS.currentVoice(p.voice) : p.voice;
+      if (pv === v) o.selected = true;
       vSel.appendChild(o);
     });
   }
