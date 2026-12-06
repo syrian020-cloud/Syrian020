@@ -909,6 +909,19 @@ function copyTemplateText(){
  function fallback(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand('copy');toast('انسخ النموذج')}catch(e){toast('الملف غير صالح')}ta.remove()}
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){toast('انسخ النموذج')}).catch(fallback);else fallback();
 }
+function remapLessonNotes(oldLesson,newLesson){
+ var oldLines=allLines(oldLesson),newLines=allLines(newLesson),used={},kept={},sameCount=oldLines.length===newLines.length;
+ function fp(line){return [line.speaker,line.fr,line.ar,line.en].map(norm).join('|')}
+ newLines.forEach(function(nl,i){
+  var match=null,key=fp(nl);
+  for(var j=0;j<oldLines.length;j++)if(!used[oldLines[j].id]&&fp(oldLines[j])===key){match=oldLines[j];break}
+  if(!match&&sameCount&&oldLines[i]&&!used[oldLines[i].id])match=oldLines[i];
+  if(match){used[match.id]=1;if(db.notes[match.id])kept[nl.id]=db.notes[match.id]}
+ });
+ var oldIds={};oldLines.forEach(function(line){oldIds[line.id]=1});
+ Object.keys(db.notes).forEach(function(id){if(!oldIds[id])kept[id]=db.notes[id]});
+ db.notes=kept;
+}
 function lessonSheet(existing){
  var folderId=existing?existing.folderId:(state.folderId||db.folders[0]&&db.folders[0].id);
  if(!folderId){toast('ضيف مجلد أولاً');return}
@@ -923,7 +936,7 @@ function lessonSheet(existing){
   var typed=readCharEditors(),raw=$('#raw').value.trim(),name=$('#lessonName').value.trim();
   if(!raw){toast('الصق المحادثة أولاً');return}
   var nl=makeLesson(raw,name,typed,folderId);
-  if(existing){nl.id=existing.id;nl.created=existing.created;db.lessons=db.lessons.map(function(x){return x.id===existing.id?nl:x});state.lessonId=nl.id}
+  if(existing){nl.id=existing.id;nl.created=existing.created;remapLessonNotes(existing,nl);db.lessons=db.lessons.map(function(x){return x.id===existing.id?nl:x});state.lessonId=nl.id}
   else{db.lessons.push(nl);state.lessonId=nl.id}
   save();closeSheet();state.view='lesson';render();toast('انحفظت المحادثة');
  };
