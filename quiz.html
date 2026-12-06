@@ -422,7 +422,6 @@ function confirmExit(){openModal(t('exitTitle'),'<div class="notice">'+esc(t('ex
 if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App){try{Capacitor.Plugins.App.addListener('backButton',function(){if(document.querySelector('.overlay')){document.querySelector('.overlay').remove();return}if(view.name!=='folders')back();else confirmExit()})}catch(e){}}
 render();
 if(window.EdgeTTS)EdgeTTS.prewarm();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw-quiz.js').catch(function(){});
 })();
 </script>
 </body>

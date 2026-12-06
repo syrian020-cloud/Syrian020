@@ -9,7 +9,6 @@ rm -rf www
 mkdir -p www/js www/fonts
 cp quiz.html www/index.html
 cp manifest-quiz.json www/manifest.json
-cp sw-quiz.js www/
 cp icon-quiz-192.png icon-quiz-512.png www/
 cp js/edge-tts.js www/js/
 cp fonts/*.woff2 www/fonts/
