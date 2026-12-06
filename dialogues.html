@@ -643,6 +643,7 @@ function findChar(lesson,name){var n=norm(name);return (lesson.characters||[]).f
 function ensureChars(lesson){
  var found=[];lesson.scenes.forEach(function(s){s.lines.forEach(function(l){if(found.indexOf(l.speaker)<0)found.push(l.speaker)})});
  lesson.characters=lesson.characters||[];
+ var narratorOnly=lesson.characters.length>1&&found.length===1&&norm(found[0])===norm('راوي');
  if(lesson.characters.length&&found.length===1&&norm(found[0])===norm('راوي'))found=[];
  found.forEach(function(name,idx){
   var lines=[];lesson.scenes.forEach(function(s){s.lines.forEach(function(l){if(norm(l.speaker)===norm(name))lines.push(l)})});
@@ -653,6 +654,10 @@ function ensureChars(lesson){
  });
  if(!lesson.characters.length)lesson.characters.push(defaultChar('راوي',0));
  lesson.scenes.forEach(function(s){s.lines.forEach(function(l){if(!l.speakerId)l.speakerId=lesson.characters[0].id})});
+ if(narratorOnly&&!lesson.scenes.some(function(sc){return !!sc.image})){
+  var turn=0;
+  lesson.scenes.forEach(function(s){s.lines.forEach(function(l){if(lineLangs(l).length){l.speakerId=lesson.characters[turn%lesson.characters.length].id;turn++}})});
+ }
 }
 function makeLesson(raw,name,chars,folderId){
  var p=parseConversation(raw),lesson={id:uid(),folderId:folderId,name:name||p.title||'محادثة جديدة',raw:raw,scenes:p.scenes,characters:chars||[],created:Date.now()};
