@@ -175,7 +175,7 @@ var TR={
  addWhat:{ar:'شو بدك تضيف؟',fr:'Que veux-tu ajouter ?',en:'What do you want to add?'},addFolder:{ar:'📁 مجلد جديد',fr:'📁 Nouveau dossier',en:'📁 New folder'},addLesson:{ar:'💬 محادثة جديدة',fr:'💬 Nouveau dialogue',en:'💬 New dialogue'},
  langTitle:{ar:'لغة التطبيق',fr:'Langue de l’application',en:'App language'},
  games:{ar:'الألعاب',fr:'Jeux',en:'Games'},matchGame:{ar:'🧩 لعبة التوصيل',fr:'🧩 Jeu d’association',en:'🧩 Matching game'},listenGame:{ar:'🎧 لعبة الاستماع',fr:'🎧 Jeu d’écoute',en:'🎧 Listening game'},
- chooseGame:{ar:'اختار لعبة للمحادثة الحالية',fr:'Choisis un jeu pour ce dialogue',en:'Choose a game for this dialogue'},choosePair:{ar:'اختار لغة المطابقة',fr:'Choisis la langue',en:'Choose the language'},exit:{ar:'خروج',fr:'Quitter',en:'Exit'},replay:{ar:'إعادة اللعب',fr:'Rejouer',en:'Play again'},score:{ar:'النتيجة',fr:'Score',en:'Score'},noPhrases:{ar:'ما في جمل كافية للّعبة',fr:'Pas assez de phrases pour le jeu',en:'Not enough phrases for the game'},openLesson:{ar:'افتح محادثة أولاً',fr:'Ouvre d’abord un dialogue',en:'Open a dialogue first'},listenPick:{ar:'اسمع واختار الترجمة الصحيحة',fr:'Écoute et choisis la bonne traduction',en:'Listen and choose the correct translation'},imageGame:{ar:'🖼 لعبة الصور',fr:'🖼 Jeu des images',en:'🖼 Picture game'},imagePick:{ar:'شو الشي بالصورة؟ اضغط على الصورة لسماع الجواب.',fr:'Que voit-on sur l’image ? Touche l’image pour entendre la réponse.',en:'What is in the picture? Tap the image to hear the answer.'},noImages:{ar:'ما في صور كافية بهيدا الدرس',fr:'Pas assez d’images dans ce dialogue',en:'Not enough pictures in this dialogue'}
+ chooseGame:{ar:'اختار لعبة للمحادثة الحالية',fr:'Choisis un jeu pour ce dialogue',en:'Choose a game for this dialogue'},choosePair:{ar:'اختار لغة المطابقة',fr:'Choisis la langue',en:'Choose the language'},exit:{ar:'خروج',fr:'Quitter',en:'Exit'},replay:{ar:'إعادة اللعب',fr:'Rejouer',en:'Play again'},score:{ar:'النتيجة',fr:'Score',en:'Score'},noPhrases:{ar:'ما في جمل كافية للّعبة',fr:'Pas assez de phrases pour le jeu',en:'Not enough phrases for the game'},openLesson:{ar:'افتح محادثة أولاً',fr:'Ouvre d’abord un dialogue',en:'Open a dialogue first'},listenPick:{ar:'اسمع واختار الترجمة الصحيحة',fr:'Écoute et choisis la bonne traduction',en:'Listen and choose the correct translation'},readRepeatGame:{ar:'🗣 لعبة اقرأ وانطق',fr:'🗣 Lis et répète',en:'🗣 Read & Repeat game'},wordOrderGame:{ar:'🔤 لعبة ترتيب الكلمات',fr:'🔤 Ordre des mots',en:'🔤 Word order game'},listenPickGame:{ar:'👂 اسمع واختار',fr:'👂 Écoute et choisis',en:'👂 Listen & pick'},listenTypeGame:{ar:'✍️ اسمع واكتب',fr:'✍️ Écoute et écris',en:'✍️ Listen & type game'},repeatPrompt:{ar:'اسمع الجملة، اقرأها، ثم كررها بصوت عالٍ.',fr:'Écoute la phrase, lis-la, puis répète-la à voix haute.',en:'Listen, read, then repeat aloud.'},saidCorrect:{ar:'✅ قلتها صح',fr:'✅ Je l’ai bien dit',en:'✅ I said it correctly'},tryAgain:{ar:'↻ إعادة',fr:'↻ Réessayer',en:'↻ Try again'},orderPrompt:{ar:'رتّب الكلمات لتكوين الجملة الفرنسية.',fr:'Remets les mots dans l’ordre pour former la phrase française.',en:'Order the words to build the French sentence.'},typePrompt:{ar:'اسمع الجملة واكتبها بالفرنسية.',fr:'Écoute la phrase et écris-la en français.',en:'Listen and type the French sentence.'},typeHere:{ar:'اكتب الجواب هنا…',fr:'Écris la réponse ici…',en:'Type the answer here…'},check:{ar:'تحقق',fr:'Vérifier',en:'Check'},correctWas:{ar:'الجواب الصحيح',fr:'Bonne réponse',en:'Correct answer'},listenPickFr:{ar:'اسمع واختار الجملة الفرنسية الصحيحة',fr:'Écoute et choisis la bonne phrase française',en:'Listen and choose the correct French phrase'},imageGame:{ar:'🖼 لعبة الصور',fr:'🖼 Jeu des images',en:'🖼 Picture game'},imagePick:{ar:'شو الشي بالصورة؟ اضغط على الصورة لسماع الجواب.',fr:'Que voit-on sur l’image ? Touche l’image pour entendre la réponse.',en:'What is in the picture? Tap the image to hear the answer.'},noImages:{ar:'ما في صور كافية بهيدا الدرس',fr:'Pas assez d’images dans ce dialogue',en:'Not enough pictures in this dialogue'}
 };
 var TXT={
 'إلغاء':{fr:'Annuler',en:'Cancel'},'حفظ':{fr:'Enregistrer',en:'Save'},'إضافة':{fr:'Ajouter',en:'Add'},'نعم، احذف':{fr:'Oui, supprimer',en:'Yes, delete'},
@@ -1450,6 +1450,56 @@ function startListenGame(l,a){
  }
  round();
 }
+function gameFrLines(l){return allLines(l).filter(function(x){return x.fr})}
+function normAnswer(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.!?,;:!؟«»"'’\u2026-]+/g,' ').replace(/\s+/g,' ').trim()}
+function startReadRepeatGame(l){
+ var pool=gameFrLines(l);if(pool.length<2){toast(T('noPhrases'));return}
+ var rounds=shuffleArr(pool).slice(0,8),ov=gameOverlay(T('readRepeatGame')),body=ov.querySelector('#gameBody'),idx=0,score=0;
+ function round(){
+  var cur=rounds[idx];ov.querySelector('#gameScore').textContent=(idx+1)+'/'+rounds.length;
+  body.innerHTML='<div class="gamecenter" style="min-height:45vh;place-items:start center"><div style="width:100%;display:grid;gap:10px"><p class="small">'+T('repeatPrompt')+'</p><button class="btn main" id="rrHear">🔊 '+T('play')+'</button><div class="gamecard" dir="ltr">'+esc(cur.fr)+'</div><button class="btn main" id="rrOk">'+T('saidCorrect')+'</button><button class="btn" id="rrAgain">'+T('tryAgain')+'</button></div></div>';
+  ov.querySelector('#rrHear').onclick=function(){speakGame(l,cur,'fr')};ov.querySelector('#rrAgain').onclick=function(){speakGame(l,cur,'fr')};speakGame(l,cur,'fr');
+  ov.querySelector('#rrOk').onclick=function(){score++;idx++;idx<rounds.length?round():endGame(ov,score,rounds.length,function(){startReadRepeatGame(l)})};
+ }
+ round();
+}
+function startWordOrderGame(l){
+ var pool=gameFrLines(l).filter(function(x){return x.fr.split(/\s+/).length>1});if(pool.length<2){toast(T('noPhrases'));return}
+ var rounds=shuffleArr(pool).slice(0,8),ov=gameOverlay(T('wordOrderGame')),body=ov.querySelector('#gameBody'),idx=0,score=0,lock=false;
+ function round(){
+  lock=false;var cur=rounds[idx],words=cur.fr.split(/\s+/).filter(Boolean),parts=shuffleArr(words),chosen=[];ov.querySelector('#gameScore').textContent=(idx+1)+'/'+rounds.length;
+  function paint(){
+   body.innerHTML='<div style="width:100%;display:grid;gap:10px"><p class="small">'+T('orderPrompt')+'</p><div class="gamecard" id="woAnswer" dir="ltr">'+esc(chosen.join(' '))+'</div><div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center">'+parts.map(function(w,i){return '<button class="btn" data-i="'+i+'" '+(chosen.indexOf(i)>=0?'disabled style="opacity:.35"':'')+'>'+esc(w)+'</button>'}).join('')+'</div><button class="btn" id="woReset">'+T('tryAgain')+'</button></div>';
+   body.querySelectorAll('[data-i]').forEach(function(b){b.onclick=function(){if(lock)return;chosen.push(+b.dataset.i);if(chosen.length===parts.length){lock=true;var guess=chosen.map(function(i){return parts[i]}).join(' '),ok=normAnswer(guess)===normAnswer(cur.fr);if(ok)score++;body.querySelector('#woAnswer').className='gamecard '+(ok?'done':'bad');setTimeout(function(){idx++;idx<rounds.length?round():endGame(ov,score,rounds.length,function(){startWordOrderGame(l)})},900)}else paint()}});
+   body.querySelector('#woReset').onclick=function(){chosen=[];paint()};
+  }
+  paint();speakGame(l,cur,'fr');
+ }
+ round();
+}
+function startListenPickFrGame(l){
+ var pool=gameFrLines(l);if(pool.length<4){toast(T('noPhrases'));return}
+ var rounds=shuffleArr(pool).slice(0,8),ov=gameOverlay(T('listenPickGame')),body=ov.querySelector('#gameBody'),idx=0,score=0,lock=false;
+ function round(){
+  lock=false;ov.querySelector('#gameScore').textContent=(idx+1)+'/'+rounds.length;var cur=rounds[idx],opts=shuffleArr([cur].concat(shuffleArr(pool.filter(function(x){return x.id!==cur.id})).slice(0,3)));
+  body.innerHTML='<div class="gamecenter" style="min-height:45vh;place-items:start center"><div style="width:100%"><button class="btn main" id="lpAgain" style="width:100%;margin-bottom:12px">🔊 '+T('listenPickFr')+'</button><div style="display:grid;gap:9px">'+opts.map(function(x){return '<button class="gamecard" data-id="'+x.id+'" dir="ltr">'+esc(x.fr)+'</button>'}).join('')+'</div></div></div>';
+  ov.querySelector('#lpAgain').onclick=function(){speakGame(l,cur,'fr')};speakGame(l,cur,'fr');
+  body.querySelectorAll('.gamecard').forEach(function(c){c.onclick=function(){if(lock)return;lock=true;var ok=c.dataset.id===cur.id;if(ok)score++;c.classList.add(ok?'done':'bad');var good=body.querySelector('[data-id="'+cur.id+'"]');if(good)good.classList.add('done');setTimeout(function(){idx++;idx<rounds.length?round():endGame(ov,score,rounds.length,function(){startListenPickFrGame(l)})},800)}});
+ }
+ round();
+}
+function startListenTypeGame(l){
+ var pool=gameFrLines(l);if(pool.length<2){toast(T('noPhrases'));return}
+ var rounds=shuffleArr(pool).slice(0,8),ov=gameOverlay(T('listenTypeGame')),body=ov.querySelector('#gameBody'),idx=0,score=0,lock=false;
+ function round(){
+  lock=false;var cur=rounds[idx];ov.querySelector('#gameScore').textContent=(idx+1)+'/'+rounds.length;
+  body.innerHTML='<div class="gamecenter" style="min-height:45vh;place-items:start center"><div style="width:100%;display:grid;gap:10px"><p class="small">'+T('typePrompt')+'</p><button class="btn main" id="ltHear">🔊 '+T('play')+'</button><input class="field" id="ltAnswer" dir="ltr" placeholder="'+T('typeHere')+'"><button class="btn main" id="ltCheck">'+T('check')+'</button><div id="ltResult"></div></div></div>';
+  ov.querySelector('#ltHear').onclick=function(){speakGame(l,cur,'fr')};speakGame(l,cur,'fr');
+  function done(){if(lock)return;lock=true;var ok=normAnswer(ov.querySelector('#ltAnswer').value)===normAnswer(cur.fr);if(ok)score++;ov.querySelector('#ltResult').innerHTML='<div class="gamecard '+(ok?'done':'bad')+'" dir="ltr">'+esc((ok?'✓ ':'✗ '+T('correctWas')+': ')+cur.fr)+'</div>';setTimeout(function(){idx++;idx<rounds.length?round():endGame(ov,score,rounds.length,function(){startListenTypeGame(l)})},1300)}
+  ov.querySelector('#ltCheck').onclick=done;ov.querySelector('#ltAnswer').onkeydown=function(e){if(e.key==='Enter')done()};
+ }
+ round();
+}
 function latinTitlePart(title){
  var t=String(title||'').replace(/[*_`#]/g,'').trim();t=t.replace(/^\s*\d+\\?\.\s*/,'');
  var parts=t.split(/\s*(?:–|—|\s+-\s+|\s+-|-)\s*/);
@@ -1515,8 +1565,8 @@ function startImageGame(l,mode){
 }
 function gamesMenu(){
  var l=lessonById(state.lessonId);if(!l){toast(T('openLesson'));return}
- openSheet('<h3>'+T('games')+'</h3><p>'+T('chooseGame')+'</p><div class="actions"><button class="btn" id="matchG">'+T('matchGame')+'</button><button class="btn" id="listenG">'+T('listenGame')+'</button><button class="btn" id="imageG">'+T('imageGame')+'</button></div>');
- $('#matchG').onclick=function(){closeSheet();gamePairScreen(l,'match')};$('#listenG').onclick=function(){closeSheet();gamePairScreen(l,'listen')};$('#imageG').onclick=function(){closeSheet();imageGameModeSheet(l)};
+ openSheet('<h3>'+T('games')+'</h3><p>'+T('chooseGame')+'</p><div class="actions"><button class="btn" id="matchG">'+T('matchGame')+'</button><button class="btn" id="listenG">'+T('listenGame')+'</button><button class="btn" id="rrG">'+T('readRepeatGame')+'</button><button class="btn" id="imageG">'+T('imageGame')+'</button><button class="btn" id="woG">'+T('wordOrderGame')+'</button><button class="btn" id="lpG">'+T('listenPickGame')+'</button><button class="btn" id="ltG">'+T('listenTypeGame')+'</button></div>');
+ $('#matchG').onclick=function(){closeSheet();gamePairScreen(l,'match')};$('#listenG').onclick=function(){closeSheet();gamePairScreen(l,'listen')};$('#rrG').onclick=function(){closeSheet();startReadRepeatGame(l)};$('#imageG').onclick=function(){closeSheet();imageGameModeSheet(l)};$('#woG').onclick=function(){closeSheet();startWordOrderGame(l)};$('#lpG').onclick=function(){closeSheet();startListenPickFrGame(l)};$('#ltG').onclick=function(){closeSheet();startListenTypeGame(l)};
 }
 $('#gamesBtn').onclick=gamesMenu;
 function androidBack(){
