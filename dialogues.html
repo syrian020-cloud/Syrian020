@@ -1072,7 +1072,7 @@ function speakImageItem(l,it){
 }
 function startImageGame(l){
  var items=imageItems(l);if(items.length<2){toast(T('noImages'));return}
- var rounds=shuffleArr(items).slice(0,8),ov=gameOverlay(T('imageGame')),body=ov.querySelector('#gameBody'),idx=0,score=0,lock=false;
+ var rounds=shuffleArr(items),ov=gameOverlay(T('imageGame')),body=ov.querySelector('#gameBody'),idx=0,score=0,lock=false;
  function fillers(cur){
   var used={},opts=[cur];used[norm(cur.label)]=1;
   shuffleArr(items.filter(function(x){return x!==cur})).forEach(function(x){if(opts.length<4&&!used[norm(x.label)]){used[norm(x.label)]=1;opts.push(x)}});
