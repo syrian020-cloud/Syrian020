@@ -165,7 +165,7 @@ function imageFileToDataUrl(file,cb){
 }
 var PALETTE=['#42e8c7','#ff9aa8','#ffd166','#69b7ff','#a78bfa','#7ef29d','#ffab70','#8be9fd'];
 var FLAG_LANG={CN:'zh',JP:'ja',KR:'ko',TH:'th',VN:'vi',IN:'hi',GR:'el',GE:'ka',AM:'hy',IL:'he',FR:'fr',US:'en',GB:'en',AU:'en',DE:'de',ES:'es',IT:'it',RU:'ru',TR:'tr',PT:'pt',BR:'pt',NL:'nl',PL:'pl',UA:'uk',SE:'sv',IR:'fa',PK:'ur',BD:'bn',ID:'id',MY:'ms',PH:'tl',RO:'ro',HU:'hu',CZ:'cs',BG:'bg',HR:'hr',RS:'sr',DK:'da',NO:'nb',FI:'fi',MN:'mn',KE:'sw',ZA:'zu',NG:'yo',ET:'am',IS:'is',AL:'sq',LT:'lt',LV:'lv',EE:'et',TZ:'sw',SY:'ar',SA:'ar',EG:'ar',JO:'ar',LB:'ar',MA:'ar',DZ:'ar',TN:'ar',AE:'ar',IQ:'ar',KW:'ar',QA:'ar',BH:'ar',OM:'ar',YE:'ar',LY:'ar'};
-var LANG_FLAG={fr:'🇫🇷',ar:'🇸🇾',en:'🇺🇸',zh:'🇨🇳',ja:'🇯🇵',ko:'🇰🇷',th:'🇹🇭',vi:'🇻🇳',hi:'🇮🇳',el:'🇬🇷',ka:'🇬🇪',hy:'🇦🇲',he:'🇮🇱',de:'🇩🇪',es:'🇪🇸',it:'🇮🇹',ru:'🇷🇺',tr:'🇹🇷',pt:'🇵🇹',nl:'🇳🇱',pl:'🇵🇱',uk:'🇺🇦',sv:'🇸🇪',fa:'🇮🇷',ur:'🇵🇰',bn:'🇧🇩',id:'🇮🇩',ms:'🇲🇾',tl:'🇵🇭',ro:'🇷🇴',hu:'🇭🇺',cs:'🇨🇿',bg:'🇧🇬',hr:'🇭🇷',sr:'🇷🇸',da:'🇩🇰',nb:'🇳🇴',fi:'🇫🇮',mn:'🇲🇳',sw:'🇰🇪',zu:'🇿🇦',yo:'🇳🇬',am:'🇪🇹',is:'🇮🇸',sq:'🇦🇱',lt:'🇱🇹',lv:'🇱🇻',et:'🇪🇪'};
+var LANG_FLAG={fr:'🇫🇷',ar:'🇸🇾',en:'🇺🇸',zh:'🇨🇳',ja:'🇯🇵',ko:'🇰🇷',th:'🇹🇭',vi:'🇻🇳',hi:'🇮🇳',el:'🇬🇷',ka:'🇬🇪',hy:'🇦🇲',he:'🇮🇱',de:'🇩🇪',es:'🇪🇸',it:'🇮🇹',ru:'🇷🇺',tr:'🇹🇷',pt:'🇵🇹',nl:'🇳🇱',pl:'🇵🇱',uk:'🇺🇦',sv:'🇸🇪',fa:'🇮🇷',ur:'🇵🇰',bn:'🇧🇩',id:'🇮🇩',ms:'🇲🇾',tl:'🇵🇭',ro:'🇷🇴',hu:'🇭🇺',cs:'🇨🇿',bg:'🇧🇬',hr:'🇭🇷',sr:'🇷🇸',da:'🇩🇰',nb:'🇳🇴',fi:'🇫🇮',mn:'🇲🇳',sw:'🇰🇪',zu:'🇿🇦',yo:'🇳🇬',am:'🇪🇹',is:'🇮🇸',sq:'🇦🇱',lt:'🇱🇹',lv:'🇱🇻',et:'🇪🇪',ind:'🇮🇩'};
 function flagFromCC(cc){return String.fromCodePoint(0x1F1E6+cc.charCodeAt(0)-65)+String.fromCodePoint(0x1F1E6+cc.charCodeAt(1)-65)}
 Object.keys(FLAG_LANG).forEach(function(cc){var l=FLAG_LANG[cc];if(!LANG_FLAG[l])LANG_FLAG[l]=flagFromCC(cc)});
 var LINE_CORE={id:1,speaker:1,speakerId:1,note:1,latin:1,arp:1};
@@ -274,7 +274,7 @@ function flagOfVoice(v){var m=/^[a-z]{2,3}-([A-Z]{2})/.exec(v||'');if(!m)return'
 function vlabel(v){var n=String(v||'').replace(/MultilingualNeural$/,'').replace(/Neural$/,'').split('-').pop();return n+' '+flagOfVoice(v)}
 function voiceOptions(lang,cur){
  if(window.EdgeTTS&&EdgeTTS.currentVoice)cur=EdgeTTS.currentVoice(cur);
- var arr=(window.EdgeTTS&&EdgeTTS.voices?EdgeTTS.voices(lang):[])||[];
+ var arr=(window.EdgeTTS&&EdgeTTS.voices?EdgeTTS.voices(edgeLang(lang)):[])||[];
  if(arr.indexOf(cur)<0&&cur)arr=[cur].concat(arr);
  return arr.map(function(v){return '<option value="'+esc(v)+'" '+(v===cur?'selected':'')+'>'+esc(vlabel(v))+'</option>'}).join('');
 }
@@ -544,7 +544,8 @@ function flagCC(flag){
  if(!/^[\u{1F1E6}-\u{1F1FF}]{2}/u.test(flag||''))return '';
  return String.fromCharCode(flag.codePointAt(0)-0x1F1E6+65)+String.fromCharCode(flag.codePointAt(2)-0x1F1E6+65);
 }
-function langOfFlag(flag){var cc=flagCC(flag);return FLAG_LANG[cc]||cc.toLowerCase()||'fr'}
+function langOfFlag(flag){var cc=flagCC(flag),l=FLAG_LANG[cc]||cc.toLowerCase()||'fr';return l==='id'?'ind':l}
+function edgeLang(lang){return lang==='ind'?'id':lang}
 var LANG_LABEL_RE=/^(?:الأصلية|الأصلي|النص|الكتابة(?:\s+(?:الأصلية|اللاتينية|العربية))?|المعنى(?:\s+(?:بالعربي|بالعربية|بالإنجليزية|بالإنكليزية|إنجليزي|عربي))?|الترجمة(?:\s+\S+)?|الإنجليزية|الانجليزية|English|Meaning|النطق(?:\s+\S+)?|اللفظ|تقريب(?:\s+\S+)?)\s*[:：]\s*/u;
 function cleanLangSegment(t){
  t=String(t||'').replace(/^\s*[|•·]+\s*/,'').replace(/\s*[|•·]+\s*$/,'').trim();
@@ -591,7 +592,7 @@ function parseConversation(raw){
   if(kind==='arp'){cur.arp=(cur.arp?cur.arp+' · ':'')+text;return}
   if(kind==='note'){cur.note=(cur.note?cur.note+'\n':'')+text;return}
   if(lang){
-   if(cur[lang]){if(norm(cur[lang])===norm(text))return;flush(),cur=newLine()}
+   if(cur[lang])flush(),cur=newLine()
    cur[lang]=text;
    if(cur._langs.indexOf(lang)<0)cur._langs.push(lang);
    if(flag)cur._flags[lang]=flag;
@@ -601,7 +602,7 @@ function parseConversation(raw){
   var line=stripMd(orig.replace(/^>\s?/,'').trim());
   line=line.replace(/^\s*(?:\[(?:\d{1,2}:)?\d{1,2}:\d{1,2}(?:[.,]\d{1,3})?\]|(?:\d{1,2}:)?\d{1,2}:\d{1,2}(?:[.,]\d{1,3})?)(?:\s*-+>\s*(?:\d{1,2}:)?\d{1,2}:\d{1,2}(?:[.,]\d{1,3})?)?\s*/,'');
   if(!line)return;
-  if(/^={3,}$/.test(line))return;
+  if(/^={3,}$/.test(line)){flush();return}
   var im=line.match(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)[^)]*\)/);
   if(im){scene.image=im[1];return}
   if(/^#{2,4}\s+/.test(line)){
@@ -693,8 +694,8 @@ function playModeOptions(lesson){
 }
 function langsForMode(lesson){
  var langs=lessonLangs(lesson),m=playMode();
- if(m==='frar')return ['fr','ar'].filter(function(x){return langs.indexOf(x)>=0});
- if(m==='fren')return ['fr','en'].filter(function(x){return langs.indexOf(x)>=0});
+ if(m==='frar'&&langs.indexOf('fr')>=0&&langs.indexOf('ar')>=0)return ['fr','ar'];
+ if(m==='fren'&&langs.indexOf('fr')>=0&&langs.indexOf('en')>=0)return ['fr','en'];
  if(m!=='all'&&langs.indexOf(m)>=0)return [m];
  return langs;
 }
@@ -727,12 +728,12 @@ function playEntryLocal(a){
 function speakText(text,lang,voice,run){
  if(!window.EdgeTTS)return Promise.resolve();
  run=run==null?playback.run:run;EdgeTTS.revive();
- return EdgeTTS.audio(cleanSpeak(text),lang,voice).then(function(a){
+ return EdgeTTS.audio(cleanSpeak(text),edgeLang(lang),voice).then(function(a){
   if(run!==playback.run)return;
   return playEntryLocal(a);
  }).catch(function(e){
   if(run!==playback.run)return;
-  return EdgeTTS.play(cleanSpeak(text),lang,voice);
+  return EdgeTTS.play(cleanSpeak(text),edgeLang(lang),voice);
  });
 }
 function highlight(lineId,lang){
@@ -823,7 +824,7 @@ function playConversation(loop){
  (async function(){do{await round()}while(loop&&run===playback.run);if(run===playback.run)stopAll()})();
 }
 function exportItems(lesson){
- var items=seqItems(lesson).map(function(it){var voice=it.voice||EdgeTTS.voiceOf(it.lang);if(EdgeTTS.currentVoice)voice=EdgeTTS.currentVoice(voice);return {text:cleanSpeak(it.text),lang:it.lang,voice:voice,rate:EdgeTTS.rateOf(it.lang)}});
+ var items=seqItems(lesson).map(function(it){var voice=it.voice||EdgeTTS.voiceOf(edgeLang(it.lang));if(EdgeTTS.currentVoice)voice=EdgeTTS.currentVoice(voice);return {text:cleanSpeak(it.text),lang:it.lang,voice:voice,rate:EdgeTTS.rateOf(edgeLang(it.lang))}});
  return items;
 }
 async function blobToBase64(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1]||'')};r.onerror=rej;r.readAsDataURL(blob)})}
@@ -844,7 +845,7 @@ window.exportMp3=async function(){
    var parts=[];
    for(var i=0;i<items.length;i++){
     activeStatus('عم جهز MP3 '+(i+1)+'/'+items.length);
-    var a=await EdgeTTS.audio(items[i].text,items[i].lang,items[i].voice);
+    var a=await EdgeTTS.audio(items[i].text,edgeLang(items[i].lang),items[i].voice);
     var b=await (await fetch(a.url)).blob();parts.push(b);
    }
    var blob=new Blob(parts,{type:'audio/mpeg'}),url=URL.createObjectURL(blob);
@@ -925,7 +926,7 @@ function auxHtml(line){
 function rowHtml(line,lang,flag){
  if(!line[lang])return '';
  var dir=isRtl(lang)?'rtl':'ltr';
- return '<div class="langrow" data-row="'+line.id+'-'+lang+'"><button class="flag" onclick="playLine(\''+line.id+'\',\''+lang+'\')" title="نطق">'+flag+'</button><p class="txt" dir="'+dir+'">'+wordSpans(line[lang],line.id,lang)+'</p><button class="loop" onclick="loopLine(\''+line.id+'\',\''+lang+'\',this)" title="loop متواصل">🔁</button></div>';
+ return '<div class="langrow" data-row="'+line.id+'-'+lang+'"><button class="flag" onclick="playLine(\''+line.id+'\',\''+lang+'\')" title="نطق">'+esc(flag)+'</button><p class="txt" dir="'+dir+'">'+wordSpans(line[lang],line.id,lang)+'</p><button class="loop" onclick="loopLine(\''+line.id+'\',\''+lang+'\',this)" title="loop متواصل">🔁</button></div>';
 }
 function renderLesson(){
  var l=lessonById(state.lessonId);if(!l){state.view='home';render();return}
@@ -991,7 +992,9 @@ function renameLesson(l){
  $('#cancel').onclick=closeSheet;$('#saveN').onclick=function(){l.name=$('#lname').value.trim()||l.name;if(!save())return;closeSheet();render();toast('انحفظ الاسم')};
 }
 function charEditorRow(c,i){
- return '<div class="charbox" data-chedit="'+c.id+'"><div class="charhead"><div class="avatar" style="--c:'+esc(c.color||PALETTE[i%PALETTE.length])+'">'+esc((c.name||'؟').charAt(0))+'</div><input class="field cname" placeholder="اسم الشخصية" value="'+esc(c.name)+'"><span class="small">🎭</span></div><div class="voicesedit"><label>🇫🇷 الفرنسي<select class="cvoice" data-lang="fr">'+voiceOptions('fr',c.voices.fr)+'</select></label><label>🇸🇾 العربي<select class="cvoice" data-lang="ar">'+voiceOptions('ar',c.voices.ar)+'</select></label><label>🇺🇸 الإنكليزي<select class="cvoice" data-lang="en">'+voiceOptions('en',c.voices.en)+'</select></label></div></div>';
+ var langs=['fr','ar','en'];Object.keys(c.voices||{}).forEach(function(l){if(validLangKey(l)&&langs.indexOf(l)<0)langs.push(l)});
+ var vedits=langs.map(function(l){return '<label>'+esc((LANG_FLAG[l]||'🏳️')+' '+l.toUpperCase())+'<select class="cvoice" data-lang="'+esc(l)+'">'+voiceOptions(l,c.voices[l])+'</select></label>'}).join('');
+ return '<div class="charbox" data-chedit="'+c.id+'"><div class="charhead"><div class="avatar" style="--c:'+esc(c.color||PALETTE[i%PALETTE.length])+'">'+esc((c.name||'؟').charAt(0))+'</div><input class="field cname" placeholder="اسم الشخصية" value="'+esc(c.name)+'"><span class="small">🎭</span></div><div class="voicesedit">'+vedits+'</div></div>';
 }
 function readCharEditors(){
  return $$('.charbox').map(function(box,i){
@@ -1474,7 +1477,7 @@ function copyTemplateText(txt){
 }
 function remapLessonNotes(oldLesson,newLesson){
  var oldLines=allLines(oldLesson),newLines=allLines(newLesson),used={},kept={},sameCount=oldLines.length===newLines.length;
- function fp(line){return [line.speaker].concat(lineLangs(line).map(function(l){return line[l]})).map(norm).join('|')}
+ function fp(line){return lineLangs(line).slice().sort().map(function(l){return line[l]}).map(norm).join('|')}
  newLines.forEach(function(nl,i){
   var match=null,key=fp(nl);
   for(var j=0;j<oldLines.length;j++)if(!used[oldLines[j].id]&&fp(oldLines[j])===key){match=oldLines[j];break}
@@ -1510,7 +1513,8 @@ function charVoiceSheet(lessonId,charId){
  var langs=lessonLangs(l);if(!langs.length)langs=['fr','ar','en'];
  var controls=langs.map(function(lang){return '<label class="small">'+esc((LANG_FLAG[lang]||'🏳️')+' '+lang.toUpperCase())+'</label><select class="field cvone" data-lang="'+esc(lang)+'">'+voiceOptions(lang,c.voices[lang])+'</select>'}).join('');
  openSheet('<h3>صوت '+esc(charDisplayName(l,c))+'</h3><p>اختار صوت Edge لكل لغة، وجرّب الصوت قبل ما تحفظ.</p>'+controls+'<div class="row"><button class="btn" id="testV">▶ تجربة</button><button class="btn" id="cancel">إلغاء</button><button class="btn main" id="saveV">حفظ</button></div>');
- $('#testV').onclick=function(){var lang=langs[0],sel=sheet.querySelector('.cvone[data-lang="'+lang+'"]');stopAll();EdgeTTS.play('مرحبا، أنا '+c.name,lang,sel&&sel.value).catch(function(){toast('الصوت ما اشتغل')})};
+ var testLang=langs[0];sheet.querySelectorAll('.cvone').forEach(function(sel){sel.onchange=function(){testLang=sel.dataset.lang}});
+ $('#testV').onclick=function(){var sel=sheet.querySelector('.cvone[data-lang="'+testLang+'"]'),sample=testLang==='ar'?'مرحبا، أنا '+c.name:'Hello, I am '+c.name;stopAll();EdgeTTS.play(sample,edgeLang(testLang),sel&&sel.value).catch(function(){toast('الصوت ما اشتغل')})};
  $('#cancel').onclick=closeSheet;
  $('#saveV').onclick=function(){sheet.querySelectorAll('.cvone').forEach(function(sel){c.voices[sel.dataset.lang]=sel.value});if(!save())return;closeSheet();render();toast('انحفظ الصوت')};
 }
