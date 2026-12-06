@@ -551,7 +551,7 @@ function parseConversation(raw){
    if(!seenHeading&&!/(الموقف|scene|scène)/i.test(title)){metaTitle=title;seenHeading=true;return}
    seenHeading=true;newScene(title);return;
   }
-  if(/^(?:العبارات|عبارات|أمثلة|examples?|phrases?)\s*[:：]?\s*$/i.test(line))return;
+  if(/^(?:العبارات|عبارات|أمثلة|examples?|phrases?)\s*[:：]\s*$/i.test(line))return;
   var sp=null,rest='';
   var sm=line.match(/^([^:：]{1,45})[:：]\s*(.*)$/),startsLang=/^(?:🇫🇷|🇸🇾|🇺🇸|🇬🇧|(?:FR|AR|EN)\b)/i.test(line);
   if(sm&&!startsLang&&sm[1].indexOf('http')!==0){
