@@ -1583,7 +1583,7 @@ function imageItems(l,mode,lang){
 }
 function speakImageItem(l,it,lang){
  var ch=it&&it.line?charOf(l,it.line):(l.characters||[])[0],voice=ch&&ch.voices?ch.voices[lang]:null;
- stopAll();speakText(it.label,lang,voice).catch(function(){});
+ stopAll();return speakText(it.label,lang,voice).catch(function(){});
 }
 function speakImagePrompt(l,it,lang,answerLang){
  if(it&&it.line&&it.lineLabel&&it.line[lang]){
@@ -1615,9 +1615,15 @@ function startImageGame(l,mode,q,a){
   body.innerHTML='<div style="width:100%"><img class="gameimg" id="gameImg" src="'+esc(cur.image)+'" alt=""><p class="small" style="margin:0 0 10px">'+T('imagePick')+'</p>'+prompt+'<div style="display:grid;gap:9px">'+opts.map(function(x,i){return '<button class="gamecard" data-i="'+i+'" dir="'+(lang==='ar'?'rtl':'ltr')+'">'+esc(x.label)+'</button>'}).join('')+'</div></div>';
   ov.querySelector('#gameImg').onclick=function(){speakImagePrompt(l,cur,q,lang)};
   body.querySelectorAll('.gamecard[data-i]').forEach(function(c){c.onclick=function(){
-   if(lock)return;lock=true;var ok=opts[+c.dataset.i]===cur;if(ok){score++;speakImageItem(l,cur,lang)}c.classList.add(ok?'done':'bad');
+   if(lock)return;lock=true;var ok=opts[+c.dataset.i]===cur;if(ok)score++;c.classList.add(ok?'done':'bad');
    body.querySelectorAll('.gamecard').forEach(function(x){if(opts[+x.dataset.i]===cur)x.classList.add('done')});
-   setTimeout(function(){idx++;idx<rounds.length?round():endGame(ov,score,rounds.length,function(){startImageGame(l,gameMode,q,a)})},900);
+   var advanced=false;
+   function advance(){
+    if(advanced)return;advanced=true;if(!document.body.contains(ov))return;
+    idx++;idx<rounds.length?round():endGame(ov,score,rounds.length,function(){startImageGame(l,gameMode,q,a)});
+   }
+   var timer=setTimeout(advance,8000),spoken=speakImageItem(l,cur,lang);
+   if(spoken&&spoken.then)spoken.then(function(){clearTimeout(timer);setTimeout(advance,180)},function(){clearTimeout(timer);setTimeout(advance,180)});
   }});
   if(cur.line&&cur.lineLabel&&cur.line[q])speakImagePrompt(l,cur,q,lang);
  }
