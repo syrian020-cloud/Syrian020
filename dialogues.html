@@ -1458,7 +1458,7 @@ function latinTitlePart(title){
 }
 function vocabLines(sc){
  var lines=(sc.lines||[]).filter(function(x){return x.fr}),vocab=[];
- for(var i=0;i<lines.length&&vocab.length<3;i++){
+ for(var i=0;i<lines.length;i++){
   var fr=String(lines[i].fr||'').trim(),words=fr.split(/\s+/).filter(Boolean).length;
   if(!fr||words>4||fr.length>45||/[.!?…]$/.test(fr))break;
   vocab.push(lines[i]);
