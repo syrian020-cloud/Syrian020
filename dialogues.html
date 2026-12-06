@@ -621,7 +621,7 @@ function charDisplayName(lesson,ch){
  return name;
 }
 function singleSpeakerLesson(lesson){
- if(lesson._singleSpeaker==null){var ids={};allLines(lesson).forEach(function(line){if(line.speakerId)ids[line.speakerId]=1});lesson._singleSpeaker=Object.keys(ids).length<=1}
+ if(lesson._singleSpeaker==null){var ids={};allLines(lesson).forEach(function(line){if(line.speakerId&&(line.fr||line.ar||line.en))ids[line.speakerId]=1});lesson._singleSpeaker=Object.keys(ids).length<=1}
  return lesson._singleSpeaker;
 }
 function voiceForLine(lesson,line,lang){
