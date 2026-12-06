@@ -1576,7 +1576,7 @@ function imageItems(l,mode,lang){
   var lines=(sc.lines||[]).filter(function(x){return x[lang]}),vocab=vocabLines(sc,lang);
   if(mode==='phrases'){lines.slice(vocab.length).forEach(function(line,pi){add(si,'p'+pi,sc.image,line[lang],line,true)});return}
   if(vocab.length)vocab.forEach(function(line,vi){add(si,'v'+vi,sc.image,line[lang],line,true)});
-  else{var titleLabel=titlePartByLang(sc.title,lang),first=lines[0];if(titleLabel)add(si,'',sc.image,titleLabel,first,false);else if(first)add(si,'',sc.image,first[lang],first,true)}
+  else{var titleLabel=titlePartByLang(sc.title,lang),first=lines[0];if(titleLabel)add(si,'',sc.image,titleLabel,first,false)}
  });
  return out;
 }
