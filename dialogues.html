@@ -1548,7 +1548,7 @@ function vocabLines(sc,lang){
  var lines=(sc.lines||[]).filter(function(x){return x[lang]}),vocab=[];
  for(var i=0;i<lines.length;i++){
   var txt=String(lines[i][lang]||'').trim(),words=txt.split(/\s+/).filter(Boolean).length;
-  if(!txt||words>4||txt.length>45||/[.!?…]$/.test(txt))break;
+  if(!txt||words>4||txt.length>45||/[.!?…؟]$/.test(txt))break;
   vocab.push(lines[i]);
  }
  return vocab;
