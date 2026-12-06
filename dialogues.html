@@ -579,6 +579,7 @@ function findChar(lesson,name){var n=norm(name);return (lesson.characters||[]).f
 function ensureChars(lesson){
  var found=[];lesson.scenes.forEach(function(s){s.lines.forEach(function(l){if(found.indexOf(l.speaker)<0)found.push(l.speaker)})});
  lesson.characters=lesson.characters||[];
+ if(lesson.characters.length&&found.length===1&&norm(found[0])===norm('راوي'))found=[];
  found.forEach(function(name,idx){
   var lines=[];lesson.scenes.forEach(function(s){s.lines.forEach(function(l){if(norm(l.speaker)===norm(name))lines.push(l)})});
   var c=findChar(lesson,name);
