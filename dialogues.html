@@ -592,7 +592,7 @@ function parseConversation(raw){
   if(kind==='arp'){cur.arp=(cur.arp?cur.arp+' · ':'')+text;return}
   if(kind==='note'){cur.note=(cur.note?cur.note+'\n':'')+text;return}
   if(lang){
-   if(cur[lang])flush(),cur=newLine()
+   if(cur[lang]){var variantDup=lang==='en'&&flag&&cur._flags[lang]&&cur._flags[lang]!==flag&&norm(cur[lang])===norm(text);if(variantDup)return;flush(),cur=newLine()}
    cur[lang]=text;
    if(cur._langs.indexOf(lang)<0)cur._langs.push(lang);
    if(flag)cur._flags[lang]=flag;
@@ -1478,11 +1478,14 @@ function copyTemplateText(txt){
 function remapLessonNotes(oldLesson,newLesson){
  var oldLines=allLines(oldLesson),newLines=allLines(newLesson),used={},kept={},sameCount=oldLines.length===newLines.length;
  function fp(line){return lineLangs(line).slice().sort().map(function(l){return line[l]}).map(norm).join('|')}
+ function fpFull(line){return norm(line.speaker)+'|'+fp(line)}
+ function take(nl,match){used[match.id]=1;if(db.notes[match.id])kept[nl.id]=db.notes[match.id]}
  newLines.forEach(function(nl,i){
-  var match=null,key=fp(nl);
-  for(var j=0;j<oldLines.length;j++)if(!used[oldLines[j].id]&&fp(oldLines[j])===key){match=oldLines[j];break}
+  var match=null,key=fpFull(nl);
+  for(var j=0;j<oldLines.length;j++)if(!used[oldLines[j].id]&&fpFull(oldLines[j])===key){match=oldLines[j];break}
+  if(!match){var cand=oldLines.filter(function(o){return !used[o.id]&&fp(o)===fp(nl)});if(cand.length===1)match=cand[0]}
   if(!match&&sameCount&&oldLines[i]&&!used[oldLines[i].id])match=oldLines[i];
-  if(match){used[match.id]=1;if(db.notes[match.id])kept[nl.id]=db.notes[match.id]}
+  if(match)take(nl,match);
  });
  var oldIds={};oldLines.forEach(function(line){oldIds[line.id]=1});
  Object.keys(db.notes).forEach(function(id){if(!oldIds[id])kept[id]=db.notes[id]});
