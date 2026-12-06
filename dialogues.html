@@ -217,6 +217,7 @@ var TXT={
 'شو بدك تضيف؟':{fr:'Que veux-tu ajouter ?',en:'What do you want to add?'},'النسخة الاحتياطية':{fr:'Sauvegarde',en:'Backup'},
 'صدّر كل المجلدات والمحادثات والأصوات، أو الصق نسخة قديمة لترجيعها.':{fr:'Exporte les dossiers, dialogues et voix, ou colle une ancienne sauvegarde.',en:'Export folders, dialogues and voices, or paste an old backup.'},
 '⤴ تصدير نسخة':{fr:'⤴ Exporter',en:'⤴ Export'},'📄 رفع ملف JSON':{fr:'📄 Choisir un fichier JSON',en:'📄 Upload JSON file'},'⤵ استرجاع النسخة':{fr:'⤵ Restaurer',en:'⤵ Restore'},'الصق محتوى النسخة الاحتياطية هون…':{fr:'Colle la sauvegarde ici…',en:'Paste backup content here…'},
+'استرجاع نسخة احتياطية':{fr:'Restaurer une sauvegarde',en:'Restore backup'},'رح تستبدل البيانات الحالية بمحتوى الملف المختار.':{fr:'Cela remplacera les données actuelles par le fichier choisi.',en:'This will replace current data with the chosen file.'},'استرجاع':{fr:'Restaurer',en:'Restore'},
 'بتريد تطلع من parloop؟':{fr:'Quitter parloop ?',en:'Leave parloop?'},'المحادثات محفوظة على الجهاز.':{fr:'Les dialogues sont enregistrés sur l’appareil.',en:'Dialogues are saved on the device.'},'لا، خلّيني':{fr:'Non, rester',en:'No, stay'},'نعم، اخرج':{fr:'Oui, quitter',en:'Yes, exit'},
 'نطق':{fr:'Prononcer',en:'Speak'},'loop متواصل':{fr:'boucle continue',en:'continuous loop'},'تكرار متواصل':{fr:'boucle continue',en:'continuous loop'},'دفتر الملاحظات':{fr:'Carnet',en:'Notebook'},'شرح الجملة بـ Google AI':{fr:'Expliquer avec Google AI',en:'Explain with Google AI'}
 };
@@ -1591,7 +1592,10 @@ $('#backupBtn').onclick=function(){
  $('#backupFile').onchange=function(){
   var f=this.files&&this.files[0];if(!f)return;
   var reader=new FileReader();
-  reader.onload=function(){importBackupText(String(reader.result||''))};
+  reader.onload=function(){
+   var txt=String(reader.result||'');
+   confirmSheet('استرجاع نسخة احتياطية','رح تستبدل البيانات الحالية بمحتوى الملف المختار.','استرجاع',function(){importBackupText(txt)});
+  };
   reader.onerror=function(){toast('الملف غير صالح')};
   reader.readAsText(f);this.value='';
  };
