@@ -180,7 +180,7 @@ function toggleMenu(){
 function matchText(parts){var q=norm(searchQ);if(!q)return true;return norm(parts.join(' ')).indexOf(q)>=0}
 function toolbar(countText){return '<div class="count-line">'+esc(countText)+'</div><div class="toolbar"><input class="search" data-role="search" type="search" placeholder="'+esc(t('search'))+'" value="'+esc(searchQ)+'"></div>'}
 function emptyHtml(){return '<div class="empty"><span class="em">🧩</span><b>'+esc(t('empty'))+'</b><br>'+esc(t('emptyHint'))+'</div>'}
-function actionButtons(edit,del,extra){return '<div class="card-actions">'+(extra||'')+'<button class="small-btn" data-action="'+edit.action+'" data-id="'+edit.id+'">✏️ '+esc(t('edit'))+'</button><button class="small-btn danger" data-action="'+del.action+'" data-id="'+del.id+'">🗑 '+esc(t('del'))+'</button></div>'}
+function actionButtons(edit,del,extra){return '<div class="card-actions">'+(extra||'')+'<button class="small-btn" data-action="'+esc(edit.action)+'" data-id="'+esc(edit.id)+'">✏️ '+esc(t('edit'))+'</button><button class="small-btn danger" data-action="'+esc(del.action)+'" data-id="'+esc(del.id)+'">🗑 '+esc(t('del'))+'</button></div>'}
 
 function render(){
  applyLang();renderHeader();closeMenu();
@@ -197,21 +197,21 @@ function renderFolders(){
  toolbar(c.folders+' '+t('folders')+' · '+c.lessons+' '+t('lessons')+' · '+c.items+' '+t('questions'))+
  (list.length?'<div class="grid">'+list.map(function(f){
    var ls=lessonsOf(f.id),n=0;ls.forEach(function(l){n+=itemsOf(l.id).length});
-   return '<article class="card"><div class="card-main" data-action="open-folder" data-id="'+f.id+'"><div class="card-title"><span class="big-icon">'+esc(f.icon||'📁')+'</span><span>'+esc(f.name)+'</span></div><div class="card-sub">'+ls.length+' '+t('lessons')+' · '+n+' '+t('questions')+'</div></div>'+actionButtons({action:'edit-folder',id:f.id},{action:'delete-folder',id:f.id})+'</article>'
+   return '<article class="card"><div class="card-main" data-action="open-folder" data-id="'+esc(f.id)+'"><div class="card-title"><span class="big-icon">'+esc(f.icon||'📁')+'</span><span>'+esc(f.name)+'</span></div><div class="card-sub">'+ls.length+' '+t('lessons')+' · '+n+' '+t('questions')+'</div></div>'+actionButtons({action:'edit-folder',id:f.id},{action:'delete-folder',id:f.id})+'</article>'
  }).join('')+'</div>':emptyHtml());
 }
 function renderLessons(){
  var f=folder(view.folderId);if(!f){view={name:'folders'};render();return}
  var list=lessonsOf(f.id).filter(function(l){return matchText([l.name,l.note||''].concat(itemsOf(l.id).map(function(x){return x.q+' '+x.a})))});
- app.innerHTML='<div class="lesson-head"><h2>'+esc(f.icon||'📁')+' '+esc(f.name)+'</h2><div class="lesson-actions"><button class="small-btn" data-action="edit-folder" data-id="'+f.id+'">✏️ '+esc(t('edit'))+'</button></div></div>'+
+ app.innerHTML='<div class="lesson-head"><h2>'+esc(f.icon||'📁')+' '+esc(f.name)+'</h2><div class="lesson-actions"><button class="small-btn" data-action="edit-folder" data-id="'+esc(f.id)+'">✏️ '+esc(t('edit'))+'</button></div></div>'+
  toolbar(list.length+' '+t('lessons'))+
- (list.length?'<div class="grid">'+list.map(function(l){var n=itemsOf(l.id).length;return '<article class="card"><div class="card-main" data-action="open-lesson" data-id="'+l.id+'"><div class="card-title"><span class="big-icon">📚</span><span>'+esc(l.name)+'</span></div><div class="card-sub">'+n+' '+t('questions')+' · '+esc(langName(lessonLang(l)))+(l.note?' · '+esc(l.note):'')+'</div></div>'+actionButtons({action:'edit-lesson',id:l.id},{action:'delete-lesson',id:l.id},'<button class="small-btn primary" data-action="start-quiz" data-id="'+l.id+'">🎮 '+esc(t('quiz'))+'</button>')+'</article>'}).join('')+'</div>':emptyHtml());
+ (list.length?'<div class="grid">'+list.map(function(l){var n=itemsOf(l.id).length;return '<article class="card"><div class="card-main" data-action="open-lesson" data-id="'+esc(l.id)+'"><div class="card-title"><span class="big-icon">📚</span><span>'+esc(l.name)+'</span></div><div class="card-sub">'+n+' '+t('questions')+' · '+esc(langName(lessonLang(l)))+(l.note?' · '+esc(l.note):'')+'</div></div>'+actionButtons({action:'edit-lesson',id:l.id},{action:'delete-lesson',id:l.id},'<button class="small-btn primary" data-action="start-quiz" data-id="'+esc(l.id)+'">🎮 '+esc(t('quiz'))+'</button>')+'</article>'}).join('')+'</div>':emptyHtml());
 }
 function langName(x){return x==='fr'?t('fr'):x==='ar'?t('arLang'):x==='en'?t('en'):t('auto')}
 function renderLesson(){
  var l=lesson(view.lessonId);if(!l){view={name:'folders'};render();return}
  var list=itemsOf(l.id).filter(function(x){return matchText([x.q,x.a])});
- app.innerHTML='<div class="lesson-head"><div><h2>📚 '+esc(l.name)+'</h2><div class="card-sub">'+esc(langName(lessonLang(l)))+' · '+list.length+' '+t('questions')+'</div></div><div class="lesson-actions"><button class="small-btn primary" data-action="start-quiz" data-id="'+l.id+'">🎮 '+esc(t('startQuiz'))+'</button><button class="small-btn good" data-action="bulk" data-id="'+l.id+'">📋 '+esc(t('bulk'))+'</button><button class="small-btn" data-action="edit-lesson" data-id="'+l.id+'">✏️</button></div></div>'+
+ app.innerHTML='<div class="lesson-head"><div><h2>📚 '+esc(l.name)+'</h2><div class="card-sub">'+esc(langName(lessonLang(l)))+' · '+list.length+' '+t('questions')+'</div></div><div class="lesson-actions"><button class="small-btn primary" data-action="start-quiz" data-id="'+esc(l.id)+'">🎮 '+esc(t('startQuiz'))+'</button><button class="small-btn good" data-action="bulk" data-id="'+esc(l.id)+'">📋 '+esc(t('bulk'))+'</button><button class="small-btn" data-action="edit-lesson" data-id="'+esc(l.id)+'">✏️</button></div></div>'+
  (l.note?'<div class="notice">'+esc(l.note)+'</div>':'')+toolbar(list.length+' '+t('questions'))+
  (list.length?list.map(function(x,i){return '<article class="card qa-card"><div class="qa-line"><div class="txt"><div class="qa-label">'+esc(t('question'))+' '+(i+1)+'</div><div class="qa-text" dir="auto">'+esc(x.q)+'</div></div><button class="speak-inline" data-action="speak" data-text="'+enc(x.q)+'" data-lang="'+esc(detectLang(x.q,l))+'" title="'+esc(t('speech'))+'">🔊</button></div><div class="qa-line"><div class="txt"><div class="qa-label answer">'+esc(t('answer'))+'</div><div class="qa-text" dir="auto">'+esc(x.a)+'</div></div><button class="speak-inline" data-action="speak" data-text="'+enc(x.a)+'" data-lang="'+esc(detectLang(x.a,l))+'" title="'+esc(t('speech'))+'">🔊</button></div>'+actionButtons({action:'edit-item',id:x.id},{action:'delete-item',id:x.id})+'</article>'}).join(''):emptyHtml());
 }
@@ -277,6 +277,30 @@ function parseBulk(text){
  if(left.length){for(var i=0;i<left.length;i+=2)push(left[i],left[i+1]||'')}
  if(pendingQ)push(pendingQ,'')
  return out.filter(function(x){return x.q});
+}
+
+function safeId(id){return typeof id==='string'&&/^[A-Za-z0-9_-]{1,90}$/.test(id)}
+function cleanBackup(nd){
+ if(!nd||!Array.isArray(nd.folders)||!Array.isArray(nd.lessons)||!Array.isArray(nd.items))return null;
+ var out={folders:[],lessons:[],items:[]},fids=Object.create(null),lids=Object.create(null),i,x;
+ for(i=0;i<nd.folders.length;i++){
+  x=nd.folders[i];
+  if(!x||!safeId(x.id)||fids[x.id]||typeof x.name!=='string'||!x.name.trim())return null;
+  fids[x.id]=1;
+  out.folders.push({id:x.id,name:String(x.name),icon:typeof x.icon==='string'?x.icon.slice(0,8):'📁',createdAt:+x.createdAt||Date.now()});
+ }
+ for(i=0;i<nd.lessons.length;i++){
+  x=nd.lessons[i];
+  if(!x||!safeId(x.id)||lids[x.id]||!fids[x.folderId]||typeof x.name!=='string'||!x.name.trim())return null;
+  lids[x.id]=1;
+  out.lessons.push({id:x.id,folderId:x.folderId,name:String(x.name),lang:['auto','fr','ar','en'].indexOf(x.lang)>=0?x.lang:'auto',note:typeof x.note==='string'?x.note:'',createdAt:+x.createdAt||Date.now()});
+ }
+ for(i=0;i<nd.items.length;i++){
+  x=nd.items[i];
+  if(!x||!safeId(x.id)||!lids[x.lessonId]||typeof x.q!=='string'||!x.q.trim()||typeof x.a!=='string')return null;
+  out.items.push({id:x.id,lessonId:x.lessonId,q:String(x.q),a:String(x.a),createdAt:+x.createdAt||Date.now()});
+ }
+ return out;
 }
 
 function updateFab(){
@@ -358,7 +382,7 @@ async function exportData(){
 document.getElementById('importFile').addEventListener('change',function(){
  var file=this.files&&this.files[0];this.value='';if(!file)return;
  var r=new FileReader();r.onload=function(){
-  try{var obj=JSON.parse(r.result);var nd=obj.data||obj;if(!nd||!Array.isArray(nd.folders)||!Array.isArray(nd.lessons)||!Array.isArray(nd.items))throw new Error('bad');
+  try{var obj=JSON.parse(r.result);var nd=cleanBackup(obj.data||obj);if(!nd)throw new Error('bad');
    confirmModal(t('replaceConfirm'),function(){data=nd;save();view={name:'folders'};render();toast(t('importDone'))});
   }catch(e){toast(t('badImport'))}
  };r.readAsText(file);
