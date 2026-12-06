@@ -1508,7 +1508,7 @@ function startListenTypeGame(l){
  round();
 }
 function startRescueGame(l,q,a){
- var pool=allLines(l).filter(function(x){return x[q]&&x[a]});if(pool.length<4){toast(T('noPhrases'));return}
+ var pool=allLines(l).filter(function(x){return x[q]&&x[a]});if(pool.length<4){closeGame();toast(T('noPhrases'));return}
  var rounds=shuffleArr(pool),ov=gameOverlay(T('rescueGame')),body=ov.querySelector('#gameBody'),idx=0,score=0,lock=false,timer=null;
  function options(cur){
   var used={},out=[cur];used[norm(cur[a])]=1;
