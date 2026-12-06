@@ -798,7 +798,7 @@ function bindNotebook(){
 function statHtml(){var nl=db.lessons.reduce(function(n,l){return n+countLines(l)},0);return '<div class="stats"><span class="stat">📁 '+db.folders.length+' '+T('folders')+'</span><span class="stat">💬 '+db.lessons.length+' '+T('lessons')+'</span><span class="stat">🔊 '+nl+' '+T('lines')+'</span></div>'}
 function lessonCard(l){
  var folder=folderById(l.folderId),lines=countLines(l),chars=(l.characters||[]).map(function(c){return c.name}).slice(0,4).join('، ');
- return '<div class="card lesson" data-lesson="'+l.id+'"><button class="menu" data-menu-lesson="'+l.id+'">⋮</button><div class="cover">💬</div><b>'+esc(l.name)+'</b><small>'+lines+' '+T('lines')+' · '+chars+'<br>'+esc(folder?folder.name:'')+'</small></div>';
+ return '<div class="card lesson" data-lesson="'+l.id+'"><button class="menu" data-menu-lesson="'+l.id+'">⋮</button><div class="cover">💬</div><b>'+esc(l.name)+'</b><small>'+lines+' '+T('lines')+' · '+esc(chars)+'<br>'+esc(folder?folder.name:'')+'</small></div>';
 }
 function renderHome(){
  playerbar.classList.remove('show');fab.classList.remove('hide');
