@@ -97,6 +97,7 @@ var IMGRE=/!\[([^\]\n]{0,120})\]\((https?:\/\/[^\s)]+)\)/gi;
 function mdHtml(s){var out='',last=0,re=new RegExp(IMGRE.source,'gi'),m;s=String(s||'');while((m=re.exec(s))){out+=esc(s.slice(last,m.index));out+='<img class="q-img" src="'+esc(m[2])+'" alt="'+esc(m[1]||'image')+'" loading="lazy" referrerpolicy="no-referrer">';last=m.index+m[0].length}return out+esc(s.slice(last))}
 function removeImageMd(s){return String(s||'').replace(IMGRE,' ').replace(/[ \t]+/g,' ').trim()}
 function firstImage(s){var m=new RegExp(IMGRE.source,'i').exec(String(s||''));return m?m[2]:''}
+function onlyImages(s){return !!firstImage(s)&&!removeImageMd(s)}
 function replaceFirstImageUrl(q,img){var m=new RegExp(IMGRE.source,'i').exec(String(q||''));if(!m)return q;return q.slice(0,m.index)+'!['+m[1]+']('+img+')'+q.slice(m.index+m[0].length)}
 function withImage(q,img){q=String(q||'').trim();img=String(img||'').trim();var existing=firstImage(q);if(/^https?:\/\/\S+$/.test(img)){if(existing&&existing!==img)return replaceFirstImageUrl(q,img);if(!existing)q=(q?q+'\n':'')+'![image]('+img+')'}return q}
 function maskImages(line){var imgs=[];var masked=String(line||'').replace(IMGRE,function(m){imgs.push(m);return '\u0001'+(imgs.length-1)+'\u0001'});return {masked:masked,imgs:imgs}}
@@ -283,7 +284,7 @@ function parseBulk(text){
   ['=>','=','|','::','\t',' — ',' – ',' - ',' : '].forEach(function(s){var p=src.indexOf(s);if(p>0&&(sepPos<0||p<sepPos||(p===sepPos&&s.length>sep.length))){sep=s;sepPos=p}});
   if(sep){var parts=src.split(sep);push(u(parts.shift()),u(parts.join(sep)));return}
   var qi=src.indexOf('?');
-  if(qi>0&&src.slice(qi+1).trim()){push(u(src.slice(0,qi+1)),u(src.slice(qi+1)));return}
+  var tail=u(src.slice(qi+1));if(qi>0&&tail.trim()&&!onlyImages(tail)){push(u(src.slice(0,qi+1)),tail);return}
   if(pendingQ){push(pendingQ,u(src));pendingQ='';return}
   left.push(line);
  });
