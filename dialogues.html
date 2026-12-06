@@ -1464,7 +1464,7 @@ function startListenGame(l,q,a){
  round();
 }
 function gameFrLines(l){return allLines(l).filter(function(x){return x.fr})}
-function normAnswer(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[ً-ْٰـ]/g,'').replace(/[.!?,;:!؟«»"'’،؛\u2026-]+/g,' ').replace(/[أإآٱ]/g,'ا').replace(/\s+/g,' ').trim()}
+function normAnswer(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\u0640\u064B-\u065F\u0670]/g,'').replace(/[.!?,;:!؟«»"'’،؛\u2026-]+/g,' ').replace(/[أإآٱ]/g,'ا').replace(/\s+/g,' ').trim()}
 function startReadRepeatGame(l,q,a){
  var pool=allLines(l).filter(function(x){return x[q]&&x[a]});if(pool.length<2){closeGame();toast(T('noPhrases'));return}
  var rounds=shuffleArr(pool),ov=gameOverlay(T('readRepeatGame')),body=ov.querySelector('#gameBody'),idx=0,score=0;
