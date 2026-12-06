@@ -189,7 +189,7 @@ var TXT={
 '🇫🇷 الفرنسي':{fr:'🇫🇷 Français',en:'🇫🇷 French'},'🇸🇾 العربي':{fr:'🇸🇾 Arabe',en:'🇸🇾 Arabic'},'🇺🇸 الإنكليزي':{fr:'🇺🇸 Anglais',en:'🇺🇸 English'},
 'تعديل المحادثة':{fr:'Modifier le dialogue',en:'Edit dialogue'},'محادثة جديدة':{fr:'Nouveau dialogue',en:'New dialogue'},
 'اختار عدد الشخصيات وأسماءهن وأصواتهن، والصق الحوار بأي صيغة. الأفضل: اسم الشخصية ثم 🇫🇷 🇸🇾 🇺🇸.':{fr:'Choisis le nombre de personnages, leurs noms et voix, puis colle le dialogue.',en:'Choose character count, names and voices, then paste the dialogue.'},
-'اسم المحادثة، مثلاً: بالمطعم':{fr:'Nom du dialogue, ex. au restaurant',en:'Dialogue name, e.g. at the restaurant'},'📋 نموذج':{fr:'📋 Modèle',en:'📋 Template'},'الصق المحادثة هون…':{fr:'Colle le dialogue ici…',en:'Paste the dialogue here…'},
+'اسم المحادثة، مثلاً: بالمطعم':{fr:'Nom du dialogue, ex. au restaurant',en:'Dialogue name, e.g. at the restaurant'},'📋 نموذج':{fr:'📋 Modèle',en:'📋 Template'},'📋 نموذج محادثة':{fr:'📋 Modèle de dialogue',en:'📋 Dialogue template'},'🖼 نموذج مفردات بالصور':{fr:'🖼 Modèle de vocabulaire avec images',en:'🖼 Picture vocabulary template'},'الصق المحادثة هون…':{fr:'Colle le dialogue ici…',en:'Paste the dialogue here…'},
 'شخصية واحدة':{fr:'Un personnage',en:'One character'},'شخصيتين':{fr:'Deux personnages',en:'Two characters'},
 'صوت ':{fr:'Voix de ',en:'Voice of '},'اختار صوت Edge لكل لغة، وجرّب الصوت قبل ما تحفظ.':{fr:'Choisis une voix Edge par langue et teste-la.',en:'Choose an Edge voice per language and test it.'},'▶ تجربة':{fr:'▶ Tester',en:'▶ Test'},
 'الشخصيات والأصوات':{fr:'Personnages et voix',en:'Characters and voices'},'كل شخصية إلها صوت Edge مختلف لكل لغة.':{fr:'Chaque personnage a une voix Edge par langue.',en:'Each character has an Edge voice per language.'},
@@ -551,6 +551,7 @@ function parseConversation(raw){
    if(!seenHeading&&!/(الموقف|scene|scène)/i.test(title)){metaTitle=title;seenHeading=true;return}
    seenHeading=true;newScene(title);return;
   }
+  if(/^(?:العبارات|عبارات|أمثلة|examples?|phrases?)\s*[:：]?\s*$/i.test(line))return;
   var sp=null,rest='';
   var sm=line.match(/^([^:：]{1,45})[:：]\s*(.*)$/),startsLang=/^(?:🇫🇷|🇸🇾|🇺🇸|🇬🇧|(?:FR|AR|EN)\b)/i.test(line);
   if(sm&&!startsLang&&sm[1].indexOf('http')!==0){
@@ -911,9 +912,220 @@ function drawCharEditors(chars,count){
  return chars;
 }
 function starterNames(){var l=uiLang();return l==='fr'?['Marie','Mohamed']:l==='en'?['Mary','Mohammed']:['مريم','محمد']}
+var KITCHEN_TEMPLATE_TEXT=`### 🍳 Vocabulaire de la cuisine – مفردات المطبخ
+
+### المجموعة 1: أدوات الطبخ – Les ustensiles de cuisine
+
+🇫🇷 Casserole
+
+🇸🇾 قدر الطبخ
+
+🇺🇸 Saucepan
+
+🇫🇷 Poêle
+
+🇸🇾 مقلاة
+
+🇺🇸 Frying pan
+
+🇫🇷 Assiette
+
+🇸🇾 طبق
+
+🇺🇸 Plate
+
+![Set de 4 pièces Inox Classique | Le Creuset FR](https://images.openai.com/static-rsc-4/dsu8Pnj8R1dnuvhnbYC7kNYppLIW-rNwOgswdqsXFMT_CGe7KYMtVF5UPM_hQJmPCHFFt5raaRwV2IMhMCXZhOcq2HrEssuFltamrq-3COvPorSFHAt3Eedg0aLesz42CCGisgt9Roe9ETJmVE1EvhxwYpic8onz30x3cbQ8IPstQc3WjfJjA2FREuq4HRgN?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je cuisine avec une casserole.
+
+🇸🇾 أنا أطبخ باستخدام قدر الطبخ.
+
+🇺🇸 I cook with a saucepan.
+
+🇫🇷 Je fais cuire un œuf dans une poêle.
+
+🇸🇾 أنا أقلي بيضة في مقلاة.
+
+🇺🇸 I fry an egg in a frying pan.
+
+🇫🇷 Je prends une assiette.
+
+🇸🇾 أنا آخذ طبقاً.
+
+🇺🇸 I take a plate.
+
+### المجموعة 2: أدوات المائدة – Les couverts
+
+🇫🇷 Fourchette
+
+🇸🇾 شوكة
+
+🇺🇸 Fork
+
+🇫🇷 Couteau
+
+🇸🇾 سكين
+
+🇺🇸 Knife
+
+🇫🇷 Cuillère
+
+🇸🇾 ملعقة
+
+🇺🇸 Spoon
+
+![set of metal cultery equipment on the white table, spoon, fork and knife](https://images.openai.com/static-rsc-4/A_u_30TcNm56ddA_YysfHKBnnMbwVCRd9fDPQa-Fqs8f8b9Rh0leWhW_UjNxPDx1rOQM4wP-5AmCPSmHefKGXUfn6_cpCfSsE-p7UqAfgTzv5fvPsugoQK3iVcD0cv-Xz_G3iZqM-aeacfLvcUCLLhDjM0Jtnl2McKnlyTZgtQtng_vNCWvvEdWEwwxNWw5B?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je mange avec une fourchette.
+
+🇸🇾 أنا آكل بالشوكة.
+
+🇺🇸 I eat with a fork.
+
+🇫🇷 Je coupe la viande avec un couteau.
+
+🇸🇾 أقطع اللحم بالسكين.
+
+🇺🇸 I cut the meat with a knife.
+
+🇫🇷 Je mange la soupe avec une cuillère.
+
+🇸🇾 أتناول الحساء بالملعقة.
+
+🇺🇸 I eat soup with a spoon.
+
+### المجموعة 3: أجهزة المطبخ – Les appareils de cuisine
+
+🇫🇷 Four
+
+🇸🇾 فرن
+
+🇺🇸 Oven
+
+🇫🇷 Réfrigérateur
+
+🇸🇾 براد / ثلاجة
+
+🇺🇸 Refrigerator
+
+🇫🇷 Mixeur
+
+🇸🇾 خلاط
+
+🇺🇸 Blender
+
+![How to Choose the Right Kitchen Appliances for Your Lifestyle](https://images.openai.com/static-rsc-4/-vgpsLmn6AumYoBm3ge4NPxWcP_IG7YXClJrTcPvwVCMLJamd6sDdZ6pDTXoR8vKO5HCvaTWzhg6ZO8MNxTF1NfbtSL4r0udpwzdaT8WBtU6rPxpCSzI4ASSlu0VWnVCCpXp2jJK5HWYxBmD6JsK1L9jSxwNby-T9fz5yng0TyE4bUG4U8bvqmROKaQiuVJS?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je fais cuire le gâteau au four.
+
+🇸🇾 أخبز الكعكة في الفرن.
+
+🇺🇸 I bake the cake in the oven.
+
+🇫🇷 Je mets le lait au réfrigérateur.
+
+🇸🇾 أضع الحليب في الثلاجة.
+
+🇺🇸 I put the milk in the refrigerator.
+
+🇫🇷 J'utilise le mixeur pour préparer un jus.
+
+🇸🇾 أستخدم الخلاط لتحضير العصير.
+
+🇺🇸 I use the blender to make juice.
+
+### المجموعة 4: أدوات التحضير – Les ustensiles de préparation
+
+🇫🇷 Planche à découper
+
+🇸🇾 لوح تقطيع
+
+🇺🇸 Cutting board
+
+🇫🇷 Éplucheur
+
+🇸🇾 مقشرة
+
+🇺🇸 Peeler
+
+🇫🇷 Râpe
+
+🇸🇾 مبشرة
+
+🇺🇸 Grater
+
+![Kit de tabla de cortar, rallador, pelador y cuchillo para verduras de cocina de bambú | MercadoLibre](https://images.openai.com/static-rsc-4/MjW81tPZDEa4sD-3VcElu4ajS04rHW8ZQpuSZtzPOoSN_DIB2XkmPeJfzy2aFb4c3QHqYTnNg698blt4YyOvGDVmBWllm-lHEVaj1sb8ZM3mXYtOadTe73KnobAYfZhq0ZVBXoBBposJaveN1bzbBfCl9HrHO9ZPJSzVSTeppWBGSujsRF5hke2iaMEfsdsC?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je coupe les légumes sur la planche à découper.
+
+🇸🇾 أقطع الخضار على لوح التقطيع.
+
+🇺🇸 I cut vegetables on the cutting board.
+
+🇫🇷 J'épluche les pommes de terre avec un éplucheur.
+
+🇸🇾 أقشر البطاطا باستخدام المقشرة.
+
+🇺🇸 I peel potatoes with a peeler.
+
+🇫🇷 Je râpe le fromage.
+
+🇸🇾 أبشر الجبن.
+
+🇺🇸 I grate the cheese.
+
+### المجموعة 5: أوعية المطبخ – Les récipients
+
+🇫🇷 Bol
+
+🇸🇾 زبدية
+
+🇺🇸 Bowl
+
+🇫🇷 Verre
+
+🇸🇾 كأس
+
+🇺🇸 Glass
+
+🇫🇷 Tasse
+
+🇸🇾 فنجان / كوب
+
+🇺🇸 Cup
+
+![【公式】会員なら最安値&14時アーリーチェックイン付。GRAND MONday 上野御徒町｜GRAND MONday UENO OKACHIMACHI](https://images.openai.com/static-rsc-4/T73F1ePaPIB0EPsxTg3QV69AIwLLujUg4hf4FwgUi5qmmtLFlrnXVQ5KO76tc9VgUN_vn60g9wDC4Sqqo5rB32oGed4goO6qWbnwP-Ny0bpeGOwYwz2ueS0cvpOestOjuo4ByEVlDqS0AlWLpqt3tHZP0NiKjfS85VOPQV_sfPxA7p_yrlkbo7B7u-uRGvED?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je mets la salade dans un bol.
+
+🇸🇾 أضع السلطة في زبدية.
+
+🇺🇸 I put the salad in a bowl.
+
+🇫🇷 Je bois de l'eau dans un verre.
+
+🇸🇾 أشرب الماء في كأس.
+
+🇺🇸 I drink water from a glass.
+
+🇫🇷 Je prends une tasse de café.
+
+🇸🇾 آخذ فنجان قهوة.
+
+🇺🇸 I have a cup of coffee.`;
 function templateText(){var n=starterNames();return n[0]+':\n🇫🇷 Bonsoir !\n🇸🇾 مساء الخير!\n🇺🇸 Good evening!\n\n'+n[1]+':\n🇫🇷 Comment ça va ?\n🇸🇾 كيفك؟\n🇺🇸 How are you?'}
-function copyTemplateText(){
- var txt=templateText();
+function copyTemplateText(txt){
+ txt=txt||templateText();
  function fallback(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand('copy');toast('انسخ النموذج')}catch(e){toast('الملف غير صالح')}ta.remove()}
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){toast('انسخ النموذج')}).catch(fallback);else fallback();
 }
@@ -935,10 +1147,10 @@ function lessonSheet(existing){
  if(!folderId){toast('ضيف مجلد أولاً');return}
  var sn=starterNames(),chars=(existing?existing.characters.map(function(c){return {id:c.id,name:c.name,color:c.color,voices:Object.assign({},c.voices)}}):[defaultChar(sn[0],0),defaultChar(sn[1],1)]);
  var count=chars.length;
- openSheet('<h3>'+(existing?'تعديل المحادثة':'محادثة جديدة')+'</h3><p>اختار عدد الشخصيات وأسماءهن وأصواتهن، والصق الحوار بأي صيغة. الأفضل: اسم الشخصية ثم 🇫🇷 🇸🇾 🇺🇸.</p><input class="field" id="lessonName" placeholder="اسم المحادثة، مثلاً: بالمطعم" value="'+esc(existing?existing.name:'')+'"><div class="row"><select class="field" id="charCount">'+Array.from({length:8},function(_,i){var n=i+1,label=charCountLabel(n);return '<option value="'+n+'" '+(n===count?'selected':'')+'>'+label+'</option>'}).join('')+'</select><button class="btn" id="templateBtn">📋 نموذج</button></div><div id="charsEdit"></div><textarea class="field" id="raw" placeholder="الصق المحادثة هون…">'+esc(existing?existing.raw:'')+'</textarea><div class="row"><button class="btn" id="cancel">إلغاء</button><button class="btn main" id="saveL">'+(existing?'حفظ':'إضافة')+'</button></div>');
+ openSheet('<h3>'+(existing?'تعديل المحادثة':'محادثة جديدة')+'</h3><p>اختار عدد الشخصيات وأسماءهن وأصواتهن، والصق الحوار بأي صيغة. الأفضل: اسم الشخصية ثم 🇫🇷 🇸🇾 🇺🇸.</p><input class="field" id="lessonName" placeholder="اسم المحادثة، مثلاً: بالمطعم" value="'+esc(existing?existing.name:'')+'"><div class="row"><select class="field" id="charCount">'+Array.from({length:8},function(_,i){var n=i+1,label=charCountLabel(n);return '<option value="'+n+'" '+(n===count?'selected':'')+'>'+label+'</option>'}).join('')+'</select></div><div class="row"><button class="btn" id="templateBtn">📋 نموذج محادثة</button><button class="btn" id="kitchenTemplateBtn">🖼 نموذج مفردات بالصور</button></div><div id="charsEdit"></div><textarea class="field" id="raw" placeholder="الصق المحادثة هون…">'+esc(existing?existing.raw:'')+'</textarea><div class="row"><button class="btn" id="cancel">إلغاء</button><button class="btn main" id="saveL">'+(existing?'حفظ':'إضافة')+'</button></div>');
  var cur=drawCharEditors(chars,count);
  $('#charCount').onchange=function(){cur=readCharEditors();cur=drawCharEditors(cur,parseInt(this.value,10))};
- $('#templateBtn').onclick=copyTemplateText;
+ $('#templateBtn').onclick=function(){copyTemplateText()};$('#kitchenTemplateBtn').onclick=function(){copyTemplateText(KITCHEN_TEMPLATE_TEXT)};
  $('#cancel').onclick=closeSheet;
  $('#saveL').onclick=function(){
   var typed=readCharEditors(),raw=$('#raw').value.trim(),name=$('#lessonName').value.trim();
@@ -1055,11 +1267,20 @@ function latinTitlePart(title){
  for(var i=0;i<parts.length;i++){var x=parts[i].trim();if(/[A-Za-zÀ-ÿ]/.test(x))return x}
  return '';
 }
+function vocabSetLabel(sc){
+ var lines=(sc.lines||[]).filter(function(x){return x.fr}),vocab=[];
+ for(var i=0;i<lines.length&&vocab.length<3;i++){
+  var fr=String(lines[i].fr||'').trim(),words=fr.split(/\s+/).filter(Boolean).length;
+  if(!fr||words>4||fr.length>45||/[.!?…]$/.test(fr))break;
+  vocab.push(fr);
+ }
+ return vocab.length>=2?vocab.join(' + '):'';
+}
 function imageItems(l){
  var out=[],seen={};
  (l.scenes||[]).forEach(function(sc,si){
   if(!sc.image)return;
-  var first=(sc.lines||[]).filter(function(x){return x.fr})[0],label=latinTitlePart(sc.title)||(first?first.fr:'');
+  var first=(sc.lines||[]).filter(function(x){return x.fr})[0],label=vocabSetLabel(sc)||latinTitlePart(sc.title)||(first?first.fr:'');
   label=String(label||'').trim();if(!label)return;
   var key=norm(label);if(seen[key])return;seen[key]=1;
   out.push({id:'img'+si,image:sc.image,label:label,line:first});
