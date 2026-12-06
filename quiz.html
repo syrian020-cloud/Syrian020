@@ -388,7 +388,7 @@ function renderResult(l){
  app.innerHTML='<div class="quiz-shell"><div class="quiz-card result"><div class="trophy">'+(pct>=80?'🏆':pct>=50?'🎯':'💪')+'</div><h2>'+esc(msg)+'</h2><p>'+esc(t('score'))+': '+qz.score+' / '+qz.items.length+' · '+pct+'%</p><div class="result-actions"><button class="small-btn primary" data-action="restart-quiz">🔁 '+esc(t('restart'))+'</button><button class="small-btn" data-action="back">📚 '+esc(t('backLesson'))+'</button></div></div></div>';
  tone('finish');
 }
-function showHint(){if(!quiz)return;var ans=stripTags(quiz.items[quiz.idx].a).trim();if(ans)toast(t('hint')+': '+ans.charAt(0)+'… · '+ans.length)}
+function showHint(){if(!quiz)return;var ans=removeImageMd(stripTags(quiz.items[quiz.idx].a)).trim();if(ans)toast(t('hint')+': '+ans.charAt(0)+'… · '+ans.length)}
 function choose(i){
  if(!quiz||quiz.answered)return;
  var cur=quiz.items[quiz.idx],good=norm(quiz.choices[i])===norm(cur.a);
