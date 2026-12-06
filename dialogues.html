@@ -1413,7 +1413,7 @@ function gamePairScreen(l,kind){
  var ov=gameOverlay(T(titles[kind]||'matchGame')),body=ov.querySelector('#gameBody'),pairs=[['fr','ar'],['fr','en'],['ar','fr'],['en','fr'],['en','ar'],['ar','en']];
  if(['rr','wo','lp','lt'].indexOf(kind)>=0){
   var lines=allLines(l),min=kind==='lp'?4:2,enough=function(q,a){return lines.filter(function(x){return x[q]&&x[a]}).length>=min},hasPair=pairs.some(function(p){return enough(p[0],p[1])});
-  if(!hasPair)['fr','ar','en'].forEach(function(x){if(enough(x,x))pairs.push([x,x])});
+  if(!hasPair){pairs=[];['fr','ar','en'].forEach(function(x){if(enough(x,x))pairs.push([x,x])})}
  }
  function label(x){return (x==='ar'?'🇸🇾 AR':x==='en'?'🇺🇸 EN':'🇫🇷 FR')}
  body.innerHTML='<div class="gamecenter"><div style="width:min(360px,100%);display:grid;gap:10px"><h3>'+T('choosePair')+'</h3>'+pairs.map(function(p){return '<button class="btn" data-q="'+p[0]+'" data-a="'+p[1]+'">'+(p[0]===p[1]?label(p[0]):label(p[0])+' → '+label(p[1]))+'</button>'}).join('')+'</div></div>';
