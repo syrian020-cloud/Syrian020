@@ -47,7 +47,7 @@ a{color:var(--mint)}
 .empty{margin:25px 0;padding:24px;border-radius:25px;text-align:center;color:var(--muted);border:1px dashed #ffffff2a;background:#ffffff06}.toast{position:fixed;right:50%;transform:translateX(50%) translateY(20px);bottom:88px;z-index:200;background:#eafaf4;color:#07111f;padding:10px 15px;border-radius:999px;font-size:.78rem;font-weight:800;opacity:0;pointer-events:none;transition:.2s;box-shadow:0 10px 30px #0008;max-width:88vw}.toast.show{opacity:1;transform:translateX(50%) translateY(0)}
 .actions{display:grid;gap:8px}.actions .btn{text-align:right}.small{font-size:.68rem;color:var(--muted)}
 .modal{position:fixed;inset:0;z-index:180;display:none;background:#fff}.modal.show{display:flex}.note-shell{width:100%;height:100%;display:flex;flex-direction:column;background:#f3f4f6;color:#111827}.note-topbar{display:flex;align-items:center;gap:5px;padding:7px;background:#fff;border-bottom:1px solid #e5e7eb;flex-wrap:wrap}.note-title{font-weight:900;margin-inline:4px}.note-icon{width:34px;height:34px;border-radius:50%;border:1px solid #e5e7eb;background:#fff;color:#0f766e;font-size:1rem;display:inline-flex;align-items:center;justify-content:center}.note-icon.active{background:#0f766e;color:#fff;border-color:#0f766e}.note-icon:disabled{opacity:.35}.note-icon.danger{color:#e53935}.note-palette{display:none;gap:8px;flex-wrap:wrap;padding:8px;background:#fff;border-bottom:1px solid #e5e7eb}.note-palette.show{display:flex}.note-palette .note-tool{width:31px;height:31px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #d1d5db}.note-palette .note-tool.active{box-shadow:0 0 0 3px #0f766e}.note-phrase-bar{display:flex;gap:6px;padding:8px;background:#f3f4f6}.note-phrase-card{flex:1;min-width:0;background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:7px 5px;text-align:center;font-weight:700;font-size:.78rem;line-height:1.4;color:#111827}.note-canvas-wrap{flex:1;min-height:0;position:relative;background:#fff}.note-canvas-wrap.lined{background-color:#fffdf5;background-image:linear-gradient(to right,transparent 0,transparent 42px,#f4a3a3 42px,#f4a3a3 44px,transparent 44px),repeating-linear-gradient(to bottom,transparent 0,transparent 34px,#9fc5e8 34px,#9fc5e8 35px)}#noteCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;background:transparent}
-.gameoverlay{position:fixed;inset:0;z-index:210;background:var(--bg);padding:12px;overflow:auto}.gametop{display:flex;align-items:center;gap:10px;margin-bottom:12px}.gametop b{flex:1;font-size:1.1rem}.gamegrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;direction:ltr}.gamecard{min-height:74px;display:grid;place-items:center;padding:10px;border-radius:18px;border:2px solid var(--line);background:var(--card);text-align:center;line-height:1.5;cursor:pointer;overflow-wrap:anywhere}.gamecard.sel{border-color:var(--mint);box-shadow:0 0 0 2px #42e8c755}.gamecard.done{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border-color:transparent;pointer-events:none}.gamecard.bad{animation:shake .35s;border-color:var(--bad);background:#ff647c33}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.gamecenter{min-height:70vh;display:grid;place-items:center;text-align:center}.gamebig{font-size:3.5rem;font-weight:900;color:var(--mint)}
+.gameoverlay{position:fixed;inset:0;z-index:210;background:var(--bg);padding:12px;overflow:auto}.gametop{display:flex;align-items:center;gap:10px;margin-bottom:12px}.gametop b{flex:1;font-size:1.1rem}.gamegrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;direction:ltr}.gamecard{min-height:74px;display:grid;place-items:center;padding:10px;border-radius:18px;border:2px solid var(--line);background:var(--card);text-align:center;line-height:1.5;cursor:pointer;overflow-wrap:anywhere}.gamecard.sel{border-color:var(--mint);box-shadow:0 0 0 2px #42e8c755}.gamecard.done{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border-color:transparent;pointer-events:none}.gamecard.bad{animation:shake .35s;border-color:var(--bad);background:#ff647c33}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.gamecenter{min-height:70vh;display:grid;place-items:center;text-align:center}.gamebig{font-size:3.5rem;font-weight:900;color:var(--mint)}.gameimg{width:min(100%,430px);max-height:265px;object-fit:cover;border-radius:24px;border:1px solid var(--line);box-shadow:0 12px 34px #0008;display:block;margin:0 auto 12px;cursor:pointer}
 @media(max-width:520px){#app{padding-inline:7px}.top{padding:6px;border-radius:19px}.logo{width:39px;height:39px;border-radius:14px;font-size:1.25rem}.iconbtn{min-width:34px;height:34px;padding:0 7px;border-radius:12px;font-size:.95rem}.hero{margin:10px 0;padding:14px 13px;border-radius:22px}.hero h2{font-size:1.16rem}.hero p{font-size:.74rem}.stats{gap:5px;margin:8px 0}.stat{padding:5px 8px;font-size:.66rem}.search{margin-bottom:9px;padding:9px 12px;border-radius:15px;font-size:.82rem}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.card{padding:8px;border-radius:18px}.folder{min-height:92px}.folder .big{font-size:1.55rem}.folderimg{width:39px;height:39px;border-radius:12px}.folder b{margin-top:4px;font-size:.78rem}.folder span{font-size:.6rem;margin-top:2px}.lesson .cover{height:58px;border-radius:13px;font-size:1.55rem;margin:-2px -2px 7px}.lesson b{font-size:.76rem}.lesson small{font-size:.58rem}.menu{width:27px;height:27px;border-radius:10px;top:6px;left:6px}.turn{grid-template-columns:36px 1fr;gap:7px;margin:8px 0;padding:8px;border-radius:19px}.avatar{width:34px;height:34px;border-radius:13px;font-size:.86rem}.who{gap:4px;margin-bottom:5px}.who b{font-size:.78rem}.who button{border-radius:9px;padding:3px 6px;font-size:.62rem}.who .turnact{width:25px;height:25px;font-size:.78rem}.langrow{gap:5px;padding:5px;border-radius:13px;margin-top:4px}.langrow .flag{width:30px;height:30px;border-radius:11px;font-size:.9rem}.langrow .loop{width:28px;height:28px;border-radius:10px;font-size:.78rem}.langrow .txt{font-size:.8rem;line-height:1.65}.fab{width:50px;height:50px;border-radius:19px;font-size:1.55rem;bottom:13px;left:13px}.playerbar{gap:4px;padding:6px}.pbtn{height:38px;min-width:36px;padding:0 7px;border-radius:13px;font-size:.88rem}.pbtn.main{font-size:.78rem}}
 </style>
 </head>
@@ -131,7 +131,7 @@ var TR={
  addWhat:{ar:'شو بدك تضيف؟',fr:'Que veux-tu ajouter ?',en:'What do you want to add?'},addFolder:{ar:'📁 مجلد جديد',fr:'📁 Nouveau dossier',en:'📁 New folder'},addLesson:{ar:'💬 محادثة جديدة',fr:'💬 Nouveau dialogue',en:'💬 New dialogue'},
  langTitle:{ar:'لغة التطبيق',fr:'Langue de l’application',en:'App language'},
  games:{ar:'الألعاب',fr:'Jeux',en:'Games'},matchGame:{ar:'🧩 لعبة التوصيل',fr:'🧩 Jeu d’association',en:'🧩 Matching game'},listenGame:{ar:'🎧 لعبة الاستماع',fr:'🎧 Jeu d’écoute',en:'🎧 Listening game'},
- chooseGame:{ar:'اختار لعبة للمحادثة الحالية',fr:'Choisis un jeu pour ce dialogue',en:'Choose a game for this dialogue'},choosePair:{ar:'اختار لغة المطابقة',fr:'Choisis la langue',en:'Choose the language'},exit:{ar:'خروج',fr:'Quitter',en:'Exit'},replay:{ar:'إعادة اللعب',fr:'Rejouer',en:'Play again'},score:{ar:'النتيجة',fr:'Score',en:'Score'},noPhrases:{ar:'ما في جمل كافية للّعبة',fr:'Pas assez de phrases pour le jeu',en:'Not enough phrases for the game'},openLesson:{ar:'افتح محادثة أولاً',fr:'Ouvre d’abord un dialogue',en:'Open a dialogue first'},listenPick:{ar:'اسمع واختار الترجمة الصحيحة',fr:'Écoute et choisis la bonne traduction',en:'Listen and choose the correct translation'}
+ chooseGame:{ar:'اختار لعبة للمحادثة الحالية',fr:'Choisis un jeu pour ce dialogue',en:'Choose a game for this dialogue'},choosePair:{ar:'اختار لغة المطابقة',fr:'Choisis la langue',en:'Choose the language'},exit:{ar:'خروج',fr:'Quitter',en:'Exit'},replay:{ar:'إعادة اللعب',fr:'Rejouer',en:'Play again'},score:{ar:'النتيجة',fr:'Score',en:'Score'},noPhrases:{ar:'ما في جمل كافية للّعبة',fr:'Pas assez de phrases pour le jeu',en:'Not enough phrases for the game'},openLesson:{ar:'افتح محادثة أولاً',fr:'Ouvre d’abord un dialogue',en:'Open a dialogue first'},listenPick:{ar:'اسمع واختار الترجمة الصحيحة',fr:'Écoute et choisis la bonne traduction',en:'Listen and choose the correct translation'},imageGame:{ar:'🖼 لعبة الصور',fr:'🖼 Jeu des images',en:'🖼 Picture game'},imagePick:{ar:'شو الشي بالصورة؟ اضغط على الصورة لسماع الجواب.',fr:'Que voit-on sur l’image ? Touche l’image pour entendre la réponse.',en:'What is in the picture? Tap the image to hear the answer.'},noImages:{ar:'ما في صور كافية بهيدا الدرس',fr:'Pas assez d’images dans ce dialogue',en:'Not enough pictures in this dialogue'}
 };
 var TXT={
 'إلغاء':{fr:'Annuler',en:'Cancel'},'حفظ':{fr:'Enregistrer',en:'Save'},'إضافة':{fr:'Ajouter',en:'Add'},'نعم، احذف':{fr:'Oui, supprimer',en:'Yes, delete'},
@@ -991,10 +991,53 @@ function startListenGame(l,a){
  }
  round();
 }
+function latinTitlePart(title){
+ var t=String(title||'').replace(/[*_`#]/g,'').trim();t=t.replace(/^\s*\d+\\?\.\s*/,'');
+ var parts=t.split(/\s*(?:–|—|\s+-\s+|\s+-|-)\s*/);
+ for(var i=0;i<parts.length;i++){var x=parts[i].trim();if(/[A-Za-zÀ-ÿ]/.test(x))return x}
+ return '';
+}
+function imageItems(l){
+ var out=[],seen={};
+ (l.scenes||[]).forEach(function(sc,si){
+  if(!sc.image)return;
+  var first=(sc.lines||[]).filter(function(x){return x.fr})[0],label=latinTitlePart(sc.title)||(first?first.fr:'');
+  label=String(label||'').trim();if(!label)return;
+  var key=norm(label);if(seen[key])return;seen[key]=1;
+  out.push({id:'img'+si,image:sc.image,label:label,line:first});
+ });
+ return out;
+}
+function speakImageItem(l,it){
+ var ch=it&&it.line?charOf(l,it.line):(l.characters||[])[0],voice=ch&&ch.voices?ch.voices.fr:null;
+ stopAll();speakText(it.label,'fr',voice).catch(function(){});
+}
+function startImageGame(l){
+ var items=imageItems(l);if(items.length<2){toast(T('noImages'));return}
+ var rounds=shuffleArr(items).slice(0,8),ov=gameOverlay(T('imageGame')),body=ov.querySelector('#gameBody'),idx=0,score=0,lock=false;
+ function fillers(cur){
+  var used={},opts=[cur];used[norm(cur.label)]=1;
+  shuffleArr(items.filter(function(x){return x!==cur})).forEach(function(x){if(opts.length<4&&!used[norm(x.label)]){used[norm(x.label)]=1;opts.push(x)}});
+  if(opts.length<4)shuffleArr(allLines(l).filter(function(x){return x.fr})).forEach(function(x,i){var label=x.fr;if(opts.length<4&&!used[norm(label)]){used[norm(label)]=1;opts.push({id:'x'+idx+'-'+i,label:label})}});
+  return shuffleArr(opts);
+ }
+ function round(){
+  lock=false;ov.querySelector('#gameScore').textContent=(idx+1)+'/'+rounds.length;
+  var cur=rounds[idx],opts=fillers(cur);
+  body.innerHTML='<div style="width:100%"><img class="gameimg" id="gameImg" src="'+esc(cur.image)+'" alt=""><p class="small" style="margin:0 0 10px">'+T('imagePick')+'</p><div style="display:grid;gap:9px">'+opts.map(function(x,i){return '<button class="gamecard" data-i="'+i+'" dir="ltr">'+esc(x.label)+'</button>'}).join('')+'</div></div>';
+  ov.querySelector('#gameImg').onclick=function(){speakImageItem(l,cur)};
+  body.querySelectorAll('.gamecard').forEach(function(c){c.onclick=function(){
+   if(lock)return;lock=true;var ok=opts[+c.dataset.i]===cur;if(ok){score++;speakImageItem(l,cur)}c.classList.add(ok?'done':'bad');
+   body.querySelectorAll('.gamecard').forEach(function(x){if(opts[+x.dataset.i]===cur)x.classList.add('done')});
+   setTimeout(function(){idx++;idx<rounds.length?round():endGame(ov,score,rounds.length,function(){startImageGame(l)})},900);
+  }});
+ }
+ round();
+}
 function gamesMenu(){
  var l=lessonById(state.lessonId);if(!l){toast(T('openLesson'));return}
- openSheet('<h3>'+T('games')+'</h3><p>'+T('chooseGame')+'</p><div class="actions"><button class="btn" id="matchG">'+T('matchGame')+'</button><button class="btn" id="listenG">'+T('listenGame')+'</button></div>');
- $('#matchG').onclick=function(){closeSheet();gamePairScreen(l,'match')};$('#listenG').onclick=function(){closeSheet();gamePairScreen(l,'listen')};
+ openSheet('<h3>'+T('games')+'</h3><p>'+T('chooseGame')+'</p><div class="actions"><button class="btn" id="matchG">'+T('matchGame')+'</button><button class="btn" id="listenG">'+T('listenGame')+'</button><button class="btn" id="imageG">'+T('imageGame')+'</button></div>');
+ $('#matchG').onclick=function(){closeSheet();gamePairScreen(l,'match')};$('#listenG').onclick=function(){closeSheet();gamePairScreen(l,'listen')};$('#imageG').onclick=function(){closeSheet();startImageGame(l)};
 }
 $('#gamesBtn').onclick=gamesMenu;
 function androidBack(){
