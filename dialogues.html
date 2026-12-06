@@ -843,6 +843,10 @@ $('#backupBtn').onclick=function(){
 function androidBack(){
  var cap=window.Capacitor,app=cap&&cap.Plugins&&cap.Plugins.App;if(!app||!app.addListener)return;
  app.addListener('backButton',function(){
+  if(noteEls().modal.classList.contains('show')){closeNote();return}
+  if(sheet.classList.contains('show')){closeSheet();return}
+  if(state.view==='lesson'){stopAll();var l=lessonById(state.lessonId);state.view='folder';state.folderId=l?l.folderId:state.folderId;render();return}
+  if(state.view==='folder'){stopAll();state.view='home';render();return}
   openSheet('<h3>بتريد تطلع من حوارات؟</h3><p>المحادثات محفوظة على الجهاز.</p><div class="row"><button class="btn" id="stay">لا، خلّيني</button><button class="btn bad" id="exit">نعم، اخرج</button></div>');
   $('#stay').onclick=closeSheet;$('#exit').onclick=function(){app.exitApp()};
  });
