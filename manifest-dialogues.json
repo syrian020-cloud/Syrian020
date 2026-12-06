@@ -1,6 +1,6 @@
 {
-  "name": "حوارات — محادثات بأصوات Edge",
-  "short_name": "حوارات",
+  "name": "parloop — محادثات بأصوات Edge",
+  "short_name": "parloop",
   "description": "مجلدات ودروس محادثة فرنسي عربي إنكليزي مع شخصيات وأصوات Edge وتكرار وتصدير MP3",
   "start_url": "./dialogues.html",
   "scope": "./",
