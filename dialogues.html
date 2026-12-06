@@ -1,0 +1,1882 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>parloop</title>
+<style>
+@font-face{font-family:Kufi;src:url('fonts/noto-kufi-arabic.woff2') format('woff2');font-display:swap}
+@font-face{font-family:KufiLatin;src:url('fonts/noto-kufi-latin.woff2') format('woff2');font-display:swap}
+:root{
+ --bg:#0a1020;--card:#121a2e;--card2:#18243d;--ink:#f8fafc;--muted:#a7b0c6;
+ --mint:#42e8c7;--coral:#ff7d8d;--gold:#ffd166;--blue:#69b7ff;--violet:#a78bfa;
+ --line:#ffffff1a;--shadow:0 18px 50px #0008;--ok:#47e69b;--bad:#ff647c
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:Kufi,KufiLatin,Tahoma,Arial,sans-serif}
+body:before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 12% 4%,#42e8c71d,transparent 32%),radial-gradient(circle at 90% 20%,#ff7d8d1d,transparent 32%),radial-gradient(circle at 52% 100%,#69b7ff15,transparent 40%);pointer-events:none}
+button,input,textarea,select{font:inherit;color:inherit}button{border:0;cursor:pointer}button:disabled{opacity:.5;cursor:default}
+a{color:var(--mint)}
+#app{position:relative;z-index:1;max-width:920px;margin:auto;padding:10px 12px 120px}
+.top{position:sticky;top:8px;z-index:30;display:flex;align-items:center;gap:9px;padding:9px;border:1px solid var(--line);border-radius:24px;background:#0d1428ee;backdrop-filter:blur(16px);box-shadow:var(--shadow)}
+.logo{width:48px;height:48px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(145deg,var(--mint),var(--blue) 58%,var(--violet));color:#06101f;font-weight:900;font-size:1.55rem;box-shadow:inset 0 5px 13px #fff5,0 8px 20px #0008}
+.brand{flex:1;min-width:0}.brand h1{font-size:1.15rem;margin:0;line-height:1.1}.brand p{font-size:.7rem;color:var(--muted);margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{min-width:42px;height:42px;padding:0 10px;border-radius:15px;background:#ffffff0d;border:1px solid var(--line);display:inline-grid;place-items:center;font-size:1.15rem;transition:.16s}
+.iconbtn:active{transform:scale(.92)}.iconbtn.on{background:linear-gradient(135deg,var(--coral),var(--gold));color:#101522;border-color:transparent}
+.hero{margin:16px 0;padding:22px 18px;border-radius:30px;background:linear-gradient(145deg,#17223c,#0e1529);border:1px solid var(--line);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero:after{content:'💬';position:absolute;left:15px;bottom:-18px;font-size:6rem;opacity:.06;transform:rotate(-12deg)}
+.hero h2{margin:0;font-size:1.48rem}.hero p{margin:8px 0 0;color:var(--muted);font-size:.82rem;line-height:1.8;max-width:620px}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.stat{padding:7px 11px;border-radius:999px;background:#ffffff0b;border:1px solid var(--line);font-size:.74rem;color:var(--muted)}
+.search{width:100%;margin:4px 0 13px;padding:12px 15px;border-radius:19px;border:1px solid var(--line);background:#ffffff0b;outline:0}.search:focus{border-color:var(--mint)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:25px;background:linear-gradient(145deg,var(--card),#0e1528);padding:14px;box-shadow:0 10px 28px #0005;position:relative;overflow:hidden}
+.card:active{transform:scale(.985)}.folder{cursor:pointer;min-height:133px}.folder:before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 10% 0,var(--ac,#42e8c722),transparent 55%);pointer-events:none}
+.folder .big{font-size:2.25rem;filter:drop-shadow(0 5px 8px #0008)}.folderimg{width:56px;height:56px;object-fit:cover;border-radius:17px;border:1px solid #ffffff28;box-shadow:0 6px 16px #0007}.folder b{display:block;margin-top:7px;font-size:.98rem}.folder span{display:block;color:var(--muted);font-size:.7rem;margin-top:4px}
+.lesson{cursor:pointer}.lesson .cover{height:88px;border-radius:18px;margin:-4px -4px 10px;background:linear-gradient(135deg,#24345d,#111a30);display:grid;place-items:center;font-size:2.2rem;overflow:hidden}.lesson .cover img{width:100%;height:100%;object-fit:cover}.lesson b{font-size:.9rem}.lesson small{display:block;color:var(--muted);font-size:.68rem;margin-top:5px;line-height:1.6}
+.menu{position:absolute;top:9px;left:9px;z-index:3;width:35px;height:35px;border-radius:13px;background:#00000038;color:#fff;border:1px solid #ffffff1c}
+.back{display:flex;align-items:center;gap:8px;margin:14px 0 10px}.back .title{flex:1;min-width:0}.back h2{margin:0;font-size:1.25rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.back p{margin:2px 0 0;color:var(--muted);font-size:.72rem}
+.toolbar{display:flex;gap:8px;align-items:center;margin:11px 0 14px;overflow-x:auto;padding-bottom:3px}.toolbar::-webkit-scrollbar{display:none}.pill{white-space:nowrap;border-radius:999px;padding:8px 12px;background:#ffffff0c;border:1px solid var(--line);font-size:.76rem}.pill.on{background:linear-gradient(135deg,var(--mint),var(--blue));color:#06101f;font-weight:800;border-color:transparent}.pill select{background:transparent;border:0;outline:0;color:inherit;font-size:.76rem}.pill select option{color:#111}
+.scene{margin:16px 0 10px;padding:10px 13px;border-radius:20px;background:linear-gradient(90deg,#42e8c71c,#ffffff06);border:1px solid #42e8c733;color:var(--mint);font-weight:800;font-size:.9rem}.sceneimg{width:100%;max-height:220px;object-fit:cover;border-radius:22px;margin:8px 0 12px;border:1px solid var(--line);box-shadow:0 10px 30px #0006}
+.turn{scroll-margin-top:82px;scroll-margin-bottom:150px;display:grid;grid-template-columns:48px 1fr;gap:10px;margin:12px 0;padding:12px;border-radius:25px;background:linear-gradient(145deg,var(--card),#0e1529);border:1px solid var(--line);transition:.2s}.turn.active{border-color:var(--mint);background:linear-gradient(145deg,#18243d,#101a30);box-shadow:0 0 0 1px #42e8c788,0 14px 40px #000d}.turn.active:not(.pinoff){position:fixed;top:76px;left:12px;right:12px;width:calc(100% - 24px);max-width:896px;max-height:calc(100vh - 178px);overflow:auto;margin:0 auto;z-index:29}.avatar{width:45px;height:45px;border-radius:17px;display:grid;place-items:center;font-weight:900;font-size:1.05rem;color:#07111f;background:var(--c,#42e8c7);box-shadow:inset 0 4px 9px #fff5,0 8px 16px #0007}.who{display:flex;align-items:center;gap:7px;margin-bottom:8px}.who b{flex:1;font-size:.88rem}.who button{border-radius:11px;background:#ffffff0e;border:1px solid var(--line);padding:4px 8px;font-size:.7rem;color:var(--muted)}.who .turnact{width:30px;height:30px;padding:0;border-radius:11px;font-size:.95rem;color:var(--text)}.who .turnact.note-on{color:var(--mint);border-color:var(--mint)}
+.langrow{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:start;padding:8px;border-radius:17px;margin-top:6px;background:#ffffff08;border:1px solid #ffffff0d}.langrow.active{background:#42e8c714;border-color:#42e8c755}.langrow .flag{width:38px;height:38px;border-radius:14px;display:grid;place-items:center;background:#ffffff12;font-size:1.1rem}.langrow .txt{margin:0;line-height:1.75;font-size:.9rem;word-break:break-word}.langrow .txt[dir=ltr]{font-family:KufiLatin,Kufi,Arial,sans-serif;text-align:left}.w{border-radius:7px;padding:0 2px;margin:0 -2px;cursor:pointer}.w:active,.w.on{background:#42e8c72e;color:var(--mint)}.langrow .loop{width:34px;height:34px;border-radius:13px;background:#ffffff0e;border:1px solid var(--line);font-size:.9rem;color:var(--muted)}.langrow .loop.on{background:linear-gradient(135deg,var(--coral),var(--gold));color:#111;border-color:transparent}.note{margin:10px 0;padding:11px 14px;border-radius:18px;background:#ffd16613;border:1px solid #ffd16635;color:#ffe2a0;font-size:.85rem;line-height:1.8;text-align:center}
+.playerbar{position:fixed;right:50%;transform:translateX(50%);bottom:10px;z-index:40;width:min(920px,calc(100% - 20px));display:none;align-items:center;gap:7px;padding:9px;border:1px solid var(--line);border-radius:26px;background:#0c1326f2;backdrop-filter:blur(18px);box-shadow:var(--shadow)}.playerbar.show{display:flex}.pbtn{height:45px;min-width:45px;padding:0 12px;border-radius:17px;background:#ffffff0e;border:1px solid var(--line);font-size:1rem}.pbtn.main{flex:1;background:linear-gradient(135deg,var(--mint),var(--blue));color:#06101f;font-weight:900}.pbtn.stop.on{background:linear-gradient(135deg,var(--coral),#ff4d6d);color:#fff}.pbtn.on{background:linear-gradient(135deg,var(--gold),var(--coral));color:#111;border-color:transparent}.pstatus{position:absolute;top:-24px;right:16px;font-size:.66rem;color:var(--muted);background:#0c1326e8;padding:3px 9px;border-radius:999px;border:1px solid var(--line)}
+.fab{position:fixed;bottom:18px;left:18px;z-index:50;width:61px;height:61px;border-radius:23px;background:linear-gradient(145deg,var(--coral),var(--gold));color:#111;font-size:2rem;font-weight:900;box-shadow:0 13px 30px #ff7d8d55}.fab.hide{display:none}
+.sheetback{position:fixed;inset:0;background:#020617b8;backdrop-filter:blur(5px);z-index:100;display:none}.sheetback.show{display:block}.sheet{position:fixed;left:0;right:0;bottom:0;z-index:101;max-width:720px;margin:auto;max-height:88vh;overflow:auto;border-radius:29px 29px 0 0;background:#101828;border:1px solid var(--line);border-bottom:0;padding:16px 15px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -20px 70px #000c;display:none}.sheet.show{display:block}.sheet h3{margin:2px 0 5px;font-size:1.05rem}.sheet p{margin:4px 0 12px;color:var(--muted);font-size:.75rem;line-height:1.7}.field{width:100%;margin:7px 0;padding:11px 12px;border-radius:16px;background:#ffffff0a;border:1px solid var(--line);outline:0}textarea.field{min-height:150px;resize:vertical;line-height:1.7;unicode-bidi:plaintext}.field:focus{border-color:var(--mint)}.row{display:flex;gap:8px}.row>*{flex:1}.btn{border-radius:16px;padding:11px 13px;background:#ffffff0c;border:1px solid var(--line);font-weight:800}.btn.main{background:linear-gradient(135deg,var(--mint),var(--blue));color:#06101f;border:0}.btn.bad{background:#ff647c22;color:#ff9bac;border-color:#ff647c44}.btn:active{transform:scale(.97)}
+.charbox{border:1px solid var(--line);border-radius:19px;padding:9px;margin:8px 0;background:#ffffff07}.charhead{display:grid;grid-template-columns:42px 1fr auto;gap:8px;align-items:center}.charhead input{margin:0}.charhead .avatar{width:39px;height:39px;border-radius:14px;font-size:.9rem}.voicesedit{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}.voicesedit label{font-size:.68rem;color:var(--muted)}.voicesedit select{width:100%;margin-top:2px;padding:8px;border-radius:12px;background:#0b1122;border:1px solid var(--line)}
+.empty{margin:25px 0;padding:24px;border-radius:25px;text-align:center;color:var(--muted);border:1px dashed #ffffff2a;background:#ffffff06}.toast{position:fixed;right:50%;transform:translateX(50%) translateY(20px);bottom:88px;z-index:200;background:#eafaf4;color:#07111f;padding:10px 15px;border-radius:999px;font-size:.78rem;font-weight:800;opacity:0;pointer-events:none;transition:.2s;box-shadow:0 10px 30px #0008;max-width:88vw}.toast.show{opacity:1;transform:translateX(50%) translateY(0)}
+.templatebox{display:grid;gap:6px;margin:5px 0 8px;padding:7px;border:1px solid var(--line);border-radius:16px;background:#ffffff07}.templaterow{display:flex;align-items:center;gap:8px}.templaterow span{flex:1;font-size:.78rem}.templatecopy{width:36px;height:36px;border-radius:13px;background:#ffffff0c;border:1px solid var(--line)}
+.actions{display:grid;gap:8px}.actions .btn{text-align:right}.small{font-size:.68rem;color:var(--muted)}
+.modal{position:fixed;inset:0;z-index:180;display:none;background:#fff}.modal.show{display:flex}.note-shell{width:100%;height:100%;display:flex;flex-direction:column;background:#f3f4f6;color:#111827}.note-topbar{display:flex;align-items:center;gap:5px;padding:7px;background:#fff;border-bottom:1px solid #e5e7eb;flex-wrap:wrap}.note-title{font-weight:900;margin-inline:4px}.note-icon{width:34px;height:34px;border-radius:50%;border:1px solid #e5e7eb;background:#fff;color:#0f766e;font-size:1rem;display:inline-flex;align-items:center;justify-content:center}.note-icon.active{background:#0f766e;color:#fff;border-color:#0f766e}.note-icon:disabled{opacity:.35}.note-icon.danger{color:#e53935}.note-palette{display:none;gap:8px;flex-wrap:wrap;padding:8px;background:#fff;border-bottom:1px solid #e5e7eb}.note-palette.show{display:flex}.note-palette .note-tool{width:31px;height:31px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #d1d5db}.note-palette .note-tool.active{box-shadow:0 0 0 3px #0f766e}.note-phrase-bar{display:flex;gap:6px;padding:8px;background:#f3f4f6}.note-phrase-card{flex:1;min-width:0;background:#fff;border:1px solid #e5e7eb;border-radius:13px;padding:7px 5px;text-align:center;font-weight:700;font-size:.78rem;line-height:1.4;color:#111827}.note-canvas-wrap{flex:1;min-height:0;position:relative;background:#fff}.note-canvas-wrap.lined{background-color:#fffdf5;background-image:linear-gradient(to right,transparent 0,transparent 42px,#f4a3a3 42px,#f4a3a3 44px,transparent 44px),repeating-linear-gradient(to bottom,transparent 0,transparent 34px,#9fc5e8 34px,#9fc5e8 35px)}#noteCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;background:transparent}
+.gameoverlay{position:fixed;inset:0;z-index:210;background:var(--bg);padding:12px;overflow:auto}.gametop{display:flex;align-items:center;gap:10px;margin-bottom:12px}.gametop b{flex:1;font-size:1.1rem}.gamegrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;direction:ltr}.gamecard{min-height:74px;display:grid;place-items:center;padding:10px;border-radius:18px;border:2px solid var(--line);background:var(--card);text-align:center;line-height:1.5;cursor:pointer;overflow-wrap:anywhere}.gamecard.sel{border-color:var(--mint);box-shadow:0 0 0 2px #42e8c755}.gamecard.done{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border-color:transparent;pointer-events:none}.gamecard.bad{animation:shake .35s;border-color:var(--bad);background:#ff647c33}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}.gamecenter{min-height:70vh;display:grid;place-items:center;text-align:center}.gamebig{font-size:3.5rem;font-weight:900;color:var(--mint)}.gameimg{width:min(100%,430px);max-height:265px;object-fit:cover;border-radius:24px;border:1px solid var(--line);box-shadow:0 12px 34px #0008;display:block;margin:0 auto 12px;cursor:pointer}.gameprompt{min-height:44px;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 12px;margin-bottom:9px;border-radius:16px;border:2px dashed #ffd16699;background:#ffd16617;color:var(--gold);font-size:.86rem;line-height:1.45;text-align:center;overflow-wrap:anywhere}.rescuearea{position:relative;height:165px;overflow:hidden;border-radius:24px;border:1px solid var(--line);background:linear-gradient(#17255455,#0f172a)}.rescuefall{position:absolute;top:5px;left:50%;width:min(88%,330px);transform:translate(-50%,0);animation-name:rescuefall;animation-timing-function:linear;animation-fill-mode:forwards}.rescuecard{min-height:56px;box-shadow:0 10px 28px #0009}.rescueground{position:absolute;left:0;right:0;bottom:4px;padding-top:5px;border-top:2px dashed #42e8c777;text-align:center;font-size:1.4rem}@keyframes rescuefall{to{transform:translate(-50%,var(--fall-distance,103px))}}.rescuetime{height:7px;margin:8px 0 10px;border-radius:99px;background:#ffffff12;overflow:hidden}.rescuetime span{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--gold));transform-origin:left;animation-name:rescuetime;animation-timing-function:linear;animation-fill-mode:forwards}@keyframes rescuetime{to{transform:scaleX(0)}}
+@media(max-width:520px){#app{padding-inline:7px}.top{padding:6px;border-radius:19px}.logo{width:39px;height:39px;border-radius:14px;font-size:1.25rem}.iconbtn{min-width:34px;height:34px;padding:0 7px;border-radius:12px;font-size:.95rem}.hero{margin:10px 0;padding:14px 13px;border-radius:22px}.hero h2{font-size:1.16rem}.hero p{font-size:.74rem}.stats{gap:5px;margin:8px 0}.stat{padding:5px 8px;font-size:.66rem}.search{margin-bottom:9px;padding:9px 12px;border-radius:15px;font-size:.82rem}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.card{padding:8px;border-radius:18px}.folder{min-height:92px}.folder .big{font-size:1.55rem}.folderimg{width:39px;height:39px;border-radius:12px}.folder b{margin-top:4px;font-size:.78rem}.folder span{font-size:.6rem;margin-top:2px}.lesson .cover{height:58px;border-radius:13px;font-size:1.55rem;margin:-2px -2px 7px}.lesson b{font-size:.76rem}.lesson small{font-size:.58rem}.menu{width:27px;height:27px;border-radius:10px;top:6px;left:6px}.turn{grid-template-columns:36px 1fr;gap:7px;margin:8px 0;padding:8px;border-radius:19px}.avatar{width:34px;height:34px;border-radius:13px;font-size:.86rem}.who{gap:4px;margin-bottom:5px}.who b{font-size:.78rem}.who button{border-radius:9px;padding:3px 6px;font-size:.62rem}.who .turnact{width:25px;height:25px;font-size:.78rem}.langrow{gap:5px;padding:5px;border-radius:13px;margin-top:4px}.langrow .flag{width:30px;height:30px;border-radius:11px;font-size:.9rem}.langrow .loop{width:28px;height:28px;border-radius:10px;font-size:.78rem}.langrow .txt{font-size:.8rem;line-height:1.65}.fab{width:50px;height:50px;border-radius:19px;font-size:1.55rem;bottom:13px;left:13px}.playerbar{gap:4px;padding:6px}.pbtn{height:38px;min-width:36px;padding:0 7px;border-radius:13px;font-size:.88rem}.pbtn.main{font-size:.78rem}}
+</style>
+</head>
+<body>
+<div id="app">
+ <header class="top">
+  <div class="logo">↻</div>
+  <div class="brand"><h1>parloop</h1></div>
+  <button class="iconbtn" id="gamesBtn" title="الألعاب">🧩</button>
+  <button class="iconbtn" id="voiceSettings" title="إعدادات الصوت">🎙️</button>
+  <button class="iconbtn" id="langBtn" title="لغة التطبيق">🇸🇾</button>
+  <button class="iconbtn" id="backupBtn" title="نسخة احتياطية">⤴</button>
+ </header>
+ <main id="view"></main>
+</div>
+<button class="fab" id="fab">＋</button>
+<div class="playerbar" id="playerbar">
+ <div class="pstatus" id="pstatus"></div>
+ <button class="pbtn main" id="playAll">▶ شغّل المحادثة</button>
+ <button class="pbtn" id="loopAll" title="تكرار متواصل">🔁</button>
+ <button class="pbtn" id="pinActiveBtn" title="تثبيت البطاقة">📌</button>
+ <button class="pbtn" id="mp3Btn" title="مشاركة MP3">🎧</button>
+ <button class="pbtn stop" id="stopAll" title="إيقاف">⏹</button>
+</div>
+<div class="modal" id="noteModal">
+ <div class="note-shell">
+  <div class="note-topbar">
+   <button class="note-icon" id="noteClose" title="رجوع">←</button><span class="note-title">دفتر الملاحظات</span><span style="flex:1"></span>
+   <button class="note-icon" id="notePaper" title="الورق">📓</button><button class="note-icon active" id="notePen" title="قلم">✏️</button><button class="note-icon" id="noteHl" title="تحديد">🖍️</button><button class="note-icon" id="noteErase" title="ممحاة">✕</button>
+   <button class="note-icon" id="noteSwatch" title="الألوان"><span id="noteDot" style="display:block;width:20px;height:20px;border-radius:6px;background:#111827"></span></button>
+   <button class="note-icon" id="noteThin" title="أرفع">−</button><input type="range" id="noteSize" min="1" max="16" value="3" style="width:64px"><button class="note-icon" id="noteThick" title="أسمك">+</button>
+   <button class="note-icon" id="noteUndo" title="تراجع">↶</button><button class="note-icon" id="noteRedo" title="إعادة">↷</button><button class="note-icon danger" id="noteClear" title="مسح">🗑</button><button class="note-icon" id="noteSave" title="حفظ">⬇</button>
+  </div>
+  <div class="note-palette" id="notePalette">
+   <button class="note-tool active" data-color="#111827" style="background:#111827"></button><button class="note-tool" data-color="#e53935" style="background:#e53935"></button><button class="note-tool" data-color="#fb8c00" style="background:#fb8c00"></button><button class="note-tool" data-color="#fdd835" style="background:#fdd835"></button><button class="note-tool" data-color="#43a047" style="background:#43a047"></button><button class="note-tool" data-color="#00acc1" style="background:#00acc1"></button><button class="note-tool" data-color="#1e88e5" style="background:#1e88e5"></button><button class="note-tool" data-color="#3949ab" style="background:#3949ab"></button><button class="note-tool" data-color="#8e24aa" style="background:#8e24aa"></button><button class="note-tool" data-color="#d81b60" style="background:#d81b60"></button><button class="note-tool" data-color="#6d4c41" style="background:#6d4c41"></button><button class="note-tool" data-color="#9e9e9e" style="background:#9e9e9e"></button>
+  </div>
+  <div class="note-phrase-bar" id="notePhraseBar"></div>
+  <div class="note-canvas-wrap" id="noteWrap"><canvas id="noteCanvas"></canvas></div>
+ </div>
+</div>
+<div class="sheetback" id="sheetback"></div>
+<section class="sheet" id="sheet"></section>
+<div class="toast" id="toast"></div>
+<script src="js/edge-tts.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)},$$=function(s){return Array.from(document.querySelectorAll(s))};
+var view=$('#view'),sheet=$('#sheet'),sheetback=$('#sheetback'),toastEl=$('#toast'),fab=$('#fab'),playerbar=$('#playerbar');
+var DBKEY='hiwarat_db_v1',UIPLAY='hiwarat_play_mode';
+var db={folders:[],lessons:[],notes:{}};
+var state={view:'home',folderId:null,lessonId:null,search:''};
+var playback={run:0,loopKey:null,full:false,loop:false,exporting:false};
+var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var norm=function(s){return String(s||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLowerCase()};
+var toast=function(m){toastEl.textContent=ux(m);toastEl.classList.add('show');clearTimeout(toastEl.t);toastEl.t=setTimeout(function(){toastEl.classList.remove('show')},2300)};
+function save(){
+ var before=localStorage.getItem(DBKEY);
+ try{localStorage.setItem(DBKEY,JSON.stringify(db));return true}catch(e){
+  try{var old=before?JSON.parse(before):{folders:[],lessons:[],notes:{}};db.folders=old.folders||[];db.lessons=old.lessons||[];db.notes=old.notes||{}}catch(x){}
+  toast('ما في مساحة كافية للحفظ');return false;
+ }
+}
+function load(){try{var x=JSON.parse(localStorage.getItem(DBKEY)||'null');if(x&&x.folders&&x.lessons)db=x}catch(e){}if(!db.notes)db.notes={}}
+function validId(v){v=String(v||'');return /^[A-Za-z0-9_-]{1,80}$/.test(v)?v:''}
+function validColor(v,i){v=String(v||'');return /^#[0-9a-f]{6}$/i.test(v)?v:PALETTE[i%PALETTE.length]}
+function validImageUrl(v){v=String(v||'');return /^https?:\/\//i.test(v)||/^data:image\/(?:png|jpe?g|webp);base64,[a-z0-9+/=]+$/i.test(v)?v:null}
+function sanitizeBackupDb(x){
+ var out={folders:[],lessons:[],notes:{}},folderMap={},charMap={},lineMap={};
+ (x.folders||[]).forEach(function(f,i){
+  if(!f||typeof f!=='object')return;
+  var oldId=String(f.id||''),id=validId(oldId)||uid();folderMap[oldId]=id;
+  out.folders.push({id:id,name:String(f.name||'مجلد'),icon:String(f.icon||'📁'),color:validColor(f.color,i),image:validImageUrl(f.image),created:+f.created||Date.now()});
+ });
+ (x.lessons||[]).forEach(function(l,li){
+  if(!l||typeof l!=='object')return;
+  var oldLessonId=String(l.id||''),lessonId=validId(oldLessonId)||uid();
+  var nl={id:lessonId,folderId:folderMap[String(l.folderId)]||validId(l.folderId)||'',name:String(l.name||'محادثة'),raw:String(l.raw||''),scenes:[],characters:[],created:+l.created||Date.now()};
+  (Array.isArray(l.characters)?l.characters:[]).forEach(function(c,ci){
+   if(!c||typeof c!=='object')return;
+   var oldCharId=String(c.id||''),charId=validId(oldCharId)||uid();charMap[oldLessonId+':'+oldCharId]=charId;
+   var voices=c.voices||{};
+   var cleanVoices={};Object.keys(voices).forEach(function(k){if(validLangKey(k))cleanVoices[k]=String(voices[k]||'')});['fr','ar','en'].forEach(function(k){if(!cleanVoices[k])cleanVoices[k]=String(voices[k]||'')});
+   nl.characters.push({id:charId,name:String(c.name||defaultPersonName(ci)),color:validColor(c.color,ci),voices:cleanVoices});
+  });
+  (Array.isArray(l.scenes)?l.scenes:[]).forEach(function(sc){
+   if(!sc||typeof sc!=='object')return;
+   var ns={title:String(sc.title||''),image:validImageUrl(sc.image),lines:[]};
+   (Array.isArray(sc.lines)?sc.lines:[]).forEach(function(line){
+    if(!line||typeof line!=='object')return;
+    var oldLineId=String(line.id||''),lineId=validId(oldLineId)||uid();lineMap[oldLineId]=lineId;
+    var cleanLine={id:lineId,speaker:String(line.speaker||'راوي'),speakerId:charMap[oldLessonId+':'+String(line.speakerId)]||validId(line.speakerId)||'',note:String(line.note||''),latin:String(line.latin||''),arp:String(line.arp||''),_langs:[],_flags:{}};
+    Object.keys(line).forEach(function(k){if(validLangKey(k)&&line[k]){cleanLine[k]=String(line[k]);if(cleanLine._langs.indexOf(k)<0)cleanLine._langs.push(k)}});
+    if(line._flags&&typeof line._flags==='object')Object.keys(line._flags).forEach(function(k){if(validLangKey(k))cleanLine._flags[k]=String(line._flags[k]||'')});
+    ns.lines.push(cleanLine);
+   });
+   nl.scenes.push(ns);
+  });
+  ensureChars(nl);out.lessons.push(nl);
+ });
+ if(x.notes&&typeof x.notes==='object')Object.keys(x.notes).forEach(function(k){
+  var id=lineMap[String(k)]||validId(k),img=validImageUrl(x.notes[k]);if(id&&img)out.notes[id]=img;
+ });
+ return out;
+}
+function imageFileToDataUrl(file,cb){
+ var reader=new FileReader();
+ reader.onload=function(){var img=new Image();img.onload=function(){
+  var max=420,r=Math.min(1,max/Math.max(img.width,img.height)),w=Math.max(1,Math.round(img.width*r)),h=Math.max(1,Math.round(img.height*r));
+  var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(img,0,0,w,h);cb(c.toDataURL('image/jpeg',.78));
+ };img.src=reader.result};
+ reader.readAsDataURL(file);
+}
+var PALETTE=['#42e8c7','#ff9aa8','#ffd166','#69b7ff','#a78bfa','#7ef29d','#ffab70','#8be9fd'];
+var FLAG_LANG={CN:'zh',JP:'ja',KR:'ko',TH:'th',VN:'vi',IN:'hi',GR:'el',GE:'ka',AM:'hy',IL:'he',FR:'fr',US:'en',GB:'en',AU:'en',DE:'de',ES:'es',IT:'it',RU:'ru',TR:'tr',PT:'pt',BR:'pt',NL:'nl',PL:'pl',UA:'uk',SE:'sv',IR:'fa',PK:'ur',BD:'bn',ID:'id',MY:'ms',PH:'tl',RO:'ro',HU:'hu',CZ:'cs',BG:'bg',HR:'hr',RS:'sr',DK:'da',NO:'nb',FI:'fi',MN:'mn',KE:'sw',ZA:'zu',NG:'yo',ET:'am',IS:'is',AL:'sq',LT:'lt',LV:'lv',EE:'et',TZ:'sw',SY:'ar',SA:'ar',EG:'ar',JO:'ar',LB:'ar',MA:'ar',DZ:'ar',TN:'ar',AE:'ar',IQ:'ar',KW:'ar',QA:'ar',BH:'ar',OM:'ar',YE:'ar',LY:'ar'};
+var LANG_FLAG={fr:'🇫🇷',ar:'🇸🇾',en:'🇺🇸',zh:'🇨🇳',ja:'🇯🇵',ko:'🇰🇷',th:'🇹🇭',vi:'🇻🇳',hi:'🇮🇳',el:'🇬🇷',ka:'🇬🇪',hy:'🇦🇲',he:'🇮🇱',de:'🇩🇪',es:'🇪🇸',it:'🇮🇹',ru:'🇷🇺',tr:'🇹🇷',pt:'🇵🇹',nl:'🇳🇱',pl:'🇵🇱',uk:'🇺🇦',sv:'🇸🇪',fa:'🇮🇷',ur:'🇵🇰',bn:'🇧🇩',id:'🇮🇩',ms:'🇲🇾',tl:'🇵🇭',ro:'🇷🇴',hu:'🇭🇺',cs:'🇨🇿',bg:'🇧🇬',hr:'🇭🇷',sr:'🇷🇸',da:'🇩🇰',nb:'🇳🇴',fi:'🇫🇮',mn:'🇲🇳',sw:'🇰🇪',zu:'🇿🇦',yo:'🇳🇬',am:'🇪🇹',is:'🇮🇸',sq:'🇦🇱',lt:'🇱🇹',lv:'🇱🇻',et:'🇪🇪',ind:'🇮🇩'};
+function flagFromCC(cc){return String.fromCodePoint(0x1F1E6+cc.charCodeAt(0)-65)+String.fromCodePoint(0x1F1E6+cc.charCodeAt(1)-65)}
+Object.keys(FLAG_LANG).forEach(function(cc){var l=FLAG_LANG[cc];if(!LANG_FLAG[l])LANG_FLAG[l]=flagFromCC(cc)});
+var LINE_CORE={id:1,speaker:1,speakerId:1,note:1,latin:1,arp:1};
+function validLangKey(k){return /^[a-z]{2,3}$/i.test(k)&&!LINE_CORE[k]&&k!=='id'}
+function lineLangs(line){
+ var out={},arr=[];
+ function add(l){if(validLangKey(l)&&line[l]&&!out[l]){out[l]=1;arr.push(l)}}
+ (Array.isArray(line._langs)?line._langs:[]).forEach(add);
+ Object.keys(line).forEach(function(k){if(k.charAt(0)!=='_')add(k)});
+ return arr;
+}
+function lessonLangs(lesson){var out=[],seen={};allLines(lesson).forEach(function(line){lineLangs(line).forEach(function(l){if(!seen[l]){seen[l]=1;out.push(l)}})});return out}
+function lineFlag(line,lang){return line._flags&&line._flags[lang]||LANG_FLAG[lang]||'🏳️'}
+function isRtl(lang){return ['ar','he','fa','ur'].indexOf(lang)>=0}
+var UILANGKEY='parloop_ui_lang';
+function uiLang(){return localStorage.getItem(UILANGKEY)||'ar'}
+function T(k){var l=uiLang();return (TR[k]&&TR[k][l])||TR[k]&&TR[k].ar||k}
+var TR={
+ heroT:{ar:'حكي طبيعي، صوت طبيعي',fr:'Parole naturelle, voix naturelle',en:'Natural speech, natural voice'},
+ heroP:{ar:'اعمل مجلدات ودروس محادثة، اختار عدد الشخصيات وأسمائهن وصوت كل وحدة، وشغّل الحوار كامل أو كرر أي جملة لحالها.',fr:'Crée des dossiers et des leçons, choisis les personnages et leurs voix, lis tout le dialogue ou répète chaque phrase.',en:'Create folders and dialogue lessons, choose characters and voices, play the whole dialogue or repeat any sentence.'},
+ folders:{ar:'مجلد',fr:'dossier',en:'folder'},lessons:{ar:'محادثة',fr:'dialogue',en:'dialogue'},lines:{ar:'جملة',fr:'phrase',en:'sentence'},
+ search:{ar:'🔍 دوّر بمحادثة أو جملة…',fr:'🔍 Rechercher un dialogue ou une phrase…',en:'🔍 Search a dialogue or sentence…'},
+ chars:{ar:'الشخصيات',fr:'personnages',en:'characters'},voices:{ar:'🎙 أصوات الشخصيات',fr:'🎙 Voix des personnages',en:'🎙 Character voices'},
+ play:{ar:'▶ شغّل المحادثة',fr:'▶ Lire le dialogue',en:'▶ Play dialogue'},voice:{ar:'🎙 الصوت',fr:'🎙 Voix',en:'🎙 Voice'},
+ results:{ar:'النتائج',fr:'Résultats',en:'Results'},emptyFolders:{ar:'لسا ما في مجلدات.<br>كبس ＋ وبلّش بأول مجلد.',fr:'Pas encore de dossiers.<br>Appuie sur ＋ pour commencer.',en:'No folders yet.<br>Tap ＋ to start.'},
+ emptyLessons:{ar:'المجلد فاضي.<br>كبس ＋ وضيف محادثة.',fr:'Le dossier est vide.<br>Ajoute un dialogue.',en:'This folder is empty.<br>Add a dialogue.'},
+ addWhat:{ar:'شو بدك تضيف؟',fr:'Que veux-tu ajouter ?',en:'What do you want to add?'},addFolder:{ar:'📁 مجلد جديد',fr:'📁 Nouveau dossier',en:'📁 New folder'},addLesson:{ar:'💬 محادثة جديدة',fr:'💬 Nouveau dialogue',en:'💬 New dialogue'},
+ langTitle:{ar:'لغة التطبيق',fr:'Langue de l’application',en:'App language'},
+ games:{ar:'الألعاب',fr:'Jeux',en:'Games'},matchGame:{ar:'🧩 لعبة التوصيل',fr:'🧩 Jeu d’association',en:'🧩 Matching game'},listenGame:{ar:'🎧 لعبة الاستماع',fr:'🎧 Jeu d’écoute',en:'🎧 Listening game'},
+ chooseGame:{ar:'اختار لعبة للمحادثة الحالية',fr:'Choisis un jeu pour ce dialogue',en:'Choose a game for this dialogue'},choosePair:{ar:'اختار لغة المطابقة',fr:'Choisis la langue',en:'Choose the language'},exit:{ar:'خروج',fr:'Quitter',en:'Exit'},replay:{ar:'إعادة اللعب',fr:'Rejouer',en:'Play again'},score:{ar:'النتيجة',fr:'Score',en:'Score'},noPhrases:{ar:'ما في جمل كافية للّعبة',fr:'Pas assez de phrases pour le jeu',en:'Not enough phrases for the game'},openLesson:{ar:'افتح محادثة أولاً',fr:'Ouvre d’abord un dialogue',en:'Open a dialogue first'},listenPick:{ar:'اسمع واختار الترجمة الصحيحة',fr:'Écoute et choisis la bonne traduction',en:'Listen and choose the correct translation'},readRepeatGame:{ar:'🗣 لعبة اقرأ وانطق',fr:'🗣 Lis et répète',en:'🗣 Read & Repeat game'},wordOrderGame:{ar:'🔤 لعبة ترتيب الكلمات',fr:'🔤 Ordre des mots',en:'🔤 Word order game'},listenPickGame:{ar:'👂 اسمع واختار',fr:'👂 Écoute et choisis',en:'👂 Listen & pick'},listenTypeGame:{ar:'✍️ اسمع واكتب',fr:'✍️ Écoute et écris',en:'✍️ Listen & type game'},repeatPrompt:{ar:'اسمع الجملة، اقرأها، ثم كررها بصوت عالٍ.',fr:'Écoute la phrase, lis-la, puis répète-la à voix haute.',en:'Listen, read, then repeat aloud.'},saidCorrect:{ar:'✅ قلتها صح',fr:'✅ Je l’ai bien dit',en:'✅ I said it correctly'},tryAgain:{ar:'↻ إعادة',fr:'↻ Réessayer',en:'↻ Try again'},orderPrompt:{ar:'رتّب الكلمات لتكوين الجملة الفرنسية.',fr:'Remets les mots dans l’ordre pour former la phrase française.',en:'Order the words to build the French sentence.'},typePrompt:{ar:'اسمع الجملة واكتبها بالفرنسية.',fr:'Écoute la phrase et écris-la en français.',en:'Listen and type the French sentence.'},typeHere:{ar:'اكتب الجواب هنا…',fr:'Écris la réponse ici…',en:'Type the answer here…'},check:{ar:'تحقق',fr:'Vérifier',en:'Check'},correctWas:{ar:'الجواب الصحيح',fr:'Bonne réponse',en:'Correct answer'},listenPickFr:{ar:'اسمع واختار الجملة الفرنسية الصحيحة',fr:'Écoute et choisis la bonne phrase française',en:'Listen and choose the correct French phrase'},imageGame:{ar:'🖼 لعبة الصور',fr:'🖼 Jeu des images',en:'🖼 Picture game'},imagePick:{ar:'شو الشي بالصورة؟ اضغط على الصورة لسماع الجواب.',fr:'Que voit-on sur l’image ? Touche l’image pour entendre la réponse.',en:'What is in the picture? Tap the image to hear the answer.'},noImages:{ar:'ما في صور كافية بهيدا الدرس',fr:'Pas assez d’images dans ce dialogue',en:'Not enough pictures in this dialogue'},rescueGame:{ar:'🛟 لعبة إنقاذ الكلمات والعبارات',fr:'🛟 Sauve les mots et les phrases',en:'🛟 Rescue words & phrases'},rescuePrompt:{ar:'اختار الترجمة الصحيحة قبل ما توصل الكلمة أو العبارة لمنطقة الإنقاذ.',fr:'Choisis la bonne traduction avant que le mot ou la phrase n’atteigne la zone de sauvetage.',en:'Choose the correct translation before the word or phrase reaches the rescue zone.'}
+};
+var TXT={
+'إلغاء':{fr:'Annuler',en:'Cancel'},'حفظ':{fr:'Enregistrer',en:'Save'},'إضافة':{fr:'Ajouter',en:'Add'},'نعم، احذف':{fr:'Oui, supprimer',en:'Yes, delete'},
+'اختار شو بدك تعمل بالمجلد.':{fr:'Choisis quoi faire avec le dossier.',en:'Choose what to do with the folder.'},'اختار شو بدك تعمل بالمحادثة.':{fr:'Choisis quoi faire avec le dialogue.',en:'Choose what to do with the dialogue.'},
+'✏️ تغيير الاسم':{fr:'✏️ Renommer',en:'✏️ Rename'},'🗑 حذف المجلد':{fr:'🗑 Supprimer le dossier',en:'🗑 Delete folder'},'🗑 حذف المحادثة':{fr:'🗑 Supprimer le dialogue',en:'🗑 Delete dialogue'},
+'✏️ تعديل النص والشخصيات':{fr:'✏️ Modifier le texte et les personnages',en:'✏️ Edit text and characters'},'🎙 أصوات الشخصيات':{fr:'🎙 Voix des personnages',en:'🎙 Character voices'},
+'حذف المجلد؟':{fr:'Supprimer le dossier ?',en:'Delete folder?'},'حذف المحادثة؟':{fr:'Supprimer le dialogue ?',en:'Delete dialogue?'},
+'بيحذف المجلد وكل المحادثات اللي فيه.':{fr:'Cela supprime le dossier et tous ses dialogues.',en:'This deletes the folder and all its dialogues.'},'إذا حذفتها ما بترجع إلا إذا عندك نسخة احتياطية.':{fr:'Elle ne reviendra que si tu as une sauvegarde.',en:'It can only be restored from a backup.'},
+'تعديل المجلد':{fr:'Modifier le dossier',en:'Edit folder'},'مجلد جديد':{fr:'Nouveau dossier',en:'New folder'},'📁 مجلد جديد':{fr:'📁 Nouveau dossier',en:'📁 New folder'},'💬 محادثة جديدة':{fr:'💬 Nouveau dialogue',en:'💬 New dialogue'},'🖼 صورة من المعرض':{fr:'🖼 Image depuis la galerie',en:'🖼 Image from gallery'},'🗑 حذف الصورة':{fr:'🗑 Supprimer l’image',en:'🗑 Delete image'},
+'مثلاً: المطعم، المشاوير، الصحة، الشغل.':{fr:'Exemple : restaurant, trajets, santé, travail.',en:'Example: restaurant, travel, health, work.'},'اسم المجلد':{fr:'Nom du dossier',en:'Folder name'},'أيقونة، مثلاً 🍽️':{fr:'Icône, ex. 🍽️',en:'Icon, e.g. 🍽️'},
+'تغيير اسم المحادثة':{fr:'Renommer le dialogue',en:'Rename dialogue'},'اسم الشخصية':{fr:'Nom du personnage',en:'Character name'},
+'🇫🇷 الفرنسي':{fr:'🇫🇷 Français',en:'🇫🇷 French'},'🇸🇾 العربي':{fr:'🇸🇾 Arabe',en:'🇸🇾 Arabic'},'🇺🇸 الإنكليزي':{fr:'🇺🇸 Anglais',en:'🇺🇸 English'},
+'تعديل المحادثة':{fr:'Modifier le dialogue',en:'Edit dialogue'},'محادثة جديدة':{fr:'Nouveau dialogue',en:'New dialogue'},
+'اختار عدد الشخصيات وأسماءهن وأصواتهن، والصق الحوار بأي صيغة. الأفضل: اسم الشخصية ثم 🇫🇷 🇸🇾 🇺🇸.':{fr:'Choisis le nombre de personnages, leurs noms et voix, puis colle le dialogue.',en:'Choose character count, names and voices, then paste the dialogue.'},
+'اسم المحادثة، مثلاً: بالمطعم':{fr:'Nom du dialogue, ex. au restaurant',en:'Dialogue name, e.g. at the restaurant'},'📋 نموذج':{fr:'📋 Modèle',en:'📋 Template'},'📋 نموذج محادثة':{fr:'📋 Modèle de dialogue',en:'📋 Dialogue template'},'📋 النماذج':{fr:'📋 Modèles',en:'📋 Templates'},'💬 نموذج محادثة':{fr:'💬 Modèle de dialogue',en:'💬 Dialogue template'},'🖼 نموذج مفردات بالصور':{fr:'🖼 Modèle de vocabulaire avec images',en:'🖼 Picture vocabulary template'},'🖼 نموذج مفردة وصورة':{fr:'🖼 Modèle mot + image',en:'🖼 Word + picture template'},'🍽 نموذج قصير':{fr:'🍽 Modèle court',en:'🍽 Short template'},'اختار نمط لعبة الصور':{fr:'Choisis le mode du jeu d’images',en:'Choose the picture game mode'},'🖼 مفردات':{fr:'🖼 Vocabulaire',en:'🖼 Vocabulary'},'💬 عبارات':{fr:'💬 Phrases',en:'💬 Phrases'},'نسخ':{fr:'Copier',en:'Copy'},'الصق المحادثة هون…':{fr:'Colle le dialogue ici…',en:'Paste the dialogue here…'},
+'شخصية واحدة':{fr:'Un personnage',en:'One character'},'شخصيتين':{fr:'Deux personnages',en:'Two characters'},
+'صوت ':{fr:'Voix de ',en:'Voice of '},'اختار صوت Edge لكل لغة، وجرّب الصوت قبل ما تحفظ.':{fr:'Choisis une voix Edge par langue et teste-la.',en:'Choose an Edge voice per language and test it.'},'▶ تجربة':{fr:'▶ Tester',en:'▶ Test'},
+'الشخصيات والأصوات':{fr:'Personnages et voix',en:'Characters and voices'},'كل شخصية إلها صوت Edge مختلف لكل لغة.':{fr:'Chaque personnage a une voix Edge par langue.',en:'Each character has an Edge voice per language.'},
+'شو بدك تضيف؟':{fr:'Que veux-tu ajouter ?',en:'What do you want to add?'},'النسخة الاحتياطية':{fr:'Sauvegarde',en:'Backup'},
+'صدّر كل المجلدات والمحادثات والأصوات، أو الصق نسخة قديمة لترجيعها.':{fr:'Exporte les dossiers, dialogues et voix, ou colle une ancienne sauvegarde.',en:'Export folders, dialogues and voices, or paste an old backup.'},
+'⤴ تصدير نسخة':{fr:'⤴ Exporter',en:'⤴ Export'},'📄 رفع ملف JSON':{fr:'📄 Choisir un fichier JSON',en:'📄 Upload JSON file'},'⤵ استرجاع النسخة':{fr:'⤵ Restaurer',en:'⤵ Restore'},'الصق محتوى النسخة الاحتياطية هون…':{fr:'Colle la sauvegarde ici…',en:'Paste backup content here…'},
+'استرجاع نسخة احتياطية':{fr:'Restaurer une sauvegarde',en:'Restore backup'},'رح تستبدل البيانات الحالية بمحتوى الملف المختار.':{fr:'Cela remplacera les données actuelles par le fichier choisi.',en:'This will replace current data with the chosen file.'},'استرجاع':{fr:'Restaurer',en:'Restore'},
+'بتريد تطلع من parloop؟':{fr:'Quitter parloop ?',en:'Leave parloop?'},'المحادثات محفوظة على الجهاز.':{fr:'Les dialogues sont enregistrés sur l’appareil.',en:'Dialogues are saved on the device.'},'لا، خلّيني':{fr:'Non, rester',en:'No, stay'},'نعم، اخرج':{fr:'Oui, quitter',en:'Yes, exit'},
+'نطق':{fr:'Prononcer',en:'Speak'},'loop متواصل':{fr:'boucle continue',en:'continuous loop'},'تكرار متواصل':{fr:'boucle continue',en:'continuous loop'},'دفتر الملاحظات':{fr:'Carnet',en:'Notebook'},'شرح الجملة بـ Google AI':{fr:'Expliquer avec Google AI',en:'Explain with Google AI'}
+};
+Object.assign(TXT,{
+'رجوع':{fr:'Retour',en:'Back'},'الورق':{fr:'Papier',en:'Paper'},'قلم':{fr:'Stylo',en:'Pen'},'تحديد':{fr:'Surligneur',en:'Highlighter'},'ممحاة':{fr:'Gomme',en:'Eraser'},'الألوان':{fr:'Couleurs',en:'Colors'},'أرفع':{fr:'Plus fin',en:'Thinner'},'أسمك':{fr:'Plus épais',en:'Thicker'},'تراجع':{fr:'Annuler',en:'Undo'},'إعادة':{fr:'Rétablir',en:'Redo'},'مسح':{fr:'Effacer',en:'Clear'},
+'اكتب اسم المجلد':{fr:'Écris le nom du dossier',en:'Enter the folder name'},'انحفظ المجلد':{fr:'Dossier enregistré',en:'Folder saved'},'انحفظ الاسم':{fr:'Nom enregistré',en:'Name saved'},'ضيف مجلد أولاً':{fr:'Ajoute d’abord un dossier',en:'Add a folder first'},'انحط النموذج':{fr:'Modèle inséré',en:'Template inserted'},'انسخ النموذج':{fr:'Modèle copié',en:'Template copied'},'الصق المحادثة أولاً':{fr:'Colle d’abord le dialogue',en:'Paste the dialogue first'},'انحفظت المحادثة':{fr:'Dialogue enregistré',en:'Dialogue saved'},'الصوت ما اشتغل':{fr:'La voix n’a pas fonctionné',en:'Voice did not work'},'انحفظ الصوت':{fr:'Voix enregistrée',en:'Voice saved'},'انحفظت الأصوات':{fr:'Voix enregistrées',en:'Voices saved'},'انحفظت الصورة':{fr:'Image enregistrée',en:'Image saved'},'انحذفت الصورة':{fr:'Image supprimée',en:'Image deleted'},'انحذف المجلد':{fr:'Dossier supprimé',en:'Folder deleted'},'انحذفت المحادثة':{fr:'Dialogue supprimé',en:'Dialogue deleted'},'انحفظت الملاحظة':{fr:'Note enregistrée',en:'Note saved'},
+'جهزت النسخة':{fr:'Sauvegarde prête',en:'Backup ready'},'ما قدرت جهز النسخة':{fr:'Impossible de préparer la sauvegarde',en:'Could not prepare backup'},'رجعت النسخة':{fr:'Sauvegarde restaurée',en:'Backup restored'},'الملف غير صالح':{fr:'Fichier invalide',en:'Invalid file'},'ما في مساحة كافية للحفظ':{fr:'Espace de stockage insuffisant',en:'Not enough storage space'},
+'عم ينطق…':{fr:'Lecture…',en:'Speaking…'},'صوت الإنترنت ما اشتغل، جرّب صوت الجهاز':{fr:'La voix en ligne a échoué, essaie la voix de l’appareil',en:'Online voice failed, try the device voice'},'النطق ما اشتغل':{fr:'La lecture a échoué',en:'Speech failed'},'تكرار متواصل 🔁':{fr:'Boucle continue 🔁',en:'Continuous loop 🔁'},'تكرار الكلمة 🔁':{fr:'Répétition du mot 🔁',en:'Repeating word 🔁'},'نطق الكلمة ما اشتغل':{fr:'La lecture du mot a échoué',en:'Word speech failed'},
+'بحث Google AI عن الجملة':{fr:'Recherche Google AI de la phrase',en:'Google AI search for the sentence'},'في مقطع ما انطق، كمّلت الباقي':{fr:'Un passage a échoué, le reste continue',en:'One passage failed, continuing the rest'},'عم جهز MP3…':{fr:'Préparation du MP3…',en:'Preparing MP3…'},'عم جهز الصوت، استنى شوي':{fr:'Préparation audio, patiente un peu',en:'Preparing audio, please wait'},'صار الملف جاهز':{fr:'Fichier prêt',en:'File ready'},'تصدير MP3 بيشتغل داخل APK أو لما يتوفر النت':{fr:'L’export MP3 fonctionne dans l’APK ou avec Internet',en:'MP3 export works in the APK or with Internet'},
+'بحث Google Images: ':{fr:'Recherche Google Images : ',en:'Google Images search: '},'تكرار المحادثة 🔁 — ':{fr:'Répétition du dialogue 🔁 — ',en:'Repeating dialogue 🔁 — '},'عم تشتغل المحادثة — ':{fr:'Lecture du dialogue — ',en:'Playing dialogue — '},'عم جهز MP3 ':{fr:'Préparation MP3 ',en:'Preparing MP3 '},'انحفظ الملف: ':{fr:'Fichier enregistré : ',en:'File saved: '}
+});
+function tx(s){var x=TXT[s];return x&&(x[uiLang()]||x.ar)||s}
+function ux(m){
+ m=String(m||'');if(uiLang()==='ar')return m;
+ var prefixes=['بحث Google Images: ','تكرار المحادثة 🔁 — ','عم تشتغل المحادثة — ','عم جهز MP3 ','انحفظ الملف: '];
+ for(var i=0;i<prefixes.length;i++){var p=prefixes[i];if(m.indexOf(p)===0)return tx(p)+m.slice(p.length)}
+ return tx(m);
+}
+function defaultPersonName(i){var l=uiLang();return (l==='fr'?'Personnage ':l==='en'?'Character ':'شخصية ')+(i+1)}
+function charCountLabel(n){var l=uiLang();if(l==='fr')return n===1?'Un personnage':n+' personnages';if(l==='en')return n===1?'One character':n+' characters';return n===1?'شخصية واحدة':n===2?'شخصيتين':n+' شخصيات'}
+function localizeStatic(root){
+ if(uiLang()==='ar'||!root)return;
+ var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;
+ while((n=walker.nextNode())){var raw=n.nodeValue,v=raw.trim();if(TXT[v])n.nodeValue=raw.replace(v,tx(v));else if(v.indexOf('صوت ')===0)n.nodeValue=raw.replace(v,tx('صوت ')+v.slice(4))}
+ root.querySelectorAll('[placeholder],[title]').forEach(function(el){['placeholder','title'].forEach(function(a){var v=el.getAttribute(a);if(v&&TXT[v])el.setAttribute(a,tx(v))})});
+}
+function applyUiShell(){
+ var l=uiLang();document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
+ $('#langBtn').textContent=l==='fr'?'🇫🇷':l==='en'?'🇺🇸':'🇸🇾';$('#langBtn').title=T('langTitle');$('#playAll').textContent=T('play');$('#loopAll').title=tx('تكرار متواصل');$('#stopAll').title=l==='fr'?'Arrêter':l==='en'?'Stop':'إيقاف';$('#mp3Btn').title=l==='fr'?'Partager MP3':l==='en'?'Share MP3':'مشاركة MP3';$('#voiceSettings').title=l==='fr'?'Réglages voix':l==='en'?'Voice settings':'إعدادات الصوت';$('#backupBtn').title=l==='fr'?'Sauvegarde':l==='en'?'Backup':'نسخة احتياطية';$('#gamesBtn').title=T('games');
+ $('.note-title').textContent=tx('دفتر الملاحظات');
+ var nt={noteClose:'رجوع',notePaper:'الورق',notePen:'قلم',noteHl:'تحديد',noteErase:'ممحاة',noteSwatch:'الألوان',noteThin:'أرفع',noteThick:'أسمك',noteUndo:'تراجع',noteRedo:'إعادة',noteClear:'مسح',noteSave:'حفظ'};
+ Object.keys(nt).forEach(function(id){var el=document.getElementById(id);if(el)el.title=tx(nt[id])});
+}
+var FEMALE=['مريم','ماريا','زينب','سارة','نور','ليلى','سلمى','هند','رنا','اماني','أماني','لانا','ريم','amina','maria','marie','sara','zeinab','mary'];
+var MALE=['محمد','احمد','أحمد','علي','عمر','خالد','نادل','رامي','سامي','ليث','تيم','mohamed','mohammed','ali','omar','garcon','serveur'];
+var VDEF={
+ frF:['fr-FR-DeniseNeural','fr-FR-EloiseNeural','fr-FR-VivienneMultilingualNeural','fr-CA-SylvieNeural','fr-FR-YvetteNeural','fr-BE-CharlineNeural','fr-CH-ArianeNeural'],
+ frM:['fr-FR-HenriNeural','fr-FR-RemyMultilingualNeural','fr-CA-JeanNeural','fr-CH-FabriceNeural','fr-FR-YvesNeural','fr-CA-AntoineNeural','fr-CA-ThierryNeural'],
+ arF:['ar-SY-AmanyNeural','ar-LB-LaylaNeural','ar-JO-SanaNeural','ar-EG-SalmaNeural'],
+ arM:['ar-SY-LaithNeural','ar-LB-RamiNeural','ar-JO-TaimNeural','ar-EG-ShakirNeural'],
+ enF:['en-US-JennyNeural','en-US-AriaNeural','en-GB-SoniaNeural','en-AU-NatashaNeural'],
+ enM:['en-US-GuyNeural','en-US-ChristopherNeural','en-GB-RyanNeural','en-CA-LiamNeural']
+};
+function isFemale(name){var n=norm(name);return FEMALE.some(function(x){return n.indexOf(norm(x))>=0})}
+function isMale(name){var n=norm(name);return MALE.some(function(x){return n.indexOf(norm(x))>=0})}
+function defaultChar(name,i){
+ var female=isFemale(name),male=isMale(name)&&!female,g=female?'F':(male?'M':(i%2?'F':'M'));
+ return {id:uid(),name:name||defaultPersonName(i),color:PALETTE[i%PALETTE.length],voices:{
+  fr:(VDEF['fr'+g]||VDEF.frF)[i%(VDEF['fr'+g]||VDEF.frF).length],
+  ar:(VDEF['ar'+g]||VDEF.arF)[i%(VDEF['ar'+g]||VDEF.arF).length],
+  en:(VDEF['en'+g]||VDEF.enF)[i%(VDEF['en'+g]||VDEF.enF).length]
+ }};
+}
+function flagOfVoice(v){var m=/^[a-z]{2,3}-([A-Z]{2})/.exec(v||'');if(!m)return'';var c=m[1];return String.fromCodePoint(0x1F1E6+c.charCodeAt(0)-65)+String.fromCodePoint(0x1F1E6+c.charCodeAt(1)-65)}
+function vlabel(v){var n=String(v||'').replace(/MultilingualNeural$/,'').replace(/Neural$/,'').split('-').pop();return n+' '+flagOfVoice(v)}
+function voiceOptions(lang,cur){
+ var arr=(window.EdgeTTS&&EdgeTTS.voices?EdgeTTS.voices(edgeLang(lang)):[])||[];
+ if(arr.indexOf(cur)<0&&cur)arr=[cur].concat(arr);
+ return arr.map(function(v){return '<option value="'+esc(v)+'" '+(v===cur?'selected':'')+'>'+esc(vlabel(v))+'</option>'}).join('');
+}
+var SEED_RAW = `### 🍽️ Dialogue au restaurant – حوار في المطعم
+
+![La Poule Au Pot in London](https://images.openai.com/static-rsc-4/miRYT27eKjd0rZbeuRoJnwqienU0zcBB2TLAORCIfOIkfo1jVVm9V1ekd0Tul9f5oZ4zcDXBkzkMUEf2GebWN1ZmHN3eMEwC0Od75BCY4jqsYnJnGceqo3VOKx-1RF-a5ZfZr4WsI-ViIjx4W30EYx5HlsnJ9gM2WWrKeD0-pb8o4kv2nx1G1yKQGRyr0oMk?purpose=fullsize)
+
+### الموقف 1: الوصول إلى المطعم – Arrivée au restaurant
+
+مريم:
+
+🇫🇷 Bonsoir ! Nous avons une table pour trois personnes ?
+
+🇸🇾 مساء الخير! هل لدينا طاولة لثلاثة أشخاص؟
+
+🇺🇸 Good evening! Do we have a table for three?
+
+النادل:
+
+🇫🇷 Bonsoir ! Oui, bien sûr. Suivez-moi, s'il vous plaît.
+
+🇸🇾 مساء الخير! نعم، بالتأكيد. اتبعوني من فضلكم.
+
+🇺🇸 Good evening! Yes, of course. Follow me, please.
+
+زينب:
+
+🇫🇷 Merci beaucoup. C'est très joli ici !
+
+🇸🇾 شكراً جزيلاً. المكان جميل جداً هنا!
+
+🇺🇸 Thank you very much. It's very beautiful here!
+
+محمد:
+
+🇫🇷 Oui, l'ambiance est vraiment sympa.
+
+🇸🇾 نعم، الأجواء لطيفة حقاً.
+
+🇺🇸 Yes, the atmosphere is really nice.
+
+### الموقف 2: طلب قائمة الطعام – Demander le menu
+
+![Polite waiter helping guests in choosing meals from menu](https://images.openai.com/static-rsc-4/P-nBkpmeVQ9taT_L0Wk8TtQ6gUfcvMUpGj-YaHz4p2M5X_CfwISj4NJWXS486qSribQwlzPoMOz9HWCmPVpp_EUVwmzqoUjFRJn-UfKxgwi0g2Q9HNb4p1BDYUN1YUVMLdQJgHl7oACvOwIfJcQMVWhSjcSf0DVPf_i5nFWu_qF6eitU6-ynZnk4uq5n3jCF?purpose=fullsize)
+
+مريم:
+
+🇫🇷 Excusez-moi, vous pouvez nous apporter les menus, s'il vous plaît ?
+
+🇸🇾 عذراً، هل يمكنك إحضار قوائم الطعام لنا من فضلك؟
+
+🇺🇸 Excuse me, could you bring us the menus, please?
+
+النادل:
+
+🇫🇷 Bien sûr, les voici. Prenez votre temps.
+
+🇸🇾 بالتأكيد، تفضلوا. خذوا وقتكم.
+
+🇺🇸 Of course, here they are. Take your time.
+
+زينب:
+
+🇫🇷 Qu'est-ce que tu vas prendre, Maria ?
+
+🇸🇾 ماذا ستطلبين يا ماريا؟
+
+🇺🇸 What are you going to order, Maria?
+
+مريم:
+
+🇫🇷 Je ne sais pas encore. Tout a l'air délicieux !
+
+🇸🇾 لا أعرف بعد. يبدو كل شيء لذيذاً!
+
+🇺🇸 I don't know yet. Everything looks delicious!
+
+### الموقف 3: اختيار الطعام – Choisir les plats
+
+محمد:
+
+🇫🇷 Moi, je vais prendre un steak avec des frites.
+
+🇸🇾 أنا سأطلب شريحة لحم مع البطاطا المقلية.
+
+🇺🇸 I'm going to have a steak with fries.
+
+زينب:
+
+🇫🇷 Pour moi, une salade composée, s'il vous plaît.
+
+🇸🇾 بالنسبة لي، سلطة مشكلة من فضلك.
+
+🇺🇸 A mixed salad for me, please.
+
+مريم:
+
+🇫🇷 Je vais prendre du poulet avec du riz.
+
+🇸🇾 سأطلب الدجاج مع الأرز.
+
+🇺🇸 I'll have chicken with rice.
+
+محمد:
+
+🇫🇷 Vous voulez boire quelque chose ?
+
+🇸🇾 هل تريدان شرب شيء؟
+
+🇺🇸 Would you like something to drink?
+
+زينب:
+
+🇫🇷 Oui, je voudrais une bouteille d'eau, s'il te plaît.
+
+🇸🇾 نعم، أريد زجاجة ماء من فضلك.
+
+🇺🇸 Yes, I'd like a bottle of water, please.
+
+### الموقف 4: الحديث أثناء الطعام – Pendant le repas
+
+![Promotions | City of Dreams Mediterranean](https://images.openai.com/static-rsc-4/BXVT1cWuvB6tHEK3pQF5az0zmx-ctwVBFpSkjAu8bntFX3MCRLDnGyKQe_wnKg7q6vtFoIncFfzkKAZKsmDFYf0Zn3uGhC5hZoUIdnS2tukZsGhOcUS1jW7aCJWNO9MyvhCdffVzSkZ6QglTVNWjNGgRiYRaDqqLdQb3iwN732Knnt4o-vaxycE9nOcms-aC?purpose=fullsize)
+
+زينب:
+
+🇫🇷 Alors, Maria, comment ça se passe ta formation ?
+
+🇸🇾 إذاً يا ماريا، كيف تسير الأمور في تكوينك؟
+
+🇺🇸 So, Maria, how is your training going?
+
+مريم:
+
+🇫🇷 Ça se passe bien, mais parfois c'est un peu difficile.
+
+🇸🇾 الأمور تسير بشكل جيد، لكن أحياناً يكون الأمر صعباً قليلاً.
+
+🇺🇸 It's going well, but sometimes it's a little difficult.
+
+محمد:
+
+🇫🇷 Il faut être patient et ne pas abandonner !
+
+🇸🇾 يجب أن تتحلي بالصبر وألا تستسلمي!
+
+🇺🇸 You have to be patient and not give up!
+
+زينب:
+
+🇫🇷 Merci pour cette invitation, c'est vraiment gentil !
+
+🇸🇾 شكراً على هذه الدعوة، هذا لطف كبير منك!
+
+🇺🇸 Thank you for the invitation, that's really kind of you!
+
+مريم:
+
+🇫🇷 Avec plaisir ! Ça me fait plaisir de passer du temps avec vous.
+
+🇸🇾 بكل سرور! يسعدني قضاء الوقت معكما.
+
+🇺🇸 My pleasure! I'm happy to spend time with you.
+
+### الموقف 5: طلب الحلوى – Commander le dessert
+
+محمد:
+
+🇫🇷 Vous avez encore faim ou vous êtes rassasiées ?
+
+🇸🇾 هل ما زلتما جائعتين أم شبعتما؟
+
+🇺🇸 Are you still hungry or are you full?
+
+زينب:
+
+🇫🇷 Moi, je voudrais un dessert. Vous avez quoi ?
+
+🇸🇾 أنا أريد حلوى. ماذا لديكم؟
+
+🇺🇸 I'd like a dessert. What do you have?
+
+النادل:
+
+🇫🇷 Nous avons une mousse au chocolat, une crème brûlée et une tarte aux pommes.
+
+🇸🇾 لدينا موس الشوكولاتة، وكريم بروليه، وفطيرة التفاح.
+
+🇺🇸 We have chocolate mousse, crème brûlée and apple tart.
+
+مريم:
+
+🇫🇷 Je vais prendre une mousse au chocolat.
+
+🇸🇾 سأطلب موس الشوكولاتة.
+
+🇺🇸 I'll have chocolate mousse.
+
+### الموقف 6: طلب الفاتورة – Demander l'addition
+
+محمد:
+
+🇫🇷 Excusez-moi, l'addition, s'il vous plaît.
+
+🇸🇾 عذراً، الفاتورة من فضلك.
+
+🇺🇸 Excuse me, the bill, please.
+
+النادل:
+
+🇫🇷 Bien sûr, je vous l'apporte tout de suite.
+
+🇸🇾 بالتأكيد، سأحضرها لكم حالاً.
+
+🇺🇸 Of course, I'll bring it right away.
+
+زينب:
+
+🇫🇷 On partage l'addition ?
+
+🇸🇾 هل نقسم الفاتورة بيننا؟
+
+🇺🇸 Shall we split the bill?
+
+محمد:
+
+🇫🇷 Non, ce soir, c'est moi qui vous invite !
+
+🇸🇾 لا، هذه الليلة أنا الذي أعزمكما!
+
+🇺🇸 No, tonight it's my treat!
+
+مريم:
+
+🇫🇷 Merci beaucoup, c'est vraiment gentil de ta part !
+
+🇸🇾 شكراً جزيلاً، هذا لطف كبير منك!
+
+🇺🇸 Thank you very much, that's really kind of you!
+
+### الموقف 7: المغادرة – Le départ
+
+زينب:
+
+🇫🇷 J'ai passé une excellente soirée avec vous !
+
+🇸🇾 قضيت أمسية رائعة معكما!
+
+🇺🇸 I had a wonderful evening with you!
+
+مريم:
+
+🇫🇷 On devrait refaire ça bientôt !
+
+🇸🇾 يجب أن نكرر هذه السهرة قريباً!
+
+🇺🇸 We should do this again soon!
+
+محمد:
+
+🇫🇷 Avec plaisir ! La prochaine fois, c'est vous qui choisissez le restaurant.
+
+🇸🇾 بكل سرور! في المرة القادمة أنتما تختاران المطعم.
+
+🇺🇸 My pleasure! Next time, you two choose the restaurant.`;
+function stripMd(s){return String(s||'').replace(/\*\*/g,'').replace(/__/g,'').replace(/`/g,'').trim()}
+function flagCC(flag){
+ if(!/^[\u{1F1E6}-\u{1F1FF}]{2}/u.test(flag||''))return '';
+ return String.fromCharCode(flag.codePointAt(0)-0x1F1E6+65)+String.fromCharCode(flag.codePointAt(2)-0x1F1E6+65);
+}
+function langOfFlag(flag){var cc=flagCC(flag),l=FLAG_LANG[cc]||cc.toLowerCase()||'fr';return l==='id'?'ind':l}
+function edgeLang(lang){return lang==='ind'?'id':lang}
+var LANG_LABEL_RE=/^(?:الأصلية|الأصلي|النص|الكتابة(?:\s+(?:الأصلية|اللاتينية|العربية))?|المعنى(?:\s+(?:بالعربي|بالعربية|بالإنجليزية|بالإنكليزية|إنجليزي|عربي))?|الترجمة(?:\s+\S+)?|الإنجليزية|الانجليزية|English|Meaning|النطق(?:\s+\S+)?|اللفظ|تقريب(?:\s+\S+)?)\s*[:：]\s*/u;
+function cleanLangSegment(t){
+ t=String(t||'').replace(/^\s*[|•·]+\s*/,'').replace(/\s*[|•·]+\s*$/,'').trim();
+ var m=LANG_LABEL_RE.exec(t);if(m)t=t.slice(m[0].length).trim();
+ var lm=t.match(/^[\p{L}\s()]{2,45}[:：]\s*/u);if(lm&&/^(?:الأصلية|الأصلي|النص|الكتابة|المعنى|الترجمة|الإنجليزية|الانجليزية|English|Meaning|النطق|اللفظ|تقريب|بالعربي)/u.test(t))t=t.slice(lm[0].length).trim();
+ return t;
+}
+function scanLangs(text){
+ var flagTok='[\\u{1F1E6}-\\u{1F1FF}]{2}';
+ var re=new RegExp('('+flagTok+'|🔤|🔊|🗣️?|\\bFR\\s*:|\\bAR\\s*:|\\bEN\\s*:)','giu'),m,out=[],pos=0,cur=null;
+ function map(x){
+  var raw=x;
+  if(x.indexOf('🔤')===0)return{kind:'latin'};
+  if(x.indexOf('🔊')===0||x.indexOf('🗣')===0)return{kind:'arp'};
+  x=x.toUpperCase();
+  if(/^[\u{1F1E6}-\u{1F1FF}]/u.test(raw))return{kind:'lang',lang:langOfFlag(raw),flag:raw.slice(0,4)};
+  if(x.indexOf('FR')===0)return{kind:'lang',lang:'fr',flag:'🇫🇷'};
+  if(x.indexOf('AR')===0)return{kind:'lang',lang:'ar',flag:'🇸🇾'};
+  return{kind:'lang',lang:'en',flag:'🇺🇸'};
+ }
+ function flushSeg(end){
+  if(!cur)return;
+  var t=cleanLangSegment(text.slice(pos,end));
+  if(t)out.push({kind:cur.kind,lang:cur.lang,text:t,flag:cur.flag});
+ }
+ while((m=re.exec(text))){
+  flushSeg(m.index);
+  cur=map(m[0]);pos=re.lastIndex;
+ }
+ flushSeg(text.length);
+ return out;
+}
+function guessLang(t){return /[\u0600-\u06FF]/.test(t)?'ar':'fr'}
+function parseConversation(raw){
+ var scenes=[],scene={title:'البداية',lines:[],image:null},metaTitle='',speaker='',cur=null,seenHeading=false;
+ var rawText=String(raw||''),singleImageHeading=(rawText.match(/^#{2,4}\s+/gm)||[]).length===1&&/!\[[^\]]*\]\(https?:\/\//.test(rawText);
+ scenes.push(scene);
+ function flush(){if(cur&&(lineLangs(cur).length||cur.note)){cur.id=uid();scene.lines.push(cur)}cur=null}
+ function newScene(title){flush();if(!scene.lines.length&&scene.title==='البداية'&&scenes.length===1){scene.title=title;return}scene={title:title,lines:[],image:null};scenes.push(scene)}
+ function newLine(){return {speaker:speaker||'راوي',note:'',latin:'',arp:'',_langs:[],_flags:{},_autoSpeaker:speaker?0:1}}
+ function addText(kind,lang,text,flag){
+  if(!cur)cur=newLine();
+  if(kind==='latin'){cur.latin=(cur.latin?cur.latin+' · ':'')+text;return}
+  if(kind==='arp'){cur.arp=(cur.arp?cur.arp+' · ':'')+text;return}
+  if(kind==='note'){cur.note=(cur.note?cur.note+'\n':'')+text;return}
+  if(lang){
+   if(cur[lang]){var variantDup=lang==='en'&&flag&&cur._flags[lang]&&cur._flags[lang]!==flag&&norm(cur[lang])===norm(text);if(variantDup)return;flush(),cur=newLine()}
+   cur[lang]=text;
+   if(cur._langs.indexOf(lang)<0)cur._langs.push(lang);
+   if(flag)cur._flags[lang]=flag;
+  }else cur.note=(cur.note?cur.note+'\n':'')+text;
+ }
+ String(raw||'').split(/\r?\n/).forEach(function(orig){
+  var line=stripMd(orig.replace(/^>\s?/,'').trim());
+  line=line.replace(/^\s*(?:\[(?:\d{1,2}:)?\d{1,2}:\d{1,2}(?:[.,]\d{1,3})?\]|(?:\d{1,2}:)?\d{1,2}:\d{1,2}(?:[.,]\d{1,3})?)(?:\s*-+>\s*(?:\d{1,2}:)?\d{1,2}:\d{1,2}(?:[.,]\d{1,3})?)?\s*/,'');
+  if(!line)return;
+  if(/^={3,}$/.test(line)){flush();return}
+  var im=line.match(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)[^)]*\)/);
+  if(im){scene.image=im[1];return}
+  if(/^#{2,4}\s+/.test(line)){
+   var title=line.replace(/^#{2,4}\s+/,'').trim();
+   if(!seenHeading&&!singleImageHeading&&!/(الموقف|scene|scène)/i.test(title)){metaTitle=title;seenHeading=true;return}
+   seenHeading=true;newScene(title);return;
+  }
+  if(/^(?:العبارات|عبارات|أمثلة|examples?|phrases?)\s*[:：]\s*$/i.test(line))return;
+  if(/^(?:العبارات|عبارات|أمثلة)\s*[-–—]\s*(?:phrases?|examples?)\s*[:：]?\s*$/i.test(line))return;
+  if(/^سنبدأ\s+بمفردات\s+[^:：]*بالطريقة[^:：]*[:：]/.test(line))return;
+  if(/^(?:سنبدأ|سأبدأ|نبدأ)\s[^:：]*[:：]\s*$/.test(line)){
+   flush();addText('note',null,line);flush();return;
+  }
+  var sp=null,rest='';
+  var sm=line.match(/^([^:：]{1,45})[:：]\s*(.*)$/),startsLang=/^(?:FR|AR|EN)\b/i.test(line)||/^[\u{1F1E6}-\u{1F1FF}]{2}/u.test(line),speakerHasMarker=sm&&/(?:[\u{1F1E6}-\u{1F1FF}]{2}|🔤|🔊|🗣️?)/u.test(sm[1]);
+  if(sm&&!startsLang&&!speakerHasMarker&&sm[1].indexOf('http')!==0&&!/^(?:سنبدأ|سأبدأ|نبدأ)(?:\s|$)/.test(sm[1].trim())){
+   sp=sm[1].replace(/[-*_\s]+$/,'').trim();rest=sm[2].trim();
+  }
+  if(sp){
+   flush();speaker=sp;
+   if(!rest)return;
+   line=rest;
+  }
+  var segs=scanLangs(line);
+  if(!segs.length){
+   var pm=line.match(/^(FR|AR|EN)\s*[-–—]\s*(.+)$/i);
+   if(pm)segs=[{lang:pm[1].toLowerCase(),text:pm[2].trim()}];
+   else if(/^[\s\p{Emoji_Presentation}\p{Extended_Pictographic}]+$/u.test(line))return;
+   else segs=[{lang:cur?guessLang(line):null,text:line}];
+  }
+  segs.forEach(function(x){addText(x.kind,x.lang,x.text,x.flag)});
+ });
+ flush();
+ scenes=scenes.filter(function(s){return s.lines.length||s.image||s.title!=='البداية'});
+ return {scenes:scenes,title:metaTitle};
+}
+var SEED_CHAR_NAMES={'مريم':{fr:'Marie',en:'Mary'},'النادل':{fr:'Le serveur',en:'The waiter'},'زينب':{fr:'Zeinab',en:'Zeinab'},'محمد':{fr:'Mohamed',en:'Mohammed'}};
+function seedCanonicalName(name){
+ var n=norm(name),out=name;
+ Object.keys(SEED_CHAR_NAMES).some(function(ar){
+  var tr=SEED_CHAR_NAMES[ar],names=[ar,tr.fr,tr.en];
+  if(names.some(function(x){return norm(x)===n})){out=ar;return true}
+  return false;
+ });
+ return out;
+}
+function findChar(lesson,name){
+ var direct=norm(name),exact=(lesson.characters||[]).filter(function(c){return norm(c.name)===direct})[0];
+ if(exact)return exact;
+ var n=norm(seedCanonicalName(name));
+ return (lesson.characters||[]).filter(function(c){return norm(seedCanonicalName(c.name))===n})[0];
+}
+function ensureChars(lesson){
+ var found=[];lesson.scenes.forEach(function(s){s.lines.forEach(function(l){if(found.indexOf(l.speaker)<0)found.push(l.speaker)})});
+ lesson.characters=lesson.characters||[];
+ var onlyNarrator=found.length===1&&norm(found[0])===norm('راوي'),explicitNarrator=false,hasSpeakerMeta=false;
+ lesson.scenes.forEach(function(s){s.lines.forEach(function(l){if(norm(l.speaker)===norm('راوي')){if(l._autoSpeaker!=null)hasSpeakerMeta=true;if(l._autoSpeaker===0)explicitNarrator=true}})});
+ if(!hasSpeakerMeta&&/(^|\n)\s*راوي\s*[:：]/.test(lesson.raw||''))explicitNarrator=true;
+ var narratorOnly=lesson.characters.length>1&&onlyNarrator&&!explicitNarrator;
+ if(lesson.characters.length&&onlyNarrator&&!explicitNarrator)found=[];
+ found.forEach(function(name,idx){
+  var lines=[];lesson.scenes.forEach(function(s){s.lines.forEach(function(l){if(norm(l.speaker)===norm(name))lines.push(l)})});
+  var c=findChar(lesson,name);
+  if(!c)lines.forEach(function(l){if(!c&&l.speakerId)c=lesson.characters.filter(function(x){return x.id===l.speakerId})[0]});
+  if(!c){c=defaultChar(name,lesson.characters.length);lesson.characters.push(c)}
+  lines.forEach(function(l){if(!l.speakerId||!lesson.characters.filter(function(x){return x.id===l.speakerId})[0])l.speakerId=c.id});
+ });
+ if(!lesson.characters.length)lesson.characters.push(defaultChar('راوي',0));
+ lesson.scenes.forEach(function(s){s.lines.forEach(function(l){if(!l.speakerId)l.speakerId=lesson.characters[0].id})});
+ if(narratorOnly&&!lesson.scenes.some(function(sc){return !!sc.image})){
+  var used={},spoken=0;
+  lesson.scenes.forEach(function(s){s.lines.forEach(function(l){if(lineLangs(l).length){spoken++;if(l.speakerId&&lesson.characters.some(function(c){return c.id===l.speakerId}))used[l.speakerId]=1}})});
+  if(spoken&&Object.keys(used).length<2){
+   var turn=0;
+   lesson.scenes.forEach(function(s){s.lines.forEach(function(l){if(lineLangs(l).length){l.speakerId=lesson.characters[turn%lesson.characters.length].id;turn++}})});
+  }
+ }
+}
+function makeLesson(raw,name,chars,folderId){
+ var p=parseConversation(raw),lesson={id:uid(),folderId:folderId,name:name||p.title||'محادثة جديدة',raw:raw,scenes:p.scenes,characters:chars||[],created:Date.now()};
+ ensureChars(lesson);return lesson;
+}
+function seed(){
+ if(db.lessons.length)return;
+ var f={id:uid(),name:'مطاعم وسفر',icon:'🍽️',color:'#42e8c7',created:Date.now()};db.folders.push(f);
+ var chars=['مريم','النادل','زينب','محمد'].map(function(n,i){return defaultChar(n,i)});
+ var l=makeLesson(SEED_RAW,'حوار في المطعم',chars,f.id);db.lessons.push(l);save();
+}
+function folderLessons(fid){return db.lessons.filter(function(l){return l.folderId===fid})}
+function countLines(l){return l.scenes.reduce(function(n,s){return n+s.lines.length},0)}
+function lessonById(id){return db.lessons.filter(function(x){return x.id===id})[0]}
+function folderById(id){return db.folders.filter(function(x){return x.id===id})[0]}
+function allLines(lesson){var out=[];lesson.scenes.forEach(function(sc,si){sc.lines.forEach(function(l){l._scene=si;out.push(l)})});return out}
+function charOf(lesson,line){return lesson.characters.filter(function(c){return c.id===line.speakerId})[0]||lesson.characters[0]}
+function charDisplayName(lesson,ch){
+ var name=ch&&ch.name||'';
+ if(uiLang()!=='ar'&&lesson&&lesson.raw===SEED_RAW&&SEED_CHAR_NAMES[name])return SEED_CHAR_NAMES[name][uiLang()]||name;
+ return name;
+}
+function singleSpeakerLesson(lesson){
+ if(lesson._singleSpeaker==null){var ids={};allLines(lesson).forEach(function(line){if(line.speakerId&&lineLangs(line).length)ids[line.speakerId]=1});lesson._singleSpeaker=Object.keys(ids).length<=1}
+ return lesson._singleSpeaker;
+}
+function voiceForLine(lesson,line,lang){
+ if(singleSpeakerLesson(lesson))return null;
+ var ch=charOf(lesson,line);return ch&&ch.voices?ch.voices[lang]:null;
+}
+function playMode(){return localStorage.getItem(UIPLAY)||'all'}
+function playModeOptions(lesson){
+ var langs=lessonLangs(lesson),out=[['all','ALL']];
+ if(langs.indexOf('fr')>=0&&langs.indexOf('ar')>=0)out.push(['frar','FR + AR']);
+ if(langs.indexOf('fr')>=0&&langs.indexOf('en')>=0)out.push(['fren','FR + EN']);
+ langs.forEach(function(l){out.push([l,(LANG_FLAG[l]||'🏳️')+' '+l.toUpperCase()])});
+ return out;
+}
+function langsForMode(lesson){
+ var langs=lessonLangs(lesson),m=playMode();
+ if(m==='frar'&&langs.indexOf('fr')>=0&&langs.indexOf('ar')>=0)return ['fr','ar'];
+ if(m==='fren'&&langs.indexOf('fr')>=0&&langs.indexOf('en')>=0)return ['fr','en'];
+ if(m!=='all'&&langs.indexOf(m)>=0)return [m];
+ return langs;
+}
+function cleanSpeak(t){return String(t||'').replace(/[\u{1F1E6}-\u{1F1FF}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(/[=\/\\*_#>]+/g,' ').replace(/\s+/g,' ').trim()}
+function activeStatus(m){$('#pstatus').textContent=ux(m)||''}
+var UIPIN='hiwarat_pin_active';
+function pinEnabled(){return localStorage.getItem(UIPIN)!=='0'}
+function updatePinState(){var b=$('#pinActiveBtn'),on=pinEnabled();if(b){b.classList.toggle('on',on);b.textContent=on?'📌':'📍';b.title=(uiLang()==='fr'?(on?'Carte épinglée':'Épingler la carte'):uiLang()==='en'?(on?'Card pinned':'Pin card'):(on?'البطاقة مثبتة':'تثبيت البطاقة'))}$$('.turn.active').forEach(function(x){x.classList.toggle('pinoff',!on)})}
+function togglePin(){localStorage.setItem(UIPIN,pinEnabled()?'0':'1');updatePinState()}
+function wordSpans(text,lineId,lang){
+ var re=/[\p{L}\p{N}]+(?:[’'\-][\p{L}\p{N}]+)*/gu,m,out='',pos=0;
+ while((m=re.exec(text))){
+  out+=esc(text.slice(pos,m.index));
+  var w=m[0];
+  out+='<span class="w" data-word="'+esc(w)+'" data-line="'+lineId+'" data-lang="'+lang+'" onclick="tapWord(this)">'+esc(w)+'</span>';
+  pos=re.lastIndex;
+ }
+ return out+esc(text.slice(pos));
+}
+function stopAll(){
+ playback.run++;playback.loopKey=null;playback.full=false;playback.loop=false;
+ if(window.EdgeTTS)EdgeTTS.stop();
+ $$('.loop.on,.w.on,.langrow.active,.turn.active').forEach(function(x){x.classList.remove('on');x.classList.remove('active')});
+ $('#loopAll').classList.remove('on');$('#stopAll').classList.remove('on');activeStatus('');
+}
+function playEntryLocal(a){
+ if(window.EdgeTTS&&EdgeTTS.playEntry)return EdgeTTS.playEntry(a);
+ return EdgeTTS.playUrl(a.url);
+}
+function speakText(text,lang,voice,run){
+ if(!window.EdgeTTS)return Promise.resolve();
+ run=run==null?playback.run:run;EdgeTTS.revive();
+ return EdgeTTS.audio(cleanSpeak(text),edgeLang(lang),voice).then(function(a){
+  if(run!==playback.run)return;
+  return playEntryLocal(a);
+ }).catch(function(e){
+  if(run!==playback.run)return;
+  return EdgeTTS.play(cleanSpeak(text),edgeLang(lang),voice);
+ });
+}
+function highlight(lineId,lang){
+ $$('.turn.active,.langrow.active').forEach(function(x){x.classList.remove('active')});
+ var t=document.querySelector('[data-turn="'+lineId+'"]');if(t){t.classList.add('active');t.classList.toggle('pinoff',!pinEnabled());t.scrollIntoView({block:'nearest',behavior:'smooth'});setTimeout(function(){if(!pinEnabled()){var r=t.getBoundingClientRect(),limit=window.innerHeight-165;if(r.bottom>limit)window.scrollBy({top:r.bottom-limit,behavior:'smooth'})}},90)}
+ var r=document.querySelector('[data-row="'+lineId+'-'+lang+'"]');if(r)r.classList.add('active');
+}
+window.playLine=function(lineId,lang){
+ var lesson=lessonById(state.lessonId);if(!lesson)return;
+ var line=allLines(lesson).filter(function(x){return x.id===lineId})[0];if(!line||!line[lang])return;
+ stopAll();var run=++playback.run,ch=charOf(lesson,line),voice=voiceForLine(lesson,line,lang);
+ highlight(lineId,lang);activeStatus('عم ينطق…');
+ speakText(line[lang],lang,voice,run).catch(function(){if(run===playback.run)toast('صوت الإنترنت ما اشتغل، جرّب صوت الجهاز')}).then(function(){if(run===playback.run){$$('.langrow.active,.turn.active').forEach(function(x){x.classList.remove('active')});activeStatus('')}});
+};
+window.loopLine=function(lineId,lang,btn){
+ var key=lineId+'-'+lang;
+ if(playback.loopKey===key){stopAll();return}
+ var lesson=lessonById(state.lessonId);if(!lesson)return;
+ var line=allLines(lesson).filter(function(x){return x.id===lineId})[0];if(!line||!line[lang])return;
+ stopAll();var run=++playback.run;playback.loopKey=key;btn.classList.add('on');
+ function once(){
+  if(run!==playback.run||playback.loopKey!==key)return;
+  var ch=charOf(lesson,line),voice=voiceForLine(lesson,line,lang);highlight(lineId,lang);activeStatus('تكرار متواصل 🔁');
+  speakText(line[lang],lang,voice,run).catch(function(){if(run===playback.run)toast('النطق ما اشتغل')}).then(function(){setTimeout(once,180)});
+ }
+ once();
+};
+var wordTap={key:'',time:0,timer:null};
+function resetWordTap(){if(wordTap.timer)clearTimeout(wordTap.timer);wordTap.key='';wordTap.time=0;wordTap.timer=null}
+function openExternal(url){
+ var cap=window.Capacitor,Browser=cap&&cap.Plugins&&cap.Plugins.Browser;
+ if(Browser&&Browser.open)Browser.open({url:url}).catch(function(){window.open(url,'_blank')});
+ else window.open(url,'_blank');
+}
+function openClipart(word){
+ var url='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(word+' clipart');
+ activeStatus('بحث Google Images: '+word);openExternal(url);
+}
+function openGoogleAi(lineId){
+ var lesson=lessonById(state.lessonId);if(!lesson)return;
+ var line=allLines(lesson).filter(function(x){return x.id===lineId})[0];if(!line)return;
+ var parts=lineLangs(line).map(function(l){return l.toUpperCase()+': "'+line[l]+'"'}).join('\n');var query=parts+'\n1) Translate and explain each word.\n2) Explain the grammar rule or expression.\n3) Provide a short practical conversation using this phrase in the same languages.';
+ activeStatus('بحث Google AI عن الجملة');openExternal('https://www.google.com/search?q='+encodeURIComponent(query)+'&udm=50&hl=ar');
+}
+window.tapWord=function(el){
+ var word=el.dataset.word||el.textContent.trim(),lineId=el.dataset.line,lang=el.dataset.lang,key=lineId+'|'+lang+'|'+word,now=Date.now();
+ if(playback.loopKey===key){resetWordTap();stopAll();return}
+ if(wordTap.timer)clearTimeout(wordTap.timer);
+ if(wordTap.key===key&&now-wordTap.time<430){
+  resetWordTap();stopAll();openClipart(word);return;
+ }
+ wordTap.key=key;wordTap.time=now;
+ wordTap.timer=setTimeout(function(){
+  if(wordTap.key!==key)return;
+  var lesson=lessonById(state.lessonId);if(!lesson)return;
+  var line=allLines(lesson).filter(function(x){return x.id===lineId})[0];if(!line)return;
+  var ch=charOf(lesson,line),voice=voiceForLine(lesson,line,lang);
+  stopAll();var run=++playback.run;playback.loopKey=key;el.classList.add('on');
+  function once(){
+   if(run!==playback.run||playback.loopKey!==key)return;
+   activeStatus('تكرار الكلمة 🔁');
+   speakText(word,lang,voice,run).catch(function(){if(run===playback.run)toast('نطق الكلمة ما اشتغل')}).then(function(){setTimeout(once,170)});
+  }
+  once();
+ },360);
+};
+function seqItems(lesson){
+ var langs=langsForMode(lesson),items=[];
+ allLines(lesson).forEach(function(line){
+  lineLangs(line).forEach(function(lang){if(langs.indexOf(lang)>=0&&line[lang]){items.push({line:line,lang:lang,text:line[lang],voice:voiceForLine(lesson,line,lang)})}});
+ });
+ return items;
+}
+function playConversation(loop){
+ if(playback.full&&playback.loop===loop){stopAll();return}
+ var lesson=lessonById(state.lessonId);if(!lesson)return;
+ var items=seqItems(lesson);if(!items.length){toast(T('noPhrases'));return}
+ stopAll();var run=++playback.run;playback.full=true;playback.loop=loop;
+ if(loop)$('#loopAll').classList.add('on');$('#stopAll').classList.add('on');
+ async function round(){
+  for(var i=0;i<items.length;i++){
+   if(run!==playback.run)return;
+   var it=items[i],speaker=charDisplayName(lesson,charOf(lesson,it.line));highlight(it.line.id,it.lang);activeStatus((loop?'تكرار المحادثة 🔁 — ':'عم تشتغل المحادثة — ')+speaker);
+   try{await speakText(it.text,it.lang,it.voice,run)}catch(e){if(run===playback.run)toast('في مقطع ما انطق، كمّلت الباقي')}
+   await new Promise(function(r){setTimeout(r,130)});
+  }
+ }
+ (async function(){do{await round()}while(loop&&run===playback.run);if(run===playback.run)stopAll()})();
+}
+function exportItems(lesson){
+ var items=seqItems(lesson).map(function(it){var elang=edgeLang(it.lang),voice=it.voice||EdgeTTS.voiceOf(elang);return {text:cleanSpeak(it.text),lang:elang,locale:EdgeTTS.localeOf?EdgeTTS.localeOf(elang):elang,voice:voice,rate:EdgeTTS.rateOf(elang)}});
+ return items;
+}
+async function blobToBase64(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1]||'')};r.onerror=rej;r.readAsDataURL(blob)})}
+async function shareNativeMp3(path,title){
+ var cap=window.Capacitor,Share=cap&&cap.Plugins&&cap.Plugins.Share;
+ if(Share&&Share.share){try{await Share.share({title:title,files:['file://'+path],dialogTitle:title})}catch(e){}return true}
+ return false;
+}
+window.exportMp3=async function(){
+ var lesson=lessonById(state.lessonId);if(!lesson||playback.exporting)return;
+ stopAll();playback.exporting=true;activeStatus('عم جهز MP3…');toast('عم جهز الصوت، استنى شوي');
+ try{
+  var cap=window.Capacitor,p=cap&&cap.Plugins&&cap.Plugins.EdgeTTS,items=exportItems(lesson),fname=(lesson.name||'dialogue').replace(/[\\/:*?"<>|]+/g,'-');
+  if(p&&p.exportConversation){
+   var r=await p.exportConversation({itemsJson:JSON.stringify(items),name:fname});
+   if(!(await shareNativeMp3(r.path,lesson.name)))toast('انحفظ الملف: '+r.path);
+  }else{
+   var parts=[];
+   for(var i=0;i<items.length;i++){
+    activeStatus('عم جهز MP3 '+(i+1)+'/'+items.length);
+    var a=await EdgeTTS.audio(items[i].text,edgeLang(items[i].lang),items[i].voice);
+    var b=await (await fetch(a.url)).blob();parts.push(b);
+   }
+   var blob=new Blob(parts,{type:'audio/mpeg'}),url=URL.createObjectURL(blob);
+   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([blob],fname+'.mp3',{type:'audio/mpeg'})]})){
+    await navigator.share({files:[new File([blob],fname+'.mp3',{type:'audio/mpeg'})],title:lesson.name});
+   }else{
+    var ael=document.createElement('a');ael.href=url;ael.download=fname+'.mp3';document.body.appendChild(ael);ael.click();ael.remove();
+   }
+  }
+  toast('صار الملف جاهز');
+ }catch(e){console.error(e);toast('تصدير MP3 بيشتغل داخل APK أو لما يتوفر النت')}finally{playback.exporting=false;activeStatus('')}
+};
+var note={ctx:null,lineId:null,drawing:false,color:'#111827',size:3,erase:false,hl:false,undo:[],redo:[]};
+function noteEls(){return {modal:$('#noteModal'),canvas:$('#noteCanvas'),bar:$('#notePhraseBar'),wrap:$('#noteWrap')}}
+function noteButtons(){$('#noteUndo').disabled=!note.undo.length;$('#noteRedo').disabled=!note.redo.length}
+function noteSnapshot(){if(!note.ctx)return;var c=noteEls().canvas;note.undo.push(note.ctx.getImageData(0,0,c.width,c.height));if(note.undo.length>30)note.undo.shift();note.redo=[];noteButtons()}
+function noteRestore(img){var c=noteEls().canvas,x=note.ctx;x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,c.width,c.height);x.putImageData(img,0,0);x.restore()}
+function undoNote(){if(!note.ctx||!note.undo.length)return;var c=noteEls().canvas;note.redo.push(note.ctx.getImageData(0,0,c.width,c.height));noteRestore(note.undo.pop());noteButtons()}
+function redoNote(){if(!note.ctx||!note.redo.length)return;var c=noteEls().canvas;note.undo.push(note.ctx.getImageData(0,0,c.width,c.height));noteRestore(note.redo.pop());noteButtons()}
+function setNoteSize(n){note.size=Math.min(16,Math.max(1,n));$('#noteSize').value=note.size}
+function setNoteTool(tool){note.erase=tool==='erase';note.hl=tool==='hl';$('#notePen').classList.toggle('active',tool==='pen');$('#noteHl').classList.toggle('active',tool==='hl');$('#noteErase').classList.toggle('active',tool==='erase')}
+function applyNotePaper(){var lined=localStorage.getItem('hiwarat_note_paper')==='lined',w=noteEls().wrap;w.classList.toggle('lined',lined);$('#notePaper').textContent=lined?'📄':'📓';$('#notePaper').classList.toggle('active',lined)}
+function setupNoteCanvas(){var c=noteEls().canvas,dpr=window.devicePixelRatio||1,w=c.clientWidth||window.innerWidth,h=c.clientHeight||Math.round(window.innerHeight*.55);c.width=Math.max(1,Math.round(w*dpr));c.height=Math.max(1,Math.round(h*dpr));note.ctx=c.getContext('2d');note.ctx.setTransform(dpr,0,0,dpr,0,0);note.ctx.lineCap='round';note.ctx.lineJoin='round'}
+function noteLine(lineId){var lesson=lessonById(state.lessonId);return lesson?allLines(lesson).filter(function(x){return x.id===lineId})[0]:null}
+function openNote(lineId){
+ var line=noteLine(lineId);if(!line)return;
+ note.lineId=lineId;note.undo=[];note.redo=[];noteButtons();
+ var e=noteEls();e.modal.classList.add('show');
+ e.bar.innerHTML=lineLangs(line).map(function(l){return '<div class="note-phrase-card" dir="'+(isRtl(l)?'rtl':'ltr')+'">'+esc(line[l])+'</div>'}).join('');
+ setTimeout(function(){
+  setupNoteCanvas();var c=e.canvas,dpr=window.devicePixelRatio||1,w=c.width/dpr,h=c.height/dpr;note.ctx.clearRect(0,0,w,h);
+  if(db.notes[lineId]){var img=new Image();img.onload=function(){note.ctx.drawImage(img,0,0,w,h)};img.src=db.notes[lineId]}
+ },60);
+ setNoteTool('pen');setNoteSize(note.size);$('#noteDot').style.background=note.color;$('#notePalette').classList.remove('show');applyNotePaper();
+}
+function closeNote(){noteEls().modal.classList.remove('show');note.lineId=null;note.ctx=null}
+function saveNote(){if(!note.lineId||!note.ctx)return;db.notes[note.lineId]=noteEls().canvas.toDataURL('image/png');if(!save())return;var id=note.lineId;closeNote();render();toast('انحفظت الملاحظة')}
+function clearNote(){if(!note.ctx)return;noteSnapshot();var c=noteEls().canvas,dpr=window.devicePixelRatio||1;note.ctx.clearRect(0,0,c.width/dpr,c.height/dpr)}
+function notePos(ev){var c=noteEls().canvas,r=c.getBoundingClientRect();return {x:ev.clientX-r.left,y:ev.clientY-r.top}}
+function noteStart(ev){if(!note.ctx)return;ev.preventDefault();noteSnapshot();note.drawing=true;var p=notePos(ev),x=note.ctx;x.beginPath();x.moveTo(p.x,p.y);x.globalCompositeOperation=note.erase?'destination-out':'source-over';x.globalAlpha=note.hl?.35:1;x.lineCap=note.hl?'square':'round';x.strokeStyle=note.color;x.lineWidth=note.erase?note.size*4:(note.hl?note.size*3:note.size)}
+function noteMove(ev){if(!note.drawing||!note.ctx)return;ev.preventDefault();var p=notePos(ev);note.ctx.lineTo(p.x,p.y);note.ctx.stroke()}
+function noteEnd(){if(!note.ctx)return;note.drawing=false;note.ctx.closePath()}
+function bindNotebook(){
+ var c=noteEls().canvas;c.addEventListener('pointerdown',noteStart);c.addEventListener('pointermove',noteMove);window.addEventListener('pointerup',noteEnd);c.addEventListener('pointercancel',noteEnd);
+ $('#noteClose').onclick=closeNote;$('#noteSave').onclick=saveNote;$('#noteClear').onclick=clearNote;$('#noteUndo').onclick=undoNote;$('#noteRedo').onclick=redoNote;
+ $('#notePen').onclick=function(){setNoteTool('pen');$('#notePalette').classList.toggle('show')};$('#noteHl').onclick=function(){setNoteTool('hl')};$('#noteErase').onclick=function(){setNoteTool('erase')};$('#noteSwatch').onclick=function(){$('#notePalette').classList.toggle('show')};
+ $('#noteThin').onclick=function(){setNoteSize(note.size-1)};$('#noteThick').onclick=function(){setNoteSize(note.size+1)};$('#noteSize').oninput=function(){note.size=+this.value};
+ $('#notePaper').onclick=function(){localStorage.setItem('hiwarat_note_paper',localStorage.getItem('hiwarat_note_paper')==='lined'?'plain':'lined');applyNotePaper()};
+ $('#notePalette').addEventListener('click',function(ev){var t=ev.target.closest('.note-tool');if(!t)return;note.color=t.dataset.color;if(note.erase)setNoteTool('pen');$$('.note-tool').forEach(function(x){x.classList.remove('active')});t.classList.add('active');$('#noteDot').style.background=note.color;$('#notePalette').classList.remove('show')});
+}
+function statHtml(){var nl=db.lessons.reduce(function(n,l){return n+countLines(l)},0);return '<div class="stats"><span class="stat">📁 '+db.folders.length+' '+T('folders')+'</span><span class="stat">💬 '+db.lessons.length+' '+T('lessons')+'</span><span class="stat">🔊 '+nl+' '+T('lines')+'</span></div>'}
+function lessonCard(l){
+ var folder=folderById(l.folderId),lines=countLines(l),chars=(l.characters||[]).map(function(c){return charDisplayName(l,c)}).slice(0,4).join('، ');
+ return '<div class="card lesson" data-lesson="'+l.id+'"><button class="menu" data-menu-lesson="'+l.id+'">⋮</button><div class="cover">💬</div><b>'+esc(l.name)+'</b><small>'+lines+' '+T('lines')+' · '+esc(chars)+'<br>'+esc(folder?folder.name:'')+'</small></div>';
+}
+function renderHome(){
+ playerbar.classList.remove('show');fab.classList.remove('hide');
+ var q=norm(state.search),folders=db.folders,results=q?db.lessons.filter(function(l){return norm(l.name+' '+l.raw).indexOf(q)>=0}):[];
+ view.innerHTML='<section class="hero"><h2>'+T('heroT')+'</h2><p>'+T('heroP')+'</p></section>'+statHtml()+
+ '<input class="search" id="search" placeholder="'+esc(T('search'))+'" value="'+esc(state.search)+'">'+
+ (q?'<div class="back"><div class="title"><h2>'+T('results')+'</h2><p>'+results.length+' '+T('lessons')+'</p></div></div><div class="grid">'+results.map(lessonCard).join('')+'</div>':
+ '<div class="grid">'+folders.map(function(f,i){var ls=folderLessons(f.id);return '<div class="card folder" data-folder="'+f.id+'" style="--ac:'+(f.color||PALETTE[i%PALETTE.length])+'33"><button class="menu" data-menu-folder="'+f.id+'">⋮</button><div class="big">'+(f.image?'<img class="folderimg" src="'+esc(f.image)+'" alt="">':esc(f.icon||'📁'))+'</div><b>'+esc(f.name)+'</b><span>'+ls.length+' '+T('lessons')+'</span></div>'}).join('')+'</div>'+
+ (folders.length?'':'<div class="empty">'+T('emptyFolders')+'</div>'));
+ var s=$('#search');if(s)s.oninput=function(){state.search=this.value;renderHome()};
+ bindCards();
+}
+function renderFolder(){
+ playerbar.classList.remove('show');fab.classList.remove('hide');
+ var f=folderById(state.folderId);if(!f){state.view='home';render();return}
+ var ls=folderLessons(f.id);
+ view.innerHTML='<div class="back"><button class="iconbtn" data-nav="home">‹</button><div class="title"><h2>'+esc(f.icon||'📁')+' '+esc(f.name)+'</h2><p>'+ls.length+' '+T('lessons')+'</p></div><button class="iconbtn" data-menu-folder="'+f.id+'">⋮</button></div>'+
+ '<div class="grid">'+ls.map(lessonCard).join('')+'</div>'+(ls.length?'':'<div class="empty">'+T('emptyLessons')+'</div>');
+ bindCards();
+}
+function auxHtml(line){
+ return (line.latin?'<div class="small" dir="ltr" style="padding:2px 8px;opacity:.82">🔤 '+esc(line.latin)+'</div>':'')+(line.arp?'<div class="small" dir="rtl" style="padding:2px 8px;opacity:.82">🗣 '+esc(line.arp)+'</div>':'');
+}
+function rowHtml(line,lang,flag){
+ if(!line[lang])return '';
+ var dir=isRtl(lang)?'rtl':'ltr';
+ return '<div class="langrow" data-row="'+line.id+'-'+lang+'"><button class="flag" onclick="playLine(\''+line.id+'\',\''+lang+'\')" title="نطق">'+esc(flag)+'</button><p class="txt" dir="'+dir+'">'+wordSpans(line[lang],line.id,lang)+'</p><button class="loop" onclick="loopLine(\''+line.id+'\',\''+lang+'\',this)" title="loop متواصل">🔁</button></div>';
+}
+function renderLesson(){
+ var l=lessonById(state.lessonId);if(!l){state.view='home';render();return}
+ fab.classList.add('hide');playerbar.classList.add('show');
+ var chars=(l.characters||[]).map(function(c){return charDisplayName(l,c)}).join('، '),mode=playMode(),usedSpeakers={};
+ allLines(l).forEach(function(line){if(line.speakerId)usedSpeakers[line.speakerId]=1});var singleSpeaker=Object.keys(usedSpeakers).length<=1;
+ var html='<div class="back"><button class="iconbtn" data-nav="folder">‹</button><div class="title"><h2>'+esc(l.name)+'</h2><p>'+countLines(l)+' '+T('lines')+' · '+esc(chars)+'</p></div><button class="iconbtn" data-menu-lesson="'+l.id+'">⋮</button></div>'+
+ '<div class="toolbar"><span class="pill on">🎭 '+T('chars')+': '+l.characters.length+'</span><span class="pill">🔊 <select id="playMode">'+playModeOptions(l).map(function(o){return '<option value="'+o[0]+'">'+esc(o[1])+'</option>'}).join('')+'</select></span><button class="pill" data-edit-chars="'+l.id+'">'+T('voices')+'</button></div>';
+ l.scenes.forEach(function(sc){
+  if(sc.title)html+='<div class="scene">'+esc(sc.title)+'</div>';
+  if(sc.image)html+='<img class="sceneimg" loading="lazy" src="'+esc(sc.image)+'" alt="">';
+  sc.lines.forEach(function(line){
+   if(line.note&&!lineLangs(line).length){html+='<div class="note">'+esc(line.note)+'</div>';return}
+   var ch=charOf(l,line),displayName=charDisplayName(l,ch),initial=(displayName||'؟').trim().charAt(0);
+   html+='<div class="turn" data-turn="'+line.id+'"><div class="avatar" style="--c:'+esc(ch.color||'#42e8c7')+'">'+esc(initial)+'</div><div><div class="who">'+(singleSpeaker?'':'<b>'+esc(displayName)+'</b>')+'<button class="turnact" data-ai-line="'+line.id+'" title="شرح الجملة بـ Google AI">✨</button><button class="turnact '+(db.notes[line.id]?'note-on':'')+'" data-note-line="'+line.id+'" title="دفتر الملاحظات">'+(db.notes[line.id]?'📔':'📓')+'</button><button data-edit-char="'+ch.id+'">'+T('voice')+'</button></div>'+lineLangs(line).map(function(lang){return rowHtml(line,lang,lineFlag(line,lang))}).join('')+auxHtml(line)+'</div></div>';
+  });
+ });
+ view.innerHTML=html;
+ var pm=$('#playMode');if(pm){pm.value=mode;if(pm.selectedIndex<0)pm.value='all';pm.onchange=function(){localStorage.setItem(UIPLAY,this.value)}}
+ bindCards();
+}
+function render(){if(state.view==='folder')renderFolder();else if(state.view==='lesson')renderLesson();else renderHome();applyUiShell();localizeStatic(view)}
+function bindCards(){
+ $$('[data-folder]').forEach(function(el){el.onclick=function(e){if(e.target.closest('.menu'))return;state={view:'folder',folderId:el.dataset.folder,lessonId:null,search:''};render()}});
+ $$('[data-lesson]').forEach(function(el){el.onclick=function(e){if(e.target.closest('.menu'))return;state.view='lesson';state.lessonId=el.dataset.lesson;render()}});
+ $$('[data-nav]').forEach(function(el){el.onclick=function(){stopAll();if(el.dataset.nav==='folder'){var l=lessonById(state.lessonId);state.view='folder';state.folderId=l?l.folderId:state.folderId}else state.view='home';render()}});
+ $$('[data-menu-folder]').forEach(function(el){el.onclick=function(e){e.stopPropagation();folderMenu(el.dataset.menuFolder)}});
+ $$('[data-menu-lesson]').forEach(function(el){el.onclick=function(e){e.stopPropagation();lessonMenu(el.dataset.menuLesson)}});
+ $$('[data-edit-chars]').forEach(function(el){el.onclick=function(){charsSheet(el.dataset.editChars)}});
+ $$('[data-edit-char]').forEach(function(el){el.onclick=function(){charVoiceSheet(state.lessonId,el.dataset.editChar)}});
+ $$('[data-ai-line]').forEach(function(el){el.onclick=function(e){e.stopPropagation();stopAll();openGoogleAi(el.dataset.aiLine)}});
+ $$('[data-note-line]').forEach(function(el){el.onclick=function(e){e.stopPropagation();stopAll();openNote(el.dataset.noteLine)}});
+}
+function openSheet(html){sheet.innerHTML=html;localizeStatic(sheet);sheetback.classList.add('show');sheet.classList.add('show')}
+function closeSheet(){sheetback.classList.remove('show');sheet.classList.remove('show');sheet.innerHTML=''}
+sheetback.onclick=closeSheet;
+function confirmSheet(title,body,yes,cb){
+ openSheet('<h3>'+esc(title)+'</h3><p>'+esc(body)+'</p><div class="row"><button class="btn" id="cancelX">إلغاء</button><button class="btn bad" id="okX">'+esc(yes)+'</button></div>');
+ $('#cancelX').onclick=closeSheet;$('#okX').onclick=function(){closeSheet();cb()};
+}
+function folderMenu(id){
+ var f=folderById(id);if(!f)return;
+ openSheet('<h3>'+esc(f.name)+'</h3><p>اختار شو بدك تعمل بالمجلد.</p><div class="actions"><button class="btn" id="renF">✏️ تغيير الاسم</button><button class="btn" id="imgF">🖼 صورة من المعرض</button>'+(f.image?'<button class="btn" id="delImgF">🗑 حذف الصورة</button>':'')+'<button class="btn bad" id="delF">🗑 حذف المجلد</button></div><input type="file" id="folderImageInput" accept="image/*" style="display:none">');
+ $('#renF').onclick=function(){folderSheet(f)};
+ $('#imgF').onclick=function(){$('#folderImageInput').click()};
+ $('#folderImageInput').onchange=function(){var file=this.files&&this.files[0];if(!file)return;imageFileToDataUrl(file,function(data){var cur=folderById(id)||f;cur.image=data;if(!save())return;closeSheet();render();toast('انحفظت الصورة')})};
+ var di=$('#delImgF');if(di)di.onclick=function(){var cur=folderById(id)||f;delete cur.image;if(!save())return;closeSheet();render();toast('انحذفت الصورة')};
+ $('#delF').onclick=function(){confirmSheet('حذف المجلد؟','بيحذف المجلد وكل المحادثات اللي فيه.','نعم، احذف',function(){db.lessons=db.lessons.filter(function(l){return l.folderId!==id});db.folders=db.folders.filter(function(x){return x.id!==id});if(!save())return;state.view='home';render();toast('انحذف المجلد')})};
+}
+function lessonMenu(id){
+ var l=lessonById(id);if(!l)return;
+ openSheet('<h3>'+esc(l.name)+'</h3><p>اختار شو بدك تعمل بالمحادثة.</p><div class="actions"><button class="btn" id="editL">✏️ تعديل النص والشخصيات</button><button class="btn" id="voicesL">🎙 أصوات الشخصيات</button><button class="btn bad" id="delL">🗑 حذف المحادثة</button></div>');
+ $('#editL').onclick=function(){lessonSheet(l)};
+ $('#voicesL').onclick=function(){charsSheet(id)};
+ $('#delL').onclick=function(){confirmSheet('حذف المحادثة؟','إذا حذفتها ما بترجع إلا إذا عندك نسخة احتياطية.','نعم، احذف',function(){db.lessons=db.lessons.filter(function(x){return x.id!==id});if(!save())return;state.view=state.folderId?'folder':'home';render();toast('انحذفت المحادثة')})};
+}
+function folderSheet(f){
+ openSheet('<h3>'+(f?'تعديل المجلد':'مجلد جديد')+'</h3><p>مثلاً: المطعم، المشاوير، الصحة، الشغل.</p><input class="field" id="fname" placeholder="اسم المجلد" value="'+esc(f?f.name:'')+'"><input class="field" id="ficon" maxlength="4" placeholder="أيقونة، مثلاً 🍽️" value="'+esc(f?f.icon:'')+'"><div class="row"><button class="btn" id="cancel">إلغاء</button><button class="btn main" id="saveF">'+(f?'حفظ':'إضافة')+'</button></div>');
+ $('#cancel').onclick=closeSheet;$('#saveF').onclick=function(){var name=$('#fname').value.trim();if(!name){toast('اكتب اسم المجلد');return}if(f){f.name=name;f.icon=$('#ficon').value.trim()||f.icon}else{db.folders.push({id:uid(),name:name,icon:$('#ficon').value.trim()||'📁',color:PALETTE[db.folders.length%PALETTE.length],created:Date.now()})}if(!save())return;closeSheet();render();toast('انحفظ المجلد')};
+}
+function renameLesson(l){
+ openSheet('<h3>تغيير اسم المحادثة</h3><input class="field" id="lname" value="'+esc(l.name)+'"><div class="row"><button class="btn" id="cancel">إلغاء</button><button class="btn main" id="saveN">حفظ</button></div>');
+ $('#cancel').onclick=closeSheet;$('#saveN').onclick=function(){l.name=$('#lname').value.trim()||l.name;if(!save())return;closeSheet();render();toast('انحفظ الاسم')};
+}
+function charEditorRow(c,i){
+ var langs=['fr','ar','en'];Object.keys(c.voices||{}).forEach(function(l){if(validLangKey(l)&&langs.indexOf(l)<0)langs.push(l)});
+ var vedits=langs.map(function(l){return '<label>'+esc((LANG_FLAG[l]||'🏳️')+' '+l.toUpperCase())+'<select class="cvoice" data-lang="'+esc(l)+'">'+voiceOptions(l,c.voices[l])+'</select></label>'}).join('');
+ return '<div class="charbox" data-chedit="'+c.id+'"><div class="charhead"><div class="avatar" style="--c:'+esc(c.color||PALETTE[i%PALETTE.length])+'">'+esc((c.name||'؟').charAt(0))+'</div><input class="field cname" placeholder="اسم الشخصية" value="'+esc(c.name)+'"><span class="small">🎭</span></div><div class="voicesedit">'+vedits+'</div></div>';
+}
+function readCharEditors(){
+ return $$('.charbox').map(function(box,i){
+  var c={id:box.dataset.chedit||uid(),name:box.querySelector('.cname').value.trim()||defaultPersonName(i),color:PALETTE[i%PALETTE.length],voices:{}};
+  box.querySelectorAll('.cvoice').forEach(function(sel){c.voices[sel.dataset.lang]=sel.value});return c;
+ });
+}
+function drawCharEditors(chars,count){
+ while(chars.length<count)chars.push(defaultChar(defaultPersonName(chars.length),chars.length));
+ chars=chars.slice(0,count);
+ $('#charsEdit').innerHTML=chars.map(charEditorRow).join('');
+ localizeStatic(sheet);
+ return chars;
+}
+function starterNames(){var l=uiLang();return l==='fr'?['Marie','Mohamed']:l==='en'?['Mary','Mohammed']:['مريم','محمد']}
+var PLATE_TEMPLATE_TEXT=`### 🍽️ Assiette – طبق – Plate
+
+![White plate](https://images.openai.com/static-rsc-4/W72RkMvsyDdcRFXsJYrR9NrTCMD_fmnMRrS0-TJDeKKeKHN5YfpXPIAd35N5c2U2s7RFGp6Hb-V-nlthVURdqV1TfYU7v2PxbQvcnT-BSuOLZ_NEtzSZxDVr-NXYaooMF1i1hd3kx0jqUiUABJEuaRJqJs4XxD3N1KN-JXe7dABf8taqS--a6HaJRk4iQbtc?purpose=fullsize)
+
+العبارات – Phrases
+
+🇫🇷 Je prends une assiette. 🇸🇾 آخذ طبقاً. 🇺🇸 I take a plate.
+
+🇫🇷 Je mets la nourriture dans l'assiette. 🇸🇾 أضع الطعام في الطبق. 🇺🇸 I put the food on the plate.
+
+🇫🇷 L'assiette est propre. 🇸🇾 الطبق نظيف. 🇺🇸 The plate is clean.`;
+var SINGLE_VOCAB_TEMPLATE_TEXT=`### 🍳 Vocabulaire de la cuisine – مفردات المطبخ
+
+### 1. Casserole – قدر الطبخ
+
+🇫🇷 Casserole 🇸🇾 قدر الطبخ 🇺🇸 Saucepan
+
+![Stainless steel pot](https://images.openai.com/static-rsc-4/A_m_h_g7Wx8_YtgaIZ1qZSNm0h0wFstTPwYfRhlx6PNYR57fLO_SWfkminRaAjPVWpWlD2HQ_8R7pq95rkUWV0UMwFoMIKYvzHxZVp0cCcYtvg2Aw_VTZQx2ti7Wwhx3lrGqeWVb9a6UMqiptnpC2AzsvYwcEuwfFdPK9BKeJYAlfkSwp-2cuR3DKQWBV08s?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je cuisine avec une casserole. 🇸🇾 أنا أطبخ باستخدام قدر الطبخ. 🇺🇸 I cook with a saucepan.
+
+🇫🇷 Je mets de l'eau dans la casserole. 🇸🇾 أضع الماء في القدر. 🇺🇸 I put water in the saucepan.
+
+🇫🇷 La casserole est chaude. 🇸🇾 القدر ساخن. 🇺🇸 The saucepan is hot.
+
+### 2. Poêle – مقلاة
+
+🇫🇷 Poêle 🇸🇾 مقلاة 🇺🇸 Frying pan
+
+![black frying pan with a non-stick coating isolated on white background. full depth of field.](https://images.openai.com/static-rsc-4/BmdIQG9kouHFEuH8zoG1tfj5i97AXNFYBgan_je5cwGPVmCTzdjYsTJQfv2aLsg2yCcEIOkQRJQbvz3Hfi9hLVQ937goPvkIiJhHIwt8AwZIaEC1asc13nFsSayYtVvpaRuT2xcmhe1mUaE9VvlKTXYOO3ckV69BT4zSc7gqMMR-nxpzUbdVxps_A3qe2brL?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je fais cuire un œuf dans une poêle. 🇸🇾 أقلي بيضة في مقلاة. 🇺🇸 I fry an egg in a frying pan.
+
+🇫🇷 Je chauffe la poêle. 🇸🇾 أسخّن المقلاة. 🇺🇸 I heat the frying pan.
+
+🇫🇷 Je nettoie la poêle. 🇸🇾 أنظف المقلاة. 🇺🇸 I clean the frying pan.
+
+### 3. Assiette – طبق
+
+🇫🇷 Assiette 🇸🇾 طبق 🇺🇸 Plate
+
+![white plate on white background](https://images.openai.com/static-rsc-4/seWCayjNCFsHBPtrpRo3ICHM2EfG4sEYAPk5gJFU7xgzIjhUMuRQPkoQELTC4j6y8hCZDS6zSEImmgRoCWgm8M8vVKMDswAtFdW_BgrwLTwXcZ6J-4nDnpv_owTDtfB8mL10Kub0KzBVicHCdSVq6F-DRhU1FuRFWycaLAa5hHuA-kTdBia4a7p-JtvZ4_pF?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je prends une assiette. 🇸🇾 آخذ طبقاً. 🇺🇸 I take a plate.
+
+🇫🇷 Je mets la nourriture dans l'assiette. 🇸🇾 أضع الطعام في الطبق. 🇺🇸 I put the food on the plate.
+
+🇫🇷 L'assiette est propre. 🇸🇾 الطبق نظيف. 🇺🇸 The plate is clean.
+
+### 4. Fourchette – شوكة
+
+🇫🇷 Fourchette 🇸🇾 شوكة 🇺🇸 Fork
+
+![fork Stainless steel isolated over the white background](https://images.openai.com/static-rsc-4/nRoiHqbe4259Xiy_MSw7SITmGTbu7RFqdfR3ZsTb3NnGWS5kgVsSO66E60uPi7AAGNZzz7wHEhlPwiUpeg2rwTvCxMChk_da5Yk-JpJGu50umNCHpUXGVSekuFuNZpRxfkAU65Xr4s6wB-fXBFahxu1UPLzOnOq0jaqZ7ndFkTZ0CONlGk2R2A9zDwzG70as?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je mange avec une fourchette. 🇸🇾 آكل بالشوكة. 🇺🇸 I eat with a fork.
+
+🇫🇷 Où est ma fourchette ? 🇸🇾 أين شوكتي؟ 🇺🇸 Where is my fork?
+
+🇫🇷 Je prends une fourchette. 🇸🇾 آخذ شوكة. 🇺🇸 I take a fork.
+
+### 5. Couteau – سكين
+
+🇫🇷 Couteau 🇸🇾 سكين 🇺🇸 Knife
+
+![New kitchen knife](https://images.openai.com/static-rsc-4/5ym8jnFYrH_vbxoZCiT5InttcrDd5O-GpFMQThzlj1odw73A6OE_CoIPxkzFDnGSO8S5_JNk8poqBoBaX_DHKJnswyZig9Z9O2SronZD1WFe8wbkP8RVXPrQZWwxgarWielPhlhRdiWP-F38YKoQT2UMSkzrnXzXcdMRkd4DY2LlzWdZWmTkDAh5KnpZRYsK?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je coupe le pain avec un couteau. 🇸🇾 أقطع الخبز بالسكين. 🇺🇸 I cut the bread with a knife.
+
+🇫🇷 Attention, le couteau est tranchant. 🇸🇾 انتبه، السكين حاد. 🇺🇸 Be careful, the knife is sharp.
+
+🇫🇷 Je lave le couteau. 🇸🇾 أغسل السكين. 🇺🇸 I wash the knife.
+
+### 6. Cuillère – ملعقة
+
+🇫🇷 Cuillère 🇸🇾 ملعقة 🇺🇸 Spoon
+
+![12 Piece Harley 18-0 Stainless Steel Table Spoon – Standard Gifts](https://images.openai.com/static-rsc-4/MTqxWwin-bPyzx01fbCqXy56Z6evn9cmgzNDt6PqqNM38KIOrQBeKUOQlZrYQDBmmcUh-EVhvs1IuoyMjCk73lSAMsa_URZG-C7l0nC4GOgdL-AuPEVPYosIrzYD6yPKTRGK83-bf4p-GCJDuA75_vLIOLiUn64APHMVUV1U4VxFUrYcbqJx5r1k27DCBQdp?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je mange la soupe avec une cuillère. 🇸🇾 أتناول الحساء بالملعقة. 🇺🇸 I eat soup with a spoon.
+
+🇫🇷 Donne-moi une cuillère, s'il te plaît. 🇸🇾 أعطني ملعقة من فضلك. 🇺🇸 Give me a spoon, please.
+
+🇫🇷 La cuillère est dans le tiroir. 🇸🇾 الملعقة في الدرج. 🇺🇸 The spoon is in the drawer.
+
+### 7. Réfrigérateur – ثلاجة
+
+🇫🇷 Réfrigérateur 🇸🇾 ثلاجة 🇺🇸 Refrigerator
+
+![Ecovida 404 El producto no existe.](https://images.openai.com/static-rsc-4/Xfdv0FHq_WgxWttRrMlU7KSnji45UwjCS0dZ32VQsz6cF9aIccLINnDh3EG7ToFIkaIkvdSVNt9P_WuQKH8d7ovE3Y6sJ_B4DJMVbwTaw-KiS9J8hghr_tsovTLcGJmrwqj8bzUb_kSBmnBZi5HIs3bpSj5oZFM-1KhkBi4veReryU0PP8SfpdRNvJgkRb_P?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je mets le lait au réfrigérateur. 🇸🇾 أضع الحليب في الثلاجة. 🇺🇸 I put the milk in the refrigerator.
+
+🇫🇷 Ouvre le réfrigérateur. 🇸🇾 افتح الثلاجة. 🇺🇸 Open the refrigerator.
+
+🇫🇷 Le réfrigérateur est plein. 🇸🇾 الثلاجة ممتلئة. 🇺🇸 The refrigerator is full.
+
+### 8. Four – فرن
+
+🇫🇷 Four 🇸🇾 فرن 🇺🇸 Oven
+
+![Electric oven](https://images.openai.com/static-rsc-4/QSaB4X8RFiCvB5bb6ooT2jQh0m1BWRJ4KPGmfXYj7RjRbjStLLvDL2yJgwZgkUkmbzsZbqDBEeR430RIsfveA2C6cdVvWJA634B8ybbnINkZiJPTGzWETygs0y1IDZ7CKw3SonQg_4DZIFnF0pVJLROnyRrVYTfT_RMH4z_e1P8ch39P7JLjJfvzxHNE1wD1?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je fais cuire le gâteau au four. 🇸🇾 أخبز الكعكة في الفرن. 🇺🇸 I bake the cake in the oven.
+
+🇫🇷 Préchauffe le four. 🇸🇾 سخّن الفرن مسبقاً. 🇺🇸 Preheat the oven.
+
+🇫🇷 Le four est chaud. 🇸🇾 الفرن ساخن. 🇺🇸 The oven is hot.
+
+### 9. Mixeur – خلاط
+
+🇫🇷 Mixeur 🇸🇾 خلاط 🇺🇸 Blender
+
+![Empty electric blender on white background,kitchen concept](https://images.openai.com/static-rsc-4/u7bFyMR-bAQ0mFAGm8XNCTaGB0INa6ooNg9UqhB4FstTifJq5OYK2okLM9W8eX4acAvv0uGokY0_XwupmI-p8wN1o7mkGkB-cW_sL3VdxHj2TN5N6UQge7FtmMXO3uff1wGbhwMOktxGKMdg9ASgvQkeGKF5dW3A5bjDGxIWEa87S1VfCXW2UzVh2IsiUtbL?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 J'utilise le mixeur pour préparer un jus. 🇸🇾 أستخدم الخلاط لتحضير العصير. 🇺🇸 I use the blender to make juice.
+
+🇫🇷 Le mixeur est sur la table. 🇸🇾 الخلاط على الطاولة. 🇺🇸 The blender is on the table.
+
+🇫🇷 Je nettoie le mixeur. 🇸🇾 أنظف الخلاط. 🇺🇸 I clean the blender.
+
+### 10. Planche à découper – لوح تقطيع
+
+🇫🇷 Planche à découper 🇸🇾 لوح تقطيع 🇺🇸 Cutting board
+
+![Wooden Cutting Board Isolated](https://images.openai.com/static-rsc-4/b_1PJCDbdT1PVeSt5HtgRDyiK_ZanqGZsQvicG5LLmZpAMe-bgNxyCefKmNLmTOOUWpeIeIGLHsWkIPj_pxWBQ1zgKvz4yZGlprc8hxfTFYz1br-rgzzEAymGneO7KytJjTyxsbJyKgkzlcmO2VHJjxKjKyj7e9zGCW0FaejMtE64O47ls-YoupTtoK9fwfL?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je coupe les légumes sur la planche à découper. 🇸🇾 أقطع الخضار على لوح التقطيع. 🇺🇸 I cut vegetables on the cutting board.
+
+🇫🇷 La planche à découper est propre. 🇸🇾 لوح التقطيع نظيف. 🇺🇸 The cutting board is clean.
+
+🇫🇷 Pose le pain sur la planche à découper. 🇸🇾 ضع الخبز على لوح التقطيع. 🇺🇸 Put the bread on the cutting board.
+
+### 11. Éplucheur – مقشرة
+
+🇫🇷 Éplucheur 🇸🇾 مقشرة 🇺🇸 Peeler
+
+![Fruit and Veggie Swivel Peeler](https://images.openai.com/static-rsc-4/KJRenk_DgbwCl2eiGt-AfrCLcz0tmBrssebtuN1dTSvR9tNKpzHhE5KEW6v6nXg5Qk2ELmuH2qHWLS-MyYwqllI5dxH5QkTo-DpK7G-GnaIwYLXQOan-BngOoD3svHH2hSAgPb6SkxG1OluU_tB3Ydo7BOGbL5dECXdloh7OHZglBLELvFTp5FWbfQm4EBU0?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 J'épluche les pommes de terre avec un éplucheur. 🇸🇾 أقشر البطاطا بالمقشرة. 🇺🇸 I peel potatoes with a peeler.
+
+🇫🇷 Où est l'éplucheur ? 🇸🇾 أين المقشرة؟ 🇺🇸 Where is the peeler?
+
+🇫🇷 Je lave l'éplucheur. 🇸🇾 أغسل المقشرة. 🇺🇸 I wash the peeler.
+
+### 12. Râpe – مبشرة
+
+🇫🇷 Râpe 🇸🇾 مبشرة 🇺🇸 Grater
+
+![Râpe Inox 4 Faces Black Menu - H. 24 Cm - Toute l'offre ustensile de cusine BUT](https://images.openai.com/static-rsc-4/PkST6dGP8BWOHKA78hStU1NUdGfO0XkWt2NpsF0XjA2urMLuohwJ02LSP72L4utUzR4V2anAWEyJwEe81bblYNTcRe1rzHBqZaGehn7HRKU0JWPtt_HwcCXGbmkMnUVjBLdfzw4eGhR3ECM9ZWn1KqWR-3I8cmGwOKfS1UFOyhaqdwczmejdQKOCKGIfJKfb?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je râpe le fromage. 🇸🇾 أبشر الجبن. 🇺🇸 I grate the cheese.
+
+🇫🇷 La râpe est dans le tiroir. 🇸🇾 المبشرة في الدرج. 🇺🇸 The grater is in the drawer.
+
+🇫🇷 Attention, la râpe est tranchante. 🇸🇾 انتبه، المبشرة حادة. 🇺🇸 Be careful, the grater is sharp.`;
+var KITCHEN_TEMPLATE_TEXT=`### 🍳 Vocabulaire de la cuisine – مفردات المطبخ
+
+### المجموعة 1: أدوات الطبخ – Les ustensiles de cuisine
+
+🇫🇷 Casserole
+
+🇸🇾 قدر الطبخ
+
+🇺🇸 Saucepan
+
+🇫🇷 Poêle
+
+🇸🇾 مقلاة
+
+🇺🇸 Frying pan
+
+🇫🇷 Assiette
+
+🇸🇾 طبق
+
+🇺🇸 Plate
+
+![Set de 4 pièces Inox Classique | Le Creuset FR](https://images.openai.com/static-rsc-4/dsu8Pnj8R1dnuvhnbYC7kNYppLIW-rNwOgswdqsXFMT_CGe7KYMtVF5UPM_hQJmPCHFFt5raaRwV2IMhMCXZhOcq2HrEssuFltamrq-3COvPorSFHAt3Eedg0aLesz42CCGisgt9Roe9ETJmVE1EvhxwYpic8onz30x3cbQ8IPstQc3WjfJjA2FREuq4HRgN?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je cuisine avec une casserole.
+
+🇸🇾 أنا أطبخ باستخدام قدر الطبخ.
+
+🇺🇸 I cook with a saucepan.
+
+🇫🇷 Je fais cuire un œuf dans une poêle.
+
+🇸🇾 أنا أقلي بيضة في مقلاة.
+
+🇺🇸 I fry an egg in a frying pan.
+
+🇫🇷 Je prends une assiette.
+
+🇸🇾 أنا آخذ طبقاً.
+
+🇺🇸 I take a plate.
+
+### المجموعة 2: أدوات المائدة – Les couverts
+
+🇫🇷 Fourchette
+
+🇸🇾 شوكة
+
+🇺🇸 Fork
+
+🇫🇷 Couteau
+
+🇸🇾 سكين
+
+🇺🇸 Knife
+
+🇫🇷 Cuillère
+
+🇸🇾 ملعقة
+
+🇺🇸 Spoon
+
+![set of metal cultery equipment on the white table, spoon, fork and knife](https://images.openai.com/static-rsc-4/A_u_30TcNm56ddA_YysfHKBnnMbwVCRd9fDPQa-Fqs8f8b9Rh0leWhW_UjNxPDx1rOQM4wP-5AmCPSmHefKGXUfn6_cpCfSsE-p7UqAfgTzv5fvPsugoQK3iVcD0cv-Xz_G3iZqM-aeacfLvcUCLLhDjM0Jtnl2McKnlyTZgtQtng_vNCWvvEdWEwwxNWw5B?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je mange avec une fourchette.
+
+🇸🇾 أنا آكل بالشوكة.
+
+🇺🇸 I eat with a fork.
+
+🇫🇷 Je coupe la viande avec un couteau.
+
+🇸🇾 أقطع اللحم بالسكين.
+
+🇺🇸 I cut the meat with a knife.
+
+🇫🇷 Je mange la soupe avec une cuillère.
+
+🇸🇾 أتناول الحساء بالملعقة.
+
+🇺🇸 I eat soup with a spoon.
+
+### المجموعة 3: أجهزة المطبخ – Les appareils de cuisine
+
+🇫🇷 Four
+
+🇸🇾 فرن
+
+🇺🇸 Oven
+
+🇫🇷 Réfrigérateur
+
+🇸🇾 براد / ثلاجة
+
+🇺🇸 Refrigerator
+
+🇫🇷 Mixeur
+
+🇸🇾 خلاط
+
+🇺🇸 Blender
+
+![How to Choose the Right Kitchen Appliances for Your Lifestyle](https://images.openai.com/static-rsc-4/-vgpsLmn6AumYoBm3ge4NPxWcP_IG7YXClJrTcPvwVCMLJamd6sDdZ6pDTXoR8vKO5HCvaTWzhg6ZO8MNxTF1NfbtSL4r0udpwzdaT8WBtU6rPxpCSzI4ASSlu0VWnVCCpXp2jJK5HWYxBmD6JsK1L9jSxwNby-T9fz5yng0TyE4bUG4U8bvqmROKaQiuVJS?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je fais cuire le gâteau au four.
+
+🇸🇾 أخبز الكعكة في الفرن.
+
+🇺🇸 I bake the cake in the oven.
+
+🇫🇷 Je mets le lait au réfrigérateur.
+
+🇸🇾 أضع الحليب في الثلاجة.
+
+🇺🇸 I put the milk in the refrigerator.
+
+🇫🇷 J'utilise le mixeur pour préparer un jus.
+
+🇸🇾 أستخدم الخلاط لتحضير العصير.
+
+🇺🇸 I use the blender to make juice.
+
+### المجموعة 4: أدوات التحضير – Les ustensiles de préparation
+
+🇫🇷 Planche à découper
+
+🇸🇾 لوح تقطيع
+
+🇺🇸 Cutting board
+
+🇫🇷 Éplucheur
+
+🇸🇾 مقشرة
+
+🇺🇸 Peeler
+
+🇫🇷 Râpe
+
+🇸🇾 مبشرة
+
+🇺🇸 Grater
+
+![Kit de tabla de cortar, rallador, pelador y cuchillo para verduras de cocina de bambú | MercadoLibre](https://images.openai.com/static-rsc-4/MjW81tPZDEa4sD-3VcElu4ajS04rHW8ZQpuSZtzPOoSN_DIB2XkmPeJfzy2aFb4c3QHqYTnNg698blt4YyOvGDVmBWllm-lHEVaj1sb8ZM3mXYtOadTe73KnobAYfZhq0ZVBXoBBposJaveN1bzbBfCl9HrHO9ZPJSzVSTeppWBGSujsRF5hke2iaMEfsdsC?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je coupe les légumes sur la planche à découper.
+
+🇸🇾 أقطع الخضار على لوح التقطيع.
+
+🇺🇸 I cut vegetables on the cutting board.
+
+🇫🇷 J'épluche les pommes de terre avec un éplucheur.
+
+🇸🇾 أقشر البطاطا باستخدام المقشرة.
+
+🇺🇸 I peel potatoes with a peeler.
+
+🇫🇷 Je râpe le fromage.
+
+🇸🇾 أبشر الجبن.
+
+🇺🇸 I grate the cheese.
+
+### المجموعة 5: أوعية المطبخ – Les récipients
+
+🇫🇷 Bol
+
+🇸🇾 زبدية
+
+🇺🇸 Bowl
+
+🇫🇷 Verre
+
+🇸🇾 كأس
+
+🇺🇸 Glass
+
+🇫🇷 Tasse
+
+🇸🇾 فنجان / كوب
+
+🇺🇸 Cup
+
+![【公式】会員なら最安値&14時アーリーチェックイン付。GRAND MONday 上野御徒町｜GRAND MONday UENO OKACHIMACHI](https://images.openai.com/static-rsc-4/T73F1ePaPIB0EPsxTg3QV69AIwLLujUg4hf4FwgUi5qmmtLFlrnXVQ5KO76tc9VgUN_vn60g9wDC4Sqqo5rB32oGed4goO6qWbnwP-Ny0bpeGOwYwz2ueS0cvpOestOjuo4ByEVlDqS0AlWLpqt3tHZP0NiKjfS85VOPQV_sfPxA7p_yrlkbo7B7u-uRGvED?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je mets la salade dans un bol.
+
+🇸🇾 أضع السلطة في زبدية.
+
+🇺🇸 I put the salad in a bowl.
+
+🇫🇷 Je bois de l'eau dans un verre.
+
+🇸🇾 أشرب الماء في كأس.
+
+🇺🇸 I drink water from a glass.
+
+🇫🇷 Je prends une tasse de café.
+
+🇸🇾 آخذ فنجان قهوة.
+
+🇺🇸 I have a cup of coffee.`;
+var PROLANG_TEMPLATES = [
+  {
+    name: 'نموذج بسيط — Simple',
+    text:
+'### 1. 🇨🇳 الصينية — Chinese\n' +
+'🇨🇳 你好\n' +
+'🔤 النطق اللاتيني: Nǐ hǎo\n' +
+'🗣️ تقريب النطق بالعربية: ني هاو\n' +
+'🇸🇾 المعنى: مرحبًا\n' +
+'===\n' +
+'### 2. 🇫🇷 الفرنسية\n' +
+'🇫🇷 Bonjour\n' +
+'🔤 Bonjour\n' +
+'🗣️ بونجور\n' +
+'🇸🇾 المعنى: مرحبًا'
+  },
+  {
+    name: 'نموذج بأربع خانات — عربي + إنجليزي',
+    text:
+'### 🇬🇧 الإنجليزية (English)\n' +
+'* 🇬🇧 الأصلية: Hello\n' +
+'* 🔤 النطق اللاتيني: Hello\n' +
+'* 🗣️ بالعربي: هَلّو\n' +
+'* 🇸🇾 المعنى بالعربي: مرحباً\n' +
+'* 🇺🇸 English: Hello\n' +
+'===\n' +
+'### 🇫🇷 الفرنسية (French)\n' +
+'* 🇫🇷 الأصلية: Bonjour\n' +
+'* 🔤 النطق اللاتيني: Bonjour\n' +
+'* 🗣️ بالعربي: بونجور\n' +
+'* 🇸🇾 المعنى بالعربي: مرحباً\n' +
+'* 🇺🇸 English: Hello'
+  },
+  {
+    name: 'نموذج سطر واحد — أنبوب |',
+    text:
+'### 🇷🇺 الروسية\n' +
+'🇷🇺 Привет! | 🇸🇾 مرحبا! | 🇺🇸 Hi!\n' +
+'🇷🇺 Здравствуйте! | 🇸🇾 مرحباً! (بأسلوب رسمي) | 🇺🇸 Hello!\n' +
+'🇷🇺 Как дела? | 🇸🇾 كيفك؟ | 🇺🇸 How are you?\n' +
+'🇷🇺 Хорошо, спасибо. | 🇸🇾 منيح، شكراً. | 🇺🇸 Good, thank you.'
+  },
+  {
+    name: 'نموذج مواقف — أعلام بسطر واحد',
+    text:
+'### 👋 الموقف الأول: التحية والتعارف\n' +
+'🇺🇸 Hello! How are you? 🇪🇸 ¡Hola! ¿Cómo estás? 🇸🇾 مرحبا! كيفك؟\n' +
+'🇺🇸 My name is Ahmad. 🇪🇸 Me llamo Ahmad. 🇸🇾 اسمي أحمد.\n' +
+'🇺🇸 Nice to meet you. 🇪🇸 Mucho gusto. 🇸🇾 تشرفنا.\n' +
+'===\n' +
+'### ☕ الموقف الثاني: في المقهى\n' +
+'🇺🇸 I would like a coffee, please. 🇪🇸 Quisiera un café, por favor. 🇸🇾 بدي قهوة، لو سمحت.\n' +
+'🇺🇸 The bill, please. 🇪🇸 La cuenta, por favor. 🇸🇾 الحساب، لو سمحت.\n' +
+'===\n' +
+'### 🔊 مع اللفظ بالعربي\n' +
+'🇺🇸 Good morning. | 🇪🇸 Buenos días. | 🔊 بوينوس دياس | 🇸🇾 صباح الخير.'
+  },
+  {
+    name: 'نموذج مؤقت — فيديو / صوت 🎬',
+    text:
+'### 🎬 درس مؤقت\n' +
+'00:00 🇫🇷 Bonjour !\n' +
+'00:03 🇸🇾 مرحبا!\n' +
+'00:05 🇺🇸 Hello!\n' +
+'00:08 --> 00:11 🇫🇷 Comment ça va ?\n' +
+'00:11 --> 00:14 🇸🇾 كيفك؟'
+  }
+];
+function templateText(){var n=starterNames();return n[0]+':\n🇫🇷 Bonsoir !\n🇸🇾 مساء الخير!\n🇺🇸 Good evening!\n\n'+n[1]+':\n🇫🇷 Comment ça va ?\n🇸🇾 كيفك؟\n🇺🇸 How are you?'}
+function copyTemplateText(txt){
+ txt=txt||templateText();
+ function fallback(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand('copy');toast('انسخ النموذج')}catch(e){toast('الملف غير صالح')}ta.remove()}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){toast('انسخ النموذج')}).catch(fallback);else fallback();
+}
+function remapLessonNotes(oldLesson,newLesson){
+ var oldLines=allLines(oldLesson),newLines=allLines(newLesson),used={},kept={},sameCount=oldLines.length===newLines.length;
+ function fp(line){return lineLangs(line).slice().sort().map(function(l){return line[l]}).map(norm).join('|')}
+ function fpFull(line){return norm(line.speaker)+'|'+fp(line)}
+ function take(nl,match){used[match.id]=1;if(db.notes[match.id])kept[nl.id]=db.notes[match.id]}
+ newLines.forEach(function(nl,i){
+  var match=null,key=fpFull(nl);
+  for(var j=0;j<oldLines.length;j++)if(!used[oldLines[j].id]&&fpFull(oldLines[j])===key){match=oldLines[j];break}
+  if(!match){var cand=oldLines.filter(function(o){return !used[o.id]&&fp(o)===fp(nl)});if(cand.length===1)match=cand[0]}
+  if(!match&&sameCount&&oldLines[i]&&!used[oldLines[i].id])match=oldLines[i];
+  if(match)take(nl,match);
+ });
+ var oldIds={};oldLines.forEach(function(line){oldIds[line.id]=1});
+ Object.keys(db.notes).forEach(function(id){if(!oldIds[id])kept[id]=db.notes[id]});
+ db.notes=kept;
+}
+function lessonSheet(existing){
+ var folderId=existing?existing.folderId:(state.folderId||db.folders[0]&&db.folders[0].id);
+ if(!folderId){toast('ضيف مجلد أولاً');return}
+ var sn=starterNames(),chars=(existing?existing.characters.map(function(c){return {id:c.id,name:c.name,color:c.color,voices:Object.assign({},c.voices)}}):[defaultChar(sn[0],0),defaultChar(sn[1],1)]);
+ var count=chars.length;
+ var proTplRows=PROLANG_TEMPLATES.map(function(tp,i){return '<div class="templaterow"><span>'+esc(tp.name)+'</span><button class="templatecopy" data-protpl="'+i+'" title="نسخ">📋</button></div>'}).join('');
+ openSheet('<h3>'+(existing?'تعديل المحادثة':'محادثة جديدة')+'</h3><p>اختار عدد الشخصيات وأسماءهن وأصواتهن، والصق الحوار بأي صيغة. الأفضل: اسم الشخصية ثم 🇫🇷 🇸🇾 🇺🇸.</p><input class="field" id="lessonName" placeholder="اسم المحادثة، مثلاً: بالمطعم" value="'+esc(existing?existing.name:'')+'"><div class="row"><select class="field" id="charCount">'+Array.from({length:8},function(_,i){var n=i+1,label=charCountLabel(n);return '<option value="'+n+'" '+(n===count?'selected':'')+'>'+label+'</option>'}).join('')+'</select><button class="btn" id="templateBtn">📋 النماذج</button></div><div class="templatebox" id="templateBox" style="display:none"><div class="templaterow"><span>💬 نموذج محادثة</span><button class="templatecopy" id="copyDialogueTemplate" title="نسخ">📋</button></div><div class="templaterow"><span>🍽 نموذج حوار في المطعم</span><button class="templatecopy" id="copyRestaurantTemplate" title="نسخ">📋</button></div><div class="templaterow"><span>🖼 نموذج مفردات بالصور</span><button class="templatecopy" id="copyKitchenTemplate" title="نسخ">📋</button></div><div class="templaterow"><span>🖼 نموذج مفردة وصورة</span><button class="templatecopy" id="copySingleTemplate" title="نسخ">📋</button></div><div class="templaterow"><span>🍽 نموذج قصير</span><button class="templatecopy" id="copyPlateTemplate" title="نسخ">📋</button></div>'+proTplRows+'</div><div id="charsEdit"></div><textarea class="field" id="raw" placeholder="الصق المحادثة هون…">'+esc(existing?existing.raw:'')+'</textarea><div class="row"><button class="btn" id="cancel">إلغاء</button><button class="btn main" id="saveL">'+(existing?'حفظ':'إضافة')+'</button></div>');
+ var cur=drawCharEditors(chars,count);
+ $('#charCount').onchange=function(){cur=readCharEditors();cur=drawCharEditors(cur,parseInt(this.value,10))};
+ $('#templateBtn').onclick=function(){var box=$('#templateBox');box.style.display=box.style.display==='none'?'grid':'none'};$('#copyDialogueTemplate').onclick=function(){copyTemplateText()};$('#copyRestaurantTemplate').onclick=function(){copyTemplateText(SEED_RAW)};$('#copyKitchenTemplate').onclick=function(){copyTemplateText(KITCHEN_TEMPLATE_TEXT)};$('#copySingleTemplate').onclick=function(){copyTemplateText(SINGLE_VOCAB_TEMPLATE_TEXT)};$('#copyPlateTemplate').onclick=function(){copyTemplateText(PLATE_TEMPLATE_TEXT)};$$('[data-protpl]').forEach(function(b){b.onclick=function(){copyTemplateText(PROLANG_TEMPLATES[+b.dataset.protpl].text)}});
+ $('#cancel').onclick=closeSheet;
+ $('#saveL').onclick=function(){
+  var typed=readCharEditors(),raw=$('#raw').value.trim(),name=$('#lessonName').value.trim();
+  if(!raw){toast('الصق المحادثة أولاً');return}
+  var nl=makeLesson(raw,name,typed,folderId);
+  if(existing){nl.id=existing.id;nl.created=existing.created;remapLessonNotes(existing,nl);db.lessons=db.lessons.map(function(x){return x.id===existing.id?nl:x});state.lessonId=nl.id}
+  else{db.lessons.push(nl);state.lessonId=nl.id}
+  if(!save())return;closeSheet();state.view='lesson';render();toast('انحفظت المحادثة');
+ };
+}
+function charVoiceSheet(lessonId,charId){
+ var l=lessonById(lessonId);if(!l)return;var c=l.characters.filter(function(x){return x.id===charId})[0];if(!c)return;
+ var langs=lessonLangs(l);if(!langs.length)langs=['fr','ar','en'];
+ var controls=langs.map(function(lang){return '<label class="small">'+esc((LANG_FLAG[lang]||'🏳️')+' '+lang.toUpperCase())+'</label><select class="field cvone" data-lang="'+esc(lang)+'">'+voiceOptions(lang,c.voices[lang])+'</select>'}).join('');
+ openSheet('<h3>صوت '+esc(charDisplayName(l,c))+'</h3><p>اختار صوت Edge لكل لغة، وجرّب الصوت قبل ما تحفظ.</p>'+controls+'<div class="row"><button class="btn" id="testV">▶ تجربة</button><button class="btn" id="cancel">إلغاء</button><button class="btn main" id="saveV">حفظ</button></div>');
+ var testLang=langs[0];sheet.querySelectorAll('.cvone').forEach(function(sel){sel.onchange=function(){testLang=sel.dataset.lang}});
+ $('#testV').onclick=function(){var sel=sheet.querySelector('.cvone[data-lang="'+testLang+'"]'),sample=testLang==='ar'?'مرحبا، أنا '+c.name:'Hello, I am '+c.name;stopAll();EdgeTTS.play(sample,edgeLang(testLang),sel&&sel.value).catch(function(){toast('الصوت ما اشتغل')})};
+ $('#cancel').onclick=closeSheet;
+ $('#saveV').onclick=function(){sheet.querySelectorAll('.cvone').forEach(function(sel){c.voices[sel.dataset.lang]=sel.value});if(!save())return;closeSheet();render();toast('انحفظ الصوت')};
+}
+function charsSheet(lessonId){
+ var l=lessonById(lessonId);if(!l)return;
+ var html='<h3>الشخصيات والأصوات</h3><p>كل شخصية إلها صوت Edge مختلف لكل لغة.</p>'+l.characters.map(charEditorRow).join('')+'<div class="row"><button class="btn" id="cancel">إلغاء</button><button class="btn main" id="saveChars">حفظ</button></div>';
+ openSheet(html);
+ $('#cancel').onclick=closeSheet;
+ $('#saveChars').onclick=function(){var edited=readCharEditors();edited.forEach(function(c){var old=l.characters.filter(function(x){return x.id===c.id})[0];if(old){old.name=c.name;old.voices=c.voices}else l.characters.push(c)});if(!save())return;closeSheet();render();toast('انحفظت الأصوات')};
+}
+function addMenu(){
+ if(!db.folders.length){folderSheet();return}
+ openSheet('<h3>شو بدك تضيف؟</h3><div class="actions"><button class="btn" id="addFolder">📁 مجلد جديد</button><button class="btn" id="addLesson">💬 محادثة جديدة</button></div>');
+ $('#addFolder').onclick=function(){folderSheet()};
+ $('#addLesson').onclick=function(){lessonSheet()};
+}
+function langMenu(){
+ openSheet('<h3>'+T('langTitle')+'</h3><div class="actions"><button class="btn" data-uilang="fr">🇫🇷 Français</button><button class="btn" data-uilang="ar">🇸🇾 العربية</button><button class="btn" data-uilang="en">🇺🇸 English</button></div>');
+ $$('[data-uilang]').forEach(function(b){b.onclick=function(){localStorage.setItem(UILANGKEY,b.dataset.uilang);closeSheet();render()}});
+}
+fab.onclick=addMenu;
+$('#playAll').onclick=function(){playConversation(false)};
+$('#loopAll').onclick=function(){playConversation(true)};
+$('#pinActiveBtn').onclick=togglePin;
+$('#stopAll').onclick=stopAll;
+$('#mp3Btn').onclick=window.exportMp3;
+$('#voiceSettings').onclick=function(){if(window.EdgeTTS)EdgeTTS.openSettings()};
+$('#langBtn').onclick=langMenu;
+async function exportBackup(){
+ try{
+  var data=JSON.stringify({type:'hiwarat-backup',version:1,db:db},null,1),blob=new Blob([data],{type:'application/json'}),cap=window.Capacitor,fs=cap&&cap.Plugins&&cap.Plugins.Filesystem,share=cap&&cap.Plugins&&cap.Plugins.Share;
+  if(fs&&share){var b64=await blobToBase64(blob);var w=await fs.writeFile({path:'hiwarat-backup.json',data:b64,directory:'CACHE'});try{await share.share({title:'parloop backup',files:[w.uri],dialogTitle:tx('النسخة الاحتياطية')})}catch(e){}toast('جهزت النسخة')}
+  else{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hiwarat-backup.json';a.click()}
+ }catch(e){toast('ما قدرت جهز النسخة')}
+}
+function importBackupText(txt){
+ try{
+  var x=JSON.parse(txt);if(!x||x.type!=='hiwarat-backup'||!x.db||!Array.isArray(x.db.folders)||!Array.isArray(x.db.lessons))throw new Error('bad backup');
+  db=sanitizeBackupDb(x.db);if(!save())return;closeSheet();state={view:'home',folderId:null,lessonId:null,search:''};render();toast('رجعت النسخة');
+ }catch(e){toast('الملف غير صالح')}
+}
+$('#backupBtn').onclick=function(){
+ openSheet('<h3>النسخة الاحتياطية</h3><p>صدّر كل المجلدات والمحادثات والأصوات، أو الصق نسخة قديمة لترجيعها.</p><div class="actions"><button class="btn main" id="doExport">⤴ تصدير نسخة</button><button class="btn" id="pickBackupFile">📄 رفع ملف JSON</button></div><input type="file" id="backupFile" accept=".json,application/json" style="display:none"><textarea class="field" id="backupText" placeholder="الصق محتوى النسخة الاحتياطية هون…"></textarea><button class="btn" id="doImport">⤵ استرجاع النسخة</button>');
+ $('#doExport').onclick=exportBackup;
+ $('#pickBackupFile').onclick=function(){$('#backupFile').click()};
+ $('#backupFile').onchange=function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+   var txt=String(reader.result||'');
+   confirmSheet('استرجاع نسخة احتياطية','رح تستبدل البيانات الحالية بمحتوى الملف المختار.','استرجاع',function(){importBackupText(txt)});
+  };
+  reader.onerror=function(){toast('الملف غير صالح')};
+  reader.readAsText(f);this.value='';
+ };
+ $('#doImport').onclick=function(){importBackupText($('#backupText').value)};
+};
+function shuffleArr(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function playFeedback(ok){
+ try{
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  var ctx=playFeedback.ctx||(playFeedback.ctx=new AC());if(ctx.state==='suspended')ctx.resume();
+  function tone(freq,start,dur,type,vol){
+   var osc=ctx.createOscillator(),gain=ctx.createGain(),at=ctx.currentTime+start;
+   osc.type=type;osc.frequency.setValueAtTime(freq,at);gain.gain.setValueAtTime(0.0001,at);gain.gain.exponentialRampToValueAtTime(vol,at+0.015);gain.gain.exponentialRampToValueAtTime(0.0001,at+dur);
+   osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+dur+0.02);
+  }
+  if(ok){tone(660,0,.09,'sine',.11);tone(920,.085,.14,'sine',.1)}
+  else{tone(190,0,.16,'sawtooth',.08);tone(125,.1,.2,'sawtooth',.07)}
+ }catch(e){}
+}
+function closeGame(){stopAll();var g=document.getElementById('gameOverlay');if(g)g.remove()}
+function gameOverlay(title){
+ closeGame();var ov=document.createElement('div');ov.id='gameOverlay';ov.className='gameoverlay';
+ ov.innerHTML='<div class="gametop"><button class="iconbtn" id="gameExit" title="'+T('exit')+'">✕</button><b>'+esc(title)+'</b><span id="gameScore"></span></div><div id="gameBody"></div>';
+ document.body.appendChild(ov);$('#gameExit').onclick=closeGame;return ov;
+}
+function speakGame(l,line,lang){stopAll();speakText(line[lang],lang,null).catch(function(){})}
+function speakLoop(text,lang,gap){
+ stopAll();var run=playback.run,delay=gap==null?900:gap;
+ function once(){
+  if(run!==playback.run)return;
+  speakText(text,lang,null,run).catch(function(){}).then(function(){if(run===playback.run)setTimeout(once,delay)});
+ }
+ once();
+}
+function speakGameLoop(l,line,lang,gap){if(line&&line[lang])speakLoop(line[lang],lang,gap)}
+function gamePairScreen(l,kind){
+ var titles={match:'matchGame',listen:'listenGame',rescue:'rescueGame',rr:'readRepeatGame',image:'imageGame',wo:'wordOrderGame',lp:'listenPickGame',lt:'listenTypeGame'};
+ var ov=gameOverlay(T(titles[kind]||'matchGame')),body=ov.querySelector('#gameBody'),gameLangs=lessonLangs(l),pairs=[];
+ gameLangs.forEach(function(q){gameLangs.forEach(function(a){if(q!==a)pairs.push([q,a])})});
+ if(['rr','wo','lp','lt'].indexOf(kind)>=0){
+  var lines=allLines(l),min=kind==='lp'?4:2,enough=function(q,a){return lines.filter(function(x){return x[q]&&x[a]&&(kind!=='wo'||x[a].split(/\s+/).filter(Boolean).length>1)}).length>=min},hasPair=pairs.some(function(p){return enough(p[0],p[1])});
+  if(!hasPair){pairs=[];gameLangs.forEach(function(x){if(enough(x,x))pairs.push([x,x])})}
+ }
+ function label(x){return (LANG_FLAG[x]||'🏳️')+' '+x.toUpperCase()}
+ var choiceHtml=pairs.map(function(p){return '<button class="btn" data-q="'+p[0]+'" data-a="'+p[1]+'">'+(p[0]===p[1]?label(p[0]):label(p[0])+' → '+label(p[1]))+'</button>'}).join('');
+ body.innerHTML=pairs.length?'<div class="gamecenter"><div style="width:min(360px,100%);display:grid;gap:10px"><h3>'+T('choosePair')+'</h3>'+choiceHtml+'</div></div>':'<div class="gamecenter"><div style="width:min(360px,100%)"><h3>'+T('noPhrases')+'</h3></div></div>';
+ body.querySelectorAll('[data-q]').forEach(function(b){b.onclick=function(){var q=b.dataset.q,a=b.dataset.a;if(kind==='match')startMatchGame(l,q,a);else if(kind==='listen')startListenGame(l,q,a);else if(kind==='rescue')startRescueGame(l,q,a);else if(kind==='rr')startReadRepeatGame(l,q,a);else if(kind==='image')imageGameModeScreen(l,q,a);else if(kind==='wo')startWordOrderGame(l,q,a);else if(kind==='lp')startListenPickFrGame(l,q,a);else startListenTypeGame(l,q,a)}});
+}
+function endGame(ov,score,total,again){
+ ov.querySelector('#gameBody').innerHTML='<div class="gamecenter"><div><div class="gamebig">'+Math.round(score*100/total)+'%</div><h3>'+T('score')+': '+score+'/'+total+'</h3><div class="actions"><button class="btn main" id="gameAgain">'+T('replay')+'</button><button class="btn" id="gameOut">'+T('exit')+'</button></div></div></div>';
+ ov.querySelector('#gameAgain').onclick=again;ov.querySelector('#gameOut').onclick=closeGame;
+}
+function startMatchGame(l,q,a){
+ var pool=allLines(l).filter(function(x){return x[q]&&x[a]});if(pool.length<4){closeGame();toast(T('noPhrases'));return}
+ var all=shuffleArr(pool),pages=[],pi=0,totalDone=0,wrong=0,items=[],sel=null,done=0;
+ for(var i=0;i<all.length;i+=8)pages.push(all.slice(i,i+8));
+ var ov=gameOverlay(T('matchGame')),body=ov.querySelector('#gameBody'),speechTimer=null;
+ function speakCard(line,lang,delay,once){clearTimeout(speechTimer);speechTimer=setTimeout(function(){if(ov.isConnected)(once?speakGame:speakGameLoop)(l,line,lang)},delay||0)}
+ function paintScore(){ov.querySelector('#gameScore').textContent=(totalDone+done)+'/'+all.length}
+ function paint(){
+  paintScore();
+  body.innerHTML='<div class="gamegrid"><div style="display:grid;gap:9px;align-content:start">'+shuffleArr(items).map(function(x){return '<div class="gamecard" data-side="q" data-id="'+x.id+'" dir="'+(isRtl(q)?'rtl':'ltr')+'">'+esc(x[q])+'</div>'}).join('')+'</div><div style="display:grid;gap:9px;align-content:start">'+shuffleArr(items).map(function(x){return '<div class="gamecard" data-side="a" data-id="'+x.id+'" dir="'+(isRtl(a)?'rtl':'ltr')+'">'+esc(x[a])+'</div>'}).join('')+'</div></div>';
+  body.querySelectorAll('.gamecard').forEach(function(c){c.onclick=function(){
+   if(c.classList.contains('done'))return;
+   var line=items.filter(function(x){return x.id===c.dataset.id})[0],lang=c.dataset.side==='q'?q:a;
+   if(c.dataset.side==='q'){speakCard(line,lang);if(sel)sel.classList.remove('sel');sel=c;c.classList.add('sel');return}
+   if(!sel){speakCard(line,lang);return}
+   stopAll();var matched=sel.dataset.id===c.dataset.id;playFeedback(matched);speakCard(line,lang,330,true);
+   if(matched){sel.classList.add('done');c.classList.add('done');sel=null;done++;paintScore();if(done===items.length)setTimeout(function(){if(ov.isConnected)nextPage()},500)}
+   else{wrong++;c.classList.add('bad');setTimeout(function(){c.classList.remove('bad')},380)}
+  }});
+ }
+ function nextPage(){
+  totalDone+=items.length;
+  if(pi+1<pages.length){pi++;items=pages[pi];sel=null;done=0;paint()}
+  else endGame(ov,Math.max(0,all.length-wrong),all.length,function(){startMatchGame(l,q,a)});
+ }
+ items=pages[pi];paint();
+}
+function startListenGame(l,q,a){
+ var pool=allLines(l).filter(function(x){return x[q]&&x[a]});if(pool.length<4){closeGame();toast(T('noPhrases'));return}
+ var rounds=shuffleArr(pool),ov=gameOverlay(T('listenGame')),body=ov.querySelector('#gameBody'),idx=0,score=0,lock=false;
+ function round(){
+  lock=false;ov.querySelector('#gameScore').textContent=(idx+1)+'/'+rounds.length;
+  var cur=rounds[idx],opts=shuffleArr([cur].concat(shuffleArr(pool.filter(function(x){return x.id!==cur.id})).slice(0,3)));
+  body.innerHTML='<div class="gamecenter" style="min-height:45vh;place-items:start center"><div style="width:100%"><button class="btn main" id="hearAgain" style="width:100%;margin-bottom:12px">🔊 '+T('listenPick')+'</button><div style="display:grid;gap:9px">'+opts.map(function(x){return '<button class="gamecard" data-id="'+x.id+'" dir="'+(isRtl(a)?'rtl':'ltr')+'">'+esc(x[a])+'</button>'}).join('')+'</div></div></div>';
+  ov.querySelector('#hearAgain').onclick=function(){speakGameLoop(l,cur,q)};speakGameLoop(l,cur,q);
+  body.querySelectorAll('.gamecard').forEach(function(c){c.onclick=function(){
+   if(lock)return;lock=true;stopAll();var ok=c.dataset.id===cur.id;if(ok)score++;playFeedback(ok);c.classList.add(ok?'done':'bad');var good=body.querySelector('[data-id="'+cur.id+'"]');if(good)good.classList.add('done');
+   setTimeout(function(){if(!ov.isConnected)return;idx++;idx<rounds.length?round():endGame(ov,score,rounds.length,function(){startListenGame(l,q,a)})},800);
+  }});
+ }
+ round();
+}
+function gameFrLines(l){return allLines(l).filter(function(x){return x.fr})}
+function normAnswer(s){return String(s||'').replace(/[أإآٱ]/g,'ا').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\u0640\u064B-\u0653\u0670]/g,'').replace(/ا[\u0654\u0655]/g,'ا').replace(/[.!?,;:!؟«»"'’،؛\u2026-]+/g,' ').replace(/\s+/g,' ').trim()}
+function startReadRepeatGame(l,q,a){
+ var pool=allLines(l).filter(function(x){return x[q]&&x[a]});if(pool.length<2){closeGame();toast(T('noPhrases'));return}
+ var rounds=shuffleArr(pool),ov=gameOverlay(T('readRepeatGame')),body=ov.querySelector('#gameBody'),idx=0,score=0;
+ function round(){
+  var cur=rounds[idx];ov.querySelector('#gameScore').textContent=(idx+1)+'/'+rounds.length;
+  body.innerHTML='<div class="gamecenter" style="min-height:45vh;place-items:start center"><div style="width:100%;display:grid;gap:10px"><p class="small">'+T('repeatPrompt')+'</p><button class="btn main" id="rrHear">🔊 '+T('play')+'</button><div class="gamecard" dir="'+(isRtl(q)?'rtl':'ltr')+'" style="min-height:48px;font-size:.86rem;opacity:.82">'+esc(cur[q])+'</div><div class="gamecard" dir="'+(isRtl(a)?'rtl':'ltr')+'">'+esc(cur[a])+'</div><button class="btn main" id="rrOk">'+T('saidCorrect')+'</button><button class="btn" id="rrAgain">'+T('tryAgain')+'</button></div></div>';
+  ov.querySelector('#rrHear').onclick=function(){speakGameLoop(l,cur,a)};ov.querySelector('#rrAgain').onclick=function(){speakGameLoop(l,cur,a)};speakGameLoop(l,cur,a);
+  ov.querySelector('#rrOk').onclick=function(){var btn=this;if(btn.disabled)return;btn.disabled=true;stopAll();playFeedback(true);score++;idx++;setTimeout(function(){if(!ov.isConnected)return;idx<rounds.length?round():endGame(ov,score,rounds.length,function(){startReadRepeatGame(l,q,a)})},330)};
+ }
+ round();
+}
+function startWordOrderGame(l,q,a){
+ var pool=allLines(l).filter(function(x){return x[q]&&x[a]&&x[a].split(/\s+/).length>1});if(pool.length<2){closeGame();toast(T('noPhrases'));return}
+ var rounds=shuffleArr(pool),ov=gameOverlay(T('wordOrderGame')),body=ov.querySelector('#gameBody'),idx=0,score=0,lock=false;
+ function round(){
+  lock=false;var cur=rounds[idx],words=cur[a].split(/\s+/).filter(Boolean),parts=shuffleArr(words),chosen=[];ov.querySelector('#gameScore').textContent=(idx+1)+'/'+rounds.length;
+  function paint(){
+   body.innerHTML='<div style="width:100%;display:grid;gap:10px"><p class="small">'+T('orderPrompt')+'</p><div class="gamecard" dir="'+(isRtl(q)?'rtl':'ltr')+'" style="min-height:48px;font-size:.86rem;opacity:.82">'+esc(cur[q])+'</div><div class="gamecard" id="woAnswer" dir="'+(isRtl(a)?'rtl':'ltr')+'">'+esc(chosen.map(function(i){return parts[i]}).join(' '))+'</div><div style="display:flex;gap:7px;flex-wrap:wrap;justify-content:center" dir="'+(isRtl(a)?'rtl':'ltr')+'">'+parts.map(function(w,i){return '<button class="btn" data-i="'+i+'" '+(chosen.indexOf(i)>=0?'disabled style="opacity:.35"':'')+'>'+esc(w)+'</button>'}).join('')+'</div><button class="btn" id="woReset">'+T('tryAgain')+'</button></div>';
+   body.querySelectorAll('[data-i]').forEach(function(b){b.onclick=function(){if(lock)return;chosen.push(+b.dataset.i);if(chosen.length===parts.length){lock=true;var guess=chosen.map(function(i){return parts[i]}).join(' '),ok=normAnswer(guess)===normAnswer(cur[a]);if(ok)score++;stopAll();playFeedback(ok);var answerBox=body.querySelector('#woAnswer');answerBox.textContent=guess;answerBox.className='gamecard '+(ok?'done':'bad');setTimeout(function(){if(!ov.isConnected)return;idx++;idx<rounds.length?round():endGame(ov,score,rounds.length,function(){startWordOrderGame(l,q,a)})},900)}else paint()}});
+   body.querySelector('#woReset').onclick=function(){chosen=[];paint()};
+  }
+  paint();speakGameLoop(l,cur,q);
+ }
+ round();
+}
+function startListenPickFrGame(l,q,a){
+ var pool=allLines(l).filter(function(x){return x[q]&&x[a]});if(pool.length<4){closeGame();toast(T('noPhrases'));return}
+ var rounds=shuffleArr(pool),ov=gameOverlay(T('listenPickGame')),body=ov.querySelector('#gameBody'),idx=0,score=0,lock=false;
+ function round(){
+  lock=false;ov.querySelector('#gameScore').textContent=(idx+1)+'/'+rounds.length;var cur=rounds[idx],opts=shuffleArr([cur].concat(shuffleArr(pool.filter(function(x){return x.id!==cur.id})).slice(0,3)));
+  body.innerHTML='<div class="gamecenter" style="min-height:45vh;place-items:start center"><div style="width:100%"><button class="btn main" id="lpAgain" style="width:100%;margin-bottom:12px">🔊 '+T('listenPick')+'</button><div style="display:grid;gap:9px">'+opts.map(function(x){return '<button class="gamecard" data-id="'+x.id+'" dir="'+(isRtl(a)?'rtl':'ltr')+'">'+esc(x[a])+'</button>'}).join('')+'</div></div></div>';
+  ov.querySelector('#lpAgain').onclick=function(){speakGameLoop(l,cur,q)};speakGameLoop(l,cur,q);
+  body.querySelectorAll('.gamecard').forEach(function(c){c.onclick=function(){if(lock)return;lock=true;stopAll();var picked=opts.filter(function(x){return x.id===c.dataset.id})[0],ok=picked&&norm(picked[a])===norm(cur[a]);if(ok)score++;playFeedback(ok);c.classList.add(ok?'done':'bad');body.querySelectorAll('.gamecard').forEach(function(x){var line=opts.filter(function(y){return y.id===x.dataset.id})[0];if(line&&norm(line[a])===norm(cur[a]))x.classList.add('done')});setTimeout(function(){if(!ov.isConnected)return;idx++;idx<rounds.length?round():endGame(ov,score,rounds.length,function(){startListenPickFrGame(l,q,a)})},800)}});
+ }
+ round();
+}
+function startListenTypeGame(l,q,a){
+ var pool=allLines(l).filter(function(x){return x[q]&&x[a]});if(pool.length<2){closeGame();toast(T('noPhrases'));return}
+ var rounds=shuffleArr(pool),ov=gameOverlay(T('listenTypeGame')),body=ov.querySelector('#gameBody'),idx=0,score=0,lock=false;
+ function round(){
+  lock=false;var cur=rounds[idx];ov.querySelector('#gameScore').textContent=(idx+1)+'/'+rounds.length;
+  body.innerHTML='<div class="gamecenter" style="min-height:45vh;place-items:start center"><div style="width:100%;display:grid;gap:10px"><p class="small">'+T('typePrompt')+'</p><button class="btn main" id="ltHear">🔊 '+T('play')+'</button><input class="field" id="ltAnswer" dir="'+(isRtl(a)?'rtl':'ltr')+'" placeholder="'+T('typeHere')+'"><button class="btn main" id="ltCheck">'+T('check')+'</button><div id="ltResult"></div></div></div>';
+  ov.querySelector('#ltHear').onclick=function(){speakGameLoop(l,cur,q)};speakGameLoop(l,cur,q);
+  function done(){if(lock)return;lock=true;stopAll();var ok=normAnswer(ov.querySelector('#ltAnswer').value)===normAnswer(cur[a]);if(ok)score++;playFeedback(ok);ov.querySelector('#ltResult').innerHTML='<div class="gamecard '+(ok?'done':'bad')+'" dir="'+(isRtl(a)?'rtl':'ltr')+'">'+esc((ok?'✓ ':'✗ '+T('correctWas')+': ')+cur[a])+'</div>';setTimeout(function(){if(!ov.isConnected)return;idx++;idx<rounds.length?round():endGame(ov,score,rounds.length,function(){startListenTypeGame(l,q,a)})},1300)}
+  ov.querySelector('#ltCheck').onclick=done;ov.querySelector('#ltAnswer').onkeydown=function(e){if(e.key==='Enter')done()};
+ }
+ round();
+}
+function startRescueGame(l,q,a){
+ var pool=allLines(l).filter(function(x){return x[q]&&x[a]});if(pool.length<4){closeGame();toast(T('noPhrases'));return}
+ var rounds=shuffleArr(pool),ov=gameOverlay(T('rescueGame')),body=ov.querySelector('#gameBody'),idx=0,score=0,lock=false,timer=null;
+ function options(cur){
+  var used={},out=[cur];used[norm(cur[a])]=1;
+  shuffleArr(pool.filter(function(x){return x.id!==cur.id})).forEach(function(x){var k=norm(x[a]);if(out.length<4&&!used[k]){used[k]=1;out.push(x)}});
+  return shuffleArr(out);
+ }
+ function round(){
+  lock=false;clearTimeout(timer);ov.querySelector('#gameScore').textContent=(idx+1)+'/'+rounds.length;
+  var cur=rounds[idx],opts=options(cur),words=String(cur[q]||'').split(/\s+/).filter(Boolean).length,ms=words<=3?5500:Math.min(10000,6200+words*220);
+  body.innerHTML='<div style="width:100%;display:grid;gap:9px"><p class="small" style="margin:0">'+T('rescuePrompt')+'</p><div class="rescuearea"><div class="rescuefall" style="animation-duration:'+ms+'ms"><div class="gamecard rescuecard" dir="'+(isRtl(q)?'rtl':'ltr')+'">'+esc(cur[q])+'</div></div><div class="rescueground">🛟</div></div><div class="rescuetime"><span style="animation-duration:'+ms+'ms"></span></div><div style="display:grid;gap:8px">'+opts.map(function(x){return '<button class="gamecard" data-id="'+x.id+'" dir="'+(isRtl(a)?'rtl':'ltr')+'">'+esc(x[a])+'</button>'}).join('')+'</div></div>';
+  var area=body.querySelector('.rescuearea'),fallingCard=body.querySelector('.rescuefall'),targetCard=body.querySelector('.rescuecard');
+  if(area&&fallingCard&&targetCard){area.style.height=Math.max(165,targetCard.offsetHeight+98)+'px';fallingCard.style.setProperty('--fall-distance',Math.max(32,area.clientHeight-targetCard.offsetHeight-42)+'px')}
+  speakGameLoop(l,cur,q);
+  timer=setTimeout(function(){finish(null)},ms);
+  body.querySelectorAll('.gamecard[data-id]').forEach(function(c){c.onclick=function(){finish(c)}});
+  function finish(c){
+   if(lock||!ov.isConnected)return;lock=true;clearTimeout(timer);stopAll();
+   var picked=c?opts.filter(function(x){return x.id===c.dataset.id})[0]:null,ok=picked&&norm(picked[a])===norm(cur[a]);if(ok)score++;playFeedback(!!ok);
+   if(c)c.classList.add(ok?'done':'bad');
+   else{var target=body.querySelector('.rescuecard');if(target)target.classList.add('bad')}
+   body.querySelectorAll('.gamecard[data-id]').forEach(function(x){var line=opts.filter(function(y){return y.id===x.dataset.id})[0];if(line&&norm(line[a])===norm(cur[a]))x.classList.add('done')});
+   var falling=body.querySelector('.rescuefall');if(falling)falling.style.animationPlayState='paused';
+   setTimeout(function(){if(!ov.isConnected)return;idx++;idx<rounds.length?round():endGame(ov,score,rounds.length,function(){startRescueGame(l,q,a)})},850);
+  }
+ }
+ round();
+}
+function latinTitlePart(title){
+ var t=String(title||'').replace(/[*_`#]/g,'').trim();t=t.replace(/^\s*\d+\\?\.\s*/,'');
+ var parts=t.split(/\s*(?:–|—|\s+-\s+|\s+-|-)\s*/);
+ for(var i=0;i<parts.length;i++){var x=parts[i].trim();if(/[A-Za-zÀ-ÿ]/.test(x))return x}
+ return '';
+}
+function titlePartByLang(title,lang){
+ if(lang==='fr')return latinTitlePart(title);
+ var t=String(title||'').replace(/[*_`#]/g,'').trim().replace(/^\s*\d+\\?\.\s*/,''),parts=t.split(/\s*(?:–|—|\s+-\s+|\s+-|-)\s*/).map(function(x){return x.trim()}).filter(Boolean);
+ if(lang==='ar'){for(var i=0;i<parts.length;i++)if(/[\u0600-\u06FF]/.test(parts[i]))return parts[i]}
+ if(lang==='en'){var latin=parts.filter(function(x){return /[A-Za-zÀ-ÿ]/.test(x)});if(latin.length>1)return latin[latin.length-1]}
+ return '';
+}
+function vocabLines(sc,lang){
+ var lines=(sc.lines||[]).filter(function(x){return x[lang]}),vocab=[];
+ for(var i=0;i<lines.length;i++){
+  var txt=String(lines[i][lang]||'').trim(),words=txt.split(/\s+/).filter(Boolean).length;
+  if(!txt||words>4||txt.length>45||/[.!?…؟]$/.test(txt))break;
+  vocab.push(lines[i]);
+ }
+ return vocab;
+}
+function imageItems(l,mode,lang){
+ var out=[],seen={};
+ function add(si,suffix,image,label,line,lineLabel){
+  label=String(label||'').trim();if(!label)return;
+  var key=norm(label);if(seen[key])return;seen[key]=1;
+  out.push({id:'img'+si+suffix,image:image,label:label,line:line,lineLabel:!!lineLabel,scene:si});
+ }
+ (l.scenes||[]).forEach(function(sc,si){
+  if(!sc.image)return;
+  var lines=(sc.lines||[]).filter(function(x){return x[lang]}),vocab=vocabLines(sc,lang);
+  if(mode==='phrases'){lines.slice(vocab.length).forEach(function(line,pi){add(si,'p'+pi,sc.image,line[lang],line,true)});return}
+  if(vocab.length)vocab.forEach(function(line,vi){add(si,'v'+vi,sc.image,line[lang],line,true)});
+  else{var titleLabel=titlePartByLang(sc.title,lang),first=lines[0];if(titleLabel)add(si,'',sc.image,titleLabel,first,false)}
+ });
+ return out;
+}
+function speakImageItem(l,it,lang){
+ stopAll();return speakText(it.label,lang,null).catch(function(){});
+}
+function speakImagePrompt(l,it,lang,answerLang){
+ if(it&&it.line&&it.lineLabel&&it.line[lang]){
+  speakLoop(it.line[lang],lang);return;
+ }
+ if(it)speakImageItem(l,it,answerLang||lang);
+}
+function imageGameModeScreen(l,q,a){
+ var ov=gameOverlay(T('imageGame')),body=ov.querySelector('#gameBody');
+ body.innerHTML='<div class="gamecenter"><div style="width:min(360px,100%);display:grid;gap:10px"><h3>'+T('اختار نمط لعبة الصور')+'</h3><button class="btn" id="imgVocabG">'+T('🖼 مفردات')+'</button><button class="btn" id="imgPhrasesG">'+T('💬 عبارات')+'</button></div></div>';
+ ov.querySelector('#imgVocabG').onclick=function(){startImageGame(l,'vocab',q,a)};ov.querySelector('#imgPhrasesG').onclick=function(){startImageGame(l,'phrases',q,a)};
+}
+function startImageGame(l,mode,q,a){
+ var gameMode=mode||'vocab',lang=a||'fr',items=imageItems(l,gameMode,lang);if(items.length<2){closeGame();toast(T('noImages'));return}
+ var rounds=shuffleArr(items),ov=gameOverlay(T('imageGame')),body=ov.querySelector('#gameBody'),idx=0,score=0,lock=false;
+ function fillers(cur){
+  var used={},opts=[cur];used[norm(cur.label)]=1;
+  shuffleArr(items.filter(function(x){return x!==cur&&x.image!==cur.image})).forEach(function(x){if(opts.length<4&&!used[norm(x.label)]){used[norm(x.label)]=1;opts.push(x)}});
+  if(opts.length<4)shuffleArr(allLines(l).filter(function(x){return x[lang]&&x._scene!==cur.scene})).forEach(function(x,i){var label=x[lang];if(opts.length<4&&!used[norm(label)]){used[norm(label)]=1;opts.push({id:'x'+idx+'-'+i,label:label})}});
+  if(opts.length<4){var backup=lang==='ar'?(gameMode==='phrases'?['أنظر إلى الصورة.','آخذ صورة.','الصورة جميلة.','أرى صورة.']:['قطة','كلب','كتاب','طاولة','بيت','سيارة','نافذة','باب']):lang==='en'?(gameMode==='phrases'?['I look at the picture.','I take a picture.','The picture is beautiful.','I see an image.']:['Cat','Dog','Book','Table','House','Car','Window','Door']):(gameMode==='phrases'?['Je regarde la photo.','Je prends une photo.','La photo est belle.','Je vois une image.']:['Chat','Chien','Livre','Table','Maison','Voiture','Fenêtre','Porte']);shuffleArr(backup).forEach(function(label,i){if(opts.length<4&&!used[norm(label)]){used[norm(label)]=1;opts.push({id:'backup'+idx+'-'+i,label:label})}})}
+  if(opts.length<4)shuffleArr(items.filter(function(x){return x!==cur})).forEach(function(x){if(opts.length<4&&!used[norm(x.label)]){used[norm(x.label)]=1;opts.push(x)}});
+  return shuffleArr(opts);
+ }
+ function round(){
+  lock=false;ov.querySelector('#gameScore').textContent=(idx+1)+'/'+rounds.length;
+  var cur=rounds[idx],opts=fillers(cur);
+  var qflag=LANG_FLAG[q]||'🏳️',prompt=cur.line&&cur.lineLabel&&cur.line[q]?'<div class="gameprompt" dir="'+(isRtl(q)?'rtl':'ltr')+'"><span>❓ '+qflag+'</span><span>'+esc(cur.line[q])+'</span></div>':'';
+  body.innerHTML='<div style="width:100%"><img class="gameimg" id="gameImg" src="'+esc(cur.image)+'" alt=""><p class="small" style="margin:0 0 10px">'+T('imagePick')+'</p>'+prompt+'<div style="display:grid;gap:9px">'+opts.map(function(x,i){return '<button class="gamecard" data-i="'+i+'" dir="'+(isRtl(lang)?'rtl':'ltr')+'">'+esc(x.label)+'</button>'}).join('')+'</div></div>';
+  ov.querySelector('#gameImg').onclick=function(){speakImagePrompt(l,cur,q,lang)};
+  body.querySelectorAll('.gamecard[data-i]').forEach(function(c){c.onclick=function(){
+   if(lock)return;lock=true;stopAll();var ok=opts[+c.dataset.i]===cur;if(ok)score++;playFeedback(ok);c.classList.add(ok?'done':'bad');
+   body.querySelectorAll('.gamecard').forEach(function(x){if(opts[+x.dataset.i]===cur)x.classList.add('done')});
+   var advanced=false;
+   function advance(){
+    if(advanced)return;advanced=true;if(!document.body.contains(ov))return;
+    idx++;idx<rounds.length?round():endGame(ov,score,rounds.length,function(){startImageGame(l,gameMode,q,a)});
+   }
+   function speakCorrect(){
+    if(!document.body.contains(ov))return;
+    var timer=setTimeout(advance,8000),spoken=speakImageItem(l,cur,lang);
+    if(spoken&&spoken.then)spoken.then(function(){clearTimeout(timer);setTimeout(advance,180)},function(){clearTimeout(timer);setTimeout(advance,180)});
+   }
+   setTimeout(speakCorrect,ok?250:360);
+  }});
+  if(cur.line&&cur.lineLabel&&cur.line[q])speakImagePrompt(l,cur,q,lang);
+ }
+ round();
+}
+function gamesMenu(){
+ var l=lessonById(state.lessonId);if(!l){toast(T('openLesson'));return}
+ openSheet('<h3>'+T('games')+'</h3><p>'+T('chooseGame')+'</p><div class="actions"><button class="btn" id="matchG">'+T('matchGame')+'</button><button class="btn" id="listenG">'+T('listenGame')+'</button><button class="btn" id="rescueG">'+T('rescueGame')+'</button><button class="btn" id="rrG">'+T('readRepeatGame')+'</button><button class="btn" id="imageG">'+T('imageGame')+'</button><button class="btn" id="woG">'+T('wordOrderGame')+'</button><button class="btn" id="lpG">'+T('listenPickGame')+'</button><button class="btn" id="ltG">'+T('listenTypeGame')+'</button></div>');
+ $('#matchG').onclick=function(){closeSheet();gamePairScreen(l,'match')};$('#listenG').onclick=function(){closeSheet();gamePairScreen(l,'listen')};$('#rescueG').onclick=function(){closeSheet();gamePairScreen(l,'rescue')};$('#rrG').onclick=function(){closeSheet();gamePairScreen(l,'rr')};$('#imageG').onclick=function(){closeSheet();gamePairScreen(l,'image')};$('#woG').onclick=function(){closeSheet();gamePairScreen(l,'wo')};$('#lpG').onclick=function(){closeSheet();gamePairScreen(l,'lp')};$('#ltG').onclick=function(){closeSheet();gamePairScreen(l,'lt')};
+}
+$('#gamesBtn').onclick=gamesMenu;
+function androidBack(){
+ var cap=window.Capacitor,app=cap&&cap.Plugins&&cap.Plugins.App;if(!app||!app.addListener)return;
+ app.addListener('backButton',function(){
+  if(document.getElementById('gameOverlay')){closeGame();return}
+  if(noteEls().modal.classList.contains('show')){closeNote();return}
+  if(sheet.classList.contains('show')){closeSheet();return}
+  if(state.view==='lesson'){stopAll();var l=lessonById(state.lessonId);state.view='folder';state.folderId=l?l.folderId:state.folderId;render();return}
+  if(state.view==='folder'){stopAll();state.view='home';render();return}
+  openSheet('<h3>بتريد تطلع من parloop؟</h3><p>المحادثات محفوظة على الجهاز.</p><div class="row"><button class="btn" id="stay">لا، خلّيني</button><button class="btn bad" id="exit">نعم، اخرج</button></div>');
+  $('#stay').onclick=closeSheet;$('#exit').onclick=function(){app.exitApp()};
+ });
+}
+bindNotebook();load();seed();applyUiShell();updatePinState();render();androidBack();if(window.EdgeTTS)EdgeTTS.prewarm();
+})();
+</script>
+</body>
+</html>

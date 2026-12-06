@@ -66,6 +66,7 @@
   for (var _dvm in DEFAULT_VOICES_MORE) if (!DEFAULT_VOICES[_dvm]) DEFAULT_VOICES[_dvm] = DEFAULT_VOICES_MORE[_dvm];
 
   var DEFAULT_RATES = { fr: -8, ar: 0, en: 0 };
+  function currentVoice(v) { return v; }
 
   /* Neural voices per UI language — Edge names also used by the web
    * preview; on web (ResponsiveVoice fallback) the choice is ignored. */
@@ -73,9 +74,14 @@
     fr: [
       'fr-FR-DeniseNeural', 'fr-FR-EloiseNeural', 'fr-FR-HenriNeural',
       'fr-FR-VivienneMultilingualNeural', 'fr-FR-RemyMultilingualNeural',
+      'fr-FR-YvetteNeural', 'fr-FR-YvesNeural',
       'fr-CA-SylvieNeural', 'fr-CA-JeanNeural', 'fr-CA-AntoineNeural', 'fr-CA-ThierryNeural',
       'fr-BE-CharlineNeural', 'fr-BE-GerardNeural',
-      'fr-CH-ArianeNeural', 'fr-CH-FabriceNeural'
+      'fr-CH-ArianeNeural', 'fr-CH-FabriceNeural',
+      'en-US-AndrewMultilingualNeural', 'en-US-AvaMultilingualNeural',
+      'en-US-BrianMultilingualNeural', 'en-US-EmmaMultilingualNeural',
+      'en-AU-WilliamMultilingualNeural', 'it-IT-GiuseppeMultilingualNeural',
+      'ko-KR-HyunsuMultilingualNeural', 'pt-BR-ThalitaMultilingualNeural'
     ],
     ar: [
       'ar-SY-AmanyNeural', 'ar-SY-LaithNeural',
@@ -119,7 +125,7 @@
     ]
   };
   var VOICE_EXTRA = {
-    "fr": ["fr-FR-DeniseNeural", "fr-FR-EloiseNeural", "fr-FR-HenriNeural", "fr-FR-RemyMultilingualNeural", "fr-FR-VivienneMultilingualNeural"],
+    "fr": ["fr-FR-DeniseNeural", "fr-FR-EloiseNeural", "fr-FR-HenriNeural", "fr-FR-RemyMultilingualNeural", "fr-FR-VivienneMultilingualNeural", "fr-FR-YvesNeural", "fr-FR-YvetteNeural"],
     "ar": ["ar-SY-AmanyNeural", "ar-SY-LaithNeural"],
     "en": ["en-US-AnaNeural", "en-US-AndrewMultilingualNeural", "en-US-AndrewNeural", "en-US-AriaNeural", "en-US-AvaMultilingualNeural", "en-US-AvaNeural", "en-US-BrianMultilingualNeural", "en-US-BrianNeural", "en-US-ChristopherNeural", "en-US-EmmaMultilingualNeural", "en-US-EmmaNeural", "en-US-EricNeural", "en-US-GuyNeural", "en-US-JennyNeural", "en-US-MichelleNeural", "en-US-RogerNeural", "en-US-SteffanNeural"],
     "zh": ["zh-CN-XiaoxiaoNeural", "zh-CN-XiaoyiNeural", "zh-CN-YunjianNeural", "zh-CN-YunxiNeural", "zh-CN-YunxiaNeural", "zh-CN-YunyangNeural", "zh-CN-liaoning-XiaobeiNeural", "zh-CN-shaanxi-XiaoniNeural", "zh-HK-HiuGaaiNeural", "zh-HK-HiuMaanNeural", "zh-HK-WanLungNeural", "zh-TW-HsiaoChenNeural", "zh-TW-HsiaoYuNeural", "zh-TW-YunJheNeural"],
@@ -238,9 +244,13 @@
   function voiceOf(lang) {
     var v = ls('edge_voice_' + lang);
     var opts = VOICE_OPTIONS[lang] || VOICE_EXTRA[lang] || [];
-    // ignore saved names that are no longer offered (retired voices)
     if (v && (opts.indexOf(v) >= 0 || v === DEFAULT_VOICES[lang])) return v;
     return DEFAULT_VOICES[lang] || DEFAULT_VOICES.fr;
+  }
+  function localeOf(lang) {
+    var v = DEFAULT_VOICES[lang] || '';
+    var m = /^([a-z]{2,3}-[A-Z]{2})/.exec(v);
+    return m ? m[1] : (lang || 'fr-FR');
   }
   function rateOf(lang) {
     var v = parseInt(ls('edge_rate_' + lang) || '', 10);
@@ -252,7 +262,9 @@
     return isNaN(v) ? (DEFAULT_RATES[lang] || 0) : v;
   }
   api.voiceOf = voiceOf;
+  api.localeOf = localeOf;
   api.rateOf = rateOf;
+  api.currentVoice = currentVoice;
   api.langNames = function () { return LANG_NAMES; };
 
   function engine() {
@@ -333,10 +345,10 @@
       var v = voice || voiceOf(lang);
       // Retry with the default voice — an unknown voice name fails the request
       // and shouldn't mark Edge TTS as down for the whole session.
-      var native = p.speak({ text: text, voice: v, rate: rateOf(lang) })
+      var native = p.speak({ text: text, voice: v, rate: rateOf(lang), lang: localeOf(lang) })
         .catch(function (e) {
           if (v === DEFAULT_VOICES[lang]) throw e;
-          return p.speak({ text: text, voice: DEFAULT_VOICES[lang], rate: rateOf(lang) });
+          return p.speak({ text: text, voice: DEFAULT_VOICES[lang], rate: rateOf(lang), lang: localeOf(lang) });
         })
         .then(function (r) { return { url: fileUrl(r.path), nativePath: r.path }; });
       // Fallback chain: when the native plugin fails (network to Microsoft
@@ -360,7 +372,8 @@
 
   function audio(text, lang, voice) {
     lang = lang || 'fr';
-    var key = lang + '|' + (voice || voiceOf(lang)) + '|' + rateOf(lang) + '|' + text;
+    voice = currentVoice(voice || voiceOf(lang));
+    var key = lang + '|' + voice + '|' + rateOf(lang) + '|' + text;
     var hit = cache[key];
     if (hit) { touch(key); return Promise.resolve(hit); }
     if (pending[key]) return pending[key];
@@ -649,6 +662,7 @@
   api.openSettings = openSettings;
   api.supported = supported;
   api.audio = audio;
+  api.playEntry = playEntry;
   api.play = play;
   // voices offered for a language (Edge names) — used by per-phrase pickers
   api.voices = function (lang) {

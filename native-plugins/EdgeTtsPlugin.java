@@ -7,6 +7,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -16,8 +17,17 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
 import java.util.UUID;
+import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -137,8 +147,9 @@ public class EdgeTtsPlugin extends Plugin {
     @PluginMethod
     public void speak(PluginCall call) {
         String text = call.getString("text");
-        String voice = call.getString("voice", "fr-FR-DeniseNeural");
+        String voice = call.getString("voice", "fr-FR-YvetteNeural");
         String rate = call.getString("rate", "+0%");
+        String lang = call.getString("lang", "fr-FR");
         if (text == null || text.trim().isEmpty()) {
             call.reject("missing text");
             return;
@@ -146,14 +157,94 @@ public class EdgeTtsPlugin extends Plugin {
         final String t = text;
         final String v = voice;
         final String r = rate;
+        final String l = lang;
         new Thread(() -> {
             try {
-                File out = synth(t, v, r);
+                File out = synth(t, v, r, l);
                 JSObject res = new JSObject();
                 res.put("path", out.getAbsolutePath());
                 call.resolve(res);
             } catch (Exception e) {
                 call.reject("edge-tts failed: " + e.getMessage(), e);
+            }
+        }).start();
+    }
+
+    /**
+     * Synthesizes a whole conversation into one MP3 by concatenating the MP3
+     * frames returned for each segment. The Edge service emits raw MP3 frames,
+     * so concatenation is accepted by Android/media players.
+     */
+    @PluginMethod
+    public void exportConversation(PluginCall call) {
+        final String itemsJson = call.getString("itemsJson");
+        final String requestedName = call.getString("name", "conversation");
+        if (itemsJson == null || itemsJson.trim().isEmpty()) {
+            call.reject("missing itemsJson");
+            return;
+        }
+        new Thread(() -> {
+            FileOutputStream outStream = null;
+            try {
+                JSONArray arr = new JSONArray(itemsJson);
+                if (arr.length() == 0) throw new Exception("empty conversation");
+                String safe = requestedName.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "-").trim();
+                if (safe.isEmpty()) safe = "conversation";
+                if (safe.length() > 60) safe = safe.substring(0, 60);
+                File out = new File(getContext().getCacheDir(), safe + "-" + System.currentTimeMillis() + ".mp3");
+                outStream = new FileOutputStream(out);
+                byte[] buf = new byte[16384];
+                List<int[]> chunks = new ArrayList<>();
+                for (int start = 0; start < arr.length();) {
+                    int end = start, chars = 0;
+                    while (end < arr.length() && end - start < 4 && chars < 700) {
+                        String t = arr.getJSONObject(end).optString("text", "").trim();
+                        if (!t.isEmpty()) chars += t.length() + 1;
+                        end++;
+                    }
+                    chunks.add(new int[]{start, end});
+                    start = end;
+                }
+                ExecutorService pool = Executors.newFixedThreadPool(Math.min(6, chunks.size()));
+                List<Future<File>> jobs = new ArrayList<>();
+                for (final int[] chunk : chunks) {
+                    jobs.add(pool.submit(new Callable<File>() {
+                        @Override public File call() throws Exception {
+                            return synthBatchDirect(arr, chunk[0], chunk[1]);
+                        }
+                    }));
+                }
+                pool.shutdown();
+                for (int ci = 0; ci < chunks.size(); ci++) {
+                    int[] chunk = chunks.get(ci);
+                    File part = null;
+                    try { part = jobs.get(ci).get(); } catch (Exception ignored) {}
+                    if (part != null) {
+                        appendFile(part, outStream, buf);
+                        continue;
+                    }
+                    // If a parallel/multi-voice chunk fails, keep correctness with
+                    // the slower per-sentence path for just that chunk.
+                    for (int i = chunk[0]; i < chunk[1]; i++) {
+                        JSONObject it = arr.getJSONObject(i);
+                        String text = it.optString("text", "").trim();
+                        if (text.isEmpty()) continue;
+                        String voice = it.optString("voice", "fr-FR-DeniseNeural");
+                        String rate = it.optString("rate", "+0%");
+                        String lang = it.optString("locale", it.optString("lang", "fr-FR"));
+                        File one = synth(text, voice, rate, lang);
+                        appendFile(one, outStream, buf);
+                    }
+                }
+                outStream.close();
+                JSObject res = new JSObject();
+                res.put("path", out.getAbsolutePath());
+                res.put("uri", "file://" + out.getAbsolutePath());
+                call.resolve(res);
+            } catch (Exception e) {
+                call.reject("conversation export failed: " + e.getMessage(), e);
+            } finally {
+                try { if (outStream != null) outStream.close(); } catch (Exception ignored) {}
             }
         }).start();
     }
@@ -263,7 +354,7 @@ public class EdgeTtsPlugin extends Plugin {
         return sb.toString();
     }
 
-    // "fr-FR-DeniseNeural" -> "Microsoft Server Speech Text to Speech Voice (fr-FR, DeniseNeural)"
+    // "fr-FR-YvetteNeural" -> "Microsoft Server Speech Text to Speech Voice (fr-FR, YvetteNeural)"
     // (the full form the real Edge browser sends)
     private static String fullVoiceName(String v) {
         if (v.startsWith("Microsoft Server Speech")) return v;
@@ -407,12 +498,146 @@ public class EdgeTtsPlugin extends Plugin {
         }
     }
 
-    private File synth(String text, String voice, String rate) throws Exception {
+    private static String xmlLang(String lang, String voice) {
+        if (lang != null && lang.matches("[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*")) return lang;
+        String[] parts = String.valueOf(voice).split("-");
+        return parts.length >= 2 ? parts[0] + "-" + parts[1] : "fr-FR";
+    }
+
+    private static void appendFile(File part, FileOutputStream outStream, byte[] buf) throws Exception {
+        FileInputStream in = null;
+        try {
+            in = new FileInputStream(part);
+            int n;
+            while ((n = in.read(buf)) != -1) outStream.write(buf, 0, n);
+        } finally {
+            try { if (in != null) in.close(); } catch (Exception ignored) {}
+            try { part.delete(); } catch (Exception ignored) {}
+        }
+    }
+
+    private String batchSsml(JSONArray arr, int start, int end) throws Exception {
+        String firstVoice = "fr-FR-DeniseNeural", firstLang = "fr-FR";
+        StringBuilder body = new StringBuilder();
+        boolean wrote = false;
+        for (int i = start; i < end; i++) {
+            JSONObject it = arr.getJSONObject(i);
+            String text = it.optString("text", "").trim();
+            if (text.isEmpty()) continue;
+            String voice = it.optString("voice", "fr-FR-DeniseNeural");
+            String rate = it.optString("rate", "+0%");
+            String lang = it.optString("locale", it.optString("lang", "fr-FR"));
+            if (!wrote) { firstVoice = voice; firstLang = lang; }
+            if (wrote) body.append("<voice name='").append(fullVoiceName(voice)).append("'>");
+            else body.append("<voice name='").append(fullVoiceName(voice)).append("'>");
+            body.append("<prosody pitch='+0Hz' rate='").append(rate).append("' volume='+0%'>")
+                .append(escXml(text));
+            if (i + 1 < end) body.append("<break time='150ms'/>");
+            body.append("</prosody></voice>");
+            wrote = true;
+        }
+        if (!wrote) throw new Exception("empty batch");
+        return "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis'"
+                + " xml:lang='" + xmlLang(firstLang, firstVoice) + "'>" + body + "</speak>";
+    }
+
+    private File synthBatch(JSONArray arr, int start, int end) throws Exception {
+        return synthSsml(batchSsml(arr, start, end));
+    }
+
+    private File synthBatchDirect(JSONArray arr, int start, int end) throws Exception {
+        return synthSsmlDirect(batchSsml(arr, start, end));
+    }
+
+    private File synthSsmlDirect(String ssml) throws Exception {
+        final ReqCtx ctx = new ReqCtx();
+        final CountDownLatch directOpen = new CountDownLatch(1);
+        final File out = File.createTempFile("edge-", ".mp3", getContext().getCacheDir());
+        ctx.reqId = UUID.randomUUID().toString().replace("-", "");
+        ctx.fos = new FileOutputStream(out);
+        String url = "wss://api.msedgeservices.com/tts/cognitiveservices/websocket/v1"
+                + "?Ocp-Apim-Subscription-Key=" + TOKEN
+                + "&ConnectionId=" + UUID.randomUUID().toString().replace("-", "")
+                + "&Sec-MS-GEC=" + secMsGec()
+                + "&Sec-MS-GEC-Version=" + GEC_VERSION;
+        final WebSocket socket = client.newWebSocket(new Request.Builder().url(url)
+                .header("User-Agent", UA)
+                .header("Origin", "chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold")
+                .header("Cookie", "muid=" + UUID.randomUUID().toString().replace("-", "").toUpperCase(Locale.US) + ";")
+                .header("Accept-Language", "en-US,en;q=0.9")
+                .header("Pragma", "no-cache")
+                .header("Cache-Control", "no-cache")
+                .build(), new WebSocketListener() {
+            @Override public void onOpen(WebSocket ws2, Response response) {
+                ws2.send("X-Timestamp:" + timestamp()
+                        + "\r\nContent-Type:application/json; charset=utf-8"
+                        + "\r\nPath:speech.config\r\n\r\n"
+                        + "{\"context\":{\"synthesis\":{\"audio\":{\"metadataoptions\":{"
+                        + "\"sentenceBoundaryEnabled\":\"false\",\"wordBoundaryEnabled\":\"true\"},"
+                        + "\"outputFormat\":\"audio-24khz-48kbitrate-mono-mp3\"}}}}\r\n");
+                directOpen.countDown();
+            }
+            @Override public void onMessage(WebSocket ws2, ByteString bytes) {
+                try {
+                    byte[] b = bytes.toByteArray();
+                    if (b.length < 3) return;
+                    int hlen = ((b[0] & 0xff) << 8) | (b[1] & 0xff);
+                    String head = new String(b, 2, hlen, "UTF-8");
+                    if (head.contains("X-RequestId:") && !head.contains(ctx.reqId)) return;
+                    if (b.length > 2 + hlen) {
+                        ctx.fos.write(b, 2 + hlen, b.length - 2 - hlen);
+                        ctx.gotAudio = true;
+                    }
+                } catch (Exception e) {
+                    ctx.err = e;
+                    ctx.latch.countDown();
+                }
+            }
+            @Override public void onMessage(WebSocket ws2, String text2) {
+                if (text2.contains("Path:turn.end") && text2.contains(ctx.reqId)) {
+                    ctx.turnEnd = true;
+                    ctx.latch.countDown();
+                }
+            }
+            @Override public void onFailure(WebSocket ws2, Throwable t, Response r) {
+                ctx.err = new Exception("ws failure: " + (r != null ? "HTTP " + r.code() : String.valueOf(t.getMessage())));
+                directOpen.countDown();
+                ctx.latch.countDown();
+            }
+            @Override public void onClosing(WebSocket ws2, int code, String reason) {
+                try { ws2.close(1000, null); } catch (Exception ignored) {}
+                directOpen.countDown();
+                ctx.latch.countDown();
+            }
+        });
+        try {
+            if (!directOpen.await(15, TimeUnit.SECONDS)) throw new Exception("ws open timeout");
+            socket.send("X-RequestId:" + ctx.reqId
+                    + "\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:" + timestamp() + "Z"
+                    + "\r\nPath:ssml\r\n\r\n" + ssml);
+            ctx.latch.await(Math.min(90, Math.max(20, ssml.length() / 120)), TimeUnit.SECONDS);
+            try { ctx.fos.close(); } catch (Exception ignored) {}
+            if (ctx.err == null && ctx.gotAudio) return out;
+            out.delete();
+            throw ctx.err != null ? ctx.err : new Exception("no audio received");
+        } catch (Exception e) {
+            try { ctx.fos.close(); } catch (Exception ignored) {}
+            try { out.delete(); } catch (Exception ignored) {}
+            throw e;
+        } finally {
+            try { socket.close(1000, "done"); } catch (Exception ignored) {}
+        }
+    }
+
+    private File synth(String text, String voice, String rate, String lang) throws Exception {
         String ssml = "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis'"
-                + " xml:lang='en-US'><voice name='" + fullVoiceName(voice)
+                + " xml:lang='" + xmlLang(lang, voice) + "'><voice name='" + fullVoiceName(voice)
                 + "'><prosody pitch='+0Hz' rate='" + rate + "' volume='+0%'>"
                 + escXml(text) + "</prosody></voice></speak>";
+        return synthSsml(ssml);
+    }
 
+    private File synthSsml(String ssml) throws Exception {
         Exception last = null;
         synchronized (wsLock) {
             // One retry on a fresh socket covers idle-timeouts and server closes.
@@ -427,7 +652,7 @@ public class EdgeTtsPlugin extends Plugin {
                     ws.send("X-RequestId:" + ctx.reqId
                             + "\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:" + timestamp() + "Z"
                             + "\r\nPath:ssml\r\n\r\n" + ssml);
-                    ctx.latch.await(20, TimeUnit.SECONDS);
+                    ctx.latch.await(Math.min(90, Math.max(20, ssml.length() / 120)), TimeUnit.SECONDS);
                     ctx.fos.close();
                     if (ctx.err == null && ctx.gotAudio) return out;
                     out.delete();
