@@ -388,7 +388,7 @@ document.getElementById('importFile').addEventListener('change',function(){
  };r.readAsText(file);
 });
 
-app.addEventListener('input',function(e){if(e.target.matches('[data-role="search"]')){searchQ=e.target.value;render()}});
+app.addEventListener('input',function(e){if(e.target.matches('[data-role="search"]')){var pos=e.target.selectionStart||e.target.value.length;searchQ=e.target.value;render();var next=app.querySelector('[data-role="search"]');if(next){next.focus();try{next.setSelectionRange(pos,pos)}catch(err){}}}});
 header.addEventListener('click',function(e){var b=e.target.closest('[data-action]');if(!b)return;var a=b.dataset.action;
  if(a==='back')back();else if(a==='cycle-lang')cycleLang();else if(a==='stop')stopAudio();else if(a==='menu')toggleMenu();
 });
