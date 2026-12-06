@@ -649,6 +649,7 @@
   api.openSettings = openSettings;
   api.supported = supported;
   api.audio = audio;
+  api.playEntry = playEntry;
   api.play = play;
   // voices offered for a language (Edge names) — used by per-phrase pickers
   api.voices = function (lang) {

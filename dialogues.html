@@ -620,8 +620,7 @@ function stopAll(){
  $('#loopAll').classList.remove('on');$('#stopAll').classList.remove('on');activeStatus('');
 }
 function playEntryLocal(a){
- var cap=window.Capacitor,p=cap&&cap.Plugins&&cap.Plugins.EdgeTTS;
- if(p&&a&&a.nativePath&&p.play)return p.play({path:a.nativePath}).catch(function(){return EdgeTTS.playUrl(a.url)});
+ if(window.EdgeTTS&&EdgeTTS.playEntry)return EdgeTTS.playEntry(a);
  return EdgeTTS.playUrl(a.url);
 }
 function speakText(text,lang,voice,run){
