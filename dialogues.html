@@ -557,9 +557,7 @@ function parseConversation(raw){
   if(/^(?:العبارات|عبارات|أمثلة)\s*[-–—]\s*(?:phrases?|examples?)\s*[:：]?\s*$/i.test(line))return;
   if(/^سنبدأ\s+بمفردات\s+[^:：]*بالطريقة[^:：]*[:：]/.test(line))return;
   if(/^(?:سنبدأ|سأبدأ|نبدأ)\s[^:：]*[:：]\s*$/.test(line)){
-   if(cur&&!cur.ar)addText('ar',line);
-   else{flush();addText(null,line);flush()}
-   return;
+   flush();addText(null,line);flush();return;
   }
   var sp=null,rest='';
   var sm=line.match(/^([^:：]{1,45})[:：]\s*(.*)$/),startsLang=/^(?:🇫🇷|🇸🇾|🇺🇸|🇬🇧|(?:FR|AR|EN)\b)/i.test(line);
