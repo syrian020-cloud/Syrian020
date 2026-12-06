@@ -1420,7 +1420,7 @@ function gameOverlay(title){
  ov.innerHTML='<div class="gametop"><button class="iconbtn" id="gameExit" title="'+T('exit')+'">✕</button><b>'+esc(title)+'</b><span id="gameScore"></span></div><div id="gameBody"></div>';
  document.body.appendChild(ov);$('#gameExit').onclick=closeGame;return ov;
 }
-function speakGame(l,line,lang){var ch=charOf(l,line),voice=ch&&ch.voices?ch.voices[lang]:null;stopAll();speakText(line[lang],lang,voice).catch(function(){})}
+function speakGame(l,line,lang){stopAll();speakText(line[lang],lang,null).catch(function(){})}
 function gamePairScreen(l,kind){
  var titles={match:'matchGame',listen:'listenGame',rescue:'rescueGame',rr:'readRepeatGame',image:'imageGame',wo:'wordOrderGame',lp:'listenPickGame',lt:'listenTypeGame'};
  var ov=gameOverlay(T(titles[kind]||'matchGame')),body=ov.querySelector('#gameBody'),pairs=[['fr','ar'],['fr','en'],['ar','fr'],['en','fr'],['en','ar'],['ar','en']];
@@ -1597,13 +1597,11 @@ function imageItems(l,mode,lang){
  return out;
 }
 function speakImageItem(l,it,lang){
- var ch=it&&it.line?charOf(l,it.line):(l.characters||[])[0],voice=ch&&ch.voices?ch.voices[lang]:null;
- stopAll();return speakText(it.label,lang,voice).catch(function(){});
+ stopAll();return speakText(it.label,lang,null).catch(function(){});
 }
 function speakImagePrompt(l,it,lang,answerLang){
  if(it&&it.line&&it.lineLabel&&it.line[lang]){
-  var ch=charOf(l,it.line),voice=ch&&ch.voices?ch.voices[lang]:null;
-  stopAll();speakText(it.line[lang],lang,voice).catch(function(){});return;
+  stopAll();speakText(it.line[lang],lang,null).catch(function(){});return;
  }
  if(it)speakImageItem(l,it,answerLang||lang);
 }
