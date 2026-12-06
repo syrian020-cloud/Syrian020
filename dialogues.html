@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111827">
-<title>حوارات</title>
+<title>parloop</title>
 <style>
 @font-face{font-family:Kufi;src:url('fonts/noto-kufi-arabic.woff2') format('woff2');font-display:swap}
 @font-face{font-family:KufiLatin;src:url('fonts/noto-kufi-latin.woff2') format('woff2');font-display:swap}
@@ -101,7 +101,7 @@ var playback={run:0,loopKey:null,full:false,loop:false,exporting:false};
 var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var norm=function(s){return String(s||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLowerCase()};
-var toast=function(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(toastEl.t);toastEl.t=setTimeout(function(){toastEl.classList.remove('show')},2300)};
+var toast=function(m){toastEl.textContent=ux(m);toastEl.classList.add('show');clearTimeout(toastEl.t);toastEl.t=setTimeout(function(){toastEl.classList.remove('show')},2300)};
 function save(){try{localStorage.setItem(DBKEY,JSON.stringify(db))}catch(e){toast('ما في مساحة كافية للحفظ')}}
 function load(){try{var x=JSON.parse(localStorage.getItem(DBKEY)||'null');if(x&&x.folders&&x.lessons)db=x}catch(e){}if(!db.notes)db.notes={}}
 function imageFileToDataUrl(file,cb){
@@ -151,15 +151,37 @@ var TXT={
 'بتريد تطلع من parloop؟':{fr:'Quitter parloop ?',en:'Leave parloop?'},'المحادثات محفوظة على الجهاز.':{fr:'Les dialogues sont enregistrés sur l’appareil.',en:'Dialogues are saved on the device.'},'لا، خلّيني':{fr:'Non, rester',en:'No, stay'},'نعم، اخرج':{fr:'Oui, quitter',en:'Yes, exit'},
 'نطق':{fr:'Prononcer',en:'Speak'},'loop متواصل':{fr:'boucle continue',en:'continuous loop'},'تكرار متواصل':{fr:'boucle continue',en:'continuous loop'},'دفتر الملاحظات':{fr:'Carnet',en:'Notebook'},'شرح الجملة بـ Google AI':{fr:'Expliquer avec Google AI',en:'Explain with Google AI'}
 };
+Object.assign(TXT,{
+'رجوع':{fr:'Retour',en:'Back'},'الورق':{fr:'Papier',en:'Paper'},'قلم':{fr:'Stylo',en:'Pen'},'تحديد':{fr:'Surligneur',en:'Highlighter'},'ممحاة':{fr:'Gomme',en:'Eraser'},'الألوان':{fr:'Couleurs',en:'Colors'},'أرفع':{fr:'Plus fin',en:'Thinner'},'أسمك':{fr:'Plus épais',en:'Thicker'},'تراجع':{fr:'Annuler',en:'Undo'},'إعادة':{fr:'Rétablir',en:'Redo'},'مسح':{fr:'Effacer',en:'Clear'},
+'اكتب اسم المجلد':{fr:'Écris le nom du dossier',en:'Enter the folder name'},'انحفظ المجلد':{fr:'Dossier enregistré',en:'Folder saved'},'انحفظ الاسم':{fr:'Nom enregistré',en:'Name saved'},'ضيف مجلد أولاً':{fr:'Ajoute d’abord un dossier',en:'Add a folder first'},'انحط النموذج':{fr:'Modèle inséré',en:'Template inserted'},'انسخ النموذج':{fr:'Modèle copié',en:'Template copied'},'الصق المحادثة أولاً':{fr:'Colle d’abord le dialogue',en:'Paste the dialogue first'},'انحفظت المحادثة':{fr:'Dialogue enregistré',en:'Dialogue saved'},'الصوت ما اشتغل':{fr:'La voix n’a pas fonctionné',en:'Voice did not work'},'انحفظ الصوت':{fr:'Voix enregistrée',en:'Voice saved'},'انحفظت الأصوات':{fr:'Voix enregistrées',en:'Voices saved'},'انحفظت الصورة':{fr:'Image enregistrée',en:'Image saved'},'انحذفت الصورة':{fr:'Image supprimée',en:'Image deleted'},'انحذف المجلد':{fr:'Dossier supprimé',en:'Folder deleted'},'انحذفت المحادثة':{fr:'Dialogue supprimé',en:'Dialogue deleted'},'انحفظت الملاحظة':{fr:'Note enregistrée',en:'Note saved'},
+'جهزت النسخة':{fr:'Sauvegarde prête',en:'Backup ready'},'ما قدرت جهز النسخة':{fr:'Impossible de préparer la sauvegarde',en:'Could not prepare backup'},'رجعت النسخة':{fr:'Sauvegarde restaurée',en:'Backup restored'},'الملف غير صالح':{fr:'Fichier invalide',en:'Invalid file'},'ما في مساحة كافية للحفظ':{fr:'Espace de stockage insuffisant',en:'Not enough storage space'},
+'عم ينطق…':{fr:'Lecture…',en:'Speaking…'},'صوت الإنترنت ما اشتغل، جرّب صوت الجهاز':{fr:'La voix en ligne a échoué, essaie la voix de l’appareil',en:'Online voice failed, try the device voice'},'النطق ما اشتغل':{fr:'La lecture a échoué',en:'Speech failed'},'تكرار متواصل 🔁':{fr:'Boucle continue 🔁',en:'Continuous loop 🔁'},'تكرار الكلمة 🔁':{fr:'Répétition du mot 🔁',en:'Repeating word 🔁'},'نطق الكلمة ما اشتغل':{fr:'La lecture du mot a échoué',en:'Word speech failed'},
+'بحث Google AI عن الجملة':{fr:'Recherche Google AI de la phrase',en:'Google AI search for the sentence'},'في مقطع ما انطق، كمّلت الباقي':{fr:'Un passage a échoué, le reste continue',en:'One passage failed, continuing the rest'},'عم جهز MP3…':{fr:'Préparation du MP3…',en:'Preparing MP3…'},'عم جهز الصوت، استنى شوي':{fr:'Préparation audio, patiente un peu',en:'Preparing audio, please wait'},'صار الملف جاهز':{fr:'Fichier prêt',en:'File ready'},'تصدير MP3 بيشتغل داخل APK أو لما يتوفر النت':{fr:'L’export MP3 fonctionne dans l’APK ou avec Internet',en:'MP3 export works in the APK or with Internet'},
+'بحث Google Images: ':{fr:'Recherche Google Images : ',en:'Google Images search: '},'تكرار المحادثة 🔁 — ':{fr:'Répétition du dialogue 🔁 — ',en:'Repeating dialogue 🔁 — '},'عم تشتغل المحادثة — ':{fr:'Lecture du dialogue — ',en:'Playing dialogue — '},'عم جهز MP3 ':{fr:'Préparation MP3 ',en:'Preparing MP3 '},'انحفظ الملف: ':{fr:'Fichier enregistré : ',en:'File saved: '}
+});
 function tx(s){var x=TXT[s];return x&&(x[uiLang()]||x.ar)||s}
+function ux(m){
+ m=String(m||'');if(uiLang()==='ar')return m;
+ var prefixes=['بحث Google Images: ','تكرار المحادثة 🔁 — ','عم تشتغل المحادثة — ','عم جهز MP3 ','انحفظ الملف: '];
+ for(var i=0;i<prefixes.length;i++){var p=prefixes[i];if(m.indexOf(p)===0)return tx(p)+m.slice(p.length)}
+ return tx(m);
+}
+function defaultPersonName(i){var l=uiLang();return (l==='fr'?'Personnage ':l==='en'?'Character ':'شخصية ')+(i+1)}
+function charCountLabel(n){var l=uiLang();if(l==='fr')return n===1?'Un personnage':n+' personnages';if(l==='en')return n===1?'One character':n+' characters';return n===1?'شخصية واحدة':n===2?'شخصيتين':n+' شخصيات'}
 function localizeStatic(root){
  if(uiLang()==='ar'||!root)return;
  var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;
- while((n=walker.nextNode())){var raw=n.nodeValue,v=raw.trim();if(TXT[v])n.nodeValue=raw.replace(v,tx(v))}
+ while((n=walker.nextNode())){var raw=n.nodeValue,v=raw.trim();if(TXT[v])n.nodeValue=raw.replace(v,tx(v));else if(v.indexOf('صوت ')===0)n.nodeValue=raw.replace(v,tx('صوت ')+v.slice(4))}
  root.querySelectorAll('[placeholder],[title]').forEach(function(el){['placeholder','title'].forEach(function(a){var v=el.getAttribute(a);if(v&&TXT[v])el.setAttribute(a,tx(v))})});
 }
-function applyUiShell(){var l=uiLang();document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';$('#langBtn').textContent=l==='fr'?'🇫🇷':l==='en'?'🇺🇸':'🇸🇾';$('#langBtn').title=T('langTitle');$('#playAll').textContent=T('play');$('#loopAll').title=tx('تكرار متواصل');$('#stopAll').title=l==='fr'?'Arrêter':l==='en'?'Stop':'إيقاف';$('#mp3Btn').title=l==='fr'?'Partager MP3':l==='en'?'Share MP3':'مشاركة MP3';$('#voiceSettings').title=l==='fr'?'Réglages voix':l==='en'?'Voice settings':'إعدادات الصوت';$('#backupBtn').title=l==='fr'?'Sauvegarde':l==='en'?'Backup':'نسخة احتياطية'}
-var FEMALE=['مريم','ماريا','زينب','سارة','نور','ليلى','سلمى','هند','رنا','اماني','أماني','لانا','ريم','amina','maria','marie','sara','zeinab'];
+function applyUiShell(){
+ var l=uiLang();document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
+ $('#langBtn').textContent=l==='fr'?'🇫🇷':l==='en'?'🇺🇸':'🇸🇾';$('#langBtn').title=T('langTitle');$('#playAll').textContent=T('play');$('#loopAll').title=tx('تكرار متواصل');$('#stopAll').title=l==='fr'?'Arrêter':l==='en'?'Stop':'إيقاف';$('#mp3Btn').title=l==='fr'?'Partager MP3':l==='en'?'Share MP3':'مشاركة MP3';$('#voiceSettings').title=l==='fr'?'Réglages voix':l==='en'?'Voice settings':'إعدادات الصوت';$('#backupBtn').title=l==='fr'?'Sauvegarde':l==='en'?'Backup':'نسخة احتياطية';
+ $('.note-title').textContent=tx('دفتر الملاحظات');
+ var nt={noteClose:'رجوع',notePaper:'الورق',notePen:'قلم',noteHl:'تحديد',noteErase:'ممحاة',noteSwatch:'الألوان',noteThin:'أرفع',noteThick:'أسمك',noteUndo:'تراجع',noteRedo:'إعادة',noteClear:'مسح',noteSave:'حفظ'};
+ Object.keys(nt).forEach(function(id){var el=document.getElementById(id);if(el)el.title=tx(nt[id])});
+}
+var FEMALE=['مريم','ماريا','زينب','سارة','نور','ليلى','سلمى','هند','رنا','اماني','أماني','لانا','ريم','amina','maria','marie','sara','zeinab','mary'];
 var MALE=['محمد','احمد','أحمد','علي','عمر','خالد','نادل','رامي','سامي','ليث','تيم','mohamed','mohammed','ali','omar','garcon','serveur'];
 var VDEF={
  frF:['fr-FR-DeniseNeural','fr-FR-EloiseNeural','fr-FR-VivienneMultilingualNeural','fr-CA-SylvieNeural'],
@@ -173,7 +195,7 @@ function isFemale(name){var n=norm(name);return FEMALE.some(function(x){return n
 function isMale(name){var n=norm(name);return MALE.some(function(x){return n.indexOf(norm(x))>=0})}
 function defaultChar(name,i){
  var female=isFemale(name),male=isMale(name)&&!female,g=female?'F':(male?'M':(i%2?'F':'M'));
- return {id:uid(),name:name||('شخصية '+(i+1)),color:PALETTE[i%PALETTE.length],voices:{
+ return {id:uid(),name:name||defaultPersonName(i),color:PALETTE[i%PALETTE.length],voices:{
   fr:(VDEF['fr'+g]||VDEF.frF)[i%(VDEF['fr'+g]||VDEF.frF).length],
   ar:(VDEF['ar'+g]||VDEF.arF)[i%(VDEF['ar'+g]||VDEF.arF).length],
   en:(VDEF['en'+g]||VDEF.enF)[i%(VDEF['en'+g]||VDEF.enF).length]
@@ -534,7 +556,7 @@ function charOf(lesson,line){return lesson.characters.filter(function(c){return 
 function playMode(){return localStorage.getItem(UIPLAY)||'all'}
 function langsForMode(){var m=playMode();return m==='all'?['fr','ar','en']:m==='frar'?['fr','ar']:m==='fren'?['fr','en']:[m]}
 function cleanSpeak(t){return String(t||'').replace(/[\u{1F1E6}-\u{1F1FF}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(/[=\/\\*_#>]+/g,' ').replace(/\s+/g,' ').trim()}
-function activeStatus(m){$('#pstatus').textContent=m||''}
+function activeStatus(m){$('#pstatus').textContent=ux(m)||''}
 function wordSpans(text,lineId,lang){
  var re=/[\p{L}\p{N}]+(?:[’'\-][\p{L}\p{N}]+)*/gu,m,out='',pos=0;
  while((m=re.exec(text))){
@@ -805,10 +827,9 @@ function folderMenu(id){
 }
 function lessonMenu(id){
  var l=lessonById(id);if(!l)return;
- openSheet('<h3>'+esc(l.name)+'</h3><p>اختار شو بدك تعمل بالمحادثة.</p><div class="actions"><button class="btn" id="editL">✏️ تعديل النص والشخصيات</button><button class="btn" id="voicesL">🎙 أصوات الشخصيات</button><button class="btn" id="renL">🏷 تغيير الاسم</button><button class="btn bad" id="delL">🗑 حذف المحادثة</button></div>');
+ openSheet('<h3>'+esc(l.name)+'</h3><p>اختار شو بدك تعمل بالمحادثة.</p><div class="actions"><button class="btn" id="editL">✏️ تعديل النص والشخصيات</button><button class="btn" id="voicesL">🎙 أصوات الشخصيات</button><button class="btn bad" id="delL">🗑 حذف المحادثة</button></div>');
  $('#editL').onclick=function(){lessonSheet(l)};
  $('#voicesL').onclick=function(){charsSheet(id)};
- $('#renL').onclick=function(){renameLesson(l)};
  $('#delL').onclick=function(){confirmSheet('حذف المحادثة؟','إذا حذفتها ما بترجع إلا إذا عندك نسخة احتياطية.','نعم، احذف',function(){db.lessons=db.lessons.filter(function(x){return x.id!==id});save();state.view=state.folderId?'folder':'home';render();toast('انحذفت المحادثة')})};
 }
 function folderSheet(f){
@@ -824,26 +845,33 @@ function charEditorRow(c,i){
 }
 function readCharEditors(){
  return $$('.charbox').map(function(box,i){
-  var c={id:box.dataset.chedit||uid(),name:box.querySelector('.cname').value.trim()||('شخصية '+(i+1)),color:PALETTE[i%PALETTE.length],voices:{}};
+  var c={id:box.dataset.chedit||uid(),name:box.querySelector('.cname').value.trim()||defaultPersonName(i),color:PALETTE[i%PALETTE.length],voices:{}};
   box.querySelectorAll('.cvoice').forEach(function(sel){c.voices[sel.dataset.lang]=sel.value});return c;
  });
 }
 function drawCharEditors(chars,count){
- while(chars.length<count)chars.push(defaultChar('شخصية '+(chars.length+1),chars.length));
+ while(chars.length<count)chars.push(defaultChar(defaultPersonName(chars.length),chars.length));
  chars=chars.slice(0,count);
  $('#charsEdit').innerHTML=chars.map(charEditorRow).join('');
+ localizeStatic(sheet);
  return chars;
 }
-var TEMPLATE='مريم:\n🇫🇷 Bonsoir !\n🇸🇾 مساء الخير!\n🇺🇸 Good evening!\n\nمحمد:\n🇫🇷 Comment ça va ?\n🇸🇾 كيفك؟\n🇺🇸 How are you?';
+function starterNames(){var l=uiLang();return l==='fr'?['Marie','Mohamed']:l==='en'?['Mary','Mohammed']:['مريم','محمد']}
+function templateText(){var n=starterNames();return n[0]+':\n🇫🇷 Bonsoir !\n🇸🇾 مساء الخير!\n🇺🇸 Good evening!\n\n'+n[1]+':\n🇫🇷 Comment ça va ?\n🇸🇾 كيفك؟\n🇺🇸 How are you?'}
+function copyTemplateText(){
+ var txt=templateText();
+ function fallback(){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand('copy');toast('انسخ النموذج')}catch(e){toast('الملف غير صالح')}ta.remove()}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){toast('انسخ النموذج')}).catch(fallback);else fallback();
+}
 function lessonSheet(existing){
  var folderId=existing?existing.folderId:(state.folderId||db.folders[0]&&db.folders[0].id);
  if(!folderId){toast('ضيف مجلد أولاً');return}
- var chars=(existing?existing.characters.map(function(c){return {id:c.id,name:c.name,color:c.color,voices:Object.assign({},c.voices)}}):[defaultChar('مريم',0),defaultChar('محمد',1)]);
+ var sn=starterNames(),chars=(existing?existing.characters.map(function(c){return {id:c.id,name:c.name,color:c.color,voices:Object.assign({},c.voices)}}):[defaultChar(sn[0],0),defaultChar(sn[1],1)]);
  var count=chars.length;
- openSheet('<h3>'+(existing?'تعديل المحادثة':'محادثة جديدة')+'</h3><p>اختار عدد الشخصيات وأسماءهن وأصواتهن، والصق الحوار بأي صيغة. الأفضل: اسم الشخصية ثم 🇫🇷 🇸🇾 🇺🇸.</p><input class="field" id="lessonName" placeholder="اسم المحادثة، مثلاً: بالمطعم" value="'+esc(existing?existing.name:'')+'"><div class="row"><select class="field" id="charCount">'+Array.from({length:8},function(_,i){var n=i+1,label=n===1?'شخصية واحدة':n===2?'شخصيتين':n+' شخصيات';return '<option value="'+n+'" '+(n===count?'selected':'')+'>'+label+'</option>'}).join('')+'</select><button class="btn" id="templateBtn">📋 نموذج</button></div><div id="charsEdit"></div><textarea class="field" id="raw" placeholder="الصق المحادثة هون…">'+esc(existing?existing.raw:'')+'</textarea><div class="row"><button class="btn" id="cancel">إلغاء</button><button class="btn main" id="saveL">'+(existing?'حفظ':'إضافة')+'</button></div>');
+ openSheet('<h3>'+(existing?'تعديل المحادثة':'محادثة جديدة')+'</h3><p>اختار عدد الشخصيات وأسماءهن وأصواتهن، والصق الحوار بأي صيغة. الأفضل: اسم الشخصية ثم 🇫🇷 🇸🇾 🇺🇸.</p><input class="field" id="lessonName" placeholder="اسم المحادثة، مثلاً: بالمطعم" value="'+esc(existing?existing.name:'')+'"><div class="row"><select class="field" id="charCount">'+Array.from({length:8},function(_,i){var n=i+1,label=charCountLabel(n);return '<option value="'+n+'" '+(n===count?'selected':'')+'>'+label+'</option>'}).join('')+'</select><button class="btn" id="templateBtn">📋 نموذج</button></div><div id="charsEdit"></div><textarea class="field" id="raw" placeholder="الصق المحادثة هون…">'+esc(existing?existing.raw:'')+'</textarea><div class="row"><button class="btn" id="cancel">إلغاء</button><button class="btn main" id="saveL">'+(existing?'حفظ':'إضافة')+'</button></div>');
  var cur=drawCharEditors(chars,count);
  $('#charCount').onchange=function(){cur=readCharEditors();cur=drawCharEditors(cur,parseInt(this.value,10))};
- $('#templateBtn').onclick=function(){var ta=$('#raw');if(!ta.value.trim())ta.value=TEMPLATE;else ta.value+='\n\n'+TEMPLATE;toast('انحط النموذج')};
+ $('#templateBtn').onclick=copyTemplateText;
  $('#cancel').onclick=closeSheet;
  $('#saveL').onclick=function(){
   var typed=readCharEditors(),raw=$('#raw').value.trim(),name=$('#lessonName').value.trim();
@@ -888,7 +916,7 @@ $('#langBtn').onclick=langMenu;
 async function exportBackup(){
  try{
   var data=JSON.stringify({type:'hiwarat-backup',version:1,db:db},null,1),blob=new Blob([data],{type:'application/json'}),cap=window.Capacitor,fs=cap&&cap.Plugins&&cap.Plugins.Filesystem,share=cap&&cap.Plugins&&cap.Plugins.Share;
-  if(fs&&share){var b64=await blobToBase64(blob);var w=await fs.writeFile({path:'hiwarat-backup.json',data:b64,directory:'CACHE'});try{await share.share({title:'نسخة حوارات',files:[w.uri],dialogTitle:'نسخة احتياطية'})}catch(e){}toast('جهزت النسخة')}
+  if(fs&&share){var b64=await blobToBase64(blob);var w=await fs.writeFile({path:'hiwarat-backup.json',data:b64,directory:'CACHE'});try{await share.share({title:'parloop backup',files:[w.uri],dialogTitle:tx('النسخة الاحتياطية')})}catch(e){}toast('جهزت النسخة')}
   else{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='hiwarat-backup.json';a.click()}
  }catch(e){toast('ما قدرت جهز النسخة')}
 }
