@@ -638,7 +638,17 @@ function parseConversation(raw){
  scenes=scenes.filter(function(s){return s.lines.length||s.image||s.title!=='البداية'});
  return {scenes:scenes,title:metaTitle};
 }
-function findChar(lesson,name){var n=norm(name);return (lesson.characters||[]).filter(function(c){return norm(c.name)===n})[0]}
+var SEED_CHAR_NAMES={'مريم':{fr:'Marie',en:'Mary'},'النادل':{fr:'Le serveur',en:'The waiter'},'زينب':{fr:'Zeinab',en:'Zeinab'},'محمد':{fr:'Mohamed',en:'Mohammed'}};
+function seedCanonicalName(name){
+ var n=norm(name),out=name;
+ Object.keys(SEED_CHAR_NAMES).some(function(ar){
+  var tr=SEED_CHAR_NAMES[ar],names=[ar,tr.fr,tr.en];
+  if(names.some(function(x){return norm(x)===n})){out=ar;return true}
+  return false;
+ });
+ return out;
+}
+function findChar(lesson,name){var n=norm(seedCanonicalName(name));return (lesson.characters||[]).filter(function(c){return norm(seedCanonicalName(c.name))===n})[0]}
 function ensureChars(lesson){
  var found=[];lesson.scenes.forEach(function(s){s.lines.forEach(function(l){if(found.indexOf(l.speaker)<0)found.push(l.speaker)})});
  lesson.characters=lesson.characters||[];
@@ -681,7 +691,6 @@ function lessonById(id){return db.lessons.filter(function(x){return x.id===id})[
 function folderById(id){return db.folders.filter(function(x){return x.id===id})[0]}
 function allLines(lesson){var out=[];lesson.scenes.forEach(function(sc,si){sc.lines.forEach(function(l){l._scene=si;out.push(l)})});return out}
 function charOf(lesson,line){return lesson.characters.filter(function(c){return c.id===line.speakerId})[0]||lesson.characters[0]}
-var SEED_CHAR_NAMES={'مريم':{fr:'Marie',en:'Mary'},'النادل':{fr:'Le serveur',en:'The waiter'},'زينب':{fr:'Zeinab',en:'Zeinab'},'محمد':{fr:'Mohamed',en:'Mohammed'}};
 function charDisplayName(lesson,ch){
  var name=ch&&ch.name||'';
  if(uiLang()!=='ar'&&lesson&&lesson.raw===SEED_RAW&&SEED_CHAR_NAMES[name])return SEED_CHAR_NAMES[name][uiLang()]||name;
