@@ -558,7 +558,7 @@ function parseConversation(raw){
   if(/^سنبدأ\s+بمفردات\s+[^:：]*بالطريقة[^:：]*[:：]/.test(line))return;
   var sp=null,rest='';
   var sm=line.match(/^([^:：]{1,45})[:：]\s*(.*)$/),startsLang=/^(?:🇫🇷|🇸🇾|🇺🇸|🇬🇧|(?:FR|AR|EN)\b)/i.test(line);
-  if(sm&&!startsLang&&sm[1].indexOf('http')!==0){
+  if(sm&&!startsLang&&sm[1].indexOf('http')!==0&&!/^(?:سنبدأ|سأبدأ|نبدأ)(?:\s|$)/.test(sm[1].trim())){
    sp=sm[1].replace(/[-*_\s]+$/,'').trim();rest=sm[2].trim();
   }
   if(sp){
