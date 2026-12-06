@@ -1412,7 +1412,7 @@ function gamePairScreen(l,kind){
  var titles={match:'matchGame',listen:'listenGame',rescue:'rescueGame',rr:'readRepeatGame',image:'imageGame',wo:'wordOrderGame',lp:'listenPickGame',lt:'listenTypeGame'};
  var ov=gameOverlay(T(titles[kind]||'matchGame')),body=ov.querySelector('#gameBody'),pairs=[['fr','ar'],['fr','en'],['ar','fr'],['en','fr'],['en','ar'],['ar','en']];
  if(['rr','wo','lp','lt'].indexOf(kind)>=0){
-  var lines=allLines(l),min=kind==='lp'?4:2,enough=function(q,a){return lines.filter(function(x){return x[q]&&x[a]}).length>=min},hasPair=pairs.some(function(p){return enough(p[0],p[1])});
+  var lines=allLines(l),min=kind==='lp'?4:2,enough=function(q,a){return lines.filter(function(x){return x[q]&&x[a]&&(kind!=='wo'||x[a].split(/\s+/).filter(Boolean).length>1)}).length>=min},hasPair=pairs.some(function(p){return enough(p[0],p[1])});
   if(!hasPair){pairs=[];['fr','ar','en'].forEach(function(x){if(enough(x,x))pairs.push([x,x])})}
  }
  function label(x){return (x==='ar'?'🇸🇾 AR':x==='en'?'🇺🇸 EN':'🇫🇷 FR')}
