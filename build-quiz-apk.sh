@@ -26,7 +26,16 @@ restore_config() {
   cp capacitor.config.json.bak capacitor.config.json
   rm -f capacitor.config.json.bak
 }
-trap 'restore_config' EXIT
+ANDROID_BACKUP_DIR=""
+restore_android() {
+  cd "$ROOT"
+  if [ -n "$ANDROID_BACKUP_DIR" ] && [ -d "$ANDROID_BACKUP_DIR/android" ]; then
+    rm -rf android
+    mv "$ANDROID_BACKUP_DIR/android" android
+    rmdir "$ANDROID_BACKUP_DIR" 2>/dev/null || true
+  fi
+}
+trap 'restore_config; restore_android' EXIT
 
 DESIRED_APP_ID=$(node -p "JSON.parse(require('fs').readFileSync('$ROOT/capacitor.config.json')).appId")
 CURRENT_APP_ID=""
@@ -35,7 +44,10 @@ if [ -f "$ROOT/android/app/build.gradle" ]; then
 fi
 if [ -n "$DESIRED_APP_ID" ] && [ "$CURRENT_APP_ID" != "$DESIRED_APP_ID" ]; then
   echo "Android applicationId mismatch ('$CURRENT_APP_ID' != '$DESIRED_APP_ID'); recreating android project..."
-  rm -rf android
+  if [ -d "$ROOT/android" ]; then
+    ANDROID_BACKUP_DIR=$(mktemp -d)
+    mv "$ROOT/android" "$ANDROID_BACKUP_DIR/android"
+  fi
 fi
 
 if [ ! -d android ]; then
