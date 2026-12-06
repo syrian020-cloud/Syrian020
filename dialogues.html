@@ -552,8 +552,8 @@ function parseConversation(raw){
    seenHeading=true;newScene(title);return;
   }
   var sp=null,rest='';
-  var sm=line.match(/^([^:：]{1,45})[:：]\s*(.*)$/);
-  if(sm&&!/^(FR|AR|EN)\b/i.test(sm[1].trim())&&sm[1].indexOf('http')!==0){
+  var sm=line.match(/^([^:：]{1,45})[:：]\s*(.*)$/),startsLang=/^(?:🇫🇷|🇸🇾|🇺🇸|🇬🇧|(?:FR|AR|EN)\b)/i.test(line);
+  if(sm&&!startsLang&&sm[1].indexOf('http')!==0){
    sp=sm[1].replace(/[-*_\s]+$/,'').trim();rest=sm[2].trim();
   }
   if(sp){
