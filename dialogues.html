@@ -614,6 +614,12 @@ function lessonById(id){return db.lessons.filter(function(x){return x.id===id})[
 function folderById(id){return db.folders.filter(function(x){return x.id===id})[0]}
 function allLines(lesson){var out=[];lesson.scenes.forEach(function(sc,si){sc.lines.forEach(function(l){l._scene=si;out.push(l)})});return out}
 function charOf(lesson,line){return lesson.characters.filter(function(c){return c.id===line.speakerId})[0]||lesson.characters[0]}
+var SEED_CHAR_NAMES={'مريم':{fr:'Marie',en:'Mary'},'النادل':{fr:'Le serveur',en:'The waiter'},'زينب':{fr:'Zeinab',en:'Zeinab'},'محمد':{fr:'Mohamed',en:'Mohammed'}};
+function charDisplayName(lesson,ch){
+ var name=ch&&ch.name||'';
+ if(uiLang()!=='ar'&&lesson&&lesson.raw===SEED_RAW&&SEED_CHAR_NAMES[name])return SEED_CHAR_NAMES[name][uiLang()]||name;
+ return name;
+}
 function playMode(){return localStorage.getItem(UIPLAY)||'all'}
 function langsForMode(){var m=playMode();return m==='all'?['fr','ar','en']:m==='frar'?['fr','ar']:m==='fren'?['fr','en']:[m]}
 function cleanSpeak(t){return String(t||'').replace(/[\u{1F1E6}-\u{1F1FF}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(/[=\/\\*_#>]+/g,' ').replace(/\s+/g,' ').trim()}
@@ -733,7 +739,7 @@ function playConversation(loop){
  async function round(){
   for(var i=0;i<items.length;i++){
    if(run!==playback.run)return;
-   var it=items[i];highlight(it.line.id,it.lang);activeStatus((loop?'تكرار المحادثة 🔁 — ':'عم تشتغل المحادثة — ')+it.line.speaker);
+   var it=items[i],speaker=charDisplayName(lesson,charOf(lesson,it.line));highlight(it.line.id,it.lang);activeStatus((loop?'تكرار المحادثة 🔁 — ':'عم تشتغل المحادثة — ')+speaker);
    try{await speakText(it.text,it.lang,it.voice,run)}catch(e){if(run===playback.run)toast('في مقطع ما انطق، كمّلت الباقي')}
    await new Promise(function(r){setTimeout(r,130)});
   }
@@ -815,7 +821,7 @@ function bindNotebook(){
 }
 function statHtml(){var nl=db.lessons.reduce(function(n,l){return n+countLines(l)},0);return '<div class="stats"><span class="stat">📁 '+db.folders.length+' '+T('folders')+'</span><span class="stat">💬 '+db.lessons.length+' '+T('lessons')+'</span><span class="stat">🔊 '+nl+' '+T('lines')+'</span></div>'}
 function lessonCard(l){
- var folder=folderById(l.folderId),lines=countLines(l),chars=(l.characters||[]).map(function(c){return c.name}).slice(0,4).join('، ');
+ var folder=folderById(l.folderId),lines=countLines(l),chars=(l.characters||[]).map(function(c){return charDisplayName(l,c)}).slice(0,4).join('، ');
  return '<div class="card lesson" data-lesson="'+l.id+'"><button class="menu" data-menu-lesson="'+l.id+'">⋮</button><div class="cover">💬</div><b>'+esc(l.name)+'</b><small>'+lines+' '+T('lines')+' · '+esc(chars)+'<br>'+esc(folder?folder.name:'')+'</small></div>';
 }
 function renderHome(){
@@ -845,7 +851,7 @@ function rowHtml(line,lang,flag){
 function renderLesson(){
  var l=lessonById(state.lessonId);if(!l){state.view='home';render();return}
  fab.classList.add('hide');playerbar.classList.add('show');
- var chars=(l.characters||[]).map(function(c){return c.name}).join('، '),mode=playMode(),usedSpeakers={};
+ var chars=(l.characters||[]).map(function(c){return charDisplayName(l,c)}).join('، '),mode=playMode(),usedSpeakers={};
  allLines(l).forEach(function(line){if(line.speakerId)usedSpeakers[line.speakerId]=1});var singleSpeaker=Object.keys(usedSpeakers).length<=1;
  var html='<div class="back"><button class="iconbtn" data-nav="folder">‹</button><div class="title"><h2>'+esc(l.name)+'</h2><p>'+countLines(l)+' '+T('lines')+' · '+esc(chars)+'</p></div><button class="iconbtn" data-menu-lesson="'+l.id+'">⋮</button></div>'+
  '<div class="toolbar"><span class="pill on">🎭 '+T('chars')+': '+l.characters.length+'</span><span class="pill">🔊 <select id="playMode"><option value="all">FR + AR + EN</option><option value="frar">FR + AR</option><option value="fren">FR + EN</option><option value="fr">FR</option><option value="ar">AR</option><option value="en">EN</option></select></span><button class="pill" data-edit-chars="'+l.id+'">'+T('voices')+'</button></div>';
@@ -854,8 +860,8 @@ function renderLesson(){
   if(sc.image)html+='<img class="sceneimg" loading="lazy" src="'+esc(sc.image)+'" alt="">';
   sc.lines.forEach(function(line){
    if(line.note&&!line.fr&&!line.ar&&!line.en){html+='<div class="note">'+esc(line.note)+'</div>';return}
-   var ch=charOf(l,line),initial=(ch.name||'؟').trim().charAt(0);
-   html+='<div class="turn" data-turn="'+line.id+'"><div class="avatar" style="--c:'+esc(ch.color||'#42e8c7')+'">'+esc(initial)+'</div><div><div class="who">'+(singleSpeaker?'':'<b>'+esc(ch.name)+'</b>')+'<button class="turnact" data-ai-line="'+line.id+'" title="شرح الجملة بـ Google AI">✨</button><button class="turnact '+(db.notes[line.id]?'note-on':'')+'" data-note-line="'+line.id+'" title="دفتر الملاحظات">'+(db.notes[line.id]?'📔':'📓')+'</button><button data-edit-char="'+ch.id+'">'+T('voice')+'</button></div>'+rowHtml(line,'fr','🇫🇷')+rowHtml(line,'ar','🇸🇾')+rowHtml(line,'en','🇺🇸')+'</div></div>';
+   var ch=charOf(l,line),displayName=charDisplayName(l,ch),initial=(displayName||'؟').trim().charAt(0);
+   html+='<div class="turn" data-turn="'+line.id+'"><div class="avatar" style="--c:'+esc(ch.color||'#42e8c7')+'">'+esc(initial)+'</div><div><div class="who">'+(singleSpeaker?'':'<b>'+esc(displayName)+'</b>')+'<button class="turnact" data-ai-line="'+line.id+'" title="شرح الجملة بـ Google AI">✨</button><button class="turnact '+(db.notes[line.id]?'note-on':'')+'" data-note-line="'+line.id+'" title="دفتر الملاحظات">'+(db.notes[line.id]?'📔':'📓')+'</button><button data-edit-char="'+ch.id+'">'+T('voice')+'</button></div>'+rowHtml(line,'fr','🇫🇷')+rowHtml(line,'ar','🇸🇾')+rowHtml(line,'en','🇺🇸')+'</div></div>';
   });
  });
  view.innerHTML=html;
@@ -1353,7 +1359,7 @@ function lessonSheet(existing){
 }
 function charVoiceSheet(lessonId,charId){
  var l=lessonById(lessonId);if(!l)return;var c=l.characters.filter(function(x){return x.id===charId})[0];if(!c)return;
- openSheet('<h3>صوت '+esc(c.name)+'</h3><p>اختار صوت Edge لكل لغة، وجرّب الصوت قبل ما تحفظ.</p><label class="small">🇫🇷 الفرنسي</label><select class="field" id="vfr">'+voiceOptions('fr',c.voices.fr)+'</select><label class="small">🇸🇾 العربي</label><select class="field" id="var">'+voiceOptions('ar',c.voices.ar)+'</select><label class="small">🇺🇸 الإنكليزي</label><select class="field" id="ven">'+voiceOptions('en',c.voices.en)+'</select><div class="row"><button class="btn" id="testV">▶ تجربة</button><button class="btn" id="cancel">إلغاء</button><button class="btn main" id="saveV">حفظ</button></div>');
+ openSheet('<h3>صوت '+esc(charDisplayName(l,c))+'</h3><p>اختار صوت Edge لكل لغة، وجرّب الصوت قبل ما تحفظ.</p><label class="small">🇫🇷 الفرنسي</label><select class="field" id="vfr">'+voiceOptions('fr',c.voices.fr)+'</select><label class="small">🇸🇾 العربي</label><select class="field" id="var">'+voiceOptions('ar',c.voices.ar)+'</select><label class="small">🇺🇸 الإنكليزي</label><select class="field" id="ven">'+voiceOptions('en',c.voices.en)+'</select><div class="row"><button class="btn" id="testV">▶ تجربة</button><button class="btn" id="cancel">إلغاء</button><button class="btn main" id="saveV">حفظ</button></div>');
  $('#testV').onclick=function(){stopAll();EdgeTTS.play('مرحبا، أنا '+c.name,'ar',$('#var').value).catch(function(){toast('الصوت ما اشتغل')})};
  $('#cancel').onclick=closeSheet;
  $('#saveV').onclick=function(){c.voices.fr=$('#vfr').value;c.voices.ar=$('#var').value;c.voices.en=$('#ven').value;if(!save())return;closeSheet();render();toast('انحفظ الصوت')};
