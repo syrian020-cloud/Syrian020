@@ -1419,7 +1419,7 @@ function endGame(ov,score,total,again){
  ov.querySelector('#gameAgain').onclick=again;ov.querySelector('#gameOut').onclick=closeGame;
 }
 function startMatchGame(l,q,a){
- var pool=allLines(l).filter(function(x){return x[q]&&x[a]});if(pool.length<4){toast(T('noPhrases'));return}
+ var pool=allLines(l).filter(function(x){return x[q]&&x[a]});if(pool.length<4){closeGame();toast(T('noPhrases'));return}
  var all=shuffleArr(pool),pages=[],pi=0,totalDone=0,wrong=0,items=[],sel=null,done=0;
  for(var i=0;i<all.length;i+=8)pages.push(all.slice(i,i+8));
  var ov=gameOverlay(T('matchGame')),body=ov.querySelector('#gameBody');
