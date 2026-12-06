@@ -190,7 +190,7 @@ var TXT={
 '🇫🇷 الفرنسي':{fr:'🇫🇷 Français',en:'🇫🇷 French'},'🇸🇾 العربي':{fr:'🇸🇾 Arabe',en:'🇸🇾 Arabic'},'🇺🇸 الإنكليزي':{fr:'🇺🇸 Anglais',en:'🇺🇸 English'},
 'تعديل المحادثة':{fr:'Modifier le dialogue',en:'Edit dialogue'},'محادثة جديدة':{fr:'Nouveau dialogue',en:'New dialogue'},
 'اختار عدد الشخصيات وأسماءهن وأصواتهن، والصق الحوار بأي صيغة. الأفضل: اسم الشخصية ثم 🇫🇷 🇸🇾 🇺🇸.':{fr:'Choisis le nombre de personnages, leurs noms et voix, puis colle le dialogue.',en:'Choose character count, names and voices, then paste the dialogue.'},
-'اسم المحادثة، مثلاً: بالمطعم':{fr:'Nom du dialogue, ex. au restaurant',en:'Dialogue name, e.g. at the restaurant'},'📋 نموذج':{fr:'📋 Modèle',en:'📋 Template'},'📋 نموذج محادثة':{fr:'📋 Modèle de dialogue',en:'📋 Dialogue template'},'📋 النماذج':{fr:'📋 Modèles',en:'📋 Templates'},'💬 نموذج محادثة':{fr:'💬 Modèle de dialogue',en:'💬 Dialogue template'},'🖼 نموذج مفردات بالصور':{fr:'🖼 Modèle de vocabulaire avec images',en:'🖼 Picture vocabulary template'},'نسخ':{fr:'Copier',en:'Copy'},'الصق المحادثة هون…':{fr:'Colle le dialogue ici…',en:'Paste the dialogue here…'},
+'اسم المحادثة، مثلاً: بالمطعم':{fr:'Nom du dialogue, ex. au restaurant',en:'Dialogue name, e.g. at the restaurant'},'📋 نموذج':{fr:'📋 Modèle',en:'📋 Template'},'📋 نموذج محادثة':{fr:'📋 Modèle de dialogue',en:'📋 Dialogue template'},'📋 النماذج':{fr:'📋 Modèles',en:'📋 Templates'},'💬 نموذج محادثة':{fr:'💬 Modèle de dialogue',en:'💬 Dialogue template'},'🖼 نموذج مفردات بالصور':{fr:'🖼 Modèle de vocabulaire avec images',en:'🖼 Picture vocabulary template'},'🖼 نموذج مفردة وصورة':{fr:'🖼 Modèle mot + image',en:'🖼 Word + picture template'},'نسخ':{fr:'Copier',en:'Copy'},'الصق المحادثة هون…':{fr:'Colle le dialogue ici…',en:'Paste the dialogue here…'},
 'شخصية واحدة':{fr:'Un personnage',en:'One character'},'شخصيتين':{fr:'Deux personnages',en:'Two characters'},
 'صوت ':{fr:'Voix de ',en:'Voice of '},'اختار صوت Edge لكل لغة، وجرّب الصوت قبل ما تحفظ.':{fr:'Choisis une voix Edge par langue et teste-la.',en:'Choose an Edge voice per language and test it.'},'▶ تجربة':{fr:'▶ Tester',en:'▶ Test'},
 'الشخصيات والأصوات':{fr:'Personnages et voix',en:'Characters and voices'},'كل شخصية إلها صوت Edge مختلف لكل لغة.':{fr:'Chaque personnage a une voix Edge par langue.',en:'Each character has an Edge voice per language.'},
@@ -914,6 +914,175 @@ function drawCharEditors(chars,count){
  return chars;
 }
 function starterNames(){var l=uiLang();return l==='fr'?['Marie','Mohamed']:l==='en'?['Mary','Mohammed']:['مريم','محمد']}
+var SINGLE_VOCAB_TEMPLATE_TEXT=`### 🍳 Vocabulaire de la cuisine – مفردات المطبخ
+
+### 1. Casserole – قدر الطبخ
+
+🇫🇷 Casserole 🇸🇾 قدر الطبخ 🇺🇸 Saucepan
+
+![Stainless steel pot](https://images.openai.com/static-rsc-4/A_m_h_g7Wx8_YtgaIZ1qZSNm0h0wFstTPwYfRhlx6PNYR57fLO_SWfkminRaAjPVWpWlD2HQ_8R7pq95rkUWV0UMwFoMIKYvzHxZVp0cCcYtvg2Aw_VTZQx2ti7Wwhx3lrGqeWVb9a6UMqiptnpC2AzsvYwcEuwfFdPK9BKeJYAlfkSwp-2cuR3DKQWBV08s?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je cuisine avec une casserole. 🇸🇾 أنا أطبخ باستخدام قدر الطبخ. 🇺🇸 I cook with a saucepan.
+
+🇫🇷 Je mets de l'eau dans la casserole. 🇸🇾 أضع الماء في القدر. 🇺🇸 I put water in the saucepan.
+
+🇫🇷 La casserole est chaude. 🇸🇾 القدر ساخن. 🇺🇸 The saucepan is hot.
+
+### 2. Poêle – مقلاة
+
+🇫🇷 Poêle 🇸🇾 مقلاة 🇺🇸 Frying pan
+
+![black frying pan with a non-stick coating isolated on white background. full depth of field.](https://images.openai.com/static-rsc-4/BmdIQG9kouHFEuH8zoG1tfj5i97AXNFYBgan_je5cwGPVmCTzdjYsTJQfv2aLsg2yCcEIOkQRJQbvz3Hfi9hLVQ937goPvkIiJhHIwt8AwZIaEC1asc13nFsSayYtVvpaRuT2xcmhe1mUaE9VvlKTXYOO3ckV69BT4zSc7gqMMR-nxpzUbdVxps_A3qe2brL?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je fais cuire un œuf dans une poêle. 🇸🇾 أقلي بيضة في مقلاة. 🇺🇸 I fry an egg in a frying pan.
+
+🇫🇷 Je chauffe la poêle. 🇸🇾 أسخّن المقلاة. 🇺🇸 I heat the frying pan.
+
+🇫🇷 Je nettoie la poêle. 🇸🇾 أنظف المقلاة. 🇺🇸 I clean the frying pan.
+
+### 3. Assiette – طبق
+
+🇫🇷 Assiette 🇸🇾 طبق 🇺🇸 Plate
+
+![white plate on white background](https://images.openai.com/static-rsc-4/seWCayjNCFsHBPtrpRo3ICHM2EfG4sEYAPk5gJFU7xgzIjhUMuRQPkoQELTC4j6y8hCZDS6zSEImmgRoCWgm8M8vVKMDswAtFdW_BgrwLTwXcZ6J-4nDnpv_owTDtfB8mL10Kub0KzBVicHCdSVq6F-DRhU1FuRFWycaLAa5hHuA-kTdBia4a7p-JtvZ4_pF?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je prends une assiette. 🇸🇾 آخذ طبقاً. 🇺🇸 I take a plate.
+
+🇫🇷 Je mets la nourriture dans l'assiette. 🇸🇾 أضع الطعام في الطبق. 🇺🇸 I put the food on the plate.
+
+🇫🇷 L'assiette est propre. 🇸🇾 الطبق نظيف. 🇺🇸 The plate is clean.
+
+### 4. Fourchette – شوكة
+
+🇫🇷 Fourchette 🇸🇾 شوكة 🇺🇸 Fork
+
+![fork Stainless steel isolated over the white background](https://images.openai.com/static-rsc-4/nRoiHqbe4259Xiy_MSw7SITmGTbu7RFqdfR3ZsTb3NnGWS5kgVsSO66E60uPi7AAGNZzz7wHEhlPwiUpeg2rwTvCxMChk_da5Yk-JpJGu50umNCHpUXGVSekuFuNZpRxfkAU65Xr4s6wB-fXBFahxu1UPLzOnOq0jaqZ7ndFkTZ0CONlGk2R2A9zDwzG70as?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je mange avec une fourchette. 🇸🇾 آكل بالشوكة. 🇺🇸 I eat with a fork.
+
+🇫🇷 Où est ma fourchette ? 🇸🇾 أين شوكتي؟ 🇺🇸 Where is my fork?
+
+🇫🇷 Je prends une fourchette. 🇸🇾 آخذ شوكة. 🇺🇸 I take a fork.
+
+### 5. Couteau – سكين
+
+🇫🇷 Couteau 🇸🇾 سكين 🇺🇸 Knife
+
+![New kitchen knife](https://images.openai.com/static-rsc-4/5ym8jnFYrH_vbxoZCiT5InttcrDd5O-GpFMQThzlj1odw73A6OE_CoIPxkzFDnGSO8S5_JNk8poqBoBaX_DHKJnswyZig9Z9O2SronZD1WFe8wbkP8RVXPrQZWwxgarWielPhlhRdiWP-F38YKoQT2UMSkzrnXzXcdMRkd4DY2LlzWdZWmTkDAh5KnpZRYsK?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je coupe le pain avec un couteau. 🇸🇾 أقطع الخبز بالسكين. 🇺🇸 I cut the bread with a knife.
+
+🇫🇷 Attention, le couteau est tranchant. 🇸🇾 انتبه، السكين حاد. 🇺🇸 Be careful, the knife is sharp.
+
+🇫🇷 Je lave le couteau. 🇸🇾 أغسل السكين. 🇺🇸 I wash the knife.
+
+### 6. Cuillère – ملعقة
+
+🇫🇷 Cuillère 🇸🇾 ملعقة 🇺🇸 Spoon
+
+![12 Piece Harley 18-0 Stainless Steel Table Spoon – Standard Gifts](https://images.openai.com/static-rsc-4/MTqxWwin-bPyzx01fbCqXy56Z6evn9cmgzNDt6PqqNM38KIOrQBeKUOQlZrYQDBmmcUh-EVhvs1IuoyMjCk73lSAMsa_URZG-C7l0nC4GOgdL-AuPEVPYosIrzYD6yPKTRGK83-bf4p-GCJDuA75_vLIOLiUn64APHMVUV1U4VxFUrYcbqJx5r1k27DCBQdp?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je mange la soupe avec une cuillère. 🇸🇾 أتناول الحساء بالملعقة. 🇺🇸 I eat soup with a spoon.
+
+🇫🇷 Donne-moi une cuillère, s'il te plaît. 🇸🇾 أعطني ملعقة من فضلك. 🇺🇸 Give me a spoon, please.
+
+🇫🇷 La cuillère est dans le tiroir. 🇸🇾 الملعقة في الدرج. 🇺🇸 The spoon is in the drawer.
+
+### 7. Réfrigérateur – ثلاجة
+
+🇫🇷 Réfrigérateur 🇸🇾 ثلاجة 🇺🇸 Refrigerator
+
+![Ecovida 404 El producto no existe.](https://images.openai.com/static-rsc-4/Xfdv0FHq_WgxWttRrMlU7KSnji45UwjCS0dZ32VQsz6cF9aIccLINnDh3EG7ToFIkaIkvdSVNt9P_WuQKH8d7ovE3Y6sJ_B4DJMVbwTaw-KiS9J8hghr_tsovTLcGJmrwqj8bzUb_kSBmnBZi5HIs3bpSj5oZFM-1KhkBi4veReryU0PP8SfpdRNvJgkRb_P?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je mets le lait au réfrigérateur. 🇸🇾 أضع الحليب في الثلاجة. 🇺🇸 I put the milk in the refrigerator.
+
+🇫🇷 Ouvre le réfrigérateur. 🇸🇾 افتح الثلاجة. 🇺🇸 Open the refrigerator.
+
+🇫🇷 Le réfrigérateur est plein. 🇸🇾 الثلاجة ممتلئة. 🇺🇸 The refrigerator is full.
+
+### 8. Four – فرن
+
+🇫🇷 Four 🇸🇾 فرن 🇺🇸 Oven
+
+![Electric oven](https://images.openai.com/static-rsc-4/QSaB4X8RFiCvB5bb6ooT2jQh0m1BWRJ4KPGmfXYj7RjRbjStLLvDL2yJgwZgkUkmbzsZbqDBEeR430RIsfveA2C6cdVvWJA634B8ybbnINkZiJPTGzWETygs0y1IDZ7CKw3SonQg_4DZIFnF0pVJLROnyRrVYTfT_RMH4z_e1P8ch39P7JLjJfvzxHNE1wD1?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je fais cuire le gâteau au four. 🇸🇾 أخبز الكعكة في الفرن. 🇺🇸 I bake the cake in the oven.
+
+🇫🇷 Préchauffe le four. 🇸🇾 سخّن الفرن مسبقاً. 🇺🇸 Preheat the oven.
+
+🇫🇷 Le four est chaud. 🇸🇾 الفرن ساخن. 🇺🇸 The oven is hot.
+
+### 9. Mixeur – خلاط
+
+🇫🇷 Mixeur 🇸🇾 خلاط 🇺🇸 Blender
+
+![Empty electric blender on white background,kitchen concept](https://images.openai.com/static-rsc-4/u7bFyMR-bAQ0mFAGm8XNCTaGB0INa6ooNg9UqhB4FstTifJq5OYK2okLM9W8eX4acAvv0uGokY0_XwupmI-p8wN1o7mkGkB-cW_sL3VdxHj2TN5N6UQge7FtmMXO3uff1wGbhwMOktxGKMdg9ASgvQkeGKF5dW3A5bjDGxIWEa87S1VfCXW2UzVh2IsiUtbL?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 J'utilise le mixeur pour préparer un jus. 🇸🇾 أستخدم الخلاط لتحضير العصير. 🇺🇸 I use the blender to make juice.
+
+🇫🇷 Le mixeur est sur la table. 🇸🇾 الخلاط على الطاولة. 🇺🇸 The blender is on the table.
+
+🇫🇷 Je nettoie le mixeur. 🇸🇾 أنظف الخلاط. 🇺🇸 I clean the blender.
+
+### 10. Planche à découper – لوح تقطيع
+
+🇫🇷 Planche à découper 🇸🇾 لوح تقطيع 🇺🇸 Cutting board
+
+![Wooden Cutting Board Isolated](https://images.openai.com/static-rsc-4/b_1PJCDbdT1PVeSt5HtgRDyiK_ZanqGZsQvicG5LLmZpAMe-bgNxyCefKmNLmTOOUWpeIeIGLHsWkIPj_pxWBQ1zgKvz4yZGlprc8hxfTFYz1br-rgzzEAymGneO7KytJjTyxsbJyKgkzlcmO2VHJjxKjKyj7e9zGCW0FaejMtE64O47ls-YoupTtoK9fwfL?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je coupe les légumes sur la planche à découper. 🇸🇾 أقطع الخضار على لوح التقطيع. 🇺🇸 I cut vegetables on the cutting board.
+
+🇫🇷 La planche à découper est propre. 🇸🇾 لوح التقطيع نظيف. 🇺🇸 The cutting board is clean.
+
+🇫🇷 Pose le pain sur la planche à découper. 🇸🇾 ضع الخبز على لوح التقطيع. 🇺🇸 Put the bread on the cutting board.
+
+### 11. Éplucheur – مقشرة
+
+🇫🇷 Éplucheur 🇸🇾 مقشرة 🇺🇸 Peeler
+
+![Fruit and Veggie Swivel Peeler](https://images.openai.com/static-rsc-4/KJRenk_DgbwCl2eiGt-AfrCLcz0tmBrssebtuN1dTSvR9tNKpzHhE5KEW6v6nXg5Qk2ELmuH2qHWLS-MyYwqllI5dxH5QkTo-DpK7G-GnaIwYLXQOan-BngOoD3svHH2hSAgPb6SkxG1OluU_tB3Ydo7BOGbL5dECXdloh7OHZglBLELvFTp5FWbfQm4EBU0?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 J'épluche les pommes de terre avec un éplucheur. 🇸🇾 أقشر البطاطا بالمقشرة. 🇺🇸 I peel potatoes with a peeler.
+
+🇫🇷 Où est l'éplucheur ? 🇸🇾 أين المقشرة؟ 🇺🇸 Where is the peeler?
+
+🇫🇷 Je lave l'éplucheur. 🇸🇾 أغسل المقشرة. 🇺🇸 I wash the peeler.
+
+### 12. Râpe – مبشرة
+
+🇫🇷 Râpe 🇸🇾 مبشرة 🇺🇸 Grater
+
+![Râpe Inox 4 Faces Black Menu - H. 24 Cm - Toute l'offre ustensile de cusine BUT](https://images.openai.com/static-rsc-4/PkST6dGP8BWOHKA78hStU1NUdGfO0XkWt2NpsF0XjA2urMLuohwJ02LSP72L4utUzR4V2anAWEyJwEe81bblYNTcRe1rzHBqZaGehn7HRKU0JWPtt_HwcCXGbmkMnUVjBLdfzw4eGhR3ECM9ZWn1KqWR-3I8cmGwOKfS1UFOyhaqdwczmejdQKOCKGIfJKfb?purpose=fullsize)
+
+العبارات:
+
+🇫🇷 Je râpe le fromage. 🇸🇾 أبشر الجبن. 🇺🇸 I grate the cheese.
+
+🇫🇷 La râpe est dans le tiroir. 🇸🇾 المبشرة في الدرج. 🇺🇸 The grater is in the drawer.
+
+🇫🇷 Attention, la râpe est tranchante. 🇸🇾 انتبه، المبشرة حادة. 🇺🇸 Be careful, the grater is sharp.`;
 var KITCHEN_TEMPLATE_TEXT=`### 🍳 Vocabulaire de la cuisine – مفردات المطبخ
 
 ### المجموعة 1: أدوات الطبخ – Les ustensiles de cuisine
@@ -1149,10 +1318,10 @@ function lessonSheet(existing){
  if(!folderId){toast('ضيف مجلد أولاً');return}
  var sn=starterNames(),chars=(existing?existing.characters.map(function(c){return {id:c.id,name:c.name,color:c.color,voices:Object.assign({},c.voices)}}):[defaultChar(sn[0],0),defaultChar(sn[1],1)]);
  var count=chars.length;
- openSheet('<h3>'+(existing?'تعديل المحادثة':'محادثة جديدة')+'</h3><p>اختار عدد الشخصيات وأسماءهن وأصواتهن، والصق الحوار بأي صيغة. الأفضل: اسم الشخصية ثم 🇫🇷 🇸🇾 🇺🇸.</p><input class="field" id="lessonName" placeholder="اسم المحادثة، مثلاً: بالمطعم" value="'+esc(existing?existing.name:'')+'"><div class="row"><select class="field" id="charCount">'+Array.from({length:8},function(_,i){var n=i+1,label=charCountLabel(n);return '<option value="'+n+'" '+(n===count?'selected':'')+'>'+label+'</option>'}).join('')+'</select><button class="btn" id="templateBtn">📋 النماذج</button></div><div class="templatebox" id="templateBox" style="display:none"><div class="templaterow"><span>💬 نموذج محادثة</span><button class="templatecopy" id="copyDialogueTemplate" title="نسخ">📋</button></div><div class="templaterow"><span>🖼 نموذج مفردات بالصور</span><button class="templatecopy" id="copyKitchenTemplate" title="نسخ">📋</button></div></div><div id="charsEdit"></div><textarea class="field" id="raw" placeholder="الصق المحادثة هون…">'+esc(existing?existing.raw:'')+'</textarea><div class="row"><button class="btn" id="cancel">إلغاء</button><button class="btn main" id="saveL">'+(existing?'حفظ':'إضافة')+'</button></div>');
+ openSheet('<h3>'+(existing?'تعديل المحادثة':'محادثة جديدة')+'</h3><p>اختار عدد الشخصيات وأسماءهن وأصواتهن، والصق الحوار بأي صيغة. الأفضل: اسم الشخصية ثم 🇫🇷 🇸🇾 🇺🇸.</p><input class="field" id="lessonName" placeholder="اسم المحادثة، مثلاً: بالمطعم" value="'+esc(existing?existing.name:'')+'"><div class="row"><select class="field" id="charCount">'+Array.from({length:8},function(_,i){var n=i+1,label=charCountLabel(n);return '<option value="'+n+'" '+(n===count?'selected':'')+'>'+label+'</option>'}).join('')+'</select><button class="btn" id="templateBtn">📋 النماذج</button></div><div class="templatebox" id="templateBox" style="display:none"><div class="templaterow"><span>💬 نموذج محادثة</span><button class="templatecopy" id="copyDialogueTemplate" title="نسخ">📋</button></div><div class="templaterow"><span>🖼 نموذج مفردات بالصور</span><button class="templatecopy" id="copyKitchenTemplate" title="نسخ">📋</button></div><div class="templaterow"><span>🖼 نموذج مفردة وصورة</span><button class="templatecopy" id="copySingleTemplate" title="نسخ">📋</button></div></div><div id="charsEdit"></div><textarea class="field" id="raw" placeholder="الصق المحادثة هون…">'+esc(existing?existing.raw:'')+'</textarea><div class="row"><button class="btn" id="cancel">إلغاء</button><button class="btn main" id="saveL">'+(existing?'حفظ':'إضافة')+'</button></div>');
  var cur=drawCharEditors(chars,count);
  $('#charCount').onchange=function(){cur=readCharEditors();cur=drawCharEditors(cur,parseInt(this.value,10))};
- $('#templateBtn').onclick=function(){var box=$('#templateBox');box.style.display=box.style.display==='none'?'grid':'none'};$('#copyDialogueTemplate').onclick=function(){copyTemplateText()};$('#copyKitchenTemplate').onclick=function(){copyTemplateText(KITCHEN_TEMPLATE_TEXT)};
+ $('#templateBtn').onclick=function(){var box=$('#templateBox');box.style.display=box.style.display==='none'?'grid':'none'};$('#copyDialogueTemplate').onclick=function(){copyTemplateText()};$('#copyKitchenTemplate').onclick=function(){copyTemplateText(KITCHEN_TEMPLATE_TEXT)};$('#copySingleTemplate').onclick=function(){copyTemplateText(SINGLE_VOCAB_TEMPLATE_TEXT)};
  $('#cancel').onclick=closeSheet;
  $('#saveL').onclick=function(){
   var typed=readCharEditors(),raw=$('#raw').value.trim(),name=$('#lessonName').value.trim();
