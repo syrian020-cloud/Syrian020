@@ -1467,9 +1467,6 @@ function vocabLines(sc){
  }
  return vocab;
 }
-function vocabSetLabel(sc){
- var vocab=vocabLines(sc);return vocab.length?vocab.map(function(x){return x.fr}).join(' + '):'';
-}
 function imageItems(l,mode){
  var out=[],seen={};
  function add(si,suffix,image,label,line){
@@ -1481,7 +1478,8 @@ function imageItems(l,mode){
   if(!sc.image)return;
   var lines=(sc.lines||[]).filter(function(x){return x.fr}),vocab=vocabLines(sc);
   if(mode==='phrases'){lines.slice(vocab.length).forEach(function(line,pi){add(si,'p'+pi,sc.image,line.fr,line)});return}
-  add(si,'',sc.image,vocabSetLabel(sc)||latinTitlePart(sc.title),vocab[0]||lines[0]);
+  if(vocab.length)vocab.forEach(function(line,vi){add(si,'v'+vi,sc.image,line.fr,line)});
+  else add(si,'',sc.image,latinTitlePart(sc.title),lines[0]);
  });
  return out;
 }
