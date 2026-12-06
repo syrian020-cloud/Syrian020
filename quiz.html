@@ -266,8 +266,8 @@ function parseBulk(text){
   if(m){pendingQ=m[1].trim();return}
   m=/^(?:a|answer|réponse|جواب|ج)\s*[:：\-]\s*(.+)$/i.exec(line);
   if(m){if(pendingQ){push(pendingQ,m[1]);pendingQ=''}else left.push(line);return}
-  var sep=null;
-  ['=>','=','|','::','\t',' — ',' – ',' - ',' : '].forEach(function(s){if(sep==null&&line.indexOf(s)>0)sep=s});
+  var sep=null,sepPos=-1;
+  ['=>','=','|','::','\t',' — ',' – ',' - ',' : '].forEach(function(s){var p=line.indexOf(s);if(p>0&&(sepPos<0||p<sepPos||(p===sepPos&&s.length>sep.length))){sep=s;sepPos=p}});
   if(sep){var parts=line.split(sep);push(parts.shift(),parts.join(sep));return}
   var qi=line.indexOf('?');
   if(qi>0&&line.slice(qi+1).trim()){push(line.slice(0,qi+1),line.slice(qi+1));return}
