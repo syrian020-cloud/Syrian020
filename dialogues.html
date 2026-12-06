@@ -1458,7 +1458,7 @@ function startMatchGame(l,q,a){
  var all=shuffleArr(pool),pages=[],pi=0,totalDone=0,wrong=0,items=[],sel=null,done=0;
  for(var i=0;i<all.length;i+=8)pages.push(all.slice(i,i+8));
  var ov=gameOverlay(T('matchGame')),body=ov.querySelector('#gameBody'),speechTimer=null;
- function speakCard(line,lang,delay){clearTimeout(speechTimer);speechTimer=setTimeout(function(){if(ov.isConnected)speakGameLoop(l,line,lang)},delay||0)}
+ function speakCard(line,lang,delay,once){clearTimeout(speechTimer);speechTimer=setTimeout(function(){if(ov.isConnected)(once?speakGame:speakGameLoop)(l,line,lang)},delay||0)}
  function paintScore(){ov.querySelector('#gameScore').textContent=(totalDone+done)+'/'+all.length}
  function paint(){
   paintScore();
@@ -1468,7 +1468,7 @@ function startMatchGame(l,q,a){
    var line=items.filter(function(x){return x.id===c.dataset.id})[0],lang=c.dataset.side==='q'?q:a;
    if(c.dataset.side==='q'){speakCard(line,lang);if(sel)sel.classList.remove('sel');sel=c;c.classList.add('sel');return}
    if(!sel){speakCard(line,lang);return}
-   stopAll();var matched=sel.dataset.id===c.dataset.id;playFeedback(matched);speakCard(line,lang,330);
+   stopAll();var matched=sel.dataset.id===c.dataset.id;playFeedback(matched);speakCard(line,lang,330,true);
    if(matched){sel.classList.add('done');c.classList.add('done');sel=null;done++;paintScore();if(done===items.length)setTimeout(function(){if(ov.isConnected)nextPage()},500)}
    else{wrong++;c.classList.add('bad');setTimeout(function(){c.classList.remove('bad')},380)}
   }});
