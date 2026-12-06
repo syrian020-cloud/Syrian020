@@ -1507,7 +1507,7 @@ function startImageGame(l,mode){
   body.querySelectorAll('.gamecard').forEach(function(c){c.onclick=function(){
    if(lock)return;lock=true;var ok=opts[+c.dataset.i]===cur;if(ok){score++;speakImageItem(l,cur)}c.classList.add(ok?'done':'bad');
    body.querySelectorAll('.gamecard').forEach(function(x){if(opts[+x.dataset.i]===cur)x.classList.add('done')});
-   setTimeout(function(){idx++;idx<rounds.length?round():endGame(ov,score,rounds.length,function(){startImageGame(l)})},900);
+   setTimeout(function(){idx++;idx<rounds.length?round():endGame(ov,score,rounds.length,function(){startImageGame(l,mode)})},900);
   }});
  }
  round();
