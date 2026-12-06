@@ -1490,12 +1490,13 @@ function imageGameModeSheet(l){
  $('#imgVocabG').onclick=function(){closeSheet();startImageGame(l,'vocab')};$('#imgPhrasesG').onclick=function(){closeSheet();startImageGame(l,'phrases')};
 }
 function startImageGame(l,mode){
- var items=imageItems(l,mode||'vocab');if(items.length<2){toast(T('noImages'));return}
+ var gameMode=mode||'vocab',items=imageItems(l,gameMode);if(items.length<2){toast(T('noImages'));return}
  var rounds=shuffleArr(items),ov=gameOverlay(T('imageGame')),body=ov.querySelector('#gameBody'),idx=0,score=0,lock=false;
  function fillers(cur){
   var used={},opts=[cur];used[norm(cur.label)]=1;
   shuffleArr(items.filter(function(x){return x!==cur&&x.image!==cur.image})).forEach(function(x){if(opts.length<4&&!used[norm(x.label)]){used[norm(x.label)]=1;opts.push(x)}});
   if(opts.length<4)shuffleArr(allLines(l).filter(function(x){return x.fr&&x._scene!==cur.scene})).forEach(function(x,i){var label=x.fr;if(opts.length<4&&!used[norm(label)]){used[norm(label)]=1;opts.push({id:'x'+idx+'-'+i,label:label})}});
+  if(opts.length<4){var backup=gameMode==='phrases'?['Je regarde la photo.','Je prends une photo.','La photo est belle.','Je vois une image.']:['Chat','Chien','Livre','Table','Maison','Voiture','Fenêtre','Porte'];shuffleArr(backup).forEach(function(label,i){if(opts.length<4&&!used[norm(label)]){used[norm(label)]=1;opts.push({id:'backup'+idx+'-'+i,label:label})}})}
   if(opts.length<4)shuffleArr(items.filter(function(x){return x!==cur})).forEach(function(x){if(opts.length<4&&!used[norm(x.label)]){used[norm(x.label)]=1;opts.push(x)}});
   return shuffleArr(opts);
  }
@@ -1507,7 +1508,7 @@ function startImageGame(l,mode){
   body.querySelectorAll('.gamecard').forEach(function(c){c.onclick=function(){
    if(lock)return;lock=true;var ok=opts[+c.dataset.i]===cur;if(ok){score++;speakImageItem(l,cur)}c.classList.add(ok?'done':'bad');
    body.querySelectorAll('.gamecard').forEach(function(x){if(opts[+x.dataset.i]===cur)x.classList.add('done')});
-   setTimeout(function(){idx++;idx<rounds.length?round():endGame(ov,score,rounds.length,function(){startImageGame(l,mode)})},900);
+   setTimeout(function(){idx++;idx<rounds.length?round():endGame(ov,score,rounds.length,function(){startImageGame(l,gameMode)})},900);
   }});
  }
  round();
