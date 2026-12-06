@@ -20,7 +20,7 @@
 (function () {
   'use strict';
 
-  var DEFAULT_VOICES = { fr: 'fr-FR-YvetteNeural', ar: 'ar-SY-AmanyNeural', en: 'en-US-JennyNeural',
+  var DEFAULT_VOICES = { fr: 'fr-FR-DeniseNeural', ar: 'ar-SY-AmanyNeural', en: 'en-US-JennyNeural',
     zh: 'zh-CN-XiaoxiaoNeural', ja: 'ja-JP-NanamiNeural', ko: 'ko-KR-SunHiNeural',
     th: 'th-TH-PremwadeeNeural', vi: 'vi-VN-HoaiMyNeural', hi: 'hi-IN-SwaraNeural',
     el: 'el-GR-NestorasNeural', ka: 'ka-GE-EkaNeural',
@@ -52,7 +52,7 @@
     ml: 'ml-IN-SobhanaNeural',
     // no Edge neural voice → closest supported language
     be: 'ru-RU-SvetlanaNeural', dv: 'hi-IN-SwaraNeural', ti: 'am-ET-MekdesNeural',
-    ky: 'ru-RU-SvetlanaNeural', mg: 'fr-FR-YvetteNeural', mt: 'it-IT-ElsaNeural',
+    ky: 'ru-RU-SvetlanaNeural', mg: 'fr-FR-DeniseNeural', mt: 'it-IT-ElsaNeural',
     sm: 'en-US-JennyNeural', to: 'en-US-JennyNeural', kl: 'da-DK-JeppeNeural',
     fo: 'da-DK-JeppeNeural', tk: 'tr-TR-EmelNeural', tg: 'fa-IR-DilaraNeural',
     hy: 'en-US-JennyNeural', dz: 'ne-NP-HemkalaNeural', lb: 'de-DE-KatjaNeural',
@@ -61,24 +61,19 @@
     ny: 'en-ZA-LeahNeural', st: 'en-ZA-LeahNeural', tn: 'en-ZA-LeahNeural',
     xh: 'xh-ZA-PhumezaNeural', rw: 'sw-KE-ZuriNeural', ps: 'ps-AF-LatifaNeural',
     ha: 'ha-NG-AbeoNeural', ig: 'ig-NG-EzinneNeural', ku: 'tr-TR-EmelNeural',
-    ln: 'fr-CD-ElieNeural', lu: 'fr-FR-YvetteNeural'
+    ln: 'fr-CD-ElieNeural', lu: 'fr-FR-DeniseNeural'
   };
   for (var _dvm in DEFAULT_VOICES_MORE) if (!DEFAULT_VOICES[_dvm]) DEFAULT_VOICES[_dvm] = DEFAULT_VOICES_MORE[_dvm];
 
   var DEFAULT_RATES = { fr: -8, ar: 0, en: 0 };
-  var RETIRED_VOICES = {
-    'fr-FR-DeniseNeural': 'fr-FR-YvetteNeural',
-    'fr-FR-EloiseNeural': 'fr-FR-YvetteNeural',
-    'fr-FR-VivienneMultilingualNeural': 'fr-FR-YvetteNeural',
-    'fr-FR-HenriNeural': 'fr-FR-YvesNeural',
-    'fr-FR-RemyMultilingualNeural': 'fr-FR-YvesNeural'
-  };
-  function currentVoice(v) { return RETIRED_VOICES[v] || v; }
+  function currentVoice(v) { return v; }
 
   /* Neural voices per UI language — Edge names also used by the web
    * preview; on web (ResponsiveVoice fallback) the choice is ignored. */
   var VOICE_OPTIONS = {
     fr: [
+      'fr-FR-DeniseNeural', 'fr-FR-EloiseNeural', 'fr-FR-HenriNeural',
+      'fr-FR-VivienneMultilingualNeural', 'fr-FR-RemyMultilingualNeural',
       'fr-FR-YvetteNeural', 'fr-FR-YvesNeural',
       'fr-CA-SylvieNeural', 'fr-CA-JeanNeural', 'fr-CA-AntoineNeural', 'fr-CA-ThierryNeural',
       'fr-BE-CharlineNeural', 'fr-BE-GerardNeural',
@@ -130,7 +125,7 @@
     ]
   };
   var VOICE_EXTRA = {
-    "fr": ["fr-FR-YvetteNeural", "fr-FR-YvesNeural"],
+    "fr": ["fr-FR-DeniseNeural", "fr-FR-EloiseNeural", "fr-FR-HenriNeural", "fr-FR-RemyMultilingualNeural", "fr-FR-VivienneMultilingualNeural", "fr-FR-YvesNeural", "fr-FR-YvetteNeural"],
     "ar": ["ar-SY-AmanyNeural", "ar-SY-LaithNeural"],
     "en": ["en-US-AnaNeural", "en-US-AndrewMultilingualNeural", "en-US-AndrewNeural", "en-US-AriaNeural", "en-US-AvaMultilingualNeural", "en-US-AvaNeural", "en-US-BrianMultilingualNeural", "en-US-BrianNeural", "en-US-ChristopherNeural", "en-US-EmmaMultilingualNeural", "en-US-EmmaNeural", "en-US-EricNeural", "en-US-GuyNeural", "en-US-JennyNeural", "en-US-MichelleNeural", "en-US-RogerNeural", "en-US-SteffanNeural"],
     "zh": ["zh-CN-XiaoxiaoNeural", "zh-CN-XiaoyiNeural", "zh-CN-YunjianNeural", "zh-CN-YunxiNeural", "zh-CN-YunxiaNeural", "zh-CN-YunyangNeural", "zh-CN-liaoning-XiaobeiNeural", "zh-CN-shaanxi-XiaoniNeural", "zh-HK-HiuGaaiNeural", "zh-HK-HiuMaanNeural", "zh-HK-WanLungNeural", "zh-TW-HsiaoChenNeural", "zh-TW-HsiaoYuNeural", "zh-TW-YunJheNeural"],
@@ -249,11 +244,6 @@
   function voiceOf(lang) {
     var v = ls('edge_voice_' + lang);
     var opts = VOICE_OPTIONS[lang] || VOICE_EXTRA[lang] || [];
-    // ignore saved names that are no longer offered (retired voices)
-    if (v && RETIRED_VOICES[v]) {
-      v = RETIRED_VOICES[v];
-      lsSet('edge_voice_' + lang, v);
-    }
     if (v && (opts.indexOf(v) >= 0 || v === DEFAULT_VOICES[lang])) return v;
     return DEFAULT_VOICES[lang] || DEFAULT_VOICES.fr;
   }
