@@ -553,6 +553,7 @@ function parseConversation(raw){
    seenHeading=true;newScene(title);return;
   }
   if(/^(?:العبارات|عبارات|أمثلة|examples?|phrases?)\s*[:：]\s*$/i.test(line))return;
+  if(/^(?:سنبدأ|سأبدأ|نبدأ)\s/.test(line)&&line.indexOf(':')>=0)return;
   var sp=null,rest='';
   var sm=line.match(/^([^:：]{1,45})[:：]\s*(.*)$/),startsLang=/^(?:🇫🇷|🇸🇾|🇺🇸|🇬🇧|(?:FR|AR|EN)\b)/i.test(line);
   if(sm&&!startsLang&&sm[1].indexOf('http')!==0){
@@ -838,7 +839,8 @@ function rowHtml(line,lang,flag){
 function renderLesson(){
  var l=lessonById(state.lessonId);if(!l){state.view='home';render();return}
  fab.classList.add('hide');playerbar.classList.add('show');
- var chars=(l.characters||[]).map(function(c){return c.name}).join('، '),mode=playMode();
+ var chars=(l.characters||[]).map(function(c){return c.name}).join('، '),mode=playMode(),usedSpeakers={};
+ allLines(l).forEach(function(line){if(line.speakerId)usedSpeakers[line.speakerId]=1});var singleSpeaker=Object.keys(usedSpeakers).length<=1;
  var html='<div class="back"><button class="iconbtn" data-nav="folder">‹</button><div class="title"><h2>'+esc(l.name)+'</h2><p>'+countLines(l)+' '+T('lines')+' · '+esc(chars)+'</p></div><button class="iconbtn" data-menu-lesson="'+l.id+'">⋮</button></div>'+
  '<div class="toolbar"><span class="pill on">🎭 '+T('chars')+': '+l.characters.length+'</span><span class="pill">🔊 <select id="playMode"><option value="all">FR + AR + EN</option><option value="frar">FR + AR</option><option value="fren">FR + EN</option><option value="fr">FR</option><option value="ar">AR</option><option value="en">EN</option></select></span><button class="pill" data-edit-chars="'+l.id+'">'+T('voices')+'</button></div>';
  l.scenes.forEach(function(sc){
@@ -847,7 +849,7 @@ function renderLesson(){
   sc.lines.forEach(function(line){
    if(line.note&&!line.fr&&!line.ar&&!line.en){html+='<div class="note">'+esc(line.note)+'</div>';return}
    var ch=charOf(l,line),initial=(ch.name||'؟').trim().charAt(0);
-   html+='<div class="turn" data-turn="'+line.id+'"><div class="avatar" style="--c:'+esc(ch.color||'#42e8c7')+'">'+esc(initial)+'</div><div><div class="who"><b>'+esc(ch.name)+'</b><button class="turnact" data-ai-line="'+line.id+'" title="شرح الجملة بـ Google AI">✨</button><button class="turnact '+(db.notes[line.id]?'note-on':'')+'" data-note-line="'+line.id+'" title="دفتر الملاحظات">'+(db.notes[line.id]?'📔':'📓')+'</button><button data-edit-char="'+ch.id+'">'+T('voice')+'</button></div>'+rowHtml(line,'fr','🇫🇷')+rowHtml(line,'ar','🇸🇾')+rowHtml(line,'en','🇺🇸')+'</div></div>';
+   html+='<div class="turn" data-turn="'+line.id+'"><div class="avatar" style="--c:'+esc(ch.color||'#42e8c7')+'">'+esc(initial)+'</div><div><div class="who">'+(singleSpeaker?'':'<b>'+esc(ch.name)+'</b>')+'<button class="turnact" data-ai-line="'+line.id+'" title="شرح الجملة بـ Google AI">✨</button><button class="turnact '+(db.notes[line.id]?'note-on':'')+'" data-note-line="'+line.id+'" title="دفتر الملاحظات">'+(db.notes[line.id]?'📔':'📓')+'</button><button data-edit-char="'+ch.id+'">'+T('voice')+'</button></div>'+rowHtml(line,'fr','🇫🇷')+rowHtml(line,'ar','🇸🇾')+rowHtml(line,'en','🇺🇸')+'</div></div>';
   });
  });
  view.innerHTML=html;
