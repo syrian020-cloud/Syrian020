@@ -141,7 +141,7 @@ public class EdgeTtsPlugin extends Plugin {
     @PluginMethod
     public void speak(PluginCall call) {
         String text = call.getString("text");
-        String voice = call.getString("voice", "fr-FR-DeniseNeural");
+        String voice = call.getString("voice", "fr-FR-YvetteNeural");
         String rate = call.getString("rate", "+0%");
         if (text == null || text.trim().isEmpty()) {
             call.reject("missing text");
@@ -190,7 +190,7 @@ public class EdgeTtsPlugin extends Plugin {
                     JSONObject it = arr.getJSONObject(i);
                     String text = it.optString("text", "").trim();
                     if (text.isEmpty()) continue;
-                    String voice = it.optString("voice", "fr-FR-DeniseNeural");
+                    String voice = it.optString("voice", "fr-FR-YvetteNeural");
                     String rate = it.optString("rate", "+0%");
                     File part = synth(text, voice, rate);
                     FileInputStream in = null;
@@ -321,7 +321,7 @@ public class EdgeTtsPlugin extends Plugin {
         return sb.toString();
     }
 
-    // "fr-FR-DeniseNeural" -> "Microsoft Server Speech Text to Speech Voice (fr-FR, DeniseNeural)"
+    // "fr-FR-YvetteNeural" -> "Microsoft Server Speech Text to Speech Voice (fr-FR, YvetteNeural)"
     // (the full form the real Edge browser sends)
     private static String fullVoiceName(String v) {
         if (v.startsWith("Microsoft Server Speech")) return v;

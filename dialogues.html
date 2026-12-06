@@ -233,8 +233,8 @@ function applyUiShell(){
 var FEMALE=['مريم','ماريا','زينب','سارة','نور','ليلى','سلمى','هند','رنا','اماني','أماني','لانا','ريم','amina','maria','marie','sara','zeinab','mary'];
 var MALE=['محمد','احمد','أحمد','علي','عمر','خالد','نادل','رامي','سامي','ليث','تيم','mohamed','mohammed','ali','omar','garcon','serveur'];
 var VDEF={
- frF:['fr-FR-DeniseNeural','fr-FR-EloiseNeural','fr-FR-VivienneMultilingualNeural','fr-CA-SylvieNeural'],
- frM:['fr-FR-HenriNeural','fr-FR-RemyMultilingualNeural','fr-CA-JeanNeural','fr-CH-FabriceNeural'],
+ frF:['fr-FR-YvetteNeural','fr-CA-SylvieNeural','fr-BE-CharlineNeural','fr-CH-ArianeNeural'],
+ frM:['fr-FR-YvesNeural','fr-CA-JeanNeural','fr-CA-AntoineNeural','fr-CA-ThierryNeural'],
  arF:['ar-SY-AmanyNeural','ar-LB-LaylaNeural','ar-JO-SanaNeural','ar-EG-SalmaNeural'],
  arM:['ar-SY-LaithNeural','ar-LB-RamiNeural','ar-JO-TaimNeural','ar-EG-ShakirNeural'],
  enF:['en-US-JennyNeural','en-US-AriaNeural','en-GB-SoniaNeural','en-AU-NatashaNeural'],
@@ -253,6 +253,7 @@ function defaultChar(name,i){
 function flagOfVoice(v){var m=/^[a-z]{2,3}-([A-Z]{2})/.exec(v||'');if(!m)return'';var c=m[1];return String.fromCodePoint(0x1F1E6+c.charCodeAt(0)-65)+String.fromCodePoint(0x1F1E6+c.charCodeAt(1)-65)}
 function vlabel(v){var n=String(v||'').replace(/MultilingualNeural$/,'').replace(/Neural$/,'').split('-').pop();return n+' '+flagOfVoice(v)}
 function voiceOptions(lang,cur){
+ if(window.EdgeTTS&&EdgeTTS.currentVoice)cur=EdgeTTS.currentVoice(cur);
  var arr=(window.EdgeTTS&&EdgeTTS.voices?EdgeTTS.voices(lang):[])||[];
  if(arr.indexOf(cur)<0&&cur)arr=[cur].concat(arr);
  return arr.map(function(v){return '<option value="'+esc(v)+'" '+(v===cur?'selected':'')+'>'+esc(vlabel(v))+'</option>'}).join('');
