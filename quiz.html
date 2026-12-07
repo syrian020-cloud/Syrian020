@@ -547,9 +547,29 @@ header.addEventListener('click',function(e){var b=e.target.closest('[data-action
  if(a==='back')back();else if(a==='cycle-lang')cycleLang();else if(a==='stop')stopAudio();else if(a==='menu')toggleMenu();
 });
 document.addEventListener('click',function(e){if(menuEl&&!e.target.closest('.menu-pop')&&!e.target.closest('[data-action="menu"]'))closeMenu()});
+var lastSpeakTap={key:'',time:0,timer:null};
 app.addEventListener('click',function(e){
  var speakBtn=e.target.closest('[data-action="speak"]');
- if(speakBtn){e.stopPropagation();var on=toggleSpeakLoop(decodeURIComponent(speakBtn.dataset.text||''),speakBtn.dataset.lang||'fr');document.querySelectorAll('.speak-looping').forEach(function(x){x.classList.remove('speak-looping')});if(on)speakBtn.classList.add('speak-looping');return}
+ if(speakBtn){
+  e.stopPropagation();
+  var spokenText=decodeURIComponent(speakBtn.dataset.text||''),spokenLang=speakBtn.dataset.lang||'fr';
+  var tapKey=spokenLang+'|'+spokenText,now=Date.now();
+  if(lastSpeakTap.key===tapKey&&now-lastSpeakTap.time<450){
+   clearTimeout(lastSpeakTap.timer);lastSpeakTap.key='';lastSpeakTap.time=0;stopAudio();
+   document.querySelectorAll('.speak-looping').forEach(function(x){x.classList.remove('speak-looping')});
+   openClipart(spokenText);return
+  }
+  clearTimeout(lastSpeakTap.timer);lastSpeakTap.key=tapKey;lastSpeakTap.time=now;
+  var pressed=speakBtn;
+  lastSpeakTap.timer=setTimeout(function(){
+   if(lastSpeakTap.key!==tapKey)return;
+   lastSpeakTap.key='';
+   var on=toggleSpeakLoop(spokenText,spokenLang);
+   document.querySelectorAll('.speak-looping').forEach(function(x){x.classList.remove('speak-looping')});
+   if(on)pressed.classList.add('speak-looping');
+  },330);
+  return
+ }
  var b=e.target.closest('[data-action]');if(!b)return;var a=b.dataset.action,id=b.dataset.id;
  if(a==='item-menu'){var wrap=b.closest('.item-menu-wrap'),was=wrap&&wrap.classList.contains('open');document.querySelectorAll('.item-menu-wrap.open').forEach(function(x){x.classList.remove('open')});if(wrap&&!was)wrap.classList.add('open')}
  else if(a==='toggle-card'){var card=b.closest('.study-card');if(card)card.classList.toggle('open')}
@@ -570,10 +590,6 @@ app.addEventListener('click',function(e){
  else if(a==='nextq')nextQuestion();
  else if(a==='restart-quiz')startQuiz(view.lessonId);
  else if(a==='back')back();
-});
-app.addEventListener('dblclick',function(e){
- var speakBtn=e.target.closest('[data-action="speak"]');if(!speakBtn)return;
- e.preventDefault();e.stopPropagation();stopAudio();openClipart(decodeURIComponent(speakBtn.dataset.text||''));
 });
 fab.addEventListener('click',function(){
  if(view.name==='folders')folderForm(null);
