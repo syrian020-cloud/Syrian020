@@ -548,17 +548,41 @@ function buildChoices(qz){
  return shuffle(opts);
 }
 function stopQuizTimer(){if(quizTimerId){clearInterval(quizTimerId);quizTimerId=null}}
+function deviceSpeakOnce(text,lang){
+ text=cleanSpeak(text);if(!text)return Promise.resolve();
+ var tp=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.TextToSpeech;
+ if(tp)return tp.speak({text:text,lang:lang==='ar'?'ar-SA':lang==='en'?'en-US':'fr-FR',rate:1,pitch:1,volume:1});
+ return webSpeak(text,lang);
+}
+function boundedSpeech(p,ms){
+ return new Promise(function(res){
+  var done=false,timer=setTimeout(function(){finish(false)},ms);
+  function finish(x){if(done)return;done=true;clearTimeout(timer);res(x)}
+  try{p.then(function(){finish(true)}).catch(function(){finish(false)})}catch(e){finish(false)}
+ });
+}
+function timeoutSpeechOnce(text,lang,qz){
+ var limit=Math.max(2800,Math.min(6500,String(text).length*130));
+ if(qz.timeoutUseDevice)return boundedSpeech(deviceSpeakOnce(text,lang),limit+1200);
+ return boundedSpeech(speakOnce(text,lang),limit).then(function(ok){
+  if(ok)return true;
+  qz.timeoutUseDevice=true;stopAudio();
+  return boundedSpeech(deviceSpeakOnce(text,lang),limit+1200);
+ });
+}
 function speakCorrectThenNext(qz){
  if(qz.timeoutSpeaking)return;
  qz.timeoutSpeaking=true;
  var idx=qz.idx,l=lesson(qz.lessonId),cur=qz.items[idx];
  if(!l||!cur){nextQuestion(true);return}
  var av=localizedItemText(cur.a,l,'a'),alang=localizedItemSpeechLang(cur.a,av,l,'a'),count=0;
+ if(qz.answerReady!==true)qz.timeoutUseDevice=true;
  function again(){
   if(quiz!==qz||qz.idx!==idx||view.name!=='quiz')return;
   if(count>=3){nextQuestion(true);return}
   count++;
-  speakOnce(av,alang).then(function(){setTimeout(again,180)}).catch(function(){setTimeout(again,180)});
+  stopAudio();
+  timeoutSpeechOnce(av,alang,qz).then(function(){setTimeout(again,180)}).catch(function(){setTimeout(again,180)});
  }
  again();
 }
@@ -593,6 +617,7 @@ function renderQuiz(){
  app.innerHTML='<div class="quiz-shell"><div class="quiz-top"><button class="quiz-home" data-action="back" title="'+esc(t('back'))+'">⌂</button><button class="quiz-stop" data-action="stop-audio" title="'+esc(t('stop'))+'">⏹</button><div class="quiz-title-pill">'+flag+' '+esc(l.name)+'</div><div class="quiz-score-wrap"><div class="score-pill split-score"><span class="good-score">✓ '+qz.score+'</span><span class="bad-score">✗ '+(qz.wrong||0)+'</span></div></div><button class="quiz-lang" data-action="cycle-lang">🌐 '+esc(uiLang.toUpperCase())+'</button></div><div class="quiz-count-row">'+timerHtml+'<div class="q-pill">Q'+(qz.idx+1)+' / '+qz.items.length+'</div></div><div class="progress"><div style="width:'+pct+'%"></div></div><div class="quiz-card"><div class="q-num">'+esc(t('chooseCorrect'))+'</div><div class="q-text" dir="auto">'+mdHtml(qShown)+' <button class="q-speak" data-action="speak" data-text="'+enc(qShown)+'" data-lang="'+esc(qLang)+'" title="'+esc(t('speech'))+'">🔊</button></div></div>'+
  shownChoices.map(function(c,i){var cls='';if(qz.answered){if(norm(c.orig)===norm(cur.a))cls=' correct';else if(qz.selected===i)cls=' wrong';else cls=' dim'}return '<button class="option'+cls+'" data-action="choose" data-i="'+i+'" '+(qz.answered?'disabled':'')+'><span class="radio">'+String.fromCharCode(65+i)+'</span><span class="opt-text" dir="auto">'+mdHtml(c.shown)+'</span><span class="mini-speak" data-action="speak" data-text="'+enc(c.shown)+'" data-lang="'+esc(c.lang)+'">🔊</span><span class="check-badge">✓</span></button>'}).join('')+
  '<div class="feedback"><div class="feedback-msg '+(qz.answered?(qz.lastGood?'good':'bad'):'')+'">'+(qz.answered?(qz.lastGood?'✅ '+esc(t('correct')):'❌ '+esc(t('wrong'))+' — '+esc(removeImageMd(correctShown))):'')+'</div></div><div class="quiz-actions"><button class="quiz-action hint-btn" data-action="hint">💡 '+esc(t('hint'))+'</button><button class="quiz-action listen-btn" data-action="google-answer" data-text="'+enc(qShown)+'" data-lang="'+esc(qLang)+'">🔎 Google AI</button><button class="quiz-action next-btn" data-action="nextq" '+(qz.answered?'':'disabled')+'>'+esc(qz.idx===qz.items.length-1?t('finish'):t('next'))+' ›</button></div></div>';
+ if(window.EdgeTTS&&qz.prewarmed!==qz.idx){qz.prewarmed=qz.idx;qz.answerReady=null;try{var preA=localizedItemText(cur.a,l,'a'),preText;var preLang=localizedItemSpeechLang(cur.a,preA,l,'a');preText=cleanSpeak(preA);if(preText)EdgeTTS.audio(preText,preLang).then(function(){if(quiz===qz)qz.answerReady=true},function(){if(quiz===qz)qz.answerReady=false})}catch(e){qz.answerReady=false}}
  if(autoSpeakOn()&&itemTranslationReady(cur.q,l,"q")&&qz.spoken!==qz.idx){qz.spoken=qz.idx;speak(qShown,qLang)}
  startQuizTimer();
 }
@@ -611,7 +636,7 @@ function choose(i){
  if(speakAnsOn())setTimeout(function(){var l=lesson(quiz.lessonId),av=localizedItemText(cur.a,l,"a");speak(av,localizedItemSpeechLang(cur.a,av,l,"a"))},220);
 }
 function nextQuestion(auto){
- if(!quiz)return;if(auto&&!quiz.answered)quiz.wrong=(quiz.wrong||0)+1;quiz.answered=false;quiz.choices=null;quiz.selected=-1;quiz.idx++;quiz.timerStart=Date.now();
+ if(!quiz)return;if(auto&&!quiz.answered)quiz.wrong=(quiz.wrong||0)+1;quiz.answered=false;quiz.choices=null;quiz.selected=-1;quiz.idx++;quiz.timerStart=Date.now();quiz.timeoutSpeaking=false;quiz.timeoutUseDevice=false;quiz.answerReady=null;
  if(quiz.idx>=quiz.items.length)quiz.finished=true;
  renderQuiz();
 }
