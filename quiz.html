@@ -548,6 +548,20 @@ function buildChoices(qz){
  return shuffle(opts);
 }
 function stopQuizTimer(){if(quizTimerId){clearInterval(quizTimerId);quizTimerId=null}}
+function speakCorrectThenNext(qz){
+ if(qz.timeoutSpeaking)return;
+ qz.timeoutSpeaking=true;
+ var idx=qz.idx,l=lesson(qz.lessonId),cur=qz.items[idx];
+ if(!l||!cur){nextQuestion(true);return}
+ var av=localizedItemText(cur.a,l,'a'),alang=localizedItemSpeechLang(cur.a,av,l,'a'),count=0;
+ function again(){
+  if(quiz!==qz||qz.idx!==idx||view.name!=='quiz')return;
+  if(count>=3){nextQuestion(true);return}
+  count++;
+  speakOnce(av,alang).then(function(){setTimeout(again,180)}).catch(function(){setTimeout(again,180)});
+ }
+ again();
+}
 function startQuizTimer(){
  stopQuizTimer();
  if(!quizTimerOn()||!quiz||quiz.finished)return;
@@ -558,7 +572,7 @@ function startQuizTimer(){
   var left=Math.ceil((total*1000-(Date.now()-qz.timerStart))/1000);
   var el=document.querySelector('[data-timer]');
   if(!el){stopQuizTimer();return}
-  if(left<=0){stopQuizTimer();nextQuestion(true);return}
+  if(left<=0){stopQuizTimer();el.textContent='0';speakCorrectThenNext(qz);return}
   el.textContent=left;
   el.classList.toggle('urgent',left<=5&&!qz.answered);
   if(left<=5&&qz.tickLeft!==left){qz.tickLeft=left;tone('tick')}
