@@ -155,7 +155,7 @@ function detectLang(text,l){
 }
 function counts(){return {folders:data.folders.length,lessons:data.lessons.length,items:data.items.length}}
 
-var TRCACHE='quizpro-tr-v1',trCache={},trPending={},trRenderTimer=null;
+var TRCACHE='quizpro-tr-v2',trCache={},trPending={},trRenderTimer=null;
 try{trCache=JSON.parse(localStorage.getItem(TRCACHE)||'{}')||{}}catch(e){trCache={}}
 function trKey(text,from,to){return from+'|'+to+'|'+text}
 function saveTrCache(){try{localStorage.setItem(TRCACHE,JSON.stringify(trCache))}catch(e){}}
@@ -165,8 +165,10 @@ function trSegCached(txt,from,to){var lead=/^\s*/.exec(txt)[0],trail=/\s*$/.exec
 function requestTr(txt,from,to){
  var core=String(txt||'').trim();if(!core||from===to)return Promise.resolve(txt);
  var key=trKey(core,from,to);if(trCache[key])return Promise.resolve(trCache[key]);if(trPending[key])return trPending[key];
- var url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(core)+'&langpair='+encodeURIComponent(from+'|'+to);
- trPending[key]=fetch(url).then(function(r){return r.json()}).then(function(j){var v=j&&j.responseData&&j.responseData.translatedText;if(!v||String(v).toUpperCase().indexOf('MYMEMORY WARNING')===0)throw new Error('bad-translation');trCache[key]=String(v);delete trPending[key];saveTrCache();scheduleTrRender();return trCache[key]}).catch(function(){trCache[key]=core;delete trPending[key];saveTrCache();scheduleTrRender();return core});
+ var googleUrl='https://translate.googleapis.com/translate_a/single?client=gtx&sl='+encodeURIComponent(from)+'&tl='+encodeURIComponent(to)+'&dt=t&q='+encodeURIComponent(core);
+ var mmUrl='https://api.mymemory.translated.net/get?q='+encodeURIComponent(core)+'&langpair='+encodeURIComponent(from+'|'+to);
+ function done(v){trCache[key]=String(v);delete trPending[key];saveTrCache();scheduleTrRender();return trCache[key]}
+ trPending[key]=fetch(googleUrl).then(function(r){if(!r.ok)throw new Error('translate');return r.json()}).then(function(j){var v=(j&&j[0]||[]).map(function(x){return x&&x[0]||''}).join('').trim();if(!v)throw new Error('bad-translation');return done(v)}).catch(function(){return fetch(mmUrl).then(function(r){return r.json()}).then(function(j){var v=j&&j.responseData&&j.responseData.translatedText;if(!v||String(v).toUpperCase().indexOf('MYMEMORY WARNING')===0)throw new Error('bad-translation');return done(v)})}).catch(function(){return done(core)});
  return trPending[key];
 }
 function cachedTr(s,from,to){
