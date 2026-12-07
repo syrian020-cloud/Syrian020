@@ -246,7 +246,7 @@ function speechLocale(lang){
  return SPEECH_LOCALES[lang]||(lang.length===2?lang:'fr-FR');
 }
 function scriptOf(text){
- text=String(text||'');
+ text=String(text||'').replace(IMGRE,function(m,alt){return ' '+(alt||'image')+' '}).replace(/https?:\/\/\S+/gi,' ');
  function n(re){return (text.match(re)||[]).length}
  var counts={
   japanese:n(/[\u3040-\u30ff]/g),hangul:n(/[\uac00-\ud7af]/g),han:n(/[\u4e00-\u9fff]/g),arabic:n(/[\u0600-\u06ff]/g),cyrillic:n(/[\u0400-\u04ff]/g),greek:n(/[\u0370-\u03ff]/g),hebrew:n(/[\u0590-\u05ff]/g),thai:n(/[\u0e00-\u0e7f]/g),georgian:n(/[\u10a0-\u10ff]/g),armenian:n(/[\u0530-\u058f]/g),devanagari:n(/[\u0900-\u097f]/g),latin:n(/[A-Za-z\u00c0-\u024f]/g)
