@@ -786,7 +786,7 @@ app.addEventListener('click',function(e){
  else if(a==='bulk')bulkForm(id||view.lessonId);
  else if(a==='start-quiz')startQuiz(id||view.lessonId);
  else if(a==='cycle-lang')cycleLang();
- else if(a==='stop-audio'){stopAudio();if(quiz)quiz.timeoutCancel=true}
+ else if(a==='stop-audio'){stopAudio();if(quiz&&quiz.timeoutSpeaking)quiz.timeoutCancel=true}
  else if(a==='hint')showHint();
  else if(a==='google-answer')openGoogleAiAnswer(decodeURIComponent(b.dataset.text||''),b.dataset.lang||'fr');
  else if(a==='theme-picker')themePicker();
