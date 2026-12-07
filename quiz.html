@@ -319,7 +319,7 @@ function pretranslatedText(text,l,field){
  return vals.length===1?vals[0]:'';
 }
 function localizedItemText(text,l,field){return autoTrOn()?(pretranslatedText(text,l,field)||localizedText(text,l)):text}
-function localizedItemSpeechLang(orig,shown,l,field){return pretranslatedText(orig,l,field)?uiLang:localizedSpeechLang(orig,shown,l)}
+function localizedItemSpeechLang(orig,shown,l,field){return autoTrOn()&&pretranslatedText(orig,l,field)?uiLang:localizedSpeechLang(orig,shown,l)}
 function itemTranslationReady(text,l,field){return !autoTrOn()||!!pretranslatedText(text,l,field)||translationReady(text,l)}
 function translationReady(s,l){var from=translationSource(s,l);if(from===uiLang)return true;if(cachedTr(s,from,uiLang))return true;var failed=false;mdParts(s).forEach(function(p){if(!p.md&&p.text.trim()&&trFailed[trKey(p.text.trim(),from,uiLang)])failed=true});return failed}
 
