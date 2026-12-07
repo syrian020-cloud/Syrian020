@@ -335,7 +335,7 @@ function itemForm(x){
  var lid=view.lessonId||(x&&x.lessonId),img=x?firstImage(x.q):'';
  openModal(x?t('edit')+' '+t('question'):t('addItem'),
  '<div class="field"><label>'+esc(t('question'))+'</label><textarea name="q" style="min-height:5rem">'+esc(x?x.q:'')+'</textarea></div><div class="field"><label>'+esc(t('answer'))+'</label><textarea name="a" required style="min-height:4rem">'+esc(x?x.a:'')+'</textarea></div><div class="field"><label>'+esc(t('imageUrl'))+' ('+esc(t('optional'))+')</label><input name="img" type="url" placeholder="https://…" value="'+esc(img)+'"></div>',
- function(ov,fd){var q=withImage(String(fd.get('q')||'').trim(),fd.get('img'),img),a=String(fd.get('a')||'').trim();if((!removeImageMd(q)&&!firstImage(q))||!a)return;if(x){if(norm(x.q)!==norm(q)||norm(x.a)!==norm(a))delete x.tr;x.q=q;x.a=a}else{data.items.push({id:uid('i'),lessonId:lid,q:q,a:a,createdAt:Date.now()})}save();ov.remove();render()});
+ function(ov,fd){var q=withImage(String(fd.get('q')||'').trim(),fd.get('img'),img),a=String(fd.get('a')||'').trim();if((!removeImageMd(q)&&!firstImage(q))||!a)return;if(x){if(x.tr){if(norm(x.q)!==norm(q))['fr','ar','en'].forEach(function(l){if(x.tr[l])delete x.tr[l].q});if(norm(x.a)!==norm(a))['fr','ar','en'].forEach(function(l){if(x.tr[l])delete x.tr[l].a});['fr','ar','en'].forEach(function(l){if(x.tr[l]&&!x.tr[l].q&&!x.tr[l].a)delete x.tr[l]});if(!x.tr.fr&&!x.tr.ar&&!x.tr.en)delete x.tr}x.q=q;x.a=a}else{data.items.push({id:uid('i'),lessonId:lid,q:q,a:a,createdAt:Date.now()})}save();ov.remove();render()});
 }
 function bulkForm(lid){
  openModal(t('bulkTitle'),'<div class="help">'+esc(t('bulkHelp'))+'</div><div class="field" style="margin-top:.7rem"><textarea name="bulk" required placeholder="'+esc(t('pasteHere'))+'"></textarea></div>',function(ov,fd){
@@ -405,7 +405,7 @@ function safeId(id){return typeof id==='string'&&/^[A-Za-z0-9_-]{1,90}$/.test(id
 function cleanTr(tr){
  if(!tr||typeof tr!=='object')return null;
  var out={},ok=false;
- ['fr','ar','en'].forEach(function(l){var x=tr[l];if(x&&typeof x.q==='string'&&typeof x.a==='string'&&x.q.trim()){out[l]={q:String(x.q),a:String(x.a)};ok=true}});
+ ['fr','ar','en'].forEach(function(l){var x=tr[l],y={};if(!x)return;if(typeof x.q==='string'&&x.q.trim())y.q=String(x.q);if(typeof x.a==='string'&&x.a.trim())y.a=String(x.a);if(y.q||y.a){out[l]=y;ok=true}});
  return ok?out:null;
 }
 function cleanBackup(nd){
