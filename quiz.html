@@ -819,7 +819,7 @@ function renderResult(l){
  app.innerHTML='<div class="quiz-shell"><div class="quiz-card result"><div class="trophy">'+(pct>=80?'🏆':pct>=50?'🎯':'💪')+'</div><h2>'+esc(msg)+'</h2><p>'+esc(t('score'))+': '+qz.score+' / '+qz.items.length+' · '+pct+'% · ✗ '+(qz.wrong||0)+'</p><div class="result-actions"><button class="small-btn primary" data-action="restart-quiz">🔁 '+esc(t('restart'))+'</button><button class="small-btn" data-action="back">📚 '+esc(t('backLesson'))+'</button></div></div></div>';
  tone('finish');
 }
-function showHint(){if(!quiz)return;var l=lesson(quiz.lessonId),av=localizedItemText(quiz.items[quiz.idx].a,l,"a"),ans=removeImageMd(stripTags(av)).trim();if(ans)toast(t('hint')+': '+ans.charAt(0)+'… · '+ans.length)}
+function showHint(){if(!quiz)return;var l=lesson(quiz.lessonId),av=localizedItemText(quiz.items[quiz.idx].a,l,"a"),ans=removeImageMd(stripTags(av)).replace(/^\s*[\u{1F1E6}-\u{1F1FF}]{2}\s*/u,'').trim(),chars=Array.from(ans);if(ans)toast(t('hint')+': '+chars[0]+'… · '+chars.length)}
 function choose(i){
  if(!quiz||quiz.answered)return;
  var cur=quiz.items[quiz.idx],good=answersEquivalent(quiz.choices[i],cur.a,quiz.lessonId);
