@@ -2466,7 +2466,16 @@ function mountLessonMedia(n){
    var row=document.createElement('div');row.style.cssText='display:flex;gap:10px';
    function mk(t){var b=document.createElement('button');b.textContent=t;b.style.cssText='padding:12px 22px;border-radius:14px;border:1px solid #ffffff30;background:#ffffff12;color:#fff;font-weight:800;font-size:1rem;cursor:pointer;font-family:inherit';return b}
    var sh=mk('مشاركة ↗'),cl=mk('إغلاق ✕');
-   sh.onclick=function(){var Share=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share;if(Share&&Share.share&&uri)Share.share({files:[uri],dialogTitle:fn}).catch(function(){})};
+   var canNative=!!(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share&&window.Capacitor.Plugins.Share.share&&uri);
+   var webFile=null;
+   try{webFile=new File([blob],fn||'loop-clip.mp4',{type:blob.type||'video/mp4'})}catch(e){}
+   var canWeb=!!(webFile&&navigator.canShare&&navigator.canShare({files:[webFile]}));
+   if(!canNative&&!canWeb)sh.style.display='none';
+   sh.onclick=function(){
+    var Share=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share;
+    if(canNative){Share.share({files:[uri],dialogTitle:fn}).catch(function(){});return}
+    if(canWeb){navigator.share({files:[webFile],title:fn}).catch(function(){});return}
+   };
    cl.onclick=function(){try{v.pause()}catch(e){}URL.revokeObjectURL(v.src);ov.remove()};
    row.appendChild(sh);row.appendChild(cl);ov.appendChild(v);ov.appendChild(row);document.body.appendChild(ov);
   }
