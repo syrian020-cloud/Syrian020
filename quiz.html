@@ -196,6 +196,7 @@ function pretranslatedText(text,l,field){
  return vals.length===1?vals[0]:'';
 }
 function localizedItemText(text,l,field){return pretranslatedText(text,l,field)||localizedText(text,l)}
+function localizedItemSpeechLang(orig,shown,l,field){return pretranslatedText(orig,l,field)?uiLang:localizedSpeechLang(orig,shown,l)}
 function itemTranslationReady(text,l,field){return !!pretranslatedText(text,l,field)||translationReady(text,l)}
 function translationReady(s,l){var from=translationSource(s,l);if(from===uiLang)return true;if(cachedTr(s,from,uiLang))return true;var failed=false;mdParts(s).forEach(function(p){if(!p.md&&p.text.trim()&&trFailed[trKey(p.text.trim(),from,uiLang)])failed=true});return failed}
 
@@ -472,8 +473,8 @@ function renderQuiz(){
  var qz=quiz,cur=qz.items[qz.idx];
  if(!qz.choices)qz.choices=buildChoices(qz);
  var pct=Math.round((qz.idx/qz.items.length)*100),ll=lessonLang(l),flag=ll==='fr'?'🇫🇷':ll==='ar'?'🇸🇦':ll==='en'?'🇬🇧':'📚';
- var qShown=localizedItemText(cur.q,l,"q"),qLang=localizedSpeechLang(cur.q,qShown,l),correctShown=localizedItemText(cur.a,l,"a");
- var shownChoices=qz.choices.map(function(a){var shown=localizedItemText(a,l,"a");return {orig:a,shown:shown,lang:localizedSpeechLang(a,shown,l)}});
+ var qShown=localizedItemText(cur.q,l,"q"),qLang=localizedItemSpeechLang(cur.q,qShown,l,"q"),correctShown=localizedItemText(cur.a,l,"a");
+ var shownChoices=qz.choices.map(function(a){var shown=localizedItemText(a,l,"a");return {orig:a,shown:shown,lang:localizedItemSpeechLang(a,shown,l,"a")}});
  var shownCounts={};shownChoices.forEach(function(c){var k=norm(c.shown);shownCounts[k]=(shownCounts[k]||0)+1});
  shownChoices.forEach(function(c){if(shownCounts[norm(c.shown)]>1)c.shown+=' ('+removeImageMd(c.orig)+')'});
  app.innerHTML='<div class="quiz-shell"><div class="quiz-top"><button class="quiz-home" data-action="back" title="'+esc(t('back'))+'">⌂</button><button class="quiz-stop" data-action="stop-audio" title="'+esc(t('stop'))+'">⏹</button><div class="quiz-title-pill">'+flag+' '+esc(l.name)+'</div><div class="score-pill">⭐ '+qz.score+' / '+qz.items.length+'</div><button class="quiz-lang" data-action="cycle-lang">🌐 '+esc(uiLang.toUpperCase())+'</button></div><div class="q-pill">Q'+(qz.idx+1)+' / '+qz.items.length+'</div><div class="progress"><div style="width:'+pct+'%"></div></div><div class="quiz-card"><div class="q-num">'+esc(t('chooseCorrect'))+'</div><div class="q-text" dir="auto">'+mdHtml(qShown)+' <button class="q-speak" data-action="speak" data-text="'+enc(qShown)+'" data-lang="'+esc(qLang)+'" title="'+esc(t('speech'))+'">🔊</button></div></div>'+
@@ -493,7 +494,7 @@ function choose(i){
  var cur=quiz.items[quiz.idx],good=norm(quiz.choices[i])===norm(cur.a);
  quiz.answered=true;quiz.selected=i;quiz.lastGood=good;if(good)quiz.score++;
  tone(good?'good':'bad');renderQuiz();
- if(speakAnsOn())setTimeout(function(){var l=lesson(quiz.lessonId),av=localizedItemText(cur.a,l,"a");speak(av,localizedSpeechLang(cur.a,av,l))},220);
+ if(speakAnsOn())setTimeout(function(){var l=lesson(quiz.lessonId),av=localizedItemText(cur.a,l,"a");speak(av,localizedItemSpeechLang(cur.a,av,l,"a"))},220);
 }
 function nextQuestion(){
  if(!quiz)return;quiz.answered=false;quiz.choices=null;quiz.selected=-1;quiz.idx++;
