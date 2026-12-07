@@ -595,6 +595,7 @@ function speakCorrectThenNext(qz){
  if(qz.answerReady!==true)qz.timeoutUseDevice=true;
  function again(){
   if(quiz!==qz||qz.idx!==idx||view.name!=='quiz')return;
+  if(qz.timeoutCancel){nextQuestion(true);return}
   if(count>=3){nextQuestion(true);return}
   count++;
   stopAudio();
@@ -652,7 +653,7 @@ function choose(i){
  if(speakAnsOn())setTimeout(function(){var l=lesson(quiz.lessonId),av=localizedItemText(cur.a,l,"a");speak(av,localizedItemSpeechLang(cur.a,av,l,"a"))},220);
 }
 function nextQuestion(auto){
- if(!quiz)return;if(auto&&!quiz.answered)quiz.wrong=(quiz.wrong||0)+1;quiz.answered=false;quiz.choices=null;quiz.selected=-1;quiz.idx++;quiz.timerStart=Date.now();quiz.timeoutSpeaking=false;quiz.timeoutUseDevice=false;quiz.answerReady=null;
+ if(!quiz)return;if(auto&&!quiz.answered)quiz.wrong=(quiz.wrong||0)+1;quiz.answered=false;quiz.choices=null;quiz.selected=-1;quiz.idx++;quiz.timerStart=Date.now();quiz.timeoutSpeaking=false;quiz.timeoutUseDevice=false;quiz.answerReady=null;quiz.timeoutCancel=false;
  if(quiz.idx>=quiz.items.length)quiz.finished=true;
  renderQuiz();
 }
@@ -733,7 +734,7 @@ app.addEventListener('click',function(e){
  else if(a==='bulk')bulkForm(id||view.lessonId);
  else if(a==='start-quiz')startQuiz(id||view.lessonId);
  else if(a==='cycle-lang')cycleLang();
- else if(a==='stop-audio')stopAudio();
+ else if(a==='stop-audio'){stopAudio();if(quiz)quiz.timeoutCancel=true}
  else if(a==='hint')showHint();
  else if(a==='google-answer')openGoogleAiAnswer(decodeURIComponent(b.dataset.text||''),b.dataset.lang||'fr');
  else if(a==='choose')choose(parseInt(b.dataset.i,10));
