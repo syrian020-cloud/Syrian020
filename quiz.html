@@ -710,15 +710,16 @@ function startQuiz(lid){
  quiz={lessonId:lid,items:shuffle(valid),idx:0,score:0,wrong:0,answered:false,spoken:-1,choices:null,finished:false,timerStart:Date.now()};
  var l=lesson(lid);view={name:'quiz',folderId:l?l.folderId:view.folderId,lessonId:lid};render();
 }
-function answerNormSet(x){
+function fieldNormSet(x,field){
  var out=[];function add(v){v=norm(v);if(v&&out.indexOf(v)<0)out.push(v)}
- add(x.a);trLangKeys(x.tr).forEach(function(l){if(x.tr[l])add(x.tr[l].a)});
+ add(x[field]);trLangKeys(x.tr).forEach(function(l){if(x.tr[l])add(x.tr[l][field])});
  return out;
 }
+function overlapCount(a,b){return a.filter(function(v){return b.indexOf(v)>=0}).length}
 function answersEquivalent(a,b,lid){
  if(norm(a)===norm(b))return true;
  var xs=itemsOf(lid).filter(function(x){return norm(x.a)===norm(a)}),ys=itemsOf(lid).filter(function(x){return norm(x.a)===norm(b)});
- return xs.some(function(x){var av=answerNormSet(x);return ys.some(function(y){return answerNormSet(y).some(function(v){return av.indexOf(v)>=0})})});
+ return xs.some(function(x){return ys.some(function(y){var ao=overlapCount(fieldNormSet(x,'a'),fieldNormSet(y,'a')),qo=overlapCount(fieldNormSet(x,'q'),fieldNormSet(y,'q'));return ao>=2||(ao>=1&&qo>=1)})});
 }
 function buildChoices(qz){
  var cur=qz.items[qz.idx],others=qz.items.filter(function(x){return x.id!==cur.id&&!answersEquivalent(x.a,cur.a,qz.lessonId)}).map(function(x){return x.a});
