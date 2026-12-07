@@ -440,12 +440,13 @@ function parsePlainBulk(lines){
  lines=lines.filter(Boolean);
  var out=[],pendingQ='',left=[];
  function push(q,a){q=String(q||'').trim();a=String(a||'').trim();if(q)out.push({q:q,a:a})}
- lines.forEach(function(line){
+ function answerLabelLine(line){return /^(?:a|answer|réponse|جواب|ج)\s*[:：\-]\s*(.+)$/i.test(String(line||'').trim())}
+ lines.forEach(function(line,li){
   line=line.replace(/^\s*(?:\d+[\).،-]|Q\d+[\).:])\s*/i,'').trim();
   var im=maskImages(line),src=im.masked;
   function u(v){return unmaskImages(v,im.imgs)}
-  var m=/^(?:q|question|سؤال|س)[:：\-]\s*(.+)$/i.exec(src);
-  if(m){pendingQ=u(m[1].trim());return}
+  var m=/^(?:q|question|سؤال|س)\s*[:：\-]\s*(.+)$/i.exec(src);
+  if(m&&(/^(?:q|question|سؤال|س)[:：\-]/i.test(src)||answerLabelLine(lines[li+1]||''))){pendingQ=u(m[1].trim());return}
   m=/^(?:a|answer|réponse|جواب|ج)\s*[:：\-]\s*(.+)$/i.exec(src);
   if(m){if(pendingQ){push(pendingQ,u(m[1]));pendingQ=''}else left.push(line);return}
   var sep=null,sepPos=-1;
