@@ -238,6 +238,9 @@ function flagTextLang(text){
 var SPEECH_LOCALES={
  ar:'ar-SA',en:'en-US',fr:'fr-FR',zh:'zh-CN',ja:'ja-JP',ko:'ko-KR',th:'th-TH',vi:'vi-VN',hi:'hi-IN',el:'el-GR',ka:'ka-GE',he:'he-IL',de:'de-DE',es:'es-ES',it:'it-IT',ru:'ru-RU',tr:'tr-TR',pt:'pt-PT',nl:'nl-NL',pl:'pl-PL',uk:'uk-UA',sv:'sv-SE',fa:'fa-IR',ur:'ur-PK',bn:'bn-BD',id:'id-ID',ms:'ms-MY',tl:'fil-PH',ro:'ro-RO',hu:'hu-HU',cs:'cs-CZ',bg:'bg-BG',hr:'hr-HR',sr:'sr-RS',da:'da-DK',nb:'nb-NO',fi:'fi-FI',mn:'mn-MN',sw:'sw-KE',zu:'zu-ZA',am:'am-ET',is:'is-IS',sq:'sq-AL',lt:'lt-LT',lv:'lv-LV',et:'et-EE',hy:'hy-AM',ky:'ky-KG',tk:'tk-TM',ca:'ca-ES',az:'az-AZ',bs:'bs-BA',km:'km-KH',kk:'kk-KZ',lo:'lo-LA',mk:'mk-MK',ne:'ne-NP',sk:'sk-SK',sl:'sl-SI',si:'si-LK',so:'so-SO',uz:'uz-UZ',my:'my-MM',pa:'pa-IN',gu:'gu-IN',or:'or-IN',ta:'ta-IN',te:'te-IN',kn:'kn-IN',ml:'ml-IN',cy:'cy-GB',ga:'ga-IE',gl:'gl-ES',eu:'eu-ES',mr:'mr-IN',sd:'sd-PK',ps:'ps-AF',ha:'ha-NG',ig:'ig-NG',yo:'yo-NG'
 };
+function flagEmoji(cc){return String.fromCodePoint(0x1F1E6+cc.charCodeAt(0)-65)+String.fromCodePoint(0x1F1E6+cc.charCodeAt(1)-65)}
+var LANG_FLAGS={};Object.keys(FLAG_COUNTRY_LANG).forEach(function(cc){var l=FLAG_COUNTRY_LANG[cc];if(!LANG_FLAGS[l])LANG_FLAGS[l]=flagEmoji(cc)});
+function trLangKeys(tr){return Object.keys(tr||{}).filter(function(l){return /^[a-z]{2,3}$/.test(l)})}
 function speechLocale(lang){
  lang=lang||'fr';
  return SPEECH_LOCALES[lang]||(lang.length===2?lang:'fr-FR');
@@ -465,10 +468,10 @@ function renderLessons(){
  (list.length?'<div class="folder-grid">'+list.map(function(l){var n=itemsOf(l.id).length;return '<article class="folder-tile lesson-tile" data-action="open-lesson" data-id="'+esc(l.id)+'"><div class="folder-icon">📚</div><div class="folder-name">'+esc(l.name)+'</div><div class="folder-count">'+n+' '+t('questions')+' · '+esc(langName(lessonLang(l)))+'</div><button class="lesson-quiz-btn" data-action="start-quiz" data-id="'+esc(l.id)+'">🎮 '+esc(t('quiz'))+'</button>'+cardMenu(l.id,'edit-lesson','delete-lesson')+'</article>'}).join('')+'</div>':emptyHtml());
 }
 function langName(x){return x==='fr'?t('fr'):x==='ar'?t('arLang'):x==='en'?t('en'):t('auto')}
-function trTexts(x){var out=[];if(x.tr)["fr","ar","en"].forEach(function(l){["q","a"].forEach(function(f){if(x.tr[l]&&x.tr[l][f])out.push(x.tr[l][f])})});return out}
+function trTexts(x){var out=[];trLangKeys(x.tr).forEach(function(l){["q","a"].forEach(function(f){if(x.tr[l]&&x.tr[l][f])out.push(x.tr[l][f])})});return out}
 function translationRows(x,field,l){
  if(!x.tr)return '';
- var rows=[['fr','🇫🇷'],['ar','🇸🇾'],['en','🇺🇸']],origLang=detectLang(x[field],l);
+ var rows=trLangKeys(x.tr).map(function(l){return [l,LANG_FLAGS[l]||'🌐']}),origLang=detectLang(x[field],l);
  return rows.map(function(z){
   var v=(x.tr[z[0]]&&x.tr[z[0]][field])||(z[0]===origLang?x[field]:'');if(!v)return '';
   return '<div class="tr-line" dir="auto"><span class="tr-flag">'+z[1]+'</span><span class="tr-text speak-text" data-text="'+enc(v)+'" data-lang="'+z[0]+'">'+speakableHtml(v,z[0])+'</span><button class="tr-speak" data-action="speak" data-text="'+enc(v)+'" data-lang="'+z[0]+'" title="'+esc(t('speech'))+'">'+themeSpeakIcon()+'</button></div>'
@@ -515,12 +518,12 @@ function itemForm(x){
  var lid=view.lessonId||(x&&x.lessonId),img=x?firstImage(x.q):'';
  openModal(x?t('edit')+' '+t('question'):t('addItem'),
  '<div class="field"><label>'+esc(t('question'))+'</label><textarea name="q" style="min-height:5rem">'+esc(x?x.q:'')+'</textarea></div><div class="field"><label>'+esc(t('answer'))+'</label><textarea name="a" required style="min-height:4rem">'+esc(x?x.a:'')+'</textarea></div><div class="field"><label>'+esc(t('imageUrl'))+' ('+esc(t('optional'))+')</label><input name="img" type="url" placeholder="https://…" value="'+esc(img)+'"></div>',
- function(ov,fd){var q=withImage(String(fd.get('q')||'').trim(),fd.get('img'),img),a=String(fd.get('a')||'').trim();if((!removeImageMd(q)&&!firstImage(q))||!a)return;if(x){if(x.tr){if(norm(x.q)!==norm(q))['fr','ar','en'].forEach(function(l){if(x.tr[l])delete x.tr[l].q});if(norm(x.a)!==norm(a))['fr','ar','en'].forEach(function(l){if(x.tr[l])delete x.tr[l].a});['fr','ar','en'].forEach(function(l){if(x.tr[l]&&!x.tr[l].q&&!x.tr[l].a)delete x.tr[l]});if(!x.tr.fr&&!x.tr.ar&&!x.tr.en)delete x.tr}x.q=q;x.a=a}else{data.items.push({id:uid('i'),lessonId:lid,q:q,a:a,createdAt:Date.now()})}save();ov.remove();render()});
+ function(ov,fd){var q=withImage(String(fd.get('q')||'').trim(),fd.get('img'),img),a=String(fd.get('a')||'').trim();if((!removeImageMd(q)&&!firstImage(q))||!a)return;if(x){if(x.tr){var tls=trLangKeys(x.tr);if(norm(x.q)!==norm(q))tls.forEach(function(l){if(x.tr[l])delete x.tr[l].q});if(norm(x.a)!==norm(a))tls.forEach(function(l){if(x.tr[l])delete x.tr[l].a});tls.forEach(function(l){if(x.tr[l]&&!x.tr[l].q&&!x.tr[l].a)delete x.tr[l]});if(!trLangKeys(x.tr).length)delete x.tr}x.q=q;x.a=a}else{data.items.push({id:uid('i'),lessonId:lid,q:q,a:a,createdAt:Date.now()})}save();ov.remove();render()});
 }
 function qaKey(q,a){return JSON.stringify([norm(q),norm(a)])}
 function mergeTr(dst,src){
  dst=dst||{};if(!src)return dst;
- ['fr','ar','en'].forEach(function(l){
+ trLangKeys(src).forEach(function(l){
   if(!src[l])return;
   if(!dst[l])dst[l]={};
   if(!dst[l].q&&src[l].q)dst[l].q=src[l].q;
@@ -651,7 +654,7 @@ function safeId(id){return typeof id==='string'&&/^[A-Za-z0-9_-]{1,90}$/.test(id
 function cleanTr(tr){
  if(!tr||typeof tr!=='object')return null;
  var out={},ok=false;
- ['fr','ar','en'].forEach(function(l){var x=tr[l],y={};if(!x)return;if(typeof x.q==='string'&&x.q.trim())y.q=String(x.q);if(typeof x.a==='string'&&x.a.trim())y.a=String(x.a);if(y.q||y.a){out[l]=y;ok=true}});
+ trLangKeys(tr).forEach(function(l){var x=tr[l],y={};if(!x)return;if(typeof x.q==='string'&&x.q.trim())y.q=String(x.q);if(typeof x.a==='string'&&x.a.trim())y.a=String(x.a);if(y.q||y.a){out[l]=y;ok=true}});
  return ok?out:null;
 }
 function cleanBackup(nd){
@@ -677,7 +680,7 @@ function cleanBackup(nd){
  return out;
 }
 
-function backupHasImages(nd){return nd.items.some(function(x){if(firstImage(x.q)||firstImage(x.a))return true;return x.tr&&['fr','ar','en'].some(function(l){return x.tr[l]&&(firstImage(x.tr[l].q)||firstImage(x.tr[l].a))})})}
+function backupHasImages(nd){return nd.items.some(function(x){if(firstImage(x.q)||firstImage(x.a))return true;return x.tr&&trLangKeys(x.tr).some(function(l){return x.tr[l]&&(firstImage(x.tr[l].q)||firstImage(x.tr[l].a))})})}
 
 function updateFab(){
  if(view.name==='quiz'){fab.style.display='none';return}
