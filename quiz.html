@@ -219,7 +219,26 @@ function lessonsOf(fid){return data.lessons.filter(function(x){return x.folderId
 function itemsOf(lid){return data.items.filter(function(x){return x.lessonId===lid})}
 function item(id){return data.items.find(function(x){return x.id===id})}
 function lessonLang(l){return l&&['fr','ar','en'].indexOf(l.lang)>=0?l.lang:'auto'}
+var FLAG_COUNTRY_LANG={
+ FR:'fr',BE:'fr',MC:'fr',LU:'fr',SN:'fr',CI:'fr',ML:'fr',NE:'fr',BF:'fr',TG:'fr',BJ:'fr',CD:'fr',CG:'fr',CM:'fr',GN:'fr',GA:'fr',MG:'fr',MU:'fr',
+ SY:'ar',SA:'ar',EG:'ar',AE:'ar',DZ:'ar',BH:'ar',IQ:'ar',JO:'ar',KW:'ar',LB:'ar',LY:'ar',MA:'ar',OM:'ar',QA:'ar',TN:'ar',YE:'ar',SD:'ar',MR:'ar',PS:'ar',
+ US:'en',GB:'en',AU:'en',CA:'en',IE:'en',NZ:'en',ZA:'en',KE:'en',NG:'en',
+ CN:'zh',TW:'zh',HK:'zh',MO:'zh',SG:'zh',JP:'ja',KR:'ko',TH:'th',VN:'vi',IN:'hi',GR:'el',CY:'el',GE:'ka',IL:'he',
+ DE:'de',AT:'de',CH:'de',LI:'de',
+ ES:'es',MX:'es',AR:'es',CO:'es',PE:'es',VE:'es',CL:'es',EC:'es',GT:'es',CU:'es',BO:'es',DO:'es',HN:'es',PY:'es',SV:'es',NI:'es',CR:'es',PA:'es',UY:'es',GQ:'es',
+ IT:'it',SM:'it',VA:'it',RU:'ru',BY:'ru',TR:'tr',PT:'pt',BR:'pt',AO:'pt',MZ:'pt',CV:'pt',GW:'pt',ST:'pt',TL:'pt',NL:'nl',SR:'nl',PL:'pl',UA:'uk',SE:'sv',IR:'fa',AF:'fa',TJ:'fa',PK:'ur',BD:'bn',ID:'id',MY:'ms',BN:'ms',PH:'tl',RO:'ro',MD:'ro',HU:'hu',CZ:'cs',BG:'bg',HR:'hr',RS:'sr',DK:'da',GL:'da',FO:'da',NO:'nb',FI:'fi',MN:'mn',TZ:'sw',UG:'sw',RW:'sw',ET:'am',IS:'is',AL:'sq',LT:'lt',LV:'lv',EE:'et',AD:'ca',AZ:'az',BA:'bs',KH:'km',KZ:'kk',LA:'lo',MK:'mk',NP:'ne',SK:'sk',SI:'sl',LK:'si',SO:'so',UZ:'uz',MM:'my',KG:'ky',TM:'tk',AM:'hy',AZ:'az',IE:'en'
+};
+function flagTextLang(text){
+ var m=String(text||'').match(/^\s*([\u{1F1E6}-\u{1F1FF}]{2})/u);if(!m)return '';
+ var code=Array.from(m[1]).map(function(ch){return String.fromCharCode(ch.codePointAt(0)-0x1F1E6+65)}).join('');
+ return FLAG_COUNTRY_LANG[code]||'';
+}
+function speechLocale(lang){
+ if(window.EdgeTTS&&EdgeTTS.localeOf)return EdgeTTS.localeOf(lang||'fr');
+ return lang==='ar'?'ar-SA':lang==='en'?'en-US':lang&&lang.length===2?lang:'fr-FR';
+}
 function detectLang(text,l){
+ var fl=flagTextLang(text);if(fl)return fl;
  if(/[\u0600-\u06FF]/.test(text||''))return 'ar';
  var ll=l?lessonLang(l):'auto';
  if(ll!=='auto')return ll;
@@ -292,7 +311,7 @@ function openGoogleAiAnswer(text,lang){
 function stopAudio(){loopSpeech=null;speechRun++;if(window.EdgeTTS)EdgeTTS.stop();if('speechSynthesis' in window)try{speechSynthesis.cancel()}catch(e){}}
 function webSpeak(text,lang){
  if(!('speechSynthesis' in window))return Promise.resolve();
- return new Promise(function(res){var u=new SpeechSynthesisUtterance(text);u.lang=(lang||'fr')==='ar'?'ar-SA':(lang==='en'?'en-US':'fr-FR');u.onend=res;u.onerror=res;speechSynthesis.speak(u)});
+ return new Promise(function(res){var u=new SpeechSynthesisUtterance(text);u.lang=speechLocale(lang||'fr');u.onend=res;u.onerror=res;speechSynthesis.speak(u)});
 }
 function speakOnce(text,lang){
  text=cleanSpeak(text);if(!text)return Promise.resolve();
@@ -655,7 +674,7 @@ function deviceSpeechRate(lang){
 function deviceSpeakOnce(text,lang){
  text=cleanSpeak(text);if(!text)return Promise.resolve();
  var tp=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.TextToSpeech,rate=deviceSpeechRate(lang);
- if(tp)return tp.speak({text:text,lang:lang==='ar'?'ar-SA':lang==='en'?'en-US':'fr-FR',rate:rate,pitch:1,volume:1});
+ if(tp)return tp.speak({text:text,lang:speechLocale(lang),rate:rate,pitch:1,volume:1});
  return webSpeak(text,lang);
 }
 function boundedSpeech(p,ms){
