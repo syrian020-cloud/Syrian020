@@ -303,7 +303,7 @@ function cachedTr(s,from,to){
  return missing?null:out;
 }
 function ensureTr(s,from,to){mdParts(s).forEach(function(p){if(p.md||!p.text.trim())return;var key=trKey(p.text.trim(),from,to);if(trFailed[key]&&Date.now()-trFailed[key]<30000)return;requestTr(p.text,from,to)})}
-function translationSource(s,l){var txt=removeImageMd(s);if(/[\u0600-\u06FF]/.test(txt))return 'ar';var ll=lessonLang(l);return ll==='auto'?'auto':ll}
+function translationSource(s,l){var tagged=flagTextLang(s);if(tagged)return tagged;var txt=removeImageMd(s);if(/[\u0600-\u06FF]/.test(txt))return 'ar';var ll=lessonLang(l);return ll==='auto'?'auto':ll}
 function localizedText(s,l){
  s=String(s||'');var from=translationSource(s,l),to=uiLang;
  if(from===to)return s;
