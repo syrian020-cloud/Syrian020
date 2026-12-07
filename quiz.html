@@ -427,7 +427,7 @@ function renderResult(l){
 function showHint(){if(!quiz)return;var l=lesson(quiz.lessonId),av=localizedText(quiz.items[quiz.idx].a,l),ans=removeImageMd(stripTags(av)).trim();if(ans)toast(t('hint')+': '+ans.charAt(0)+'… · '+ans.length)}
 function choose(i){
  if(!quiz||quiz.answered)return;
- var cur=quiz.items[quiz.idx],good=norm(quiz.choices[i])===norm(cur.a);
+ var cur=quiz.items[quiz.idx],l0=lesson(quiz.lessonId),sel=quiz.choices[i],good=norm(sel)===norm(cur.a)||norm(localizedText(sel,l0))===norm(localizedText(cur.a,l0));
  quiz.answered=true;quiz.selected=i;quiz.lastGood=good;if(good)quiz.score++;
  tone(good?'good':'bad');renderQuiz();
  if(speakAnsOn())setTimeout(function(){var l=lesson(quiz.lessonId),av=localizedText(cur.a,l);speak(av,localizedSpeechLang(cur.a,av,l))},220);
