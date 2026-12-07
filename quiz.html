@@ -171,7 +171,7 @@ function enc(s){return encodeURIComponent(String(s==null?'':s))}
 function uid(p){return (p||'x')+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function toast(m){toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(toastEl._tm);toastEl._tm=setTimeout(function(){toastEl.classList.remove('show')},2200)}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a}
-function norm(s){return String(s||'').toLowerCase().replace(/\s+/g,' ').trim()}
+function norm(s){return String(s||'').replace(/^\s*[\u{1F1E6}-\u{1F1FF}]{2}\s*/u,'').toLowerCase().replace(/\s+/g,' ').trim()}
 var IMGRE=/!\[([^\]\n]{0,120})\]\((https?:\/\/[^\s()]+(?:\([^\s()]*\)[^\s()]*)*)\)/gi;
 function mdHtml(s){var out='',imgs='',last=0,re=new RegExp(IMGRE.source,'gi'),m;s=String(s||'');while((m=re.exec(s))){out+=esc(s.slice(last,m.index));imgs+='<img class="q-img" src="'+esc(m[2])+'" alt="'+esc(m[1]||'image')+'" loading="lazy" referrerpolicy="no-referrer">';last=m.index+m[0].length}return imgs+out+esc(s.slice(last))}
 function wrapSpeakWords(txt,lang){
