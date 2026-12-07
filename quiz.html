@@ -585,6 +585,11 @@ function speakCorrectThenNext(qz){
  qz.timeoutSpeaking=true;
  var idx=qz.idx,l=lesson(qz.lessonId),cur=qz.items[idx];
  if(!l||!cur){nextQuestion(true);return}
+ if(!qz.answered){
+  qz.answered=true;qz.selected=-1;qz.lastGood=false;qz.wrong=(qz.wrong||0)+1;
+  document.querySelectorAll('.option').forEach(function(b){b.disabled=true});
+  var nq=document.querySelector('[data-action="nextq"]');if(nq)nq.disabled=false;
+ }
  if(!speakAnsOn()){nextQuestion(true);return}
  var av=localizedItemText(cur.a,l,'a'),alang=localizedItemSpeechLang(cur.a,av,l,'a'),count=0;
  if(qz.answerReady!==true)qz.timeoutUseDevice=true;
