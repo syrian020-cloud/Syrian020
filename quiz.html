@@ -301,7 +301,7 @@ function trTexts(x){var out=[];if(x.tr)["fr","ar","en"].forEach(function(l){["q"
 function translationRows(x,field){
  if(!x.tr)return '';
  return [['ar','🇸🇾'],['en','🇺🇸']].map(function(z){
-  var v=x.tr[z[0]]&&x.tr[z[0]][field];return v?'<div class="tr-line" dir="auto"><span class="tr-flag">'+z[1]+'</span><span>'+esc(v)+'</span></div>':''
+  var v=x.tr[z[0]]&&x.tr[z[0]][field];return v?'<div class="tr-line" dir="auto"><span class="tr-flag">'+z[1]+'</span><span>'+mdHtml(v)+'</span></div>':''
  }).join('');
 }
 function renderLesson(){
