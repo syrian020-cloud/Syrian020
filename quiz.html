@@ -47,7 +47,7 @@ main{max-width:980px;margin:auto;padding:1rem .9rem}
 .empty .em{font-size:3rem;display:block;margin-bottom:.6rem}
 .fab{position:fixed;bottom:1.35rem;inset-inline-end:1.25rem;width:4rem;height:4rem;border-radius:50%;border:none;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:2rem;font-weight:900;box-shadow:0 12px 30px rgba(34,211,238,.30);cursor:pointer;z-index:120;display:grid;place-items:center}
 .fab:active{transform:scale(.94)}
-.qa-card{margin-bottom:.75rem}.qa-label{color:var(--accent2);font-size:.78rem;font-weight:900}.qa-label.answer{color:#86efac;margin-top:.55rem}.qa-text{font-size:1.02rem;font-weight:800;white-space:pre-wrap;word-break:break-word}.qa-line{display:flex;align-items:flex-start;gap:.45rem}.qa-line .txt{flex:1}.speak-inline{flex:none;border:none;background:rgba(34,211,238,.13);color:#67e8f9;border-radius:10px;padding:.28rem .44rem;cursor:pointer}
+.qa-card{margin-bottom:.75rem}.qa-label{color:var(--accent2);font-size:.78rem;font-weight:900}.qa-label.answer{color:#86efac;margin-top:.55rem}.qa-text{font-size:1.02rem;font-weight:800;white-space:pre-wrap;word-break:break-word}.qa-line{display:flex;align-items:flex-start;gap:.45rem}.qa-line .txt{flex:1}.speak-inline{flex:none;border:none;background:rgba(34,211,238,.13);color:#67e8f9;border-radius:10px;padding:.28rem .44rem;cursor:pointer}.study-card{padding:0;overflow:hidden;cursor:pointer;border-radius:24px;background:linear-gradient(145deg,rgba(30,41,82,.96),rgba(17,24,50,.96));border:1px solid rgba(139,92,246,.25);box-shadow:0 14px 34px rgba(0,0,0,.25)}.study-card:before{content:"";display:block;height:4px;background:linear-gradient(90deg,var(--accent),var(--accent2))}.study-main{padding:.9rem}.study-head{display:flex;gap:.55rem;align-items:flex-start}.study-head .txt{flex:1}.study-q{font-size:1.12rem;line-height:1.38}.tr-list{display:grid;gap:.3rem;margin:.55rem 0}.tr-line{display:flex;align-items:center;gap:.45rem;color:#cbd5e1;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:.34rem .5rem;font-size:.86rem}.tr-flag{width:1.55rem;text-align:center;flex:none}.answer-zone{display:none;margin-top:.65rem;padding-top:.65rem;border-top:1px solid rgba(255,255,255,.09)}.study-card.open .answer-zone{display:block}.tap-hint{color:#93c5fd;font-size:.78rem;font-weight:800;text-align:center;margin-top:.55rem}.study-card.open .tap-hint{opacity:.55}.study-card .card-actions{padding:0 .9rem .9rem;margin-top:0}
 .lesson-head{display:flex;align-items:center;justify-content:space-between;gap:.7rem;margin-bottom:.85rem}.lesson-head h2{margin:0;font-size:1.25rem}.lesson-actions{display:flex;gap:.45rem;flex-wrap:wrap}
 .notice{border:1px solid rgba(251,191,36,.28);background:rgba(251,191,36,.09);color:#fde68a;border-radius:14px;padding:.7rem .85rem;margin-bottom:.85rem;font-size:.88rem}
 /* quiz */
@@ -297,12 +297,20 @@ function renderLessons(){
  (list.length?'<div class="grid">'+list.map(function(l){var n=itemsOf(l.id).length;return '<article class="card"><div class="card-main" data-action="open-lesson" data-id="'+esc(l.id)+'"><div class="card-title"><span class="big-icon">📚</span><span>'+esc(l.name)+'</span></div><div class="card-sub">'+n+' '+t('questions')+' · '+esc(langName(lessonLang(l)))+(l.note?' · '+esc(l.note):'')+'</div></div>'+actionButtons({action:'edit-lesson',id:l.id},{action:'delete-lesson',id:l.id},'<button class="small-btn primary" data-action="start-quiz" data-id="'+esc(l.id)+'">🎮 '+esc(t('quiz'))+'</button>')+'</article>'}).join('')+'</div>':emptyHtml());
 }
 function langName(x){return x==='fr'?t('fr'):x==='ar'?t('arLang'):x==='en'?t('en'):t('auto')}
+function translationRows(x,field){
+ if(!x.tr)return '';
+ return [['ar','🇸🇾'],['en','🇺🇸']].map(function(z){
+  var v=x.tr[z[0]]&&x.tr[z[0]][field];return v?'<div class="tr-line" dir="auto"><span class="tr-flag">'+z[1]+'</span><span>'+esc(v)+'</span></div>':''
+ }).join('');
+}
 function renderLesson(){
  var l=lesson(view.lessonId);if(!l){view={name:'folders'};render();return}
  var list=itemsOf(l.id).filter(function(x){return matchText([x.q,x.a])});
  app.innerHTML='<div class="lesson-head"><div><h2>📚 '+esc(l.name)+'</h2><div class="card-sub">'+esc(langName(lessonLang(l)))+' · '+list.length+' '+t('questions')+'</div></div><div class="lesson-actions"><button class="small-btn primary" data-action="start-quiz" data-id="'+esc(l.id)+'">🎮 '+esc(t('startQuiz'))+'</button><button class="small-btn good" data-action="bulk" data-id="'+esc(l.id)+'">📋 '+esc(t('bulk'))+'</button><button class="small-btn" data-action="edit-lesson" data-id="'+esc(l.id)+'">✏️</button></div></div>'+
  (l.note?'<div class="notice">'+esc(l.note)+'</div>':'')+toolbar(list.length+' '+t('questions'))+
- (list.length?list.map(function(x,i){return '<article class="card qa-card"><div class="qa-line"><div class="txt"><div class="qa-label">'+esc(t('question'))+' '+(i+1)+'</div><div class="qa-text" dir="auto">'+mdHtml(x.q)+'</div></div><button class="speak-inline" data-action="speak" data-text="'+enc(x.q)+'" data-lang="'+esc(detectLang(x.q,l))+'" title="'+esc(t('speech'))+'">🔊</button></div><div class="qa-line"><div class="txt"><div class="qa-label answer">'+esc(t('answer'))+'</div><div class="qa-text" dir="auto">'+mdHtml(x.a)+'</div></div><button class="speak-inline" data-action="speak" data-text="'+enc(x.a)+'" data-lang="'+esc(detectLang(x.a,l))+'" title="'+esc(t('speech'))+'">🔊</button></div>'+actionButtons({action:'edit-item',id:x.id},{action:'delete-item',id:x.id})+'</article>'}).join(''):emptyHtml());
+ (list.length?list.map(function(x,i){
+  return '<article class="card qa-card study-card" data-action="toggle-card" data-id="'+esc(x.id)+'"><div class="study-main"><div class="study-head"><div class="txt"><div class="qa-label">'+esc(t('question'))+' '+(i+1)+'</div><div class="qa-text study-q" dir="auto">'+mdHtml(x.q)+'</div></div><button class="speak-inline" data-action="speak" data-text="'+enc(x.q)+'" data-lang="'+esc(detectLang(x.q,l))+'" title="'+esc(t('speech'))+'">🔊</button></div><div class="tr-list">'+translationRows(x,'q')+'</div><div class="answer-zone"><div class="study-head"><div class="txt"><div class="qa-label answer">'+esc(t('answer'))+'</div><div class="qa-text" dir="auto">'+mdHtml(x.a)+'</div></div><button class="speak-inline" data-action="speak" data-text="'+enc(x.a)+'" data-lang="'+esc(detectLang(x.a,l))+'" title="'+esc(t('speech'))+'">🔊</button></div><div class="tr-list">'+translationRows(x,'a')+'</div></div><div class="tap-hint">👁 TAP</div></div>'+actionButtons({action:'edit-item',id:x.id},{action:'delete-item',id:x.id})+'</article>'
+ }).join(''):emptyHtml());
 }
 
 function openModal(title,body,onSave,saveLabel){
@@ -533,7 +541,8 @@ app.addEventListener('click',function(e){
  var speakBtn=e.target.closest('[data-action="speak"]');
  if(speakBtn){e.stopPropagation();var on=toggleSpeakLoop(decodeURIComponent(speakBtn.dataset.text||''),speakBtn.dataset.lang||'fr');document.querySelectorAll('.speak-looping').forEach(function(x){x.classList.remove('speak-looping')});if(on)speakBtn.classList.add('speak-looping');return}
  var b=e.target.closest('[data-action]');if(!b)return;var a=b.dataset.action,id=b.dataset.id;
- if(a==='open-folder')openFolder(id);
+ if(a==='toggle-card')b.classList.toggle('open');
+ else if(a==='open-folder')openFolder(id);
  else if(a==='open-lesson'){var l=lesson(id);if(l)openLesson(l)}
  else if(a==='edit-folder')folderForm(folder(id));
  else if(a==='delete-folder')deleteFolder(id);
