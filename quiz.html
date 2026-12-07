@@ -299,13 +299,18 @@ var QUIZ_THEMES=[
 ];
 function quizTheme(){var n=parseInt(localStorage.getItem(QTHEME)||'0',10);return isNaN(n)?0:Math.max(0,Math.min(QUIZ_THEMES.length-1,n))}
 function themePicker(){
- var cur=quizTheme(),ov=document.createElement('div');ov.className='overlay';
+ var cur=quizTheme(),ov=document.createElement('div'),qz=quiz;ov.className='overlay';
+ if(qz&&quizTimerOn()&&!qz.timerPausedAt)qz.timerPausedAt=Date.now();
+ function closePicker(){
+  if(qz&&qz.timerPausedAt){qz.timerStart+=Date.now()-qz.timerPausedAt;delete qz.timerPausedAt}
+  ov.remove();
+ }
  ov.innerHTML='<div class="modal"><div class="modal-head"><div class="modal-title">🎨 '+esc(t('quizTheme'))+'</div><button class="close-x" type="button" data-close>✕</button></div><div class="theme-grid">'+QUIZ_THEMES.map(function(x,i){return '<button type="button" class="theme-choice'+(i===cur?' active':'')+'" data-theme-choice="'+i+'"><span class="theme-icon" style="background:'+x.color+'">'+x.icon+'</span><span class="theme-name">'+esc(x.name)+'</span></button>'}).join('')+'</div></div>';
  document.body.appendChild(ov);
  ov.addEventListener('click',function(e){
-  if(e.target===ov||e.target.closest('[data-close]')){ov.remove();return}
+  if(e.target===ov||e.target.closest('[data-close]')){closePicker();return}
   var b=e.target.closest('[data-theme-choice]');if(!b)return;
-  localStorage.setItem(QTHEME,b.dataset.themeChoice);ov.remove();render();
+  localStorage.setItem(QTHEME,b.dataset.themeChoice);closePicker();render();
  });
 }
 function autoSpeakOn(){return localStorage.getItem(AUTO)!=='0'}
@@ -657,7 +662,7 @@ function startQuizTimer(){
  if(!qz.timerStart)qz.timerStart=Date.now();
  function paint(){
   if(quiz!==qz||view.name!=='quiz'||!quizTimerOn()){stopQuizTimer();return}
-  var left=Math.ceil((total*1000-(Date.now()-qz.timerStart))/1000);
+  var now=qz.timerPausedAt||Date.now(),left=Math.ceil((total*1000-(now-qz.timerStart))/1000);
   var el=document.querySelector('[data-timer]');
   if(!el){stopQuizTimer();return}
   if(left<=0){stopQuizTimer();el.textContent='0';speakCorrectThenNext(qz);return}
