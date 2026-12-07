@@ -585,6 +585,7 @@ function speakCorrectThenNext(qz){
  qz.timeoutSpeaking=true;
  var idx=qz.idx,l=lesson(qz.lessonId),cur=qz.items[idx];
  if(!l||!cur){nextQuestion(true);return}
+ if(!speakAnsOn()){nextQuestion(true);return}
  var av=localizedItemText(cur.a,l,'a'),alang=localizedItemSpeechLang(cur.a,av,l,'a'),count=0;
  if(qz.answerReady!==true)qz.timeoutUseDevice=true;
  function again(){
