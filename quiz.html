@@ -240,9 +240,39 @@ function speechLocale(lang){
  lang=lang||'fr';
  return SPEECH_LOCALES[lang]||(lang.length===2?lang:'fr-FR');
 }
+function scriptOf(text){
+ text=String(text||'');
+ if(/[\u3040-\u30ff]/.test(text))return 'japanese';
+ if(/[\uac00-\ud7af]/.test(text))return 'hangul';
+ if(/[\u4e00-\u9fff]/.test(text))return 'han';
+ if(/[\u0600-\u06ff]/.test(text))return 'arabic';
+ if(/[\u0400-\u04ff]/.test(text))return 'cyrillic';
+ if(/[\u0370-\u03ff]/.test(text))return 'greek';
+ if(/[\u0590-\u05ff]/.test(text))return 'hebrew';
+ if(/[\u0e00-\u0e7f]/.test(text))return 'thai';
+ if(/[\u10a0-\u10ff]/.test(text))return 'georgian';
+ if(/[\u0530-\u058f]/.test(text))return 'armenian';
+ if(/[\u0900-\u097f]/.test(text))return 'devanagari';
+ if(/[A-Za-z\u00c0-\u024f]/.test(text))return 'latin';
+ return '';
+}
+var SCRIPT_LANGS={
+ arabic:['ar','fa','ur','ps','ku','sd'],cyrillic:['ru','uk','bg','sr','kk','ky','mn','tg'],latin:['fr','en','de','es','it','pt','nl','pl','sv','tr','ro','hu','cs','hr','sq','lt','lv','et','fi','id','ms','tl','vi','ca','az','bs','sl','sk','da','nb','sw','zu','yo','gl','eu'],japanese:['ja'],hangul:['ko'],han:['zh'],greek:['el'],hebrew:['he'],thai:['th'],georgian:['ka'],armenian:['hy'],devanagari:['hi','ne','mr']
+};
+function flagCompatible(lang,script){return !script||!SCRIPT_LANGS[script]||SCRIPT_LANGS[script].indexOf(lang)>=0}
 function detectLang(text,l){
- var fl=flagTextLang(text);if(fl)return fl;
- if(/[\u0600-\u06FF]/.test(text||''))return 'ar';
+ var fl=flagTextLang(text),script=scriptOf(text);if(fl&&flagCompatible(fl,script))return fl;
+ if(script==='arabic')return 'ar';
+ if(script==='japanese')return 'ja';
+ if(script==='hangul')return 'ko';
+ if(script==='han')return 'zh';
+ if(script==='cyrillic')return 'ru';
+ if(script==='greek')return 'el';
+ if(script==='hebrew')return 'he';
+ if(script==='thai')return 'th';
+ if(script==='georgian')return 'ka';
+ if(script==='armenian')return 'hy';
+ if(script==='devanagari')return 'hi';
  var ll=l?lessonLang(l):'auto';
  if(ll!=='auto')return ll;
  if(/\b(the|what|meaning|answer|question|is|are)\b/i.test(text||''))return 'en';
