@@ -542,7 +542,7 @@ app.addEventListener('click',function(e){
  var speakBtn=e.target.closest('[data-action="speak"]');
  if(speakBtn){e.stopPropagation();var on=toggleSpeakLoop(decodeURIComponent(speakBtn.dataset.text||''),speakBtn.dataset.lang||'fr');document.querySelectorAll('.speak-looping').forEach(function(x){x.classList.remove('speak-looping')});if(on)speakBtn.classList.add('speak-looping');return}
  var b=e.target.closest('[data-action]');if(!b)return;var a=b.dataset.action,id=b.dataset.id;
- if(a==='toggle-card')b.classList.toggle('open');
+ if(a==='toggle-card'){var card=b.closest('.study-card');if(card)card.classList.toggle('open')}
  else if(a==='open-folder')openFolder(id);
  else if(a==='open-lesson'){var l=lesson(id);if(l)openLesson(l)}
  else if(a==='edit-folder')folderForm(folder(id));
