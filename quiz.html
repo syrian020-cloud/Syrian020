@@ -574,7 +574,7 @@ function flagLang(line){
 }
 function parseInlineFlagGroup(line){
  var re=/[\u{1F1E6}-\u{1F1FF}]{2}/gu,m,ms=[];
- while((m=re.exec(line)))ms.push(m.index);
+ while((m=re.exec(line))){if(m.index===0||/\s/.test(line.charAt(m.index-1)))ms.push(m.index)}
  if(ms.length<2||!/^\s*[\u{1F1E6}-\u{1F1FF}]{2}/u.test(line))return null;
  var entries={},order=[];
  for(var i=0;i<ms.length;i++){
