@@ -166,7 +166,7 @@ function requestTr(txt,from,to){
  var core=String(txt||'').trim();if(!core||from===to)return Promise.resolve(txt);
  var key=trKey(core,from,to);if(trCache[key])return Promise.resolve(trCache[key]);if(trPending[key])return trPending[key];
  var googleUrl='https://translate.googleapis.com/translate_a/single?client=gtx&sl='+encodeURIComponent(from)+'&tl='+encodeURIComponent(to)+'&dt=t&q='+encodeURIComponent(core);
- var mmUrl='https://api.mymemory.translated.net/get?q='+encodeURIComponent(core)+'&langpair='+encodeURIComponent(from+'|'+to);
+ var mmFrom=from==='auto'?detectLang(core,null):from,mmUrl='https://api.mymemory.translated.net/get?q='+encodeURIComponent(core)+'&langpair='+encodeURIComponent(mmFrom+'|'+to);
  function done(v){trCache[key]=String(v);delete trPending[key];saveTrCache();scheduleTrRender();return trCache[key]}
  trPending[key]=fetch(googleUrl).then(function(r){if(!r.ok)throw new Error('translate');return r.json()}).then(function(j){var v=(j&&j[0]||[]).map(function(x){return x&&x[0]||''}).join('').trim();if(!v)throw new Error('bad-translation');return done(v)}).catch(function(){return fetch(mmUrl).then(function(r){return r.json()}).then(function(j){var v=j&&j.responseData&&j.responseData.translatedText;if(!v||String(v).toUpperCase().indexOf('MYMEMORY WARNING')===0)throw new Error('bad-translation');return done(v)})}).catch(function(){trFailed[key]=Date.now();delete trPending[key];scheduleTrRender();return core});
  return trPending[key];
@@ -180,14 +180,15 @@ function cachedTr(s,from,to){
  return missing?null:out;
 }
 function ensureTr(s,from,to){mdParts(s).forEach(function(p){if(p.md||!p.text.trim())return;var key=trKey(p.text.trim(),from,to);if(trFailed[key]&&Date.now()-trFailed[key]<30000)return;requestTr(p.text,from,to)})}
+function translationSource(s,l){var txt=removeImageMd(s);if(/[\u0600-\u06FF]/.test(txt))return 'ar';var ll=lessonLang(l);return ll==='auto'?'auto':ll}
 function localizedText(s,l){
- s=String(s||'');var from=detectLang(removeImageMd(s),l),to=uiLang;
+ s=String(s||'');var from=translationSource(s,l),to=uiLang;
  if(from===to)return s;
  ensureTr(s,from,to);
  return cachedTr(s,from,to)||s;
 }
 function localizedSpeechLang(orig,shown,l){return shown===orig?detectLang(shown,l):uiLang}
-function translationReady(s,l){var from=detectLang(removeImageMd(s),l);if(from===uiLang)return true;if(cachedTr(s,from,uiLang))return true;var failed=false;mdParts(s).forEach(function(p){if(!p.md&&p.text.trim()&&trFailed[trKey(p.text.trim(),from,uiLang)])failed=true});return failed}
+function translationReady(s,l){var from=translationSource(s,l);if(from===uiLang)return true;if(cachedTr(s,from,uiLang))return true;var failed=false;mdParts(s).forEach(function(p){if(!p.md&&p.text.trim()&&trFailed[trKey(p.text.trim(),from,uiLang)])failed=true});return failed}
 
 function stopAudio(){speechRun++;if(window.EdgeTTS)EdgeTTS.stop();if('speechSynthesis' in window)try{speechSynthesis.cancel()}catch(e){}}
 function webSpeak(text,lang){
