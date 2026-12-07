@@ -610,10 +610,14 @@ function buildChoices(qz){
  return shuffle(opts);
 }
 function stopQuizTimer(){if(quizTimerId){clearInterval(quizTimerId);quizTimerId=null}}
+function deviceSpeechRate(lang){
+ var pct=parseInt(window.EdgeTTS&&EdgeTTS.rateOf?EdgeTTS.rateOf(lang):'+0%',10);
+ return Math.max(.5,Math.min(2,1+(isNaN(pct)?0:pct)/100));
+}
 function deviceSpeakOnce(text,lang){
  text=cleanSpeak(text);if(!text)return Promise.resolve();
- var tp=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.TextToSpeech;
- if(tp)return tp.speak({text:text,lang:lang==='ar'?'ar-SA':lang==='en'?'en-US':'fr-FR',rate:1,pitch:1,volume:1});
+ var tp=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.TextToSpeech,rate=deviceSpeechRate(lang);
+ if(tp)return tp.speak({text:text,lang:lang==='ar'?'ar-SA':lang==='en'?'en-US':'fr-FR',rate:rate,pitch:1,volume:1});
  return webSpeak(text,lang);
 }
 function boundedSpeech(p,ms){
