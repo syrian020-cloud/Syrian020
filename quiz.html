@@ -222,7 +222,9 @@ function openClipart(text){
  else window.open(url,'_blank');
 }
 function openGoogleAiAnswer(text,lang){
- text=removeImageMd(text).replace(/\s+/g,' ').trim();if(!text)return;
+ var raw=String(text||'');text=removeImageMd(raw).replace(/\s+/g,' ').trim();
+ if(!text)text=raw.replace(IMGRE,function(m,alt,url){return ' '+(alt||'image')+' '+url+' '}).replace(/\s+/g,' ').trim();
+ if(!text)return;
  var prompt=lang==='ar'?'أجب عن هذا السؤال باللغة العربية، ثم ترجم الجواب إلى الفرنسية والإنجليزية. السؤال: '+text:lang==='en'?'Answer this question in English, then translate the answer into Arabic and French. Question: '+text:'Réponds en français à cette question, puis traduis la réponse en arabe et en anglais. Question : '+text;
  var url='https://www.google.com/search?udm=50&q='+encodeURIComponent(prompt);
  if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Browser)Capacitor.Plugins.Browser.open({url:url}).catch(function(){window.open(url,'_blank')});
