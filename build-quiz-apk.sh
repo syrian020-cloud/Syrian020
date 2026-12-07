@@ -11,7 +11,7 @@ cp quiz.html www/index.html
 cp manifest-quiz.json www/manifest.json
 cp icon-quiz-192.png icon-quiz-512.png www/
 cp js/edge-tts.js www/js/
-cp fonts/*.woff2 www/fonts/
+cp fonts/*.woff2 fonts/*.ttf www/fonts/
 
 GRADLE_INIT=""
 if [ "$USE_ALIYUN" = "1" ] && [ -f "$ROOT/init.gradle" ]; then
