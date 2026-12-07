@@ -178,7 +178,7 @@ function autoSpeakOn(){return localStorage.getItem(AUTO)!=='0'}
 function speakAnsOn(){return localStorage.getItem(SPEAK_ANS)!=='0'}
 
 function applyLang(){document.documentElement.lang=uiLang;document.documentElement.dir=uiLang==='ar'?'rtl':'ltr'}
-function cycleLang(){uiLang=uiLang==='en'?'ar':uiLang==='ar'?'fr':'en';localStorage.setItem(UI,uiLang);closeMenu();render()}
+function cycleLang(){var hadFocus=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.action==='cycle-lang';uiLang=uiLang==='en'?'ar':uiLang==='ar'?'fr':'en';localStorage.setItem(UI,uiLang);closeMenu();render();if(hadFocus){var btn=document.querySelector('.quiz-lang')||document.querySelector('header [data-action="cycle-lang"]');if(btn)btn.focus()}}
 function headerHtml(){
  var back=view.name!=='folders';
  return (back?'<button class="icon-btn" data-action="back" title="'+esc(t('back'))+'">←</button>':'')+
