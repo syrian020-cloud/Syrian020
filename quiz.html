@@ -190,8 +190,10 @@ function localizedText(s,l){
 function localizedSpeechLang(orig,shown,l){return shown===orig?detectLang(shown,l):uiLang}
 function pretranslatedText(text,l,field){
  if(!l||!field)return '';
- var found=itemsOf(l.id).find(function(x){return norm(x[field])===norm(text)&&x.tr&&x.tr[uiLang]&&x.tr[uiLang][field]});
- return found?String(found.tr[uiLang][field]):'';
+ var matches=itemsOf(l.id).filter(function(x){return norm(x[field])===norm(text)&&x.tr&&x.tr[uiLang]&&x.tr[uiLang][field]});
+ if(!matches.length)return '';
+ var vals=[];matches.forEach(function(x){var v=String(x.tr[uiLang][field]);if(vals.map(norm).indexOf(norm(v))<0)vals.push(v)});
+ return vals.length===1?vals[0]:'';
 }
 function localizedItemText(text,l,field){return pretranslatedText(text,l,field)||localizedText(text,l)}
 function itemTranslationReady(text,l,field){return !!pretranslatedText(text,l,field)||translationReady(text,l)}
