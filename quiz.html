@@ -426,7 +426,7 @@ function cleanBackup(nd){
  return out;
 }
 
-function backupHasImages(nd){return nd.items.some(function(x){return !!firstImage(x.q)||!!firstImage(x.a)})}
+function backupHasImages(nd){return nd.items.some(function(x){if(firstImage(x.q)||firstImage(x.a))return true;return x.tr&&['fr','ar','en'].some(function(l){return x.tr[l]&&(firstImage(x.tr[l].q)||firstImage(x.tr[l].a))})})}
 
 function updateFab(){
  if(view.name==='quiz'){fab.style.display='none';return}
