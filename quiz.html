@@ -361,6 +361,7 @@ function parseMultilingual(lines){
  var groups=[],cur={},allFlagged=true;
  function flush(){if(cur.fr&&cur.ar&&cur.en)groups.push({q:cur.fr.q,a:cur.fr.a,tr:{fr:cur.fr,ar:cur.ar,en:cur.en}})}
  lines.forEach(function(line){
+  if(!line){cur={};return}
   var lang=flagLang(line);if(!lang){allFlagged=false;return}
   var qa=splitQaLine(line.replace(/^(?:🇫🇷|🇸🇾|🇸🇦|🇺🇸|🇬🇧)\s*/,''));
   if(!qa)return;
@@ -374,8 +375,9 @@ function parseMultilingual(lines){
 function parseBulk(text){
  text=String(text||'').trim();if(!text)return[];
  try{var js=JSON.parse(text);if(Array.isArray(js)){return js.map(function(x){return {q:String(x.q||x.question||x[0]||'').trim(),a:String(x.a||x.answer||x[1]||'').trim()}}).filter(function(x){return x.q})}}catch(e){}
- var lines=text.split(/\r?\n/).map(function(s){return s.trim()}).filter(Boolean),out=[],pendingQ='',left=[];
- var multi=parseMultilingual(lines);if(multi)return multi;
+ var rawLines=text.split(/\r?\n/).map(function(s){return s.trim()});
+ var multi=parseMultilingual(rawLines);if(multi)return multi;
+ var lines=rawLines.filter(Boolean),out=[],pendingQ='',left=[];
  function push(q,a){q=String(q||'').trim();a=String(a||'').trim();if(q)out.push({q:q,a:a})}
  lines.forEach(function(line){
   line=line.replace(/^\s*(?:\d+[\).،-]|Q\d+[\).:])\s*/i,'').trim();
