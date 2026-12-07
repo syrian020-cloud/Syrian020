@@ -437,6 +437,7 @@ function renderQuiz(){
  if(autoSpeakOn()&&translationReady(cur.q,l)&&qz.spoken!==qz.idx){qz.spoken=qz.idx;speak(qShown,qLang)}
 }
 function renderResult(l){
+ stopAudio();
  var qz=quiz,pct=Math.round((qz.score/qz.items.length)*100),msg=pct>=80?t('endGreat'):pct>=50?t('endGood'):t('endBad');
  app.innerHTML='<div class="quiz-shell"><div class="quiz-card result"><div class="trophy">'+(pct>=80?'🏆':pct>=50?'🎯':'💪')+'</div><h2>'+esc(msg)+'</h2><p>'+esc(t('score'))+': '+qz.score+' / '+qz.items.length+' · '+pct+'%</p><div class="result-actions"><button class="small-btn primary" data-action="restart-quiz">🔁 '+esc(t('restart'))+'</button><button class="small-btn" data-action="back">📚 '+esc(t('backLesson'))+'</button></div></div></div>';
  tone('finish');
