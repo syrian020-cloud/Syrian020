@@ -297,6 +297,7 @@ function renderLessons(){
  (list.length?'<div class="grid">'+list.map(function(l){var n=itemsOf(l.id).length;return '<article class="card"><div class="card-main" data-action="open-lesson" data-id="'+esc(l.id)+'"><div class="card-title"><span class="big-icon">📚</span><span>'+esc(l.name)+'</span></div><div class="card-sub">'+n+' '+t('questions')+' · '+esc(langName(lessonLang(l)))+(l.note?' · '+esc(l.note):'')+'</div></div>'+actionButtons({action:'edit-lesson',id:l.id},{action:'delete-lesson',id:l.id},'<button class="small-btn primary" data-action="start-quiz" data-id="'+esc(l.id)+'">🎮 '+esc(t('quiz'))+'</button>')+'</article>'}).join('')+'</div>':emptyHtml());
 }
 function langName(x){return x==='fr'?t('fr'):x==='ar'?t('arLang'):x==='en'?t('en'):t('auto')}
+function trTexts(x){var out=[];if(x.tr)["fr","ar","en"].forEach(function(l){["q","a"].forEach(function(f){if(x.tr[l]&&x.tr[l][f])out.push(x.tr[l][f])})});return out}
 function translationRows(x,field){
  if(!x.tr)return '';
  return [['ar','🇸🇾'],['en','🇺🇸']].map(function(z){
@@ -305,7 +306,7 @@ function translationRows(x,field){
 }
 function renderLesson(){
  var l=lesson(view.lessonId);if(!l){view={name:'folders'};render();return}
- var list=itemsOf(l.id).filter(function(x){return matchText([x.q,x.a])});
+ var list=itemsOf(l.id).filter(function(x){return matchText([x.q,x.a].concat(trTexts(x)))});
  app.innerHTML='<div class="lesson-head"><div><h2>📚 '+esc(l.name)+'</h2><div class="card-sub">'+esc(langName(lessonLang(l)))+' · '+list.length+' '+t('questions')+'</div></div><div class="lesson-actions"><button class="small-btn primary" data-action="start-quiz" data-id="'+esc(l.id)+'">🎮 '+esc(t('startQuiz'))+'</button><button class="small-btn good" data-action="bulk" data-id="'+esc(l.id)+'">📋 '+esc(t('bulk'))+'</button><button class="small-btn" data-action="edit-lesson" data-id="'+esc(l.id)+'">✏️</button></div></div>'+
  (l.note?'<div class="notice">'+esc(l.note)+'</div>':'')+toolbar(list.length+' '+t('questions'))+
  (list.length?list.map(function(x,i){
