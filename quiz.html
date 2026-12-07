@@ -557,7 +557,7 @@ function splitMixedBulk(lines){
   }
   if(!qa){flushGroup();plain.push(line);return}
   if(cur[lang])flushGroup();
-  cur[lang]=qa;curLines.push(clean);
+  cur[lang]=qa;curLines.push(line);
   if(cur.fr&&cur.ar&&cur.en)flushGroup();
  });
  flushGroup();flushPlain();
@@ -578,7 +578,7 @@ function parsePlainBulk(lines){
   if(m){if(pendingQ){push(pendingQ,u(m[1]));pendingQ=''}else left.push(line);return}
   var sep=null,sepPos=-1;
   ['=>','=','|','::','	',' — ',' – ',' - ',' : '].forEach(function(s){var p=src.indexOf(s);if(p>0&&(sepPos<0||p<sepPos||(p===sepPos&&s.length>sep.length))){sep=s;sepPos=p}});
-  if(sep){var parts=src.split(sep);push(u(parts.shift()),u(parts.join(sep)));return}
+  if(sep){var parts=src.split(sep),qq=u(parts.shift()),aa=u(parts.join(sep)),fm=String(line||'').match(/^\s*([\u{1F1E6}-\u{1F1FF}]{2})/u);if(fm&&!flagTextLang(aa))aa=fm[1]+' '+aa;push(qq,aa);return}
   var qi=src.indexOf('?');
   var tail=u(src.slice(qi+1));if(qi>0&&tail.trim()&&!onlyImages(tail)){push(u(src.slice(0,qi+1)),tail);return}
   if(pendingQ){push(pendingQ,u(src));pendingQ='';return}
