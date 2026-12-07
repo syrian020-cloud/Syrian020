@@ -390,19 +390,27 @@ function flagLang(line){
  return '';
 }
 function splitMixedBulk(lines){
- var groups=[],plain=[],cur={};
- function flush(){if(cur.fr&&cur.ar&&cur.en)groups.push({q:cur.fr.q,a:cur.fr.a,tr:{fr:cur.fr,ar:cur.ar,en:cur.en}});cur={}}
+ var parts=[],plain=[],cur={},curLines=[];
+ function flushPlain(){if(plain.length){parts.push({type:'plain',lines:plain});plain=[]}}
+ function flushGroup(){
+  if(cur.fr&&cur.ar&&cur.en){flushPlain();parts.push({type:'group',item:{q:cur.fr.q,a:cur.fr.a,tr:{fr:cur.fr,ar:cur.ar,en:cur.en}}})}
+  else plain=plain.concat(curLines);
+  cur={};curLines=[];
+ }
  lines.forEach(function(line){
-  if(!line){flush();return}
-  var lang=flagLang(line),qa=null;
-  if(lang)qa=splitQaLine(line.replace(/^(?:🇫🇷|🇸🇾|🇸🇦|🇺🇸|🇬🇧)\s*/,''));
-  if(!qa){flush();plain.push(line);return}
-  if(cur[lang])cur={};
-  cur[lang]=qa;
-  if(cur.fr&&cur.ar&&cur.en)flush();
+  if(!line){flushGroup();return}
+  var lang=flagLang(line),qa=null,clean='';
+  if(lang){
+   clean=line.replace(/^(?:🇫🇷|🇸🇾|🇸🇦|🇺🇸|🇬🇧)\s*/,'');
+   qa=splitQaLine(clean);
+  }
+  if(!qa){flushGroup();plain.push(line);return}
+  if(cur[lang])flushGroup();
+  cur[lang]=qa;curLines.push(clean);
+  if(cur.fr&&cur.ar&&cur.en)flushGroup();
  });
- flush();
- return {groups:groups,plain:plain};
+ flushGroup();flushPlain();
+ return parts;
 }
 function parsePlainBulk(lines){
  lines=lines.filter(Boolean);
@@ -432,8 +440,12 @@ function parseBulk(text){
  text=String(text||'').trim();if(!text)return[];
  try{var js=JSON.parse(text);if(Array.isArray(js)){return js.map(function(x){return {q:String(x.q||x.question||x[0]||'').trim(),a:String(x.a||x.answer||x[1]||'').trim()}}).filter(function(x){return x.q})}}catch(e){}
  var rawLines=text.split(/\r?\n/).map(function(s){return s.trim()});
- var mixed=splitMixedBulk(rawLines);
- return mixed.groups.concat(parsePlainBulk(mixed.plain));
+ var out=[];
+ splitMixedBulk(rawLines).forEach(function(part){
+  if(part.type==='group')out.push(part.item);
+  else out=out.concat(parsePlainBulk(part.lines));
+ });
+ return out;
 }
 
 function safeId(id){return typeof id==='string'&&/^[A-Za-z0-9_-]{1,90}$/.test(id)}
