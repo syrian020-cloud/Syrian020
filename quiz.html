@@ -233,9 +233,12 @@ function flagTextLang(text){
  var code=Array.from(m[1]).map(function(ch){return String.fromCharCode(ch.codePointAt(0)-0x1F1E6+65)}).join('');
  return FLAG_COUNTRY_LANG[code]||'';
 }
+var SPEECH_LOCALES={
+ ar:'ar-SA',en:'en-US',fr:'fr-FR',zh:'zh-CN',ja:'ja-JP',ko:'ko-KR',th:'th-TH',vi:'vi-VN',hi:'hi-IN',el:'el-GR',ka:'ka-GE',he:'he-IL',de:'de-DE',es:'es-ES',it:'it-IT',ru:'ru-RU',tr:'tr-TR',pt:'pt-PT',nl:'nl-NL',pl:'pl-PL',uk:'uk-UA',sv:'sv-SE',fa:'fa-IR',ur:'ur-PK',bn:'bn-BD',id:'id-ID',ms:'ms-MY',tl:'fil-PH',ro:'ro-RO',hu:'hu-HU',cs:'cs-CZ',bg:'bg-BG',hr:'hr-HR',sr:'sr-RS',da:'da-DK',nb:'nb-NO',fi:'fi-FI',mn:'mn-MN',sw:'sw-KE',zu:'zu-ZA',am:'am-ET',is:'is-IS',sq:'sq-AL',lt:'lt-LT',lv:'lv-LV',et:'et-EE',hy:'hy-AM',ky:'ky-KG',tk:'tk-TM',ca:'ca-ES',az:'az-AZ',bs:'bs-BA',km:'km-KH',kk:'kk-KZ',lo:'lo-LA',mk:'mk-MK',ne:'ne-NP',sk:'sk-SK',sl:'sl-SI',si:'si-LK',so:'so-SO',uz:'uz-UZ',my:'my-MM',pa:'pa-IN',gu:'gu-IN',or:'or-IN',ta:'ta-IN',te:'te-IN',kn:'kn-IN',ml:'ml-IN',cy:'cy-GB',ga:'ga-IE',gl:'gl-ES',eu:'eu-ES',mr:'mr-IN',sd:'sd-PK',ps:'ps-AF',ha:'ha-NG',ig:'ig-NG',yo:'yo-NG'
+};
 function speechLocale(lang){
- if(window.EdgeTTS&&EdgeTTS.localeOf)return EdgeTTS.localeOf(lang||'fr');
- return lang==='ar'?'ar-SA':lang==='en'?'en-US':lang&&lang.length===2?lang:'fr-FR';
+ lang=lang||'fr';
+ return SPEECH_LOCALES[lang]||(lang.length===2?lang:'fr-FR');
 }
 function detectLang(text,l){
  var fl=flagTextLang(text);if(fl)return fl;
