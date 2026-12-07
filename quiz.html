@@ -242,19 +242,12 @@ function speechLocale(lang){
 }
 function scriptOf(text){
  text=String(text||'');
- if(/[\u3040-\u30ff]/.test(text))return 'japanese';
- if(/[\uac00-\ud7af]/.test(text))return 'hangul';
- if(/[\u4e00-\u9fff]/.test(text))return 'han';
- if(/[\u0600-\u06ff]/.test(text))return 'arabic';
- if(/[\u0400-\u04ff]/.test(text))return 'cyrillic';
- if(/[\u0370-\u03ff]/.test(text))return 'greek';
- if(/[\u0590-\u05ff]/.test(text))return 'hebrew';
- if(/[\u0e00-\u0e7f]/.test(text))return 'thai';
- if(/[\u10a0-\u10ff]/.test(text))return 'georgian';
- if(/[\u0530-\u058f]/.test(text))return 'armenian';
- if(/[\u0900-\u097f]/.test(text))return 'devanagari';
- if(/[A-Za-z\u00c0-\u024f]/.test(text))return 'latin';
- return '';
+ function n(re){return (text.match(re)||[]).length}
+ var counts={
+  japanese:n(/[\u3040-\u30ff]/g),hangul:n(/[\uac00-\ud7af]/g),han:n(/[\u4e00-\u9fff]/g),arabic:n(/[\u0600-\u06ff]/g),cyrillic:n(/[\u0400-\u04ff]/g),greek:n(/[\u0370-\u03ff]/g),hebrew:n(/[\u0590-\u05ff]/g),thai:n(/[\u0e00-\u0e7f]/g),georgian:n(/[\u10a0-\u10ff]/g),armenian:n(/[\u0530-\u058f]/g),devanagari:n(/[\u0900-\u097f]/g),latin:n(/[A-Za-z\u00c0-\u024f]/g)
+ },best='',max=0;
+ Object.keys(counts).forEach(function(k){if(counts[k]>max){max=counts[k];best=k}});
+ return best;
 }
 var SCRIPT_LANGS={
  arabic:['ar','fa','ur','ps','ku','sd'],cyrillic:['ru','uk','bg','sr','kk','ky','mn','tg'],latin:['fr','en','de','es','it','pt','nl','pl','sv','tr','ro','hu','cs','hr','sq','lt','lv','et','fi','id','ms','tl','vi','ca','az','bs','sl','sk','da','nb','sw','zu','yo','gl','eu'],japanese:['ja'],hangul:['ko'],han:['zh'],greek:['el'],hebrew:['he'],thai:['th'],georgian:['ka'],armenian:['hy'],devanagari:['hi','ne','mr']
