@@ -563,7 +563,6 @@ app.addEventListener('click',function(e){
   var pressed=speakBtn;
   lastSpeakTap.timer=setTimeout(function(){
    if(lastSpeakTap.key!==tapKey)return;
-   lastSpeakTap.key='';
    var on=toggleSpeakLoop(spokenText,spokenLang);
    document.querySelectorAll('.speak-looping').forEach(function(x){x.classList.remove('speak-looping')});
    if(on)pressed.classList.add('speak-looping');
