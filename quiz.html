@@ -812,6 +812,7 @@ app.addEventListener('click',function(e){
   handleSpeakTap(decodeURIComponent(speakText.dataset.text||''),speakText.dataset.lang||'fr',speakText);
   return
  }
+ var menuPop=e.target.closest('.item-menu-pop');if(menuPop&&!e.target.closest('button'))return;
  var b=e.target.closest('[data-action]');if(!b)return;var a=b.dataset.action,id=b.dataset.id;
  if(a==='item-menu'){var wrap=b.closest('.item-menu-wrap'),was=wrap&&wrap.classList.contains('open');document.querySelectorAll('.item-menu-wrap.open').forEach(function(x){x.classList.remove('open')});if(wrap&&!was)wrap.classList.add('open')}
  else if(a==='toggle-card'){var card=b.closest('.study-card');if(card)card.classList.toggle('open')}
