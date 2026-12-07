@@ -401,8 +401,7 @@ function render(){
 function renderFolders(){
  var c=counts();
  var list=data.folders.filter(function(f){return matchText([f.name,f.icon].concat(lessonsOf(f.id).map(function(l){return l.name})))});
- app.innerHTML='<section class="hero"><h1>🧠 '+esc(t('app'))+'</h1><p>'+esc(t('hero'))+'</p></section>'+
- toolbar(c.folders+' '+t('folders')+' · '+c.lessons+' '+t('lessons')+' · '+c.items+' '+t('questions'))+
+ app.innerHTML=toolbar(c.folders+' '+t('folders')+' · '+c.lessons+' '+t('lessons')+' · '+c.items+' '+t('questions'))+
  (list.length?'<div class="grid">'+list.map(function(f){
    var ls=lessonsOf(f.id),n=0;ls.forEach(function(l){n+=itemsOf(l.id).length});
    return '<article class="card list-card"><div class="card-main" data-action="open-folder" data-id="'+esc(f.id)+'"><div class="card-title"><span class="big-icon">'+esc(f.icon||'📁')+'</span><span>'+esc(f.name)+'</span></div><div class="card-sub">'+ls.length+' '+t('lessons')+' · '+n+' '+t('questions')+'</div></div>'+cardMenu(f.id,'edit-folder','delete-folder')+'</article>'
