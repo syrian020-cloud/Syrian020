@@ -3214,7 +3214,7 @@ function captionTranslateTargetOptions(){
  var preferred=['ar','en','fr','de','es','it','tr','ru','pt','zh','ja','ko','nl','pl','uk','sv','fa','ur','hi','el'],all=[];
  preferred.concat(EXTRA_LANGS||[]).forEach(function(l){if(l&&all.indexOf(l)<0&&l!=='ar')all.push(l)});
  all=['ar'].concat(all);
- var cur='ar';try{cur=localStorage.getItem('loop_caption_tr_target')||'ar'}catch(e){}
+ var cur='';try{cur=localStorage.getItem('loop_caption_tr_target')||''}catch(e){}
  return '<select class="field" id="captionTranslateTarget" title="لغة الترجمة بعد التوليد"><option value="" '+(cur?'':'selected')+'>🌐 النص الأصلي فقط بدون ترجمة</option>'+all.map(function(l){return '<option value="'+l+'" '+(cur===l?'selected':'')+'>'+langFlag(l)+' النص الأصلي + '+(names[l]||l.toUpperCase())+'</option>'}).join('')+'</select>';
 }
 function copyTextFallback(txt){
@@ -3239,7 +3239,7 @@ function mediaEditorHtml(media){
  media=media||{};var external=media.ref&&media.ref.indexOf('mdb:')!==0?media.ref:'';
  var caps=esc(media.captionText||'');
  var tpls=CAPTION_TEXT_TEMPLATES.map(function(t,i){return '<details class="tplbox"><summary>📝 '+esc(t.name)+'</summary><div class="tpltop"><b>📝 '+esc(t.name)+'</b><span class="tplbtns"><button class="tplbtn" data-copycap="'+i+'">'+uiT('copy')+'</button><button class="tplbtn" data-insertcap="'+i+'">'+uiT('insert')+'</button></span></div><pre>'+esc(t.text)+'</pre></details>'}).join('');
- return '<details class="tplbox capbox"><summary>🎬 فيديو/صوت مع ترجمة متزامنة</summary><div class="mediainputrow"><input class="field" id="lessonMediaUrl" placeholder="رابط فيديو أو صوت https://..." value="'+esc(external)+'"><button class="ghost" id="pickLessonMedia">اختيار ملف</button><input type="file" id="lessonMediaFile" accept="video/*,audio/*" hidden></div>'+captionTranslateTargetOptions()+'<button class="ghost" id="genLessonCaptions" type="button">🎙 توليد النص مجانًا من الصوت</button><div id="genCaptionStatus" style="margin:4px 2px 8px;color:var(--muted);font-size:12px;line-height:1.6">أول استعمال يحمّل نموذج Whisper الصغير مرة واحدة ثم يعمل محليًا.</div>'+(media.ref?'<label style="display:block;margin:5px;color:var(--muted);font-size:13px"><input type="checkbox" id="lessonMediaRemove"> إزالة الوسائط الحالية</label>':'')+'<textarea class="field" id="lessonMediaCaptions" placeholder="00:00 French | Arabic | English">'+caps+'</textarea>'+tpls+'</details>';
+ return '<details class="tplbox capbox"><summary>🎬 فيديو/صوت مع ترجمة متزامنة</summary><div class="mediainputrow"><input class="field" id="lessonMediaUrl" placeholder="رابط فيديو أو صوت https://..." value="'+esc(external)+'"><button class="ghost" id="pickLessonMedia">اختيار ملف</button><input type="file" id="lessonMediaFile" accept="video/*,audio/*" hidden></div>'+captionTranslateTargetOptions()+'<button class="ghost" id="genLessonCaptions" type="button">🎙 توليد النص مجانًا من الصوت</button><div id="genCaptionStatus" style="margin:4px 2px 8px;color:var(--muted);font-size:12px;line-height:1.6">أول استعمال يحمّل نموذج Whisper الصغير مرة واحدة ثم يعمل محليًا. التفريغ يتم على جهازك، أما اختيار لغة ترجمة فيُرسل النص المفرّغ لخدمة ترجمة على الإنترنت.</div>'+(media.ref?'<label style="display:block;margin:5px;color:var(--muted);font-size:13px"><input type="checkbox" id="lessonMediaRemove"> إزالة الوسائط الحالية</label>':'')+'<textarea class="field" id="lessonMediaCaptions" placeholder="00:00 French | Arabic | English">'+caps+'</textarea>'+tpls+'</details>';
 }
 var whisperPipePromise=null;
 function loadWhisperPipe(status){
