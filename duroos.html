@@ -3295,7 +3295,7 @@ function renameFolderSheet(id){
 }
 function lessonText(n){
  var items=(n.lesson&&n.lesson.items)||[];
- var hasCaps=!!(n.lesson&&n.lesson.media&&(n.lesson.media.captionText||'').trim());
+ var hasCaps=!!((n.lesson&&n.lesson.media&&(n.lesson.media.captionText||'').trim())||(n.lesson&&(n.lesson.pendingCaptions||'').trim()));
  return items.map(function(x){
   if(x.type==='heading')return '### '+x.text;
   if(x.type==='note')return x.text;
@@ -3519,11 +3519,21 @@ function looksLikeTimedCaptions(txt){
  var cues=parseLoopCaptions(txt),multilingual=cues.filter(function(c){return cueLangKeys(c).length>=2}).length;
  return explicitCaptionTimingCount(txt)>=2&&multilingual>=2;
 }
+function capTimeMs(sec){
+ sec=Math.max(0,Number(sec)||0);var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),ss=sec%60;
+ function p(x){return (x<10?'0':'')+x}
+ var whole=Math.floor(ss),frac=Math.round((ss-whole)*1000);
+ if(frac>=1000){whole+=1;frac=0}
+ var base=(h?h+':'+p(m):p(m))+':'+p(whole);
+ return frac?base+'.'+String(1000+frac).slice(1).replace(/0+$/,''):base;
+}
 function hybridCaptionText(txt){
  if(!hasHybridCaptionMarkup(txt))return '';
- var cues=parseLoopCaptions(txt).filter(function(c){return cueLangKeys(c).length>=2});
- if(cues.length<2)return '';
- return cues.map(function(c){return whisperCaptionTime(c.start||0)+' '+cueLangKeys(c).map(function(l){return langFlag(l)+' '+c[l]}).join(' | ')}).join('\n');
+ var cues=parseLoopCaptions(txt).filter(function(c){return cueLangKeys(c).length});
+ if(cues.filter(function(c){return cueLangKeys(c).length>=2}).length<2)return '';
+ return cues.map(function(c){
+  return capTimeMs(c.start||0)+' --> '+capTimeMs(c.end||(c.start||0)+4)+'\n'+cueLangKeys(c).map(function(l){return langFlag(l)+' '+c[l]}).join(' | ');
+ }).join('\n\n');
 }
 function captionLessonItems(cues){
  return (cues||[]).map(function(c){
@@ -3538,10 +3548,13 @@ function sameUnitLines(a,b){
 }
 function mergeCaptionUnits(manualItems,capItems){
  capItems.forEach(function(ci){ci.cap=true});
- capItems=capItems.filter(function(ci){
-  return !(manualItems||[]).some(function(it){return it.type==='unit'&&sameUnitLines(it.lines,ci.lines)});
+ var keepManual=(manualItems||[]).filter(function(it){
+  return it.type!=='unit'||!capItems.some(function(ci){return sameUnitLines(it.lines,ci.lines)});
  });
- return (manualItems||[]).concat(capItems);
+ capItems=capItems.filter(function(ci){
+  return !keepManual.some(function(it){return it.type==='unit'&&sameUnitLines(it.lines,ci.lines)});
+ });
+ return keepManual.concat(capItems);
 }
 function parseLessonOrCaptions(txt,caps){
  var text=(txt||'').trim(),capText=(caps||'').trim(),textIsCaptions=looksLikeTimedCaptions(text);
@@ -3559,6 +3572,7 @@ function parseLessonOrCaptions(txt,caps){
  var items=captionLessonItems(parseLoopCaptions(capSource));
  var mixed=false;
  if(items.length&&text&&!textIsCaptions&&(parsed.items||[]).length){items=mergeCaptionUnits(parsed.items,items);mixed=true}
+ if(!items.length&&(parsed.items||[]).length)return {title:parsed.title||'درس وسائط',items:parsed.items,fromCaptions:false};
  return {title:parsed.title||'درس وسائط',items:items,fromCaptions:!mixed};
 }
 function collectLessonMedia(existing,done,captionOverride){
@@ -3579,8 +3593,10 @@ function collectLessonMedia(existing,done,captionOverride){
 
 function editLessonSheet(id){
  var n=findNode(id);if(!n||n.type!=='lesson')return;var originalLessonText=lessonText(n);
- openSheet('<h3>'+uiT('editLessonTitle')+'</h3><p>'+uiT('editLessonSub')+'</p><input class="field" id="editLessonName" value="'+esc(n.name)+'">'+lessonTemplateHtml('editLessonText')+'<textarea class="field" id="editLessonText">'+esc(lessonText(n))+'</textarea>'+mediaEditorHtml(n.lesson.media)+'<button class="save" id="saveLessonEdit">'+uiT('saveLesson')+'</button>');
- bindLessonTemplate();bindMediaEditor(n.lesson.media);
+ var editorMedia=n.lesson.media?Object.assign({},n.lesson.media):{};
+ if(!(editorMedia.captionText||'').trim()&&(n.lesson.pendingCaptions||'').trim())editorMedia.captionText=n.lesson.pendingCaptions;
+ openSheet('<h3>'+uiT('editLessonTitle')+'</h3><p>'+uiT('editLessonSub')+'</p><input class="field" id="editLessonName" value="'+esc(n.name)+'">'+lessonTemplateHtml('editLessonText')+'<textarea class="field" id="editLessonText">'+esc(lessonText(n))+'</textarea>'+mediaEditorHtml(editorMedia)+'<button class="save" id="saveLessonEdit">'+uiT('saveLesson')+'</button>');
+ bindLessonTemplate();bindMediaEditor(n.lesson.media||editorMedia);
  document.getElementById('saveLessonEdit').onclick=function(){
   var txt=document.getElementById('editLessonText').value.trim(),caps=((document.getElementById('lessonMediaCaptions')||{}).value||'').trim();if(!caps&&looksLikeTimedCaptions(txt))caps=txt;if(!caps)caps=hybridCaptionText(txt);if(!txt&&!caps){showToast(uiT('pasteLessonContent'));return}
   var oldCaps=(n.lesson.media&&n.lesson.media.captionText||'').trim(),txtUnchanged=txt===originalLessonText.trim(),capsChanged=caps!==oldCaps;
@@ -3589,7 +3605,7 @@ function editLessonSheet(id){
   var nm=document.getElementById('editLessonName').value.trim()||parsed.title||n.name;
   collectLessonMedia(n.lesson.media,function(media){
    if(media===false)return;
-   parsed.title=nm;if(media)parsed.media=media;
+   parsed.title=nm;if(media)parsed.media=media;else if(caps)parsed.pendingCaptions=caps;
    n.name=nm;n.lesson=parsed;closeSheet();render();if(lastSaveOk)showToast(uiT('lessonSaved'));
   },caps);
  };
@@ -3601,7 +3617,7 @@ function folderSheet(){
 function lessonSheet(){
  openSheet('<h3>'+uiT('newLessonTitle')+'</h3><p>'+uiT('newLessonSub')+'</p><input class="field" id="lessonName" placeholder="'+uiT('lessonNameOptional')+'">'+lessonTemplateHtml('lessonText')+'<textarea class="field" id="lessonText" placeholder="'+uiT('pasteLessonHere')+'"></textarea>'+mediaEditorHtml()+ '<button class="save" id="saveLesson">'+uiT('addLesson')+'</button>');
  bindLessonTemplate();bindMediaEditor();
- document.getElementById('saveLesson').onclick=function(){var txt=document.getElementById('lessonText').value.trim(),caps=((document.getElementById('lessonMediaCaptions')||{}).value||'').trim();if(!caps&&looksLikeTimedCaptions(txt))caps=txt;if(!caps)caps=hybridCaptionText(txt);if(!txt&&!caps){showToast(uiT('pasteLessonFirst'));return}var parsed=parseLessonOrCaptions(txt,caps);if(!parsed.items.length){showToast(uiT('pasteLessonFirst'));return}var nm=document.getElementById('lessonName').value.trim()||parsed.title||uiT('newLesson');parsed.title=nm;var n=currentNode();if(n.type!=='folder')return;collectLessonMedia(null,function(media){if(media===false)return;if(media)parsed.media=media;insertChildNode(n,{id:uid(),type:'lesson',name:nm,image:'',lesson:parsed});closeSheet();render();if(lastSaveOk)showToast(uiT('lessonAdded'))},caps)};
+ document.getElementById('saveLesson').onclick=function(){var txt=document.getElementById('lessonText').value.trim(),caps=((document.getElementById('lessonMediaCaptions')||{}).value||'').trim();if(!caps&&looksLikeTimedCaptions(txt))caps=txt;if(!caps)caps=hybridCaptionText(txt);if(!txt&&!caps){showToast(uiT('pasteLessonFirst'));return}var parsed=parseLessonOrCaptions(txt,caps);if(!parsed.items.length){showToast(uiT('pasteLessonFirst'));return}var nm=document.getElementById('lessonName').value.trim()||parsed.title||uiT('newLesson');parsed.title=nm;var n=currentNode();if(n.type!=='folder')return;collectLessonMedia(null,function(media){if(media===false)return;if(media)parsed.media=media;else if(caps)parsed.pendingCaptions=caps;insertChildNode(n,{id:uid(),type:'lesson',name:nm,image:'',lesson:parsed});closeSheet();render();if(lastSaveOk)showToast(uiT('lessonAdded'))},caps)};
 }
 function imageNodeSheet(){
  var n=currentNode();if(!n||n.type!=='folder')return;state.imageMode='node';
@@ -4147,6 +4163,7 @@ function parsePhrases(text, userOrder = 'auto') {
       .replace(/^\d+\s*[.)]\s+/, '')
       .trim();
     if (!raw) return;
+    if (/^!\[[\s\S]*?\]\(https?:\/\/\S+\)$/.test(raw)) { flush(); phrases.push({ note: raw }); return; }
     const mkWhole = raw.match(MARKER_RE);
     if (mkWhole && !(raw.match(/[\u{1F1E6}-\u{1F1FF}]{2}/gu) || []).length) {
       if (mkWhole[1] === '📝' || mkWhole[1] === '📌') { flush(); phrases.push({ note: deLabel(cleanPhrasePart(raw.slice(mkWhole[0].length))), _subs: null }); return; }
