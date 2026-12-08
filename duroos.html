@@ -4866,9 +4866,15 @@ function nativeTTS(){
 }
 function pickVoice(lang){
   if(!('speechSynthesis' in window)) return null;
-  var pre = (lang || 'fr').slice(0, 2);
+  var code = (lang || 'fr').toLowerCase();
   var voices = window.speechSynthesis.getVoices() || [];
-  return voices.filter(function(v){ return v.lang && v.lang.toLowerCase().indexOf(pre) === 0; })[0] || null;
+  function match(p){
+    return voices.filter(function(v){
+      var l = (v.lang || '').toLowerCase().replace('_','-');
+      return l === p || l.indexOf(p + '-') === 0;
+    })[0] || null;
+  }
+  return match(code) || match(code.slice(0, 2));
 }
 function pauseLessonMedia(){var el=document.getElementById("lessonMediaEl");if(window.loopMediaStop)window.loopMediaStop();if(el){try{el.pause()}catch(e){}}}
 function stopSpeech(skipMedia){
