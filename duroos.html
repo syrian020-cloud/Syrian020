@@ -2947,6 +2947,7 @@ function renderLesson(n){
  var style=n.image?'background-image:linear-gradient(180deg,#07081630,#101326f2),url(\''+cssUrl(n.image)+'\');background-size:cover;background-position:center':'';
  var html='';
  html+='<div class="path">'+pathHtml()+'</div><div class="searchrow"><button class="round" data-alarmlesson="'+n.id+'" title="منبه المراجعة" style="font-size:1.2rem">'+(lessonAlarmOn(n.id)?'🔔':'🔕')+'</button><span class="countpill">'+st.units+' '+uiT('sentences')+'</span></div>';
+ if(n.image)html+='<div class="lessoncover" style="height:120px;border-radius:22px;border:1px solid var(--line);margin:8px 0 10px;'+style+'"></div>';
 
  html+=lessonMediaHtml(n);
  var secSeen={};
