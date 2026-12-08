@@ -3286,10 +3286,10 @@ function whisperCaptionsText(out){
  var chunks=(out&&out.chunks||[]).filter(function(x){return x&&String(x.text||'').trim()});
  var full=chunks.length?chunks.map(function(x){return String(x.text||'')}).join(' '):String(out&&out.text||'');
  var overall=detectCaptionSourceLang(full)||'fr';
+ var latinOverall=classifyLatinLang(full.replace(/[\u0600-\u06FF]+/g,' '))||'';
  function lineFlag(t){
   if(/[\u0600-\u06FF]/.test(t))return langFlag('ar');
-  var l=classifyLatinLang(t);
-  return langFlag(l||overall);
+  return langFlag(latinOverall||overall);
  }
  if(chunks.length)return chunks.map(function(x){var ts=x.timestamp||[];var txt=String(x.text||'').trim();return whisperCaptionTime(ts[0]||0)+' '+lineFlag(txt)+' '+txt}).join('\n');
  var plain=String(out&&out.text||'').trim();return plain?'00:00 '+lineFlag(plain)+' '+plain:'';
