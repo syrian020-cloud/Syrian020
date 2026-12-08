@@ -3447,13 +3447,15 @@ function bindLessonTemplate(){
 var CAPTION_TEXT_TEMPLATES=[
  {name:'نموذج وقت بسيط بسطر واحد',text:'00:00 Bonjour, je voudrais une carte SIM. | مرحباً، أريد شريحة هاتف. | Hello, I would like a SIM card.\n00:05 Combien coûte le forfait ? | قديش سعر الباقة؟ | How much does the plan cost?'},
  {name:'نموذج وقت بثلاثة أسطر',text:'00:00 Bonjour.\nمرحباً.\nHello.\n00:04 Je voudrais comparer les offres.\nبدي قارن العروض.\nI would like to compare the offers.'},
- {name:'نموذج SRT',text:'1\n00:00:00,000 --> 00:00:04,000\nBonjour. | مرحباً. | Hello.\n\n2\n00:00:04,000 --> 00:00:08,000\nJe voudrais une carte SIM. | بدي شريحة هاتف. | I would like a SIM card.'}
+ {name:'نموذج SRT',text:'1\n00:00:00,000 --> 00:00:04,000\nBonjour. | مرحباً. | Hello.\n\n2\n00:00:04,000 --> 00:00:08,000\nJe voudrais une carte SIM. | بدي شريحة هاتف. | I would like a SIM card.'},
+ {name:'نموذج SRT أساسي',text:'1\n00:00:00,000 --> 00:00:04,000\nBonjour.\n\n2\n00:00:04,000 --> 00:00:08,000\nJe voudrais une carte SIM.'},
+ {name:'نموذج SRT ثلاثي اللغات',text:'1\n00:00:00,000 --> 00:00:04,000\nBonjour. | مرحباً. | Hello.\n\n2\n00:00:04,000 --> 00:00:08,000\nJe voudrais une carte SIM. | أريد شريحة هاتف. | I would like a SIM card.'}
 ];
 function mediaEditorHtml(media){
  media=media||{};var external=media.ref&&media.ref.indexOf('mdb:')!==0?media.ref:'';
  var caps=esc(media.captionText||'');
  var tpls=CAPTION_TEXT_TEMPLATES.map(function(t,i){return '<details class="tplbox"><summary>📝 '+esc(t.name)+'</summary><div class="tpltop"><b>📝 '+esc(t.name)+'</b><span class="tplbtns"><button class="tplbtn" data-copycap="'+i+'">'+uiT('copy')+'</button><button class="tplbtn" data-insertcap="'+i+'">'+uiT('insert')+'</button></span></div><pre>'+esc(t.text)+'</pre></details>'}).join('');
- return '<details class="tplbox capbox"><summary>🎬 فيديو/صوت مع ترجمة متزامنة</summary><div class="mediainputrow"><input class="field" id="lessonMediaUrl" placeholder="رابط فيديو أو صوت https://..." value="'+esc(external)+'"><button class="ghost" id="pickLessonMedia">اختيار ملف</button><input type="file" id="lessonMediaFile" accept="video/*,audio/*" hidden></div>'+captionTranslateTargetOptions()+'<button class="ghost" id="genLessonCaptions" type="button">🎙 توليد النص مجانًا من الصوت</button><div id="genCaptionStatus" style="margin:4px 2px 8px;color:var(--muted);font-size:12px;line-height:1.6">أول استعمال يحمّل نموذج Whisper الصغير مرة واحدة ثم يعمل محليًا. التفريغ يتم على جهازك، أما اختيار لغة ترجمة فيُرسل النص المفرّغ لخدمة ترجمة على الإنترنت.</div>'+(media.ref?'<label style="display:block;margin:5px;color:var(--muted);font-size:13px"><input type="checkbox" id="lessonMediaRemove"> إزالة الوسائط الحالية</label>':'')+'<textarea class="field" id="lessonMediaCaptions" placeholder="00:00 French | Arabic | English">'+caps+'</textarea>'+tpls+'</details>';
+ return '<details class="tplbox capbox"><summary>🎬 فيديو/صوت مع ترجمة متزامنة</summary><div class="mediainputrow"><input class="field" id="lessonMediaUrl" placeholder="رابط فيديو أو صوت https://..." value="'+esc(external)+'"><button class="ghost" id="pickLessonMedia">اختيار ملف</button><input type="file" id="lessonMediaFile" accept="video/*,audio/*" hidden></div>'+captionTranslateTargetOptions()+'<button class="ghost" id="genLessonCaptions" type="button">🎙 توليد النص مجانًا من الصوت</button> <button class="ghost" id="importLessonSrt" type="button">📄 استيراد SRT</button><input type="file" id="lessonSrtFile" accept=".srt,.txt,text/plain" hidden><div id="genCaptionStatus" style="margin:4px 2px 8px;color:var(--muted);font-size:12px;line-height:1.6">أول استعمال يحمّل نموذج Whisper الصغير مرة واحدة ثم يعمل محليًا. التفريغ يتم على جهازك، أما اختيار لغة ترجمة فيُرسل النص المفرّغ لخدمة ترجمة على الإنترنت.</div>'+(media.ref?'<label style="display:block;margin:5px;color:var(--muted);font-size:13px"><input type="checkbox" id="lessonMediaRemove"> إزالة الوسائط الحالية</label>':'')+'<textarea class="field" id="lessonMediaCaptions" placeholder="00:00 French | Arabic | English">'+caps+'</textarea>'+tpls+'</details>';
 }
 var whisperPipePromise=null;
 function loadWhisperPipe(status){
@@ -3701,6 +3703,24 @@ async function mediaBlobForCaptionGeneration(existing){
 function bindMediaEditor(existingMedia){
  var pick=document.getElementById('pickLessonMedia'),file=document.getElementById('lessonMediaFile');
  if(pick&&file)pick.onclick=function(){file.click()};
+ var srtBtn=document.getElementById('importLessonSrt'),srtFile=document.getElementById('lessonSrtFile');
+ if(srtBtn&&srtFile){
+  srtBtn.onclick=function(){srtFile.click()};
+  srtFile.onchange=function(){
+   var f=srtFile.files&&srtFile.files[0],ta=document.getElementById('lessonMediaCaptions');
+   if(!f||!ta)return;
+   var reader=new FileReader();
+   reader.onload=function(){
+    var txt=String(reader.result||'').replace(/\r\n?/g,'\n').trim();
+    if(!txt){showToast('ملف SRT فارغ');return}
+    ta.value=(ta.value.trim()?ta.value.trim()+'\n\n':'')+txt+'\n';
+    showToast('تم استيراد SRT');
+   };
+   reader.onerror=function(){showToast('تعذر قراءة ملف SRT')};
+   reader.readAsText(f,'utf-8');
+   srtFile.value='';
+  };
+ }
  document.querySelectorAll('[data-copycap]').forEach(function(el){el.onclick=function(){var txt=CAPTION_TEXT_TEMPLATES[Number(el.dataset.copycap)||0].text;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){showToast(uiT('copied'))},function(){copyTextFallback(txt)});else copyTextFallback(txt)}});
  document.querySelectorAll('[data-insertcap]').forEach(function(el){el.onclick=function(){var ta=document.getElementById('lessonMediaCaptions');if(!ta)return;var txt=CAPTION_TEXT_TEMPLATES[Number(el.dataset.insertcap)||0].text,taOld=ta.value.trim();ta.value=(taOld?taOld+'\n\n':'')+txt+'\n';ta.focus();showToast(uiT('inserted'))}});
  var gen=document.getElementById('genLessonCaptions'),st=document.getElementById('genCaptionStatus'),trSel=document.getElementById('captionTranslateTarget');
