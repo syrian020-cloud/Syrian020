@@ -3294,10 +3294,11 @@ function renameFolderSheet(id){
 }
 function lessonText(n){
  var items=(n.lesson&&n.lesson.items)||[];
+ var hasCaps=!!(n.lesson&&n.lesson.media&&(n.lesson.media.captionText||'').trim());
  return items.map(function(x){
   if(x.type==='heading')return '### '+x.text;
   if(x.type==='note')return x.text;
-  if(x.type==='unit')return x.lines.map(function(l){return l.flag+' '+l.text}).join('\n');
+  if(x.type==='unit'){if(hasCaps&&x.cap)return '';return x.lines.map(function(l){return l.flag+' '+l.text}).join('\n')}
   return '';
  }).filter(Boolean).join('\n\n');
 }
@@ -3517,6 +3518,18 @@ function captionLessonItems(cues){
   return {type:'unit',lines:lines};
  }).filter(function(x){return x.lines.length});
 }
+function sameUnitLines(a,b){
+ if(!a||!b||a.length!==b.length)return false;
+ for(var i=0;i<a.length;i++){if(a[i].lang!==b[i].lang||a[i].text!==b[i].text)return false}
+ return true;
+}
+function mergeCaptionUnits(manualItems,capItems){
+ capItems.forEach(function(ci){ci.cap=true});
+ capItems=capItems.filter(function(ci){
+  return !(manualItems||[]).some(function(it){return it.type==='unit'&&sameUnitLines(it.lines,ci.lines)});
+ });
+ return (manualItems||[]).concat(capItems);
+}
 function parseLessonOrCaptions(txt,caps){
  var text=(txt||'').trim(),capText=(caps||'').trim(),textIsCaptions=looksLikeTimedCaptions(text);
  var parsed=parseLessonText(text);
@@ -3524,17 +3537,15 @@ function parseLessonOrCaptions(txt,caps){
  if(text&&!textIsCaptions&&hasUnits){
   if(capText){
    var capItems=captionLessonItems(parseLoopCaptions(capText));
-   var seen={};
-   (parsed.items||[]).forEach(function(it){(it.lines||[]).forEach(function(l){seen[l.text]=1})});
-   capItems=capItems.filter(function(ci){return !ci.lines.every(function(l){return seen[l.text]})});
-   if(capItems.length){parsed.items=(parsed.items||[]).concat(capItems);parsed.fromCaptions=false}
+   parsed.items=mergeCaptionUnits(parsed.items,capItems);
+   parsed.fromCaptions=false;
   }
   return parsed;
  }
  var capSource=capText||(textIsCaptions?text:'');
  var items=captionLessonItems(parseLoopCaptions(capSource));
  var mixed=false;
- if(items.length&&text&&!textIsCaptions&&(parsed.items||[]).length){items=parsed.items.concat(items);mixed=true}
+ if(items.length&&text&&!textIsCaptions&&(parsed.items||[]).length){items=mergeCaptionUnits(parsed.items,items);mixed=true}
  return {title:parsed.title||'درس وسائط',items:items,fromCaptions:!mixed};
 }
 function collectLessonMedia(existing,done,captionOverride){
