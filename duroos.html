@@ -41,7 +41,7 @@ button{border:0;cursor:pointer}
 .line{display:flex;align-items:flex-start;gap:10px;padding:12px 8px;border-radius:20px}.line+.line{border-top:1px solid #ffffff0c}.flagbtn{width:43px;height:43px;flex:0 0 43px;border-radius:16px;background:#ffffff0d;border:1px solid var(--line);font-size:1.35rem;display:grid;place-items:center;transition:.16s}.flagbtn:active{transform:scale(.92)}.flagbtn.speaking,.word.speaking{background:linear-gradient(135deg,var(--mint),#49b8ff)!important;color:#07101d!important;box-shadow:0 0 0 4px #58f0c822,0 0 25px #58f0c866}.txt{flex:1;font-size:1.08rem;line-height:2}.txt.fr,.txt.en{direction:ltr;text-align:left;font-family:CairoDuroos,Arial,sans-serif}.txt.ar{direction:rtl;text-align:right}.word{display:inline-block;padding:0 2px;border-radius:7px;cursor:pointer;transition:.12s;user-select:none}.word:hover{background:#a88bff24;color:#fff}.word:active{transform:scale(.96)}
 .note{margin:11px 0;padding:12px 15px;border-radius:19px;background:#ffffff08;border:1px solid #ffffff12;color:#d7d4ed;line-height:1.9;font-size:.94rem}.note.quiz{border-color:#ffd16644;background:#ffd1660e;color:#ffe5a3}
 .bottombar{position:fixed;right:50%;transform:translateX(50%);bottom:12px;z-index:30;width:min(720px,calc(100% - 24px));display:flex;justify-content:space-around;padding:9px;border:1px solid var(--line);border-radius:28px;background:#0d1026ed;backdrop-filter:blur(20px);box-shadow:var(--shadow)}.dockbtn{display:flex;flex-direction:column;align-items:center;gap:2px;background:transparent;color:var(--muted);font-size:.74rem;padding:5px 14px}.dockbtn span{font-size:1.3rem}.dockbtn.active{color:var(--mint)}
-#shade{position:fixed;inset:0;background:#03040bd8;backdrop-filter:blur(8px);z-index:50;display:none}#shade.open{display:block}.sheet{position:absolute;left:0;right:0;bottom:0;max-width:760px;margin:auto;background:linear-gradient(180deg,#191c38,#0e1126);border:1px solid var(--line);border-radius:34px 34px 0 0;padding:18px 16px max(18px,env(safe-area-inset-bottom));box-shadow:var(--shadow);max-height:88vh;overflow:auto}.sheet h3{margin:0 0 4px;font-size:1.25rem}.sheet p{margin:5px 0 14px;color:var(--muted);font-size:.86rem;line-height:1.7}.close{position:absolute;left:14px;top:14px;width:37px;height:37px;border-radius:14px;background:#ffffff0d}.actions3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.bigact{padding:15px 8px;border-radius:22px;background:#ffffff0a;border:1px solid var(--line);display:flex;flex-direction:column;gap:7px;align-items:center}.bigact b{font-size:1.7rem}.field{width:100%;border:1px solid var(--line);background:#080a1b;border-radius:18px;padding:12px 14px;outline:0;margin:8px 0}.field:focus{border-color:#58f0c888}textarea.field{min-height:170px;resize:vertical;line-height:1.8;direction:rtl}.voicegroup{margin:12px 0}.voicegroup>b{display:block;margin:0 2px 3px;color:var(--ink)}details.tplbox>summary{cursor:pointer;color:var(--mint);font-weight:900;margin-bottom:6px}.tplbox{border:1px dashed #58f0c866;background:#58f0c80a;border-radius:18px;padding:10px;margin:8px 0}.tpltop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.tpltop b{color:var(--mint);font-size:14px}.tplbtns{display:flex;gap:6px}.tplbtn{border:1px solid var(--line);background:#ffffff0c;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:800}.tplbox pre{white-space:pre-wrap;margin:0;color:#ffffffb8;font:12px/1.7 Tajawal,sans-serif;text-align:right}.save{width:100%;padding:14px;border-radius:20px;background:linear-gradient(135deg,var(--mint),#49b8ff);color:#07101d;font-weight:900;margin-top:8px}.ghost{width:100%;padding:12px;border-radius:18px;background:#ffffff0b;border:1px solid var(--line);margin-top:8px}
+#shade{position:fixed;inset:0;background:#03040bd8;backdrop-filter:blur(8px);z-index:50;display:none}#shade.open{display:block}.sheet{position:absolute;left:0;right:0;bottom:0;max-width:760px;margin:auto;background:linear-gradient(180deg,#191c38,#0e1126);border:1px solid var(--line);border-radius:34px 34px 0 0;padding:18px 16px max(18px,env(safe-area-inset-bottom));box-shadow:var(--shadow);max-height:88vh;overflow:auto}.sheet h3{margin:0 0 4px;font-size:1.25rem}.sheet p{margin:5px 0 14px;color:var(--muted);font-size:.86rem;line-height:1.7}.close{position:absolute;left:14px;top:14px;width:37px;height:37px;border-radius:14px;background:#ffffff0d}.actions3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.bigact{padding:15px 8px;border-radius:22px;background:#ffffff0a;border:1px solid var(--line);display:flex;flex-direction:column;gap:7px;align-items:center}.bigact b{font-size:1.7rem}.field{width:100%;border:1px solid var(--line);background:#080a1b;border-radius:18px;padding:12px 14px;outline:0;margin:8px 0}.field:focus{border-color:#58f0c888}textarea.field{min-height:170px;resize:vertical;line-height:1.8;direction:rtl}.voicegroup{margin:12px 0}.voicegroup>b{display:block;margin:0 2px 3px;color:var(--ink)}.voicegroup>summary{cursor:pointer;color:var(--ink);font-weight:900;margin:0 2px 5px}.voicegroup>summary span{color:var(--muted);font-size:.78rem}details.tplbox>summary{cursor:pointer;color:var(--mint);font-weight:900;margin-bottom:6px}.tplbox{border:1px dashed #58f0c866;background:#58f0c80a;border-radius:18px;padding:10px;margin:8px 0}.tpltop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.tpltop b{color:var(--mint);font-size:14px}.tplbtns{display:flex;gap:6px}.tplbtn{border:1px solid var(--line);background:#ffffff0c;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:800}.tplbox pre{white-space:pre-wrap;margin:0;color:#ffffffb8;font:12px/1.7 Tajawal,sans-serif;text-align:right}.save{width:100%;padding:14px;border-radius:20px;background:linear-gradient(135deg,var(--mint),#49b8ff);color:#07101d;font-weight:900;margin-top:8px}.ghost{width:100%;padding:12px;border-radius:18px;background:#ffffff0b;border:1px solid var(--line);margin-top:8px}
 #toast{position:fixed;z-index:100;right:50%;transform:translateX(50%) translateY(20px);bottom:90px;background:#161936;border:1px solid var(--line);padding:10px 16px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;box-shadow:var(--shadow)}#toast.show{opacity:1;transform:translateX(50%) translateY(0)}
 .gamefolder{background:linear-gradient(135deg,#2b1452f0,#082a3af0)!important;border:1px solid #a855f788!important;box-shadow:0 8px 24px #a855f722}.gamefolder .thumb{background:linear-gradient(135deg,#22d3ee,#a855f7,#fb7185)!important;border-radius:18px;box-shadow:0 6px 18px #22d3ee33}.gamefolder h3{color:#fff;text-shadow:0 2px 10px #a855f7aa}.uilangs{display:flex;gap:3px;padding:3px;border-radius:14px;background:#ffffff0a;border:1px solid var(--line)}.uilang{min-width:28px;height:28px;border-radius:10px;background:transparent;color:var(--muted);font-size:.68rem;font-weight:900}.uilang.on{background:linear-gradient(135deg,var(--mint),#49b8ff);color:#07101d}
 .floatingStop{position:fixed;left:14px;bottom:92px;z-index:35;width:58px;height:58px;border-radius:22px;background:linear-gradient(135deg,#ff4d7d,#ff9a62);color:white;font-size:1.45rem;box-shadow:0 12px 30px #ff4d7d44;display:none}.floatingStop.on{display:grid;place-items:center}
@@ -2027,7 +2027,7 @@ function findNode(id,node){node=node||db;if(node.id===id)return node;var ch=node
 function findParent(id,node){node=node||db;var ch=node.children||[];for(var i=0;i<ch.length;i++){if(ch[i].id===id)return node;var f=findParent(id,ch[i]);if(f)return f}return null}
 function currentNode(){return findNode(state.path[state.path.length-1])||db}
 var SPEECH_LOCALES={
- ar:'ar-SY',en:'en-US',fr:'fr-FR',zh:'zh-CN',ja:'ja-JP',ko:'ko-KR',th:'th-TH',vi:'vi-VN',hi:'hi-IN',el:'el-GR',ka:'ka-GE',he:'he-IL',de:'de-DE',es:'es-ES',it:'it-IT',ru:'ru-RU',tr:'tr-TR',pt:'pt-PT',nl:'nl-NL',pl:'pl-PL',uk:'uk-UA',sv:'sv-SE',fa:'fa-IR',ur:'ur-PK',bn:'bn-BD',id:'id-ID',ms:'ms-MY',tl:'fil-PH',ro:'ro-RO',hu:'hu-HU',cs:'cs-CZ',bg:'bg-BG',hr:'hr-HR',sr:'sr-RS',da:'da-DK',nb:'nb-NO',fi:'fi-FI',mn:'mn-MN',sw:'sw-KE',zu:'zu-ZA',am:'am-ET',is:'is-IS',sq:'sq-AL',lt:'lt-LT',lv:'lv-LV',et:'et-EE',hy:'hy-AM',ky:'ky-KG',tk:'tk-TM',ca:'ca-ES',az:'az-AZ',bs:'bs-BA',km:'km-KH',kk:'kk-KZ',lo:'lo-LA',mk:'mk-MK',ne:'ne-NP',sk:'sk-SK',sl:'sl-SI',si:'si-LK',so:'so-SO',uz:'uz-UZ',my:'my-MM',pa:'pa-IN',gu:'gu-IN',or:'or-IN',ta:'ta-IN',te:'te-IN',kn:'kn-IN',ml:'ml-IN',cy:'cy-GB',ga:'ga-IE',gl:'gl-ES',eu:'eu-ES',mr:'mr-IN',sd:'sd-PK',ps:'ps-AF',ha:'ha-NG',ig:'ig-NG',yo:'yo-NG'
+ ar:'ar-SY',en:'en-US',fr:'fr-FR',zh:'zh-CN',ja:'ja-JP',ko:'ko-KR',th:'th-TH',vi:'vi-VN',hi:'hi-IN',el:'el-GR',ka:'ka-GE',he:'he-IL',de:'de-DE',es:'es-ES',it:'it-IT',ru:'ru-RU',tr:'tr-TR',pt:'pt-PT',nl:'nl-NL',pl:'pl-PL',uk:'uk-UA',sv:'sv-SE',fa:'fa-IR',ur:'ur-PK',bn:'bn-BD',id:'id-ID',ms:'ms-MY',tl:'fil-PH',ro:'ro-RO',hu:'hu-HU',cs:'cs-CZ',bg:'bg-BG',hr:'hr-HR',sr:'sr-RS',da:'da-DK',nb:'nb-NO',fi:'fi-FI',mn:'mn-MN',sw:'sw-KE',zu:'zu-ZA',am:'am-ET',is:'is-IS',sq:'sq-AL',lt:'lt-LT',lv:'lv-LV',et:'et-EE',hy:'hy-AM',ky:'ky-KG',tk:'tk-TM',ca:'ca-ES',az:'az-AZ',bs:'bs-BA',km:'km-KH',kk:'kk-KZ',lo:'lo-LA',mk:'mk-MK',ne:'ne-NP',sk:'sk-SK',sl:'sl-SI',si:'si-LK',so:'so-SO',uz:'uz-UZ',my:'my-MM',pa:'pa-IN',gu:'gu-IN',or:'or-IN',ta:'ta-IN',te:'te-IN',kn:'kn-IN',ml:'ml-IN',cy:'cy-GB',ga:'ga-IE',gl:'gl-ES',eu:'eu-ES',mr:'mr-IN',sd:'sd-PK',ps:'ps-AF',ha:'ha-NG',ig:'ig-NG',yo:'yo-NG',af:'af-ZA',iu:'iu-Latn-CA',jv:'jv-ID',mt:'mt-MT',su:'su-ID'
 };
 var FLAG_COUNTRY_LANG={
  FR:'fr',BE:'fr',MC:'fr',LU:'fr',SN:'fr',CI:'fr',ML:'fr',NE:'fr',BF:'fr',TG:'fr',BJ:'fr',CD:'fr',CG:'fr',CM:'fr',GN:'fr',GA:'fr',MG:'fr',MU:'fr',
@@ -2039,7 +2039,7 @@ var FLAG_COUNTRY_LANG={
  IT:'it',SM:'it',VA:'it',RU:'ru',BY:'ru',TR:'tr',PT:'pt',BR:'pt',AO:'pt',MZ:'pt',CV:'pt',GW:'pt',ST:'pt',TL:'pt',NL:'nl',SR:'nl',PL:'pl',UA:'uk',SE:'sv',IR:'fa',AF:'fa',TJ:'fa',PK:'ur',BD:'bn',ID:'id',MY:'ms',BN:'ms',PH:'tl',RO:'ro',MD:'ro',HU:'hu',CZ:'cs',BG:'bg',HR:'hr',RS:'sr',DK:'da',GL:'da',FO:'da',NO:'nb',FI:'fi',MN:'mn',TZ:'sw',UG:'sw',RW:'sw',ET:'am',IS:'is',AL:'sq',LT:'lt',LV:'lv',EE:'et',AD:'ca',AZ:'az',BA:'bs',KH:'km',KZ:'kk',LA:'lo',MK:'mk',NP:'ne',SK:'sk',SI:'sl',LK:'si',SO:'so',UZ:'uz',MM:'my',KG:'ky',TM:'tk',AM:'hy'
 }
 var EDGE_DEFAULT_VOICES={
- de:'de-DE-KatjaNeural',es:'es-ES-ElviraNeural',it:'it-IT-ElsaNeural',ru:'ru-RU-SvetlanaNeural',tr:'tr-TR-EmelNeural',pt:'pt-BR-FranciscaNeural',nl:'nl-NL-ColetteNeural',zh:'zh-CN-XiaoxiaoNeural',ja:'ja-JP-NanamiNeural',ko:'ko-KR-SunHiNeural',el:'el-GR-AthinaNeural',ur:'ur-PK-UzmaNeural',th:'th-TH-PremwadeeNeural',vi:'vi-VN-HoaiMyNeural',hi:'hi-IN-SwaraNeural',ka:'ka-GE-EkaNeural',hy:'hy-AM-AnahitNeural',he:'he-IL-HilaNeural',pl:'pl-PL-ZofiaNeural',uk:'uk-UA-PolinaNeural',sv:'sv-SE-SofieNeural',fa:'fa-IR-DilaraNeural',bn:'bn-BD-NabanitaNeural',id:'id-ID-GadisNeural',ms:'ms-MY-YasminNeural',tl:'fil-PH-BlessicaNeural',ro:'ro-RO-AlinaNeural',hu:'hu-HU-NoemiNeural',cs:'cs-CZ-VlastaNeural',bg:'bg-BG-KalinaNeural',hr:'hr-HR-GabrijelaNeural',sr:'sr-RS-SophieNeural',da:'da-DK-ChristelNeural',nb:'nb-NO-PernilleNeural',fi:'fi-FI-SelmaNeural',mn:'mn-MN-YesuiNeural',sw:'sw-KE-ZuriNeural',zu:'zu-ZA-ThandoNeural',yo:'yo-NG-AbeoNeural',am:'am-ET-MekdesNeural',is:'is-IS-GudrunNeural',sq:'sq-AL-AnilaNeural',lt:'lt-LT-OnaNeural',lv:'lv-LV-EveritaNeural',et:'et-EE-AnuNeural'
+ fr:'fr-FR-DeniseNeural',ar:'ar-SY-AmanyNeural',en:'en-US-JennyNeural',de:'de-DE-KatjaNeural',es:'es-ES-ElviraNeural',it:'it-IT-ElsaNeural',ru:'ru-RU-SvetlanaNeural',tr:'tr-TR-EmelNeural',pt:'pt-BR-FranciscaNeural',nl:'nl-NL-ColetteNeural',zh:'zh-CN-XiaoxiaoNeural',ja:'ja-JP-NanamiNeural',ko:'ko-KR-SunHiNeural',el:'el-GR-AthinaNeural',ur:'ur-PK-UzmaNeural',th:'th-TH-PremwadeeNeural',vi:'vi-VN-HoaiMyNeural',hi:'hi-IN-SwaraNeural',ka:'ka-GE-EkaNeural',hy:'hy-AM-AnahitNeural',he:'he-IL-HilaNeural',pl:'pl-PL-ZofiaNeural',uk:'uk-UA-PolinaNeural',sv:'sv-SE-SofieNeural',fa:'fa-IR-DilaraNeural',bn:'bn-BD-NabanitaNeural',id:'id-ID-GadisNeural',ms:'ms-MY-YasminNeural',tl:'fil-PH-BlessicaNeural',ro:'ro-RO-AlinaNeural',hu:'hu-HU-NoemiNeural',cs:'cs-CZ-VlastaNeural',bg:'bg-BG-KalinaNeural',hr:'hr-HR-GabrijelaNeural',sr:'sr-RS-SophieNeural',da:'da-DK-ChristelNeural',nb:'nb-NO-PernilleNeural',fi:'fi-FI-SelmaNeural',mn:'mn-MN-YesuiNeural',sw:'sw-KE-ZuriNeural',zu:'zu-ZA-ThandoNeural',yo:'yo-NG-AbeoNeural',am:'am-ET-MekdesNeural',is:'is-IS-GudrunNeural',sq:'sq-AL-AnilaNeural',lt:'lt-LT-OnaNeural',lv:'lv-LV-EveritaNeural',et:'et-EE-AnuNeural'
 };
 function langCode(l){
  if(!l)return 'fr-FR';
@@ -3148,146 +3148,80 @@ function cycleLangQuick(){
  showToast([uiT('allLangs'),uiT('frOnly'),uiT('arOnly'),uiT('enOnly')][next]);
 }
 var EDGE_VOICE_OPTIONS={
-    fr: [
-      ['fr-FR-DeniseNeural', 'Denise · FR · F'],
-      ['fr-FR-HenriNeural', 'Henri · FR · M'],
-      ['fr-FR-EloiseNeural', 'Eloise · FR · F'],
-      ['fr-CA-SylvieNeural', 'Sylvie · CA · F'],
-      ['fr-CA-JeanNeural', 'Jean · CA · M'],
-      ['fr-CA-ThierryNeural', 'Thierry · CA · M'],
-      ['fr-BE-CharlineNeural', 'Charline · BE · F'],
-      ['fr-BE-GerardNeural', 'Gerard · BE · M'],
-      ['fr-CH-ArianeNeural', 'Ariane · CH · F'],
-      ['fr-CH-FabriceNeural', 'Fabrice · CH · M']
-    ],
-    ar: [
-      ['ar-SY-AmanyNeural', 'Amany · SY · F'],
-      ['ar-SY-LaithNeural', 'Laith · SY · M'],
-      ['ar-EG-SalmaNeural', 'Salma · EG · F'],
-      ['ar-EG-ShakirNeural', 'Shakir · EG · M'],
-      ['ar-SA-ZariyahNeural', 'Zariyah · SA · F'],
-      ['ar-SA-HamedNeural', 'Hamed · SA · M'],
-      ['ar-LB-LaylaNeural', 'Layla · LB · F'],
-      ['ar-LB-RamiNeural', 'Rami · LB · M'],
-      ['ar-JO-SanaNeural', 'Sana · JO · F'],
-      ['ar-JO-TaimNeural', 'Taim · JO · M'],
-      ['ar-AE-FatimaNeural', 'Fatima · AE · F'],
-      ['ar-AE-HamdanNeural', 'Hamdan · AE · M'],
-      ['ar-MA-MounaNeural', 'Mouna · MA · F'],
-      ['ar-MA-JamalNeural', 'Jamal · MA · M'],
-      ['ar-DZ-AminaNeural', 'Amina · DZ · F'],
-      ['ar-DZ-IsmaelNeural', 'Ismael · DZ · M'],
-      ['ar-TN-ReemNeural', 'Reem · TN · F'],
-      ['ar-TN-HediNeural', 'Hedi · TN · M']
-    ],
-    hy: [
-      ['hy-AM-AnahitNeural', 'Anahit · AM · F'],
-      ['hy-AM-HaykNeural', 'Hayk · AM · M']
-    ],
-    en: [
-      ['en-US-JennyNeural', 'Jenny · US · F'],
-      ['en-US-GuyNeural', 'Guy · US · M'],
-      ['en-US-AriaNeural', 'Aria · US · F'],
-      ['en-US-ChristopherNeural', 'Christopher · US · M'],
-      ['en-GB-SoniaNeural', 'Sonia · GB · F'],
-      ['en-GB-RyanNeural', 'Ryan · GB · M'],
-      ['en-GB-LibbyNeural', 'Libby · GB · F'],
-      ['en-AU-NatashaNeural', 'Natasha · AU · F'],
-      ['en-AU-WilliamNeural', 'William · AU · M'],
-      ['en-CA-ClaraNeural', 'Clara · CA · F'],
-      ['en-CA-LiamNeural', 'Liam · CA · M'],
-      ['en-IN-NeerjaNeural', 'Neerja · IN · F'],
-      ['en-IN-PrabhatNeural', 'Prabhat · IN · M']
-    ],
-    es: [
-      ['es-ES-ElviraNeural', 'Elvira · ES · F'],
-      ['es-ES-AlvaroNeural', 'Alvaro · ES · M'],
-      ['es-MX-DaliaNeural', 'Dalia · MX · F'],
-      ['es-MX-JorgeNeural', 'Jorge · MX · M']
-    ],
-    de: [
-      ['de-DE-KatjaNeural', 'Katja · DE · F'],
-      ['de-DE-ConradNeural', 'Conrad · DE · M'],
-      ['de-AT-IngridNeural', 'Ingrid · AT · F'],
-      ['de-CH-JanNeural', 'Jan · CH · M']
-    ],
-    pt: [
-      ['pt-PT-RaquelNeural', 'Raquel · PT · F'],
-      ['pt-PT-DuarteNeural', 'Duarte · PT · M'],
-      ['pt-BR-FranciscaNeural', 'Francisca · BR · F'],
-      ['pt-BR-AntonioNeural', 'Antonio · BR · M']
-    ],
-    ru: [
-      ['ru-RU-SvetlanaNeural', 'Svetlana · RU · F']
-    ],
-    fa: [
-      ['fa-IR-DilaraNeural', 'Dilara · IR · F'],
-      ['fa-IR-FaridNeural', 'Farid · IR · M']
-    ],
-    tr: [
-      ['tr-TR-EmelNeural', 'Emel · TR · F'],
-      ['tr-TR-AhmetNeural', 'Ahmet · TR · M']
-    ],
-    it: [
-      ['it-IT-ElsaNeural', 'Elsa · IT · F'],
-      ['it-IT-DiegoNeural', 'Diego · IT · M']
-    ],
-    nl: [
-      ['nl-NL-ColetteNeural', 'Colette · NL · F'],
-      ['nl-NL-MaartenNeural', 'Maarten · NL · M'],
-      ['nl-BE-DenaNeural', 'Dena · BE · F']
-    ],
-    zh: [
-      ['zh-CN-XiaoxiaoNeural', 'Xiaoxiao · CN · F'],
-      ['zh-CN-YunxiNeural', 'Yunxi · CN · M'],
-      ['zh-TW-HsiaoChenNeural', 'HsiaoChen · TW · F']
-    ],
-    ja: [
-      ['ja-JP-NanamiNeural', 'Nanami · JP · F'],
-      ['ja-JP-KeitaNeural', 'Keita · JP · M']
-    ],
-    ko: [
-      ['ko-KR-SunHiNeural', 'SunHi · KR · F'],
-      ['ko-KR-InJoonNeural', 'InJoon · KR · M']
-    ],
-    el: [
-      ['el-GR-NestorasNeural', 'Nestoras · GR · M']
-    ],
-    ur: [
-      ['ur-PK-UzmaNeural', 'Uzma · PK · F'],
-      ['ur-PK-AsadNeural', 'Asad · PK · M']
-    ],
-    th: [['th-TH-PremwadeeNeural', 'Premwadee · TH · F'], ['th-TH-NiwatNeural', 'Niwat · TH · M']],
-    vi: [['vi-VN-HoaiMyNeural', 'HoaiMy · VN · F'], ['vi-VN-NamMinhNeural', 'NamMinh · VN · M']],
-    hi: [['hi-IN-SwaraNeural', 'Swara · IN · F'], ['hi-IN-MadhurNeural', 'Madhur · IN · M']],
-    ka: [['ka-GE-EkaNeural', 'Eka · GE · F'], ['ka-GE-GiorgiNeural', 'Giorgi · GE · M']],
-    he: [['he-IL-AvriNeural', 'Avri · IL · M'], ['he-IL-HilaNeural', 'Hila · IL · F']],
-    pl: [['pl-PL-ZofiaNeural', 'Zofia · PL · F'], ['pl-PL-MarekNeural', 'Marek · PL · M']],
-    uk: [['uk-UA-PolinaNeural', 'Polina · UA · F'], ['uk-UA-OstapNeural', 'Ostap · UA · M']],
-    sv: [['sv-SE-SofieNeural', 'Sofie · SE · F'], ['sv-SE-MattiasNeural', 'Mattias · SE · M']],
-    bn: [['bn-BD-NabanitaNeural', 'Nabanita · BD · F'], ['bn-BD-PradeepNeural', 'Pradeep · BD · M']],
-    id: [['id-ID-GadisNeural', 'Gadis · ID · F'], ['id-ID-ArdiNeural', 'Ardi · ID · M']],
-    ms: [['ms-MY-YasminNeural', 'Yasmin · MY · F'], ['ms-MY-OsmanNeural', 'Osman · MY · M']],
-    tl: [['fil-PH-BlessicaNeural', 'Blessica · PH · F'], ['fil-PH-AngeloNeural', 'Angelo · PH · M']],
-    ro: [['ro-RO-AlinaNeural', 'Alina · RO · F'], ['ro-RO-EmilNeural', 'Emil · RO · M']],
-    hu: [['hu-HU-NoemiNeural', 'Noemi · HU · F'], ['hu-HU-TamasNeural', 'Tamas · HU · M']],
-    cs: [['cs-CZ-VlastaNeural', 'Vlasta · CZ · F'], ['cs-CZ-AntoninNeural', 'Antonin · CZ · M']],
-    bg: [['bg-BG-KalinaNeural', 'Kalina · BG · F'], ['bg-BG-BorislavNeural', 'Borislav · BG · M']],
-    hr: [['hr-HR-GabrijelaNeural', 'Gabrijela · HR · F'], ['hr-HR-SreckoNeural', 'Srecko · HR · M']],
-    sr: [['sr-RS-SophieNeural', 'Sophie · RS · F'], ['sr-RS-NicholasNeural', 'Nicholas · RS · M']],
-    da: [['da-DK-JeppeNeural', 'Jeppe · DK · M']],
-    nb: [['nb-NO-PernilleNeural', 'Pernille · NO · F'], ['nb-NO-FinnNeural', 'Finn · NO · M']],
-    fi: [['fi-FI-NooraNeural', 'Noora · FI · F'], ['fi-FI-HarriNeural', 'Harri · FI · M']],
-    mn: [['mn-MN-YesuiNeural', 'Yesui · MN · F'], ['mn-MN-BataaNeural', 'Bataa · MN · M']],
-    sw: [['sw-KE-ZuriNeural', 'Zuri · KE · F'], ['sw-KE-RafikiNeural', 'Rafiki · KE · M']],
-    zu: [['zu-ZA-ThandoNeural', 'Thando · ZA · F'], ['zu-ZA-ThembaNeural', 'Themba · ZA · M']],
-    am: [['am-ET-MekdesNeural', 'Mekdes · ET · F'], ['am-ET-AmehaNeural', 'Ameha · ET · M']],
-    is: [['is-IS-GudrunNeural', 'Gudrun · IS · F'], ['is-IS-GunnarNeural', 'Gunnar · IS · M']],
-    sq: [['sq-AL-AnilaNeural', 'Anila · AL · F'], ['sq-AL-IlirNeural', 'Ilir · AL · M']],
-    lt: [['lt-LT-OnaNeural', 'Ona · LT · F'], ['lt-LT-LeonasNeural', 'Leonas · LT · M']],
-    lv: [['lv-LV-NilsNeural', 'Nils · LV · M']],
-    et: [['et-EE-AnuNeural', 'Anu · EE · F']],
-    yo: [['en-NG-EzinneNeural', 'Ezinne · NG · F'], ['en-NG-AbeoNeural', 'Abeo · NG · M']]
+ "fr":[["fr-BE-CharlineNeural", "Charline · BE · F"], ["fr-BE-GerardNeural", "Gerard · BE · M"], ["fr-CA-AntoineNeural", "Antoine · CA · M"], ["fr-CA-JeanNeural", "Jean · CA · M"], ["fr-CA-SylvieNeural", "Sylvie · CA · F"], ["fr-CA-ThierryNeural", "Thierry · CA · M"], ["fr-CH-ArianeNeural", "Ariane · CH · F"], ["fr-CH-FabriceNeural", "Fabrice · CH · M"], ["fr-FR-DeniseNeural", "Denise · FR · F"], ["fr-FR-EloiseNeural", "Eloise · FR · F"], ["fr-FR-HenriNeural", "Henri · FR · M"], ["fr-FR-YvesNeural", "Yves · FR · M"], ["fr-FR-YvetteNeural", "Yvette · FR · F"]],
+ "ar":[["ar-AE-FatimaNeural", "Fatima · AE · F"], ["ar-AE-HamdanNeural", "Hamdan · AE · M"], ["ar-BH-AliNeural", "Ali · BH · M"], ["ar-BH-LailaNeural", "Laila · BH · F"], ["ar-DZ-AminaNeural", "Amina · DZ · F"], ["ar-DZ-IsmaelNeural", "Ismael · DZ · M"], ["ar-EG-SalmaNeural", "Salma · EG · F"], ["ar-EG-ShakirNeural", "Shakir · EG · M"], ["ar-IQ-BasselNeural", "Bassel · IQ · M"], ["ar-IQ-RanaNeural", "Rana · IQ · F"], ["ar-JO-SanaNeural", "Sana · JO · F"], ["ar-JO-TaimNeural", "Taim · JO · M"], ["ar-KW-FahedNeural", "Fahed · KW · M"], ["ar-KW-NouraNeural", "Noura · KW · F"], ["ar-LB-LaylaNeural", "Layla · LB · F"], ["ar-LB-RamiNeural", "Rami · LB · M"], ["ar-LY-ImanNeural", "Iman · LY · F"], ["ar-LY-OmarNeural", "Omar · LY · M"], ["ar-MA-JamalNeural", "Jamal · MA · M"], ["ar-MA-MounaNeural", "Mouna · MA · F"], ["ar-OM-AbdullahNeural", "Abdullah · OM · M"], ["ar-OM-AyshaNeural", "Aysha · OM · F"], ["ar-QA-AmalNeural", "Amal · QA · F"], ["ar-QA-MoazNeural", "Moaz · QA · M"], ["ar-SA-HamedNeural", "Hamed · SA · M"], ["ar-SA-ZariyahNeural", "Zariyah · SA · F"], ["ar-SY-AmanyNeural", "Amany · SY · F"], ["ar-SY-LaithNeural", "Laith · SY · M"], ["ar-TN-HediNeural", "Hedi · TN · M"], ["ar-TN-ReemNeural", "Reem · TN · F"], ["ar-YE-MaryamNeural", "Maryam · YE · F"], ["ar-YE-SalehNeural", "Saleh · YE · M"]],
+ "en":[["en-AU-NatashaNeural", "Natasha · AU · F"], ["en-AU-WilliamMultilingualNeural", "WilliamMultilingual · AU · M"], ["en-AU-WilliamNeural", "William · AU · M"], ["en-CA-ClaraNeural", "Clara · CA · F"], ["en-CA-LiamNeural", "Liam · CA · M"], ["en-GB-LibbyNeural", "Libby · GB · F"], ["en-GB-MaisieNeural", "Maisie · GB · F"], ["en-GB-RyanNeural", "Ryan · GB · M"], ["en-GB-SoniaNeural", "Sonia · GB · F"], ["en-GB-ThomasNeural", "Thomas · GB · M"], ["en-HK-SamNeural", "Sam · HK · M"], ["en-HK-YanNeural", "Yan · HK · F"], ["en-IE-ConnorNeural", "Connor · IE · M"], ["en-IE-EmilyNeural", "Emily · IE · F"], ["en-IN-NeerjaExpressiveNeural", "NeerjaExpressive · IN · F"], ["en-IN-NeerjaNeural", "Neerja · IN · F"], ["en-IN-PrabhatNeural", "Prabhat · IN · M"], ["en-KE-AsiliaNeural", "Asilia · KE · F"], ["en-KE-ChilembaNeural", "Chilemba · KE · M"], ["en-NG-AbeoNeural", "Abeo · NG · M"], ["en-NG-EzinneNeural", "Ezinne · NG · F"], ["en-NZ-MitchellNeural", "Mitchell · NZ · M"], ["en-NZ-MollyNeural", "Molly · NZ · F"], ["en-PH-JamesNeural", "James · PH · M"], ["en-PH-RosaNeural", "Rosa · PH · F"], ["en-SG-LunaNeural", "Luna · SG · F"], ["en-SG-WayneNeural", "Wayne · SG · M"], ["en-TZ-ElimuNeural", "Elimu · TZ · M"], ["en-TZ-ImaniNeural", "Imani · TZ · F"], ["en-US-AnaNeural", "Ana · US · F"], ["en-US-AndrewMultilingualNeural", "AndrewMultilingual · US · M"], ["en-US-AndrewNeural", "Andrew · US · M"], ["en-US-AriaNeural", "Aria · US · F"], ["en-US-AvaMultilingualNeural", "AvaMultilingual · US · F"], ["en-US-AvaNeural", "Ava · US · F"], ["en-US-BrianMultilingualNeural", "BrianMultilingual · US · M"], ["en-US-BrianNeural", "Brian · US · M"], ["en-US-ChristopherNeural", "Christopher · US · M"], ["en-US-EmmaMultilingualNeural", "EmmaMultilingual · US · F"], ["en-US-EmmaNeural", "Emma · US · F"], ["en-US-EricNeural", "Eric · US · M"], ["en-US-GuyNeural", "Guy · US · M"], ["en-US-JennyNeural", "Jenny · US · F"], ["en-US-MichelleNeural", "Michelle · US · F"], ["en-US-RogerNeural", "Roger · US · M"], ["en-US-SteffanNeural", "Steffan · US · M"], ["en-ZA-LeahNeural", "Leah · ZA · F"], ["en-ZA-LukeNeural", "Luke · ZA · M"]],
+ "af":[["af-ZA-AdriNeural", "Adri · ZA · F"], ["af-ZA-WillemNeural", "Willem · ZA · M"]],
+ "am":[["am-ET-AmehaNeural", "Ameha · ET · M"], ["am-ET-MekdesNeural", "Mekdes · ET · F"]],
+ "az":[["az-AZ-BabekNeural", "Babek · AZ · M"], ["az-AZ-BanuNeural", "Banu · AZ · F"]],
+ "bg":[["bg-BG-BorislavNeural", "Borislav · BG · M"], ["bg-BG-KalinaNeural", "Kalina · BG · F"]],
+ "bn":[["bn-BD-NabanitaNeural", "Nabanita · BD · F"], ["bn-BD-PradeepNeural", "Pradeep · BD · M"], ["bn-IN-BashkarNeural", "Bashkar · IN · M"], ["bn-IN-TanishaaNeural", "Tanishaa · IN · F"]],
+ "bs":[["bs-BA-GoranNeural", "Goran · BA · M"], ["bs-BA-VesnaNeural", "Vesna · BA · F"]],
+ "ca":[["ca-ES-EnricNeural", "Enric · ES · M"], ["ca-ES-JoanaNeural", "Joana · ES · F"]],
+ "cs":[["cs-CZ-AntoninNeural", "Antonin · CZ · M"], ["cs-CZ-VlastaNeural", "Vlasta · CZ · F"]],
+ "cy":[["cy-GB-AledNeural", "Aled · GB · M"], ["cy-GB-NiaNeural", "Nia · GB · F"]],
+ "da":[["da-DK-ChristelNeural", "Christel · DK · F"], ["da-DK-JeppeNeural", "Jeppe · DK · M"]],
+ "de":[["de-AT-IngridNeural", "Ingrid · AT · F"], ["de-AT-JonasNeural", "Jonas · AT · M"], ["de-CH-JanNeural", "Jan · CH · M"], ["de-CH-LeniNeural", "Leni · CH · F"], ["de-DE-AmalaNeural", "Amala · DE · F"], ["de-DE-ChristophNeural", "Christoph · DE · M"], ["de-DE-ConradNeural", "Conrad · DE · M"], ["de-DE-KatjaNeural", "Katja · DE · F"], ["de-DE-KillianNeural", "Killian · DE · M"], ["de-DE-TanjaNeural", "Tanja · DE · F"]],
+ "el":[["el-GR-AthinaNeural", "Athina · GR · F"], ["el-GR-NestorasNeural", "Nestoras · GR · M"]],
+ "es":[["es-AR-ElenaNeural", "Elena · AR · F"], ["es-AR-TomasNeural", "Tomas · AR · M"], ["es-BO-MarceloNeural", "Marcelo · BO · M"], ["es-BO-SofiaNeural", "Sofia · BO · F"], ["es-CL-CatalinaNeural", "Catalina · CL · F"], ["es-CL-LorenzoNeural", "Lorenzo · CL · M"], ["es-CO-GonzaloNeural", "Gonzalo · CO · M"], ["es-CO-SalomeNeural", "Salome · CO · F"], ["es-CR-JuanNeural", "Juan · CR · M"], ["es-CR-MariaNeural", "Maria · CR · F"], ["es-CU-BelkysNeural", "Belkys · CU · F"], ["es-CU-ManuelNeural", "Manuel · CU · M"], ["es-DO-EmilioNeural", "Emilio · DO · M"], ["es-DO-RamonaNeural", "Ramona · DO · F"], ["es-EC-AndreaNeural", "Andrea · EC · F"], ["es-EC-LuisNeural", "Luis · EC · M"], ["es-ES-AlvaroNeural", "Alvaro · ES · M"], ["es-ES-ElviraNeural", "Elvira · ES · F"], ["es-ES-XimenaNeural", "Ximena · ES · F"], ["es-GQ-JavierNeural", "Javier · GQ · M"], ["es-GQ-TeresaNeural", "Teresa · GQ · F"], ["es-GT-AndresNeural", "Andres · GT · M"], ["es-GT-MartaNeural", "Marta · GT · F"], ["es-HN-CarlosNeural", "Carlos · HN · M"], ["es-HN-KarlaNeural", "Karla · HN · F"], ["es-MX-DaliaNeural", "Dalia · MX · F"], ["es-MX-JorgeNeural", "Jorge · MX · M"], ["es-NI-FedericoNeural", "Federico · NI · M"], ["es-NI-YolandaNeural", "Yolanda · NI · F"], ["es-PA-MargaritaNeural", "Margarita · PA · F"], ["es-PA-RobertoNeural", "Roberto · PA · M"], ["es-PE-AlexNeural", "Alex · PE · M"], ["es-PE-CamilaNeural", "Camila · PE · F"], ["es-PR-KarinaNeural", "Karina · PR · F"], ["es-PR-VictorNeural", "Victor · PR · M"], ["es-PY-MarioNeural", "Mario · PY · M"], ["es-PY-TaniaNeural", "Tania · PY · F"], ["es-SV-LorenaNeural", "Lorena · SV · F"], ["es-SV-RodrigoNeural", "Rodrigo · SV · M"], ["es-US-AlonsoNeural", "Alonso · US · M"], ["es-US-PalomaNeural", "Paloma · US · F"], ["es-UY-MateoNeural", "Mateo · UY · M"], ["es-UY-ValentinaNeural", "Valentina · UY · F"], ["es-VE-PaolaNeural", "Paola · VE · F"], ["es-VE-SebastianNeural", "Sebastian · VE · M"]],
+ "et":[["et-EE-AnuNeural", "Anu · EE · F"], ["et-EE-KertNeural", "Kert · EE · M"]],
+ "fa":[["fa-IR-DilaraNeural", "Dilara · IR · F"], ["fa-IR-FaridNeural", "Farid · IR · M"]],
+ "fi":[["fi-FI-HarriNeural", "Harri · FI · M"], ["fi-FI-NooraNeural", "Noora · FI · F"]],
+ "ga":[["ga-IE-ColmNeural", "Colm · IE · M"], ["ga-IE-OrlaNeural", "Orla · IE · F"]],
+ "gl":[["gl-ES-RoiNeural", "Roi · ES · M"], ["gl-ES-SabelaNeural", "Sabela · ES · F"]],
+ "gu":[["gu-IN-DhwaniNeural", "Dhwani · IN · F"], ["gu-IN-NiranjanNeural", "Niranjan · IN · M"]],
+ "he":[["he-IL-AvriNeural", "Avri · IL · M"], ["he-IL-HilaNeural", "Hila · IL · F"]],
+ "hi":[["hi-IN-MadhurNeural", "Madhur · IN · M"], ["hi-IN-SwaraNeural", "Swara · IN · F"]],
+ "hr":[["hr-HR-GabrijelaNeural", "Gabrijela · HR · F"], ["hr-HR-SreckoNeural", "Srecko · HR · M"]],
+ "hu":[["hu-HU-NoemiNeural", "Noemi · HU · F"], ["hu-HU-TamasNeural", "Tamas · HU · M"]],
+ "id":[["id-ID-ArdiNeural", "Ardi · ID · M"], ["id-ID-GadisNeural", "Gadis · ID · F"]],
+ "is":[["is-IS-GudrunNeural", "Gudrun · IS · F"], ["is-IS-GunnarNeural", "Gunnar · IS · M"]],
+ "it":[["it-IT-DiegoNeural", "Diego · IT · M"], ["it-IT-ElsaNeural", "Elsa · IT · F"], ["it-IT-GiuseppeMultilingualNeural", "GiuseppeMultilingual · IT · M"], ["it-IT-IsabellaNeural", "Isabella · IT · F"]],
+ "ja":[["ja-JP-KeitaNeural", "Keita · JP · M"], ["ja-JP-NanamiNeural", "Nanami · JP · F"]],
+ "jv":[["jv-ID-DimasNeural", "Dimas · ID · M"], ["jv-ID-SitiNeural", "Siti · ID · F"]],
+ "ka":[["ka-GE-EkaNeural", "Eka · GE · F"], ["ka-GE-GiorgiNeural", "Giorgi · GE · M"]],
+ "kk":[["kk-KZ-AigulNeural", "Aigul · KZ · F"], ["kk-KZ-DauletNeural", "Daulet · KZ · M"]],
+ "km":[["km-KH-PisethNeural", "Piseth · KH · M"], ["km-KH-SreymomNeural", "Sreymom · KH · F"]],
+ "kn":[["kn-IN-GaganNeural", "Gagan · IN · M"], ["kn-IN-SapnaNeural", "Sapna · IN · F"]],
+ "ko":[["ko-KR-HyunsuMultilingualNeural", "HyunsuMultilingual · KR · M"], ["ko-KR-InJoonNeural", "InJoon · KR · M"], ["ko-KR-SunHiNeural", "SunHi · KR · F"]],
+ "lo":[["lo-LA-ChanthavongNeural", "Chanthavong · LA · M"], ["lo-LA-KeomanyNeural", "Keomany · LA · F"]],
+ "lt":[["lt-LT-LeonasNeural", "Leonas · LT · M"], ["lt-LT-OnaNeural", "Ona · LT · F"]],
+ "lv":[["lv-LV-EveritaNeural", "Everita · LV · F"], ["lv-LV-NilsNeural", "Nils · LV · M"]],
+ "mk":[["mk-MK-AleksandarNeural", "Aleksandar · MK · M"], ["mk-MK-MarijaNeural", "Marija · MK · F"]],
+ "ml":[["ml-IN-MidhunNeural", "Midhun · IN · M"], ["ml-IN-SobhanaNeural", "Sobhana · IN · F"]],
+ "mn":[["mn-MN-BataaNeural", "Bataa · MN · M"], ["mn-MN-YesuiNeural", "Yesui · MN · F"]],
+ "mr":[["mr-IN-AarohiNeural", "Aarohi · IN · F"], ["mr-IN-ManoharNeural", "Manohar · IN · M"]],
+ "ms":[["ms-MY-OsmanNeural", "Osman · MY · M"], ["ms-MY-YasminNeural", "Yasmin · MY · F"]],
+ "mt":[["mt-MT-GraceNeural", "Grace · MT · F"], ["mt-MT-JosephNeural", "Joseph · MT · M"]],
+ "my":[["my-MM-NilarNeural", "Nilar · MM · F"], ["my-MM-ThihaNeural", "Thiha · MM · M"]],
+ "nb":[["nb-NO-FinnNeural", "Finn · NO · M"], ["nb-NO-PernilleNeural", "Pernille · NO · F"]],
+ "ne":[["ne-NP-HemkalaNeural", "Hemkala · NP · F"], ["ne-NP-SagarNeural", "Sagar · NP · M"]],
+ "nl":[["nl-BE-ArnaudNeural", "Arnaud · BE · M"], ["nl-BE-DenaNeural", "Dena · BE · F"], ["nl-NL-ColetteNeural", "Colette · NL · F"], ["nl-NL-FennaNeural", "Fenna · NL · F"], ["nl-NL-MaartenNeural", "Maarten · NL · M"]],
+ "pl":[["pl-PL-MarekNeural", "Marek · PL · M"], ["pl-PL-ZofiaNeural", "Zofia · PL · F"]],
+ "ps":[["ps-AF-GulNawazNeural", "GulNawaz · AF · M"], ["ps-AF-LatifaNeural", "Latifa · AF · F"]],
+ "pt":[["pt-BR-AntonioNeural", "Antonio · BR · M"], ["pt-BR-FranciscaNeural", "Francisca · BR · F"], ["pt-BR-ThalitaMultilingualNeural", "ThalitaMultilingual · BR · F"], ["pt-PT-DuarteNeural", "Duarte · PT · M"], ["pt-PT-RaquelNeural", "Raquel · PT · F"]],
+ "ro":[["ro-RO-AlinaNeural", "Alina · RO · F"], ["ro-RO-EmilNeural", "Emil · RO · M"]],
+ "ru":[["ru-RU-DmitryNeural", "Dmitry · RU · M"], ["ru-RU-SvetlanaNeural", "Svetlana · RU · F"]],
+ "si":[["si-LK-SameeraNeural", "Sameera · LK · M"], ["si-LK-ThiliniNeural", "Thilini · LK · F"]],
+ "sk":[["sk-SK-LukasNeural", "Lukas · SK · M"], ["sk-SK-ViktoriaNeural", "Viktoria · SK · F"]],
+ "sl":[["sl-SI-PetraNeural", "Petra · SI · F"], ["sl-SI-RokNeural", "Rok · SI · M"]],
+ "so":[["so-SO-MuuseNeural", "Muuse · SO · M"], ["so-SO-UbaxNeural", "Ubax · SO · F"]],
+ "sq":[["sq-AL-AnilaNeural", "Anila · AL · F"], ["sq-AL-IlirNeural", "Ilir · AL · M"]],
+ "sr":[["sr-RS-NicholasNeural", "Nicholas · RS · M"], ["sr-RS-SophieNeural", "Sophie · RS · F"]],
+ "su":[["su-ID-JajangNeural", "Jajang · ID · M"], ["su-ID-TutiNeural", "Tuti · ID · F"]],
+ "sv":[["sv-SE-MattiasNeural", "Mattias · SE · M"], ["sv-SE-SofieNeural", "Sofie · SE · F"]],
+ "sw":[["sw-KE-RafikiNeural", "Rafiki · KE · M"], ["sw-KE-ZuriNeural", "Zuri · KE · F"], ["sw-TZ-DaudiNeural", "Daudi · TZ · M"], ["sw-TZ-RehemaNeural", "Rehema · TZ · F"]],
+ "ta":[["ta-IN-PallaviNeural", "Pallavi · IN · F"], ["ta-IN-ValluvarNeural", "Valluvar · IN · M"], ["ta-LK-KumarNeural", "Kumar · LK · M"], ["ta-LK-SaranyaNeural", "Saranya · LK · F"], ["ta-MY-KaniNeural", "Kani · MY · F"], ["ta-MY-SuryaNeural", "Surya · MY · M"], ["ta-SG-AnbuNeural", "Anbu · SG · M"], ["ta-SG-VenbaNeural", "Venba · SG · F"]],
+ "te":[["te-IN-MohanNeural", "Mohan · IN · M"], ["te-IN-ShrutiNeural", "Shruti · IN · F"]],
+ "th":[["th-TH-NiwatNeural", "Niwat · TH · M"], ["th-TH-PremwadeeNeural", "Premwadee · TH · F"]],
+ "tl":[["fil-PH-AngeloNeural", "Angelo · PH · M"], ["fil-PH-BlessicaNeural", "Blessica · PH · F"]],
+ "tr":[["tr-TR-AhmetNeural", "Ahmet · TR · M"], ["tr-TR-EmelNeural", "Emel · TR · F"]],
+ "uk":[["uk-UA-OstapNeural", "Ostap · UA · M"], ["uk-UA-PolinaNeural", "Polina · UA · F"]],
+ "ur":[["ur-IN-GulNeural", "Gul · IN · F"], ["ur-IN-SalmanNeural", "Salman · IN · M"], ["ur-PK-AsadNeural", "Asad · PK · M"], ["ur-PK-UzmaNeural", "Uzma · PK · F"]],
+ "uz":[["uz-UZ-MadinaNeural", "Madina · UZ · F"], ["uz-UZ-SardorNeural", "Sardor · UZ · M"]],
+ "vi":[["vi-VN-HoaiMyNeural", "HoaiMy · VN · F"], ["vi-VN-NamMinhNeural", "NamMinh · VN · M"]],
+ "zh":[["zh-CN-XiaoxiaoNeural", "Xiaoxiao · CN · F"], ["zh-CN-XiaoyiNeural", "Xiaoyi · CN · F"], ["zh-CN-YunjianNeural", "Yunjian · CN · M"], ["zh-CN-YunxiNeural", "Yunxi · CN · M"], ["zh-CN-YunxiaNeural", "Yunxia · CN · M"], ["zh-CN-YunyangNeural", "Yunyang · CN · M"], ["zh-CN-liaoning-XiaobeiNeural", "Xiaobei · liaoning-CN · F"], ["zh-CN-shaanxi-XiaoniNeural", "Xiaoni · shaanxi-CN · F"], ["zh-HK-HiuGaaiNeural", "HiuGaai · HK · F"], ["zh-HK-HiuMaanNeural", "HiuMaan · HK · F"], ["zh-HK-WanLungNeural", "WanLung · HK · M"], ["zh-TW-HsiaoChenNeural", "HsiaoChen · TW · F"], ["zh-TW-HsiaoYuNeural", "HsiaoYu · TW · F"], ["zh-TW-YunJheNeural", "YunJhe · TW · M"]],
+ "zu":[["zu-ZA-ThandoNeural", "Thando · ZA · F"], ["zu-ZA-ThembaNeural", "Themba · ZA · M"]]
 };
 var EDGE_VOICE_SAMPLE={
     fr: 'Bonjour, comment allez-vous ?', ar: 'مرحباً، كيف حالك؟', en: 'Hello, how are you?',
@@ -3302,12 +3236,14 @@ var EDGE_VOICE_SAMPLE={
     zu: 'Sawubona', am: 'ሰላም', is: 'Halló', sq: 'Përshëndetje', lt: 'Labas', lv: 'Sveiki',
     et: 'Tere', yo: 'Báwo ni?'
 };
-var EDGE_LANG_LABELS={fr:'🇫🇷 French voice',ar:'🇸🇾 Arabic voice',en:'🇺🇸 English voice',es:'🇪🇸 Spanish voice',de:'🇩🇪 German voice',pt:'🇵🇹 Portuguese voice',ru:'🇷🇺 Russian voice',fa:'🇮🇷 Persian voice',tr:'🇹🇷 Turkish voice',it:'🇮🇹 Italian voice',nl:'🇳🇱 Dutch voice',zh:'🇨🇳 Chinese voice',ja:'🇯🇵 Japanese voice',ko:'🇰🇷 Korean voice',el:'🇬🇷 Greek voice',ur:'🇵🇰 Urdu voice',th:'🇹🇭 Thai voice',vi:'🇻🇳 Vietnamese voice',hi:'🇮🇳 Hindi voice',ka:'🇬🇪 Georgian voice',he:'🇮🇱 Hebrew voice',pl:'🇵🇱 Polish voice',uk:'🇺🇦 Ukrainian voice',sv:'🇸🇪 Swedish voice',bn:'🇧🇩 Bengali voice',id:'🇮🇩 Indonesian voice',ms:'🇲🇾 Malay voice',tl:'🇵🇭 Filipino voice',ro:'🇷🇴 Romanian voice',hu:'🇭🇺 Hungarian voice',cs:'🇨🇿 Czech voice',bg:'🇧🇬 Bulgarian voice',hr:'🇭🇷 Croatian voice',sr:'🇷🇸 Serbian voice',da:'🇩🇰 Danish voice',nb:'🇳🇴 Norwegian voice',fi:'🇫🇮 Finnish voice',mn:'🇲🇳 Mongolian voice',sw:'🇰🇪 Swahili voice',zu:'🇿🇦 Zulu voice',yo:'🇳🇬 Yoruba voice',am:'🇪🇹 Amharic voice',is:'🇮🇸 Icelandic voice',sq:'🇦🇱 Albanian voice',lt:'🇱🇹 Lithuanian voice',lv:'🇱🇻 Latvian voice',et:'🇪🇪 Estonian voice'};
+var EDGE_LANG_NAMES={"fr":"French","ar":"Arabic","en":"English","af":"Afrikaans","am":"Amharic","az":"Azerbaijani","bg":"Bulgarian","bn":"Bangla","bs":"Bosnian","ca":"Catalan","cs":"Czech","cy":"Welsh","da":"Danish","de":"German","el":"Greek","es":"Spanish","et":"Estonian","fa":"Persian","fi":"Finnish","ga":"Irish","gl":"Galician","gu":"Gujarati","he":"Hebrew","hi":"Hindi","hr":"Croatian","hu":"Hungarian","id":"Indonesian","is":"Icelandic","it":"Italian","ja":"Japanese","jv":"Javanese","ka":"Georgian","kk":"Kazakh","km":"Khmer","kn":"Kannada","ko":"Korean","lo":"Lao","lt":"Lithuanian","lv":"Latvian","mk":"Macedonian","ml":"Malayalam","mn":"Mongolian","mr":"Marathi","ms":"Malay","mt":"Maltese","my":"Burmese","nb":"Norwegian Bokmål","ne":"Nepali","nl":"Dutch","pl":"Polish","ps":"Pashto","pt":"Portuguese","ro":"Romanian","ru":"Russian","si":"Sinhala","sk":"Slovak","sl":"Slovenian","so":"Somali","sq":"Albanian","sr":"Serbian","su":"Sundanese","sv":"Swedish","sw":"Swahili","ta":"Tamil","te":"Telugu","th":"Thai","tl":"Filipino","tr":"Turkish","uk":"Ukrainian","ur":"Urdu","uz":"Uzbek","vi":"Vietnamese","zh":"Chinese","zu":"Zulu"};
 function voiceKey(lang){return 'edge_voice_'+lang}
 function storedEdgeVoice(lang){
  lang=lang||'fr-FR';
- var short=zeeVoiceLang(lang);
- return localStorage.getItem(voiceKey(short))||((EDGE_VOICE_OPTIONS[short]||[])[0]||[])[0]||EDGE_DEFAULT_VOICES[short]||'device';
+ var short=zeeVoiceLang(lang),opts=EDGE_VOICE_OPTIONS[short]||[];
+ var saved=localStorage.getItem(voiceKey(short)),preferred=saved||EDGE_DEFAULT_VOICES[short];
+ if(preferred&&opts.some(function(x){return x[0]===preferred}))return preferred;
+ return ((opts[0]||[])[0])||'device';
 }
 function zeeVoiceLang(lang){
  lang=(lang||'fr-FR').toLowerCase();
@@ -3315,7 +3251,7 @@ function zeeVoiceLang(lang){
  return lang.slice(0,2);
 }
 function voiceSettingsSheet(){
- function group(lang){var label=EDGE_LANG_LABELS[lang]||('🌐 '+lang.toUpperCase()+' voice'),cur=storedEdgeVoice(langCode(lang)),opts=(EDGE_VOICE_OPTIONS[lang]||[]).concat([['device',uiT('deviceVoice')]]);return '<div class="voicegroup"><b>'+label+'</b><select class="field" id="voice_'+lang+'">'+opts.map(function(x){return '<option value="'+x[0]+'" '+(cur===x[0]?'selected':'')+'>'+x[1]+'</option>'}).join('')+'</select><button class="ghost" data-testvoice="'+lang+'">'+uiT('testVoice')+'</button></div>'}
+ function group(lang,i){var label=(LANG_FLAG[lang]||'🌐')+' '+(EDGE_LANG_NAMES[lang]||lang.toUpperCase()),cur=storedEdgeVoice(langCode(lang)),voices=EDGE_VOICE_OPTIONS[lang]||[],opts=voices.concat([['device',uiT('deviceVoice')]]);return '<details class="voicegroup" '+(i<3?'open':'')+'><summary><b>'+label+'</b> <span>('+voices.length+')</span></summary><select class="field" id="voice_'+lang+'">'+opts.map(function(x){return '<option value="'+x[0]+'" '+(cur===x[0]?'selected':'')+'>'+x[1]+'</option>'}).join('')+'</select><button class="ghost" data-testvoice="'+lang+'">'+uiT('testVoice')+'</button></details>'}
  var langs=Object.keys(EDGE_VOICE_OPTIONS);
  openSheet('<h3>'+uiT('voiceSettingsTitle')+'</h3><p>'+uiT('voiceSettingsSub')+'</p>'+langs.map(group).join(''));
  langs.forEach(function(lang){
@@ -4910,7 +4846,7 @@ function zeePlay(text,lang,run){
  }
  if(p&&voice!=='device'){
   try{
-   return p.speak({text:text,voice:voice,rate:rate}).then(function(r){if(run!=null&&run!==speechRun)throw new Error('speech stopped');return zeePlayUrl(zeeFileUrl(r.path),run)},wsEdge);
+   return p.speak({text:text,voice:voice,lang:lang,rate:rate}).then(function(r){if(run!=null&&run!==speechRun)throw new Error('speech stopped');return zeePlayUrl(zeeFileUrl(r.path),run)},wsEdge);
   }catch(e){return wsEdge()}
  }
  return wsEdge();
