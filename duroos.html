@@ -2087,7 +2087,7 @@ function renderFolder(n){
  if(q) all=all.filter(function(x){return (x.name||'').toLowerCase().indexOf(q)>=0});
  var folders=all.filter(function(x){return x.type==='folder'}), lessons=all.filter(function(x){return x.type==='lesson'}), images=all.filter(function(x){return x.type==='image'});
  var html='';
- if(n.id==='games-folder')html+=gamesFolderHtml();else if(n.id!=='root')html+='<section class="hero"><h2>'+esc(n.name)+'</h2><p>'+uiT('folderHelp')+'</p></section>';
+ if(n.id==='games-folder')html+=gamesFolderHtml();
  html+='<div class="path">'+pathHtml()+'</div>';
  html+='<div class="searchrow"><button class="round" data-alarmlesson="'+n.id+'" title="منبه المراجعة" style="font-size:1.2rem">'+(lessonAlarmOn(n.id)?'🔔':'🔕')+'</button><span class="countpill">'+'🗂'+counts.folders+' · 📚'+counts.lessons+'</span></div>';
  if(!all.length){html+='<div class="empty"><b>'+uiT('emptyFolder')+'</b><br>'+uiT('emptyFolderHelp')+'</div>'}
