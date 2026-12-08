@@ -3317,12 +3317,12 @@ function explicitCaptionTimingCount(txt){
 }
 function looksLikeTimedCaptions(txt){
  txt=String(txt||'');
- var cues=parseLoopCaptions(txt),multilingual=cues.filter(function(c){return ['fr','ar','en'].filter(function(l){return c[l]}).length>=2}).length;
+ var cues=parseLoopCaptions(txt),multilingual=cues.filter(function(c){return cueLangKeys(c).length>=2}).length;
  return explicitCaptionTimingCount(txt)>=2&&multilingual>=2;
 }
 function captionLessonItems(cues){
  return (cues||[]).map(function(c){
-  var lines=['fr','ar','en'].filter(function(l){return c[l]}).map(function(l){return {type:'line',flag:({fr:'🇫🇷',ar:'🇸🇾',en:'🇺🇸'})[l],lang:l,text:c[l]}});
+  var lines=cueLangKeys(c).map(function(l){return {type:'line',flag:langFlag(l),lang:l,text:c[l]}});
   return {type:'unit',lines:lines};
  }).filter(function(x){return x.lines.length});
 }
@@ -3359,7 +3359,8 @@ function editLessonSheet(id){
  bindLessonTemplate();bindMediaEditor(n.lesson.media);
  document.getElementById('saveLessonEdit').onclick=function(){
   var txt=document.getElementById('editLessonText').value.trim(),caps=((document.getElementById('lessonMediaCaptions')||{}).value||'').trim();if(!caps&&looksLikeTimedCaptions(txt))caps=txt;if(!txt&&!caps){showToast(uiT('pasteLessonContent'));return}
-  var regenerate=n.lesson&&n.lesson.fromCaptions&&txt===originalLessonText.trim()&&caps;
+  var oldCaps=(n.lesson.media&&n.lesson.media.captionText||'').trim(),txtUnchanged=txt===originalLessonText.trim(),capsChanged=caps!==oldCaps;
+  var regenerate=!!caps&&txtUnchanged&&((n.lesson&&n.lesson.fromCaptions)||capsChanged);
   var parsed=regenerate?parseLessonOrCaptions('',caps):parseLessonOrCaptions(txt,caps);if(!parsed.items.length){showToast(uiT('pasteLessonContent'));return}
   var nm=document.getElementById('editLessonName').value.trim()||parsed.title||n.name;
   collectLessonMedia(n.lesson.media,function(media){
