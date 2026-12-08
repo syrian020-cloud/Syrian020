@@ -2366,14 +2366,17 @@ function mountYoutubeSyncedCaptions(box,n,cues,sections){
  loadYoutubeIframeApi().then(function(){
   var frame=document.getElementById('lessonYoutubeFrame'),cap=document.getElementById('mediaCap');
   if(!frame||!cap||!window.YT||!YT.Player)return;
-  var player=null,cur=-1,timer=0;
-  function cueIndex(t){for(var i=0;i<cues.length;i++)if(t>=cues[i].start&&t<cues[i].end)return i;return -1}
-  function markNow(){box.querySelectorAll('[data-cueitem]').forEach(function(x){x.classList.toggle('now',Number(x.dataset.cueitem)===cur)})}
+  var player=null,cur='',timer=0;
+  function activeCues(t){var out=[];for(var i=0;i<cues.length;i++)if(t>=cues[i].start&&t<cues[i].end)out.push(i);return out}
+  function markNow(ixs){box.querySelectorAll('[data-cueitem]').forEach(function(x){x.classList.toggle('now',ixs.indexOf(Number(x.dataset.cueitem))>=0)})}
   function fitCapText(){cap.style.fontSize='';var size=parseFloat(getComputedStyle(cap).fontSize)||14,guard=0;while(cap.scrollHeight>cap.clientHeight+1&&size>8.2&&guard++<35){size-=.35;cap.style.fontSize=size+'px'}}
-  function showCue(i){cap.innerHTML=i>=0?captionCueHtml(cues[i],cueSection(cues[i],sections)):'';markNow();if(i>=0)requestAnimationFrame(fitCapText)}
+  function showCue(ixs){
+   cap.innerHTML=ixs.length?ixs.map(function(i,k){return '<div data-capcue="'+i+'">'+captionCueHtml(cues[i],k===0?cueSection(cues[i],sections):'')+'</div>'}).join(''):'';
+   markNow(ixs);if(ixs.length)requestAnimationFrame(fitCapText)
+  }
   function bindCues(){
    box.querySelectorAll('[data-cueitem]').forEach(function(row){row.onclick=function(e){if(e.target.closest('button'))return;var i=Number(row.dataset.cueitem)||0;if(!player||!cues[i])return;player.seekTo(cues[i].start+.02,true);player.playVideo()}});
-   cap.addEventListener('click',function(e){var b=e.target.closest('[data-caplang]');if(!b)return;var c=cues[cur],l=b.dataset.caplang;if(c&&c[l])speakLoop(c[l],b,langCode(l))});
+   cap.addEventListener('click',function(e){var b=e.target.closest('[data-caplang]');if(!b)return;var wrap=e.target.closest('[data-capcue]'),c=cues[wrap?Number(wrap.dataset.capcue):Number(cur.split(',')[0])],l=b.dataset.caplang;if(c&&c[l])speakLoop(c[l],b,langCode(l))});
   }
   function start(){
    if(timer)clearInterval(timer);
@@ -2381,8 +2384,8 @@ function mountYoutubeSyncedCaptions(box,n,cues,sections){
     if(!document.contains(frame)){clearInterval(timer);return}
     if(!player||!player.getCurrentTime)return;
     var t=0;try{t=player.getCurrentTime()||0}catch(e){}
-    var ix=cueIndex(t);
-    if(ix!==cur){cur=ix;showCue(ix)}
+    var ixs=activeCues(t),key=ixs.join(',');
+    if(key!==cur){cur=key;showCue(ixs)}
    },160);
   }
   try{
