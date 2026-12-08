@@ -3231,13 +3231,86 @@ function mediaEditorHtml(media){
  media=media||{};var external=media.ref&&media.ref.indexOf('mdb:')!==0?media.ref:'';
  var caps=esc(media.captionText||'');
  var tpls=CAPTION_TEXT_TEMPLATES.map(function(t,i){return '<details class="tplbox"><summary>📝 '+esc(t.name)+'</summary><div class="tpltop"><b>📝 '+esc(t.name)+'</b><span class="tplbtns"><button class="tplbtn" data-copycap="'+i+'">'+uiT('copy')+'</button><button class="tplbtn" data-insertcap="'+i+'">'+uiT('insert')+'</button></span></div><pre>'+esc(t.text)+'</pre></details>'}).join('');
- return '<details class="tplbox capbox"><summary>🎬 فيديو/صوت مع ترجمة متزامنة</summary><div class="mediainputrow"><input class="field" id="lessonMediaUrl" placeholder="رابط فيديو أو صوت https://..." value="'+esc(external)+'"><button class="ghost" id="pickLessonMedia">اختيار ملف</button><input type="file" id="lessonMediaFile" accept="video/*,audio/*" hidden></div>'+(media.ref?'<label style="display:block;margin:5px;color:var(--muted);font-size:13px"><input type="checkbox" id="lessonMediaRemove"> إزالة الوسائط الحالية</label>':'')+'<textarea class="field" id="lessonMediaCaptions" placeholder="00:00 French | Arabic | English">'+caps+'</textarea>'+tpls+'</details>';
+ return '<details class="tplbox capbox"><summary>🎬 فيديو/صوت مع ترجمة متزامنة</summary><div class="mediainputrow"><input class="field" id="lessonMediaUrl" placeholder="رابط فيديو أو صوت https://..." value="'+esc(external)+'"><button class="ghost" id="pickLessonMedia">اختيار ملف</button><input type="file" id="lessonMediaFile" accept="video/*,audio/*" hidden></div><button class="ghost" id="genLessonCaptions" type="button">🎙 توليد النص مجانًا من الصوت</button><div id="genCaptionStatus" style="margin:4px 2px 8px;color:var(--muted);font-size:12px;line-height:1.6">أول استعمال يحمّل نموذج Whisper الصغير مرة واحدة ثم يعمل محليًا.</div>'+(media.ref?'<label style="display:block;margin:5px;color:var(--muted);font-size:13px"><input type="checkbox" id="lessonMediaRemove"> إزالة الوسائط الحالية</label>':'')+'<textarea class="field" id="lessonMediaCaptions" placeholder="00:00 French | Arabic | English">'+caps+'</textarea>'+tpls+'</details>';
 }
-function bindMediaEditor(){
+var whisperPipePromise=null;
+function loadWhisperPipe(status){
+ if(!whisperPipePromise)whisperPipePromise=import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2').then(function(mod){
+  if(mod.env){mod.env.allowLocalModels=false;mod.env.useBrowserCache=true}
+  return mod.pipeline('automatic-speech-recognition','Xenova/whisper-tiny',{quantized:true,progress_callback:function(x){
+   if(status&&x&&x.status==='progress'&&x.progress)status.textContent='⬇ تحميل نموذج التفريغ… '+Math.floor(x.progress)+'%';
+  }});
+ });
+ return whisperPipePromise;
+}
+function monoAudio16k(buf){
+ var n=buf.length,ch=buf.numberOfChannels||1,mono=new Float32Array(n),tmp;
+ for(var c=0;c<ch;c++){tmp=buf.getChannelData(c);for(var i=0;i<n;i++)mono[i]+=tmp[i]/ch}
+ var ratio=buf.sampleRate/16000,outLen=Math.max(1,Math.floor(n/ratio)),out=new Float32Array(outLen);
+ for(var j=0;j<outLen;j++){
+  var pos=j*ratio,ix=Math.floor(pos),frac=pos-ix,next=Math.min(n-1,ix+1);
+  out[j]=mono[ix]*(1-frac)+mono[next]*frac;
+ }
+ return out;
+}
+async function decodeMediaAudio16k(blob){
+ var ab=await blob.arrayBuffer(),AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)throw new Error('audio decode unsupported');
+ var ctx=new AC();
+ try{var audio=await ctx.decodeAudioData(ab);return monoAudio16k(audio)}
+ finally{if(ctx.close)ctx.close().catch(function(){})}
+}
+async function transcribeAudioBlob(blob,status){
+ if(status)status.textContent='⏳ تجهيز الصوت…';
+ var audio=await decodeMediaAudio16k(blob);
+ if(status)status.textContent='⬇ تحميل نموذج Whisper المجاني أول مرة…';
+ var pipe=await loadWhisperPipe(status);
+ if(status)status.textContent='🎙 يتم توليد النص محليًا… انتظر حسب طول الفيديو';
+ var out=await pipe(audio,{chunk_length_s:30,stride_length_s:5,return_timestamps:true,task:'transcribe'});
+ return out;
+}
+function whisperCaptionTime(sec){
+ sec=Math.max(0,Number(sec)||0);var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),ss=Math.floor(sec%60);
+ function p(x){return (x<10?'0':'')+x}
+ return (h?h+':'+p(m):p(m))+':'+p(ss);
+}
+function whisperCaptionsText(out){
+ var chunks=(out&&out.chunks||[]).filter(function(x){return x&&String(x.text||'').trim()});
+ if(chunks.length)return chunks.map(function(x){var ts=x.timestamp||[];return whisperCaptionTime(ts[0]||0)+' '+String(x.text||'').trim()}).join('\n');
+ return '00:00 '+String(out&&out.text||'').trim();
+}
+async function mediaBlobForCaptionGeneration(existing){
+ var fileEl=document.getElementById('lessonMediaFile'),file=fileEl&&fileEl.files&&fileEl.files[0];
+ if(file)return file;
+ var url=firstHttpUrl((document.getElementById('lessonMediaUrl')||{}).value||'');
+ var ref=url||existing&&existing.ref||'';
+ if(!ref)throw new Error('no media');
+ if(ref.indexOf('mdb:')===0){var local=await loadLoopMediaBlob(ref);if(local)return local;throw new Error('missing local media')}
+ if(isTikTokMediaUrl(ref)){var resolved=await resolveTikTokMediaUrl(ref);if(resolved)ref=resolved}
+ var r=await fetch(ref);if(!r.ok)throw new Error('media fetch failed');
+ return r.blob();
+}
+function bindMediaEditor(existingMedia){
  var pick=document.getElementById('pickLessonMedia'),file=document.getElementById('lessonMediaFile');
  if(pick&&file)pick.onclick=function(){file.click()};
  document.querySelectorAll('[data-copycap]').forEach(function(el){el.onclick=function(){var txt=CAPTION_TEXT_TEMPLATES[Number(el.dataset.copycap)||0].text;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){showToast(uiT('copied'))},function(){copyTextFallback(txt)});else copyTextFallback(txt)}});
  document.querySelectorAll('[data-insertcap]').forEach(function(el){el.onclick=function(){var ta=document.getElementById('lessonMediaCaptions');if(!ta)return;var txt=CAPTION_TEXT_TEMPLATES[Number(el.dataset.insertcap)||0].text,taOld=ta.value.trim();ta.value=(taOld?taOld+'\n\n':'')+txt+'\n';ta.focus();showToast(uiT('inserted'))}});
+ var gen=document.getElementById('genLessonCaptions'),st=document.getElementById('genCaptionStatus');
+ if(gen)gen.onclick=async function(){
+  var ta=document.getElementById('lessonMediaCaptions');
+  if(ta&&ta.value.trim()&&!confirm('استبدال النص الحالي بالنص المولد؟'))return;
+  gen.disabled=true;gen.style.opacity=.55;if(st)st.textContent='⏳ تجهيز الفيديو/الصوت…';
+  try{
+   var blob=await mediaBlobForCaptionGeneration(existingMedia||null);
+   var out=await transcribeAudioBlob(blob,st),txt=whisperCaptionsText(out);
+   if(ta&&txt.trim()){ta.value=txt+'\n';showToast('تم توليد النص');if(st)st.textContent='✅ تم توليد النص محليًا مجانًا. راجعه وعدّله قبل الحفظ.'}
+   else if(st)st.textContent='لم يظهر نص واضح في الصوت';
+  }catch(e){
+   if(st)st.textContent='تعذر توليد النص. جرب ملفًا أقصر أو رابطًا مباشرًا.';
+   showToast('تعذر توليد النص');
+  }
+  gen.disabled=false;gen.style.opacity='';
+ };
 }
 function explicitCaptionTimingCount(txt){
  return String(txt||'').split(/\r?\n/).filter(function(line){return /^\s*[\[\(]?(?:\d+:)?\d{1,2}:\d{2}(?:[,.]\d+)?[\]\)]?(?:\s+\S|\s*$)/.test(line)}).length;
@@ -3283,7 +3356,7 @@ function collectLessonMedia(existing,done,captionOverride){
 function editLessonSheet(id){
  var n=findNode(id);if(!n||n.type!=='lesson')return;var originalLessonText=lessonText(n);
  openSheet('<h3>'+uiT('editLessonTitle')+'</h3><p>'+uiT('editLessonSub')+'</p><input class="field" id="editLessonName" value="'+esc(n.name)+'">'+lessonTemplateHtml('editLessonText')+'<textarea class="field" id="editLessonText">'+esc(lessonText(n))+'</textarea>'+mediaEditorHtml(n.lesson.media)+'<button class="save" id="saveLessonEdit">'+uiT('saveLesson')+'</button>');
- bindLessonTemplate();bindMediaEditor();
+ bindLessonTemplate();bindMediaEditor(n.lesson.media);
  document.getElementById('saveLessonEdit').onclick=function(){
   var txt=document.getElementById('editLessonText').value.trim(),caps=((document.getElementById('lessonMediaCaptions')||{}).value||'').trim();if(!caps&&looksLikeTimedCaptions(txt))caps=txt;if(!txt&&!caps){showToast(uiT('pasteLessonContent'));return}
   var regenerate=n.lesson&&n.lesson.fromCaptions&&txt===originalLessonText.trim()&&caps;
