@@ -3515,18 +3515,27 @@ function ttmlClockToSec(x){
 }
 function cleanYoutubeCaptionText(x){
  x=String(x||'').replace(/[♪♫]/g,'').replace(/\s+/g,' ').trim();
- if(/^\[(?:music|موسيقى)?\]$/i.test(x))return '';
+ if(/^\[(?:music|موسيقى)?\s*\]$/i.test(x))return '';
  return x.replace(/^\[(?=[A-Za-z])/,'').replace(/\]$/,'').trim();
 }
 function youtubeTimedTextToCaptions(xml,lang){
  var doc;
  try{doc=new DOMParser().parseFromString(String(xml||'').replace(/<br\s*\/?>/gi,' '),'text/xml')}catch(e){return ''}
- var ps=doc.getElementsByTagName('p'),out=[];
+ var ps=doc.getElementsByTagName('p');
+ if(!ps.length)ps=doc.getElementsByTagName('text');
+ var out=[];
  for(var i=0;i<ps.length;i++){
-  var st=ttmlClockToSec(ps[i].getAttribute('begin')),en=ttmlClockToSec(ps[i].getAttribute('end'));
+  var begin=ps[i].getAttribute('begin'),start=ps[i].getAttribute('start'),tms=ps[i].getAttribute('t'),st=0,en=0;
+  if(begin!=null)st=ttmlClockToSec(begin);
+  else if(tms!=null)st=(parseFloat(tms)||0)/1000;
+  else st=parseFloat(start||'0')||0;
+  if(ps[i].getAttribute('end')!=null)en=ttmlClockToSec(ps[i].getAttribute('end'));
+  else{
+   var dur=parseFloat(ps[i].getAttribute('d')||'0')/1000||parseFloat(ps[i].getAttribute('dur')||'0')||0;
+   en=dur>0?st+dur:st+2.5;
+  }
   var txt=cleanYoutubeCaptionText(ps[i].textContent||'');
   if(!txt)continue;
-  if(!(en>st))en=st+2.5;
   out.push(capTimeMs(st)+' --> '+capTimeMs(en)+'\n'+langFlag(lang||'en')+' '+txt);
  }
  return out.join('\n\n');
@@ -3539,8 +3548,36 @@ function pipedSubtitleChoice(subs){
  for(var i=0;i<pref.length;i++){var hit=pool.find(function(x){return String(x.code||'').split('-')[0]===pref[i]});if(hit)return hit}
  return pool[0];
 }
+function innertubeSubtitleChoice(tracks){
+ tracks=(tracks||[]).filter(function(x){return x&&x.baseUrl});
+ if(!tracks.length)return null;
+ var manual=tracks.filter(function(x){return x.kind!=='asr'}),pool=manual.length?manual:tracks;
+ var pref=['fr','ar','en'];
+ for(var i=0;i<pref.length;i++){var hit=pool.find(function(x){return String(x.languageCode||'').split('-')[0]===pref[i]});if(hit)return hit}
+ return pool[0];
+}
+async function fetchYouTubeCaptionsNative(id,status){
+ var plug=zeePlugin&&zeePlugin();
+ if(!plug||typeof plug.postJson!=='function'||typeof plug.getText!=='function')return '';
+ try{
+  if(status)status.textContent='🔎 البحث عن ترجمة يوتيوب الجاهزة…';
+  var key='AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8';
+  var req={context:{client:{clientName:'ANDROID',clientVersion:'20.10.38',androidSdkVersion:30}},videoId:id};
+  var rr=await plug.postJson({url:'https://www.youtube.com/youtubei/v1/player?key='+key,body:JSON.stringify(req)});
+  var j=JSON.parse((rr&&rr.body)||'{}'),rend=(j.captions||{}).playerCaptionsTracklistRenderer||{},sub=innertubeSubtitleChoice(rend.captionTracks||[]);
+  if(!sub)return '';
+  if(status)status.textContent='⬇ جلب ترجمة يوتيوب الجاهزة…';
+  var capUrl=String(sub.baseUrl||'');
+  if(capUrl.indexOf('fmt=')<0)capUrl+=(capUrl.indexOf('?')>=0?'&':'?')+'fmt=srv3';
+  var gr=await plug.getText({url:capUrl});
+  if(!gr||gr.status>=400)return '';
+  return youtubeTimedTextToCaptions(gr.body||'',normalizeTrLang(sub.languageCode||'en'));
+ }catch(e){return ''}
+}
 async function fetchYouTubeCaptionsText(ref,status){
  var id=youtubeVideoId(ref);if(!id)return '';
+ var nativeTxt=await fetchYouTubeCaptionsNative(id,status);
+ if(nativeTxt.trim())return nativeTxt;
  var hosts=['https://api.piped.private.coffee','https://pipedapi.kavin.rocks','https://pipedapi.adminforge.de'];
  for(var h=0;h<hosts.length;h++){
   try{
