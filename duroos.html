@@ -2095,8 +2095,8 @@ function renderFolder(n){
  bindCommon();
 }
 function thumbHtml(x,icon){return '<div class="thumb '+(x.image?'hasimg':'')+'" style="'+cardBg(x)+'"><span>'+icon+'</span></div>'}
-function folderCard(x){var c=nodeCounts(x),gf=x.id==='games-folder';return '<article class="card folder '+(gf?'gamefolder':'')+'" data-open="'+x.id+'">'+thumbHtml(x,gf?'🎮':'🗂')+'<div class="cardtext"><h3>'+esc(gf?('🎮 '+uiT('games')):x.name)+'</h3><p>'+(gf?'🎯 7 · 🔁 LOOP':c.folders+' '+uiT('innerFolders')+' · '+c.lessons+' '+uiT('lessons')+' · '+c.images+' '+uiT('images'))+'</p></div><div class="cardtools">'+(gf?'':'<button class="mini" data-menu="'+x.id+'">⋮</button>')+'</div></article>'}
-function lessonCard(x){var s=lessonStats(x);return '<article class="card lesson" data-open="'+x.id+'">'+thumbHtml(x,'🇫🇷')+'<div class="cardtext"><h3>'+esc(x.name)+'</h3><p>'+s.units+' '+uiT('tripleSentences')+' · '+s.sections+' '+uiT('topics')+'</p></div><div class="cardtools"><button class="mini" data-menu="'+x.id+'">⋮</button></div></article>'}
+function folderCard(x){var c=nodeCounts(x),gf=x.id==='games-folder';return '<article class="card folder '+(gf?'gamefolder':'')+'" data-open="'+x.id+'">'+thumbHtml(x,gf?'🎮':'🗂')+'<div class="cardtext"><h3>'+esc(gf?('🎮 '+uiT('games')):x.name)+'</h3><p>'+(gf?'🎯 7 · 🔁 LOOP':'🗂 '+c.folders+' · 📚 '+c.lessons+' · 🖼 '+c.images)+'</p></div><div class="cardtools">'+(gf?'':'<button class="mini" data-menu="'+x.id+'">⋮</button>')+'</div></article>'}
+function lessonCard(x){var s=lessonStats(x);return '<article class="card lesson" data-open="'+x.id+'">'+thumbHtml(x,'🇫🇷')+'<div class="cardtext"><h3>'+esc(x.name)+'</h3><p>'+'💬 '+s.units+' · 📑 '+s.sections+'</p></div><div class="cardtools"><button class="mini" data-menu="'+x.id+'">⋮</button></div></article>'}
 function imageCard(x){return '<article class="card image" data-viewimg="'+x.id+'">'+thumbHtml(x,'🖼')+'<div class="cardtext"><h3>'+esc(x.name||uiT('image'))+'</h3><p>'+uiT('tapImage')+'</p></div><div class="cardtools"><button class="mini" data-del="'+x.id+'">🗑</button></div></article>'}
 function pathHtml(){
  var out=['<button class="crumb" data-root="1">'+uiT('home')+'</button>'];
