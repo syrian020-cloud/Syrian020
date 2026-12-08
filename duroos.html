@@ -3284,8 +3284,10 @@ function whisperCaptionTime(sec){
 }
 function whisperCaptionsText(out){
  var chunks=(out&&out.chunks||[]).filter(function(x){return x&&String(x.text||'').trim()});
- if(chunks.length)return chunks.map(function(x){var ts=x.timestamp||[];return whisperCaptionTime(ts[0]||0)+' '+String(x.text||'').trim()}).join('\n');
- var plain=String(out&&out.text||'').trim();return plain?'00:00 '+plain:'';
+ var full=chunks.length?chunks.map(function(x){return String(x.text||'')}).join(' '):String(out&&out.text||'');
+ var lang=detectCaptionSourceLang(full)||'fr',fl=langFlag(lang);
+ if(chunks.length)return chunks.map(function(x){var ts=x.timestamp||[];return whisperCaptionTime(ts[0]||0)+' '+fl+' '+String(x.text||'').trim()}).join('\n');
+ var plain=String(out&&out.text||'').trim();return plain?'00:00 '+fl+' '+plain:'';
 }
 function normalizeTrLang(l){return String(l||'').toLowerCase().split('-')[0]||'fr'}
 function googleTrLang(l){l=normalizeTrLang(l);return l==='zh'?'zh-CN':l==='he'?'iw':l}
