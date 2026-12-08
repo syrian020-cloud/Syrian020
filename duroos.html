@@ -2123,8 +2123,8 @@ function openLoopMediaDb(){
 function saveLoopMediaBlob(ref,blob){
  return openLoopMediaDb().then(function(db){return new Promise(function(resolve,reject){var tx=db.transaction('media','readwrite');tx.objectStore('media').put(blob,ref);tx.oncomplete=resolve;tx.onerror=function(){reject(tx.error)}})})
 }
-function firstHttpUrl(x){var m=String(x||'').match(/https?:\/\/\S+/i);return m?m[0].replace(/[),.،؛]+$/,''):''}
-function isTikTokMediaUrl(x){return /(?:^|\/\/)(?:www\.|m\.|vt\.)?tiktok\.com\//i.test(String(x||''))}
+function firstHttpUrl(x){var m=String(x||'').match(/https?:\/\/\S+/i);if(!m)return'';var u=m[0].replace(/[.,،؛]+$/,'');while(u.slice(-1)===')'&&(u.split('(').length-1)<(u.split(')').length-1))u=u.slice(0,-1);return u}
+function isTikTokMediaUrl(x){return /(?:^|\/\/)(?:www\.|m\.|vt\.|vm\.)?tiktok\.com\//i.test(String(x||''))}
 function resolveTikTokMediaUrl(ref){
  return fetch('https://www.tikwm.com/api/?url='+encodeURIComponent(ref)).then(function(r){return r.json()}).then(function(j){
   var d=j&&j.data||{},u=d.hdplay||d.play||d.wmplay||'';
