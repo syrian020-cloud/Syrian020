@@ -3266,7 +3266,7 @@ async function transcribeAudioBlob(blob,status){
  if(status)status.textContent='⬇ تحميل نموذج Whisper المجاني أول مرة…';
  var pipe=await loadWhisperPipe(status);
  if(status)status.textContent='🎙 يتم توليد النص محليًا… انتظر حسب طول الفيديو';
- var out=await pipe(audio,{chunk_length_s:30,stride_length_s:5,return_timestamps:true,task:'transcribe'});
+ var out=await pipe(audio,{chunk_length_s:30,stride_length_s:5,return_timestamps:true});
  return out;
 }
 function whisperCaptionTime(sec){
@@ -3277,7 +3277,7 @@ function whisperCaptionTime(sec){
 function whisperCaptionsText(out){
  var chunks=(out&&out.chunks||[]).filter(function(x){return x&&String(x.text||'').trim()});
  if(chunks.length)return chunks.map(function(x){var ts=x.timestamp||[];return whisperCaptionTime(ts[0]||0)+' '+String(x.text||'').trim()}).join('\n');
- return '00:00 '+String(out&&out.text||'').trim();
+ var plain=String(out&&out.text||'').trim();return plain?'00:00 '+plain:'';
 }
 async function mediaBlobForCaptionGeneration(existing){
  var fileEl=document.getElementById('lessonMediaFile'),file=fileEl&&fileEl.files&&fileEl.files[0];
