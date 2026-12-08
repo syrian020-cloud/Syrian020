@@ -636,7 +636,19 @@ public class EdgeTtsPlugin extends Plugin {
         return synthSsml(ssml);
     }
 
+    private void pruneSynthCache() {
+        try {
+            File[] old = getContext().getCacheDir().listFiles((dir, name) -> name.startsWith("edge-") && name.endsWith(".mp3"));
+            if (old == null) return;
+            long cutoff = System.currentTimeMillis() - 5 * 60 * 1000;
+            for (File f : old) {
+                if (f.lastModified() < cutoff) f.delete();
+            }
+        } catch (Throwable ignored) {}
+    }
+
     private File synthSsml(String ssml) throws Exception {
+        pruneSynthCache();
         Exception last = null;
         synchronized (wsLock) {
             // One retry on a fresh socket covers idle-timeouts and server closes.

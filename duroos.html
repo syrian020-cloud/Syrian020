@@ -3234,7 +3234,14 @@ var EDGE_VOICE_SAMPLE={
     tl: 'Kumusta ka?', ro: 'Bună', hu: 'Szia', cs: 'Ahoj', bg: 'Здравей', hr: 'Bok',
     sr: 'Здраво', da: 'Hej', nb: 'Hei', fi: 'Hei', mn: 'Сайн байна уу?', sw: 'Hujambo',
     zu: 'Sawubona', am: 'ሰላም', is: 'Halló', sq: 'Përshëndetje', lt: 'Labas', lv: 'Sveiki',
-    et: 'Tere', yo: 'Báwo ni?'
+    et: 'Tere', yo: 'Báwo ni?',
+    af: 'Hallo, hoe gaan dit?', az: 'Salam, necəsiniz?', bs: 'Zdravo, kako si?', ca: 'Hola, com estàs?',
+    cy: 'Helo, sut wyt ti?', ga: 'Dia dhuit, conas atá tú?', gl: 'Ola, como estás?', gu: 'નમસ્તે, કેમ છો?',
+    jv: 'Halo, piye kabarmu?', kk: 'Сәлем, қалайсың?', km: 'សួស្តី តើអ្នកសុខសប្បាយទេ?', kn: 'ನಮಸ್ಕಾರ, ಹೇಗಿದ್ದೀರಾ?',
+    lo: 'ສະບາຍດີ, ເຈົ້າສະບາຍດີບໍ?', mk: 'Здраво, како си?', ml: 'നമസ്കാരം, സുഖമാണോ?', mr: 'नमस्कार, कसे आहात?',
+    mt: 'Bongu, kif inti?', my: 'မင်္ဂလာပါ၊ နေကောင်းလား?', ne: 'नमस्ते, कस्तो छ?', ps: 'سلام، ته څنګه یې؟',
+    si: 'ආයුබෝවන්, කොහොමද?', sk: 'Ahoj, ako sa máš?', sl: 'Živjo, kako si?', so: 'Salaam, sidee tahay?',
+    su: 'Halo, kumaha damang?', ta: 'வணக்கம், எப்படி இருக்கிறீர்கள்?', te: 'నమస్కారం, ఎలా ఉన్నారు?', uz: 'Salom, qandaysiz?'
 };
 var EDGE_LANG_NAMES={"fr":"French","ar":"Arabic","en":"English","af":"Afrikaans","am":"Amharic","az":"Azerbaijani","bg":"Bulgarian","bn":"Bangla","bs":"Bosnian","ca":"Catalan","cs":"Czech","cy":"Welsh","da":"Danish","de":"German","el":"Greek","es":"Spanish","et":"Estonian","fa":"Persian","fi":"Finnish","ga":"Irish","gl":"Galician","gu":"Gujarati","he":"Hebrew","hi":"Hindi","hr":"Croatian","hu":"Hungarian","id":"Indonesian","is":"Icelandic","it":"Italian","ja":"Japanese","jv":"Javanese","ka":"Georgian","kk":"Kazakh","km":"Khmer","kn":"Kannada","ko":"Korean","lo":"Lao","lt":"Lithuanian","lv":"Latvian","mk":"Macedonian","ml":"Malayalam","mn":"Mongolian","mr":"Marathi","ms":"Malay","mt":"Maltese","my":"Burmese","nb":"Norwegian Bokmål","ne":"Nepali","nl":"Dutch","pl":"Polish","ps":"Pashto","pt":"Portuguese","ro":"Romanian","ru":"Russian","si":"Sinhala","sk":"Slovak","sl":"Slovenian","so":"Somali","sq":"Albanian","sr":"Serbian","su":"Sundanese","sv":"Swedish","sw":"Swahili","ta":"Tamil","te":"Telugu","th":"Thai","tl":"Filipino","tr":"Turkish","uk":"Ukrainian","ur":"Urdu","uz":"Uzbek","vi":"Vietnamese","zh":"Chinese","zu":"Zulu"};
 function voiceKey(lang){return 'edge_voice_'+lang}
@@ -3242,6 +3249,7 @@ function storedEdgeVoice(lang){
  lang=lang||'fr-FR';
  var short=zeeVoiceLang(lang),opts=EDGE_VOICE_OPTIONS[short]||[];
  var saved=localStorage.getItem(voiceKey(short)),preferred=saved||EDGE_DEFAULT_VOICES[short];
+ if(preferred==='device')return 'device';
  if(preferred&&opts.some(function(x){return x[0]===preferred}))return preferred;
  return ((opts[0]||[])[0])||'device';
 }
