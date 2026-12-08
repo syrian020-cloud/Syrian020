@@ -3607,8 +3607,29 @@ async function mapLimit(items,limit,worker){
 }
 async function translateGeneratedCaptions(txt,target,status){
  target=normalizeTrLang(target||'');
+ if(!target||!String(txt||'').trim())return txt;
+ var cues=parseLoopCaptions(txt);
+ if(cues.length){
+  var doneCues=0,failedCues=0;
+  var rowsCues=await mapLimit(cues,3,async function(c){
+   var srcLang=cueLangKeys(c)[0]||detectCaptionSourceLang(c.fr||c.ar||c.en||''),srcText=String(c[srcLang]||'').trim();
+   try{
+    var tr=await translateTextFree(srcText,target),src=normalizeTrLang(tr.src)||normalizeTrLang(srcLang)||detectCaptionSourceLang(srcText);
+    var cleanTr=String(tr.text||'').replace(/\s*\|\s*/g,' / ').trim(),cleanSrc=srcText.replace(/\s*\|\s*/g,' / ').trim();
+    doneCues++;if(status)status.textContent='🌐 ترجمة المقاطع… '+doneCues+'/'+cues.length;
+    var body=langFlag(src)+' '+cleanSrc;
+    if(cleanTr&&normalizeTrLang(src)!==target)body+=' | '+langFlag(target)+' '+cleanTr;
+    return capTimeMs(c.start)+' --> '+capTimeMs(c.end)+'\n'+body;
+   }catch(e){
+    failedCues++;doneCues++;var src2=normalizeTrLang(srcLang)||detectCaptionSourceLang(srcText);
+    return capTimeMs(c.start)+' --> '+capTimeMs(c.end)+'\n'+langFlag(src2)+' '+srcText.replace(/\s*\|\s*/g,' / ').trim();
+   }
+  });
+  if(failedCues&&status)status.textContent='⚠ تم التوليد، لكن تعذرت ترجمة '+failedCues+' مقطع. النص الأصلي محفوظ.';
+  return rowsCues.join('\n\n');
+ }
  var lines=String(txt||'').split(/\r?\n/).filter(function(x){return x.trim()});
- if(!target||!lines.length)return txt;
+ if(!lines.length)return txt;
  var done=0,failed=0;
  var rows=await mapLimit(lines,3,async function(line){
   var m=line.match(/^((?:\d+:)?\d{1,2}:\d{2})\s+(.+)$/),srcText=(m?m[2]:line).replace(/^[\s\uFE0F]*[\u{1F1E6}-\u{1F1FF}]{2}\s*/u,'').trim(),time=m?m[1]:'00:00';
@@ -3652,6 +3673,7 @@ function bindMediaEditor(existingMedia){
    var urlInput=firstHttpUrl((document.getElementById('lessonMediaUrl')||{}).value||''),ytRef=urlInput||(existingMedia&&existingMedia.ref)||'';
    var txt=youtubeVideoId(ytRef)?await fetchYouTubeCaptionsText(ytRef,st):'',trTarget=(document.getElementById('captionTranslateTarget')||{}).value||'';
    if(!txt.trim()){
+    if(youtubeVideoId(ytRef))throw new Error('no-youtube-captions');
     var blob=await mediaBlobForCaptionGeneration(existingMedia||null);
     var out=await transcribeAudioBlob(blob,st);txt=whisperCaptionsText(out);
    }
@@ -3659,8 +3681,9 @@ function bindMediaEditor(existingMedia){
    if(ta&&txt.trim()){ta.value=txt+'\n';showToast('تم توليد النص');if(st)st.textContent=(youtubeVideoId(ytRef)?'✅ تم جلب ترجمة يوتيوب الجاهزة. راجعها وعدّلها قبل الحفظ.':'✅ تم توليد النص محليًا مجانًا. راجعه وعدّله قبل الحفظ.')}
    else if(st)st.textContent='لم يظهر نص واضح في الصوت';
   }catch(e){
-   if(st)st.textContent='تعذر توليد النص. جرب ملفًا أقصر أو رابطًا مباشرًا.';
-   showToast('تعذر توليد النص');
+   var ytMissing=e&&e.message==='no-youtube-captions';
+   if(st)st.textContent=ytMissing?'لا توجد ترجمة يوتيوب جاهزة لهذا الفيديو حاليًا.':'تعذر توليد النص. جرب ملفًا أقصر أو رابطًا مباشرًا.';
+   showToast(ytMissing?'لا توجد ترجمة يوتيوب جاهزة':'تعذر توليد النص');
   }
   gen.disabled=false;gen.style.opacity='';
  };
