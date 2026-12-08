@@ -3541,7 +3541,6 @@ function collectLessonMedia(existing,done,captionOverride){
  }
  if(url){done({kind:guessLoopMediaKind(url),ref:url,captionText:caps});return}
  if(existing&&existing.ref){var out=Object.assign({},existing);out.captionText=caps;done(out);return}
- if(caps){showToast('اختار فيديو/صوت أو حط رابط مع الترجمة');done(false);return}
  done(null);
 }
 
