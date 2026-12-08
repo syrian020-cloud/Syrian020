@@ -3333,8 +3333,9 @@ function parseLessonOrCaptions(txt,caps){
  if(text&&!textIsCaptions&&hasUnits)return parsed;
  var capSource=capText||(textIsCaptions?text:'');
  var items=captionLessonItems(parseLoopCaptions(capSource));
- if(items.length&&text&&!textIsCaptions&&(parsed.items||[]).length)items=parsed.items.concat(items);
- return {title:parsed.title||'درس وسائط',items:items,fromCaptions:true};
+ var mixed=false;
+ if(items.length&&text&&!textIsCaptions&&(parsed.items||[]).length){items=parsed.items.concat(items);mixed=true}
+ return {title:parsed.title||'درس وسائط',items:items,fromCaptions:!mixed};
 }
 function collectLessonMedia(existing,done,captionOverride){
  var fileEl=document.getElementById('lessonMediaFile'),file=fileEl&&fileEl.files&&fileEl.files[0];
@@ -3360,7 +3361,7 @@ function editLessonSheet(id){
  document.getElementById('saveLessonEdit').onclick=function(){
   var txt=document.getElementById('editLessonText').value.trim(),caps=((document.getElementById('lessonMediaCaptions')||{}).value||'').trim();if(!caps&&looksLikeTimedCaptions(txt))caps=txt;if(!txt&&!caps){showToast(uiT('pasteLessonContent'));return}
   var oldCaps=(n.lesson.media&&n.lesson.media.captionText||'').trim(),txtUnchanged=txt===originalLessonText.trim(),capsChanged=caps!==oldCaps;
-  var regenerate=!!caps&&txtUnchanged&&((n.lesson&&n.lesson.fromCaptions)||capsChanged);
+  var regenerate=!!caps&&txtUnchanged&&!!(n.lesson&&n.lesson.fromCaptions);
   var parsed=regenerate?parseLessonOrCaptions('',caps):parseLessonOrCaptions(txt,caps);if(!parsed.items.length){showToast(uiT('pasteLessonContent'));return}
   var nm=document.getElementById('editLessonName').value.trim()||parsed.title||n.name;
   collectLessonMedia(n.lesson.media,function(media){
@@ -3825,6 +3826,18 @@ const RTL_LANGS = { ar: 1, fa: 1, ur: 1, he: 1 };
 const LANG_FLAG = { fr: '🇫🇷', ar: '🇸🇾', en: '🇬🇧', es: '🇪🇸', de: '🇩🇪', pt: '🇵🇹', ru: '🇷🇺', fa: '🇮🇷', tr: '🇹🇷', it: '🇮🇹', nl: '🇳🇱', zh: '🇨🇳', ja: '🇯🇵', ko: '🇰🇷', el: '🇬🇷', ur: '🇵🇰',
   th: '🇹🇭', vi: '🇻🇳', hi: '🇮🇳', ka: '🇬🇪', hy: '🇦🇲', he: '🇮🇱', pl: '🇵🇱', uk: '🇺🇦', sv: '🇸🇪', bn: '🇧🇩', id: '🇮🇩', ms: '🇲🇾', tl: '🇵🇭', ro: '🇷🇴', hu: '🇭🇺',
   cs: '🇨🇿', bg: '🇧🇬', hr: '🇭🇷', sr: '🇷🇸', da: '🇩🇰', nb: '🇳🇴', fi: '🇫🇮', mn: '🇲🇳', sw: '🇰🇪', zu: '🇿🇦', yo: '🇳🇬', am: '🇪🇹', is: '🇮🇸', sq: '🇦🇱', lt: '🇱🇹', lv: '🇱🇻', et: '🇪🇪' };
+Object.keys(FLAG_COUNTRY_LANG).forEach(function(cc){
+ var lang=FLAG_COUNTRY_LANG[cc];
+ if(!LANG_FLAG[lang]&&cc.length===2&&/^[A-Z]{2}$/.test(cc)&&cc.toLowerCase()===lang){
+  LANG_FLAG[lang]=String.fromCodePoint.apply(null,[].map.call(cc,function(ch){return 0x1F1E6+ch.charCodeAt(0)-65}));
+ }
+});
+Object.keys(FLAG_COUNTRY_LANG).forEach(function(cc){
+ var lang=FLAG_COUNTRY_LANG[cc];
+ if(!LANG_FLAG[lang]&&cc.length===2&&/^[A-Z]{2}$/.test(cc)){
+  LANG_FLAG[lang]=String.fromCodePoint.apply(null,[].map.call(cc,function(ch){return 0x1F1E6+ch.charCodeAt(0)-65}));
+ }
+});
 const CC_LANG = { CN: 'zh', JP: 'ja', KR: 'ko', TH: 'th', VN: 'vi', IN: 'hi', GR: 'el',
   GE: 'ka', AM: 'hy', IL: 'he', FR: 'fr', US: 'en', GB: 'en', AU: 'en',
   DE: 'de', ES: 'es', IT: 'it', RU: 'ru', TR: 'tr', PT: 'pt', BR: 'pt',
