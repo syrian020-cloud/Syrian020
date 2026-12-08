@@ -30,6 +30,18 @@ window.viewM4Menu=function(){
   html+=`<div class="lesson" onclick="startM4Quiz()">
    <div class="lt">🎯 ${T3('اختبار الهندسة','Quiz géométrie','Geometry quiz')}</div>
    <div class="ls">10 ${T3('أسئلة','questions','questions')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(viewGeo,[],'📐')">
+   <div class="lt">📐 ${T3('درس الهندسة الشامل','Géométrie complète : périmètre, aire, volume','Complete geometry lesson')}</div>
+   <div class="ls">${T3('محيط • مساحة • حجم — شرح موسع بثلاث لغات مع النطق','périmètre • aire • volume — leçon détaillée audio en 3 langues','perimeter • area • volume — detailed lesson, 3-language audio')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(startPropQuiz,['geo5'],'📐')">
+   <div class="lt">🎯 ${T3('اختبار الهندسة — المستوى 1','Quiz géométrie — niveau 1','Geometry quiz — level 1')}</div>
+   <div class="ls">5 ${T3('أسئلة تدريجية بشروحات مفصلة','questions progressives détaillées','progressive detailed questions')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(startPropQuiz,['geo8'],'📐')">
+   <div class="lt">🎯 ${T3('اختبار الهندسة — المستوى 2','Quiz géométrie — niveau 2','Geometry quiz — level 2')}</div>
+   <div class="ls">8 ${T3('أسئلة — تطبيقات الحياة اليومية','questions — applications concrètes','questions — real-life applications')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(startPropQuiz,['geo10'],'📐')">
+   <div class="lt">🎯 ${T3('اختبار الهندسة — الشامل','Évaluation géométrie complète','Complete geometry evaluation')}</div>
+   <div class="ls">10 ${T3('أسئلة تشمل كل القوانين والتحويلات','questions sur toutes les formules et conversions','questions covering all formulas and conversions')}</div></div>`;
   show(html);
   fabVis(false);
 };

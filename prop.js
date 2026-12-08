@@ -1218,7 +1218,7 @@ const QP3 = [
 ];
 let quiz = null;
 window.startPropQuiz = function(bank){
-  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20, rev5:REV5, exam3:EXAM3, cm:CM4, pc:PC4, fn:FN5, fx:FX5, appr:APPR6, sc3:SC3, comp:COMP4, eq:EQ6, qp:QP3, augdim:AUGDIM4, ad5:AD5, ad8:AD8, ad10:AD10, adqcm:ADQCM5};
+  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20, rev5:REV5, exam3:EXAM3, cm:CM4, pc:PC4, fn:FN5, fx:FX5, appr:APPR6, sc3:SC3, comp:COMP4, eq:EQ6, qp:QP3, augdim:AUGDIM4, ad5:AD5, ad8:AD8, ad10:AD10, adqcm:ADQCM5, geo5:GEO5, geo8:GEO8, geo10:GEO10};
   const qs = bank && banks[bank] ? [...banks[bank]] : [...QUIZ_TABLES, ...[...QUIZ].sort(()=>Math.random()-0.5)];
   quiz = {qs, idx:0, score:0, answered:false, fb:'', fbCls:'', results:[]}; window.__pq = quiz;
   renderQuizQ();
@@ -2079,5 +2079,190 @@ const ADQCM5 = [
   hint:{ar:`الفرق 20 — اقسمه على 80`,fr:`différence 20 — divise par 80`,en:`difference 20 — divide by 80`},
   expl:{ar:`الخطوة 1: الفرق = 100 − 80 = 20<br>الخطوة 2: 20 ÷ 80 = 0,25<br>الخطوة 3: = 25%<br>الناتج: 25% — فخ: 20 هي الزيادة باليورو وليست النسبة`,fr:`Étape 1 : différence = 100 − 80 = 20<br>Étape 2 : 20 ÷ 80 = 0,25<br>Étape 3 : = 25 %<br>Résultat : 25 % — piège : 20 c'est l'augmentation en euros, pas le taux`,en:`Step 1: difference = 100 − 80 = 20<br>Step 2: 20 ÷ 80 = 0.25<br>Step 3: = 25%<br>Result: 25% — trap: 20 is the increase in euros, not the rate`}},
 ];
+
+
+/* ============ GÉOMÉTRIE — périmètres, aires, volumes (comprehensive trilingual) ============ */
+window.viewGeo=function(){
+  const spk=(txt,lang)=>'<button onclick="speak(this.dataset.t,this.dataset.l)" data-t="'+txt.replace(/"/g,'&quot;')+'" data-l="'+lang+'" style="background:none;border:none;font-size:.95rem;cursor:pointer;padding:0 2px">🔊</button>';
+  const tr=(fr,ar,en)=>'<div style="margin:4px 0">🇫🇷 <span dir="ltr">'+fr+'</span>'+spk(fr,'fr')+'<br><span style="color:var(--text2);font-size:.85rem">🇸🇾 <span dir="rtl">'+ar+'</span>'+spk(ar,'ar')+' &nbsp;🇬🇧 <span dir="ltr">'+en+'</span>'+spk(en,'en')+'</span></div>';
+  const H2=(t)=>'<div style="font-weight:800;color:var(--gold);margin:16px 0 4px;font-size:1.05rem;border-top:1px solid var(--line);padding-top:12px">'+t+'</div>';
+  const card=c=>'<div style="background:var(--card2);border-radius:10px;padding:10px;margin:7px 0;font-size:.87rem;line-height:2">'+c+'</div>';
+  const calc=c=>'<div dir="ltr" style="text-align:center;background:#1c2440;border-radius:8px;padding:7px;margin:6px 0;font-weight:700">'+c+'</div>';
+  const warn=c=>'<div style="background:#3a1c1c;border-radius:10px;padding:9px;margin:7px 0;font-size:.85rem;line-height:1.9">⚠️ '+c+'</div>';
+  const row=(a,b,c)=>'<tr><td style="padding:5px;border:1px solid var(--line)">'+a+'</td><td style="padding:5px;border:1px solid var(--line)" dir="ltr">'+b+'</td><td style="padding:5px;border:1px solid var(--line)" dir="rtl">'+c+'</td></tr>';
+  const tbl=(h1,h2,h3,rows)=>'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.82rem;margin:6px 0"><tr style="background:var(--card2)"><th style="padding:6px;border:1px solid var(--line)">'+h1+'</th><th style="padding:6px;border:1px solid var(--line)">'+h2+'</th><th style="padding:6px;border:1px solid var(--line)">'+h3+'</th></tr>'+rows+'</table></div>';
+  const ar=LANG==='ar', fr=LANG==='fr';
+  let h='';
+
+  /* ---- Intro ---- */
+  h+=card((ar?'📐 هذا الدرس الكامل في الهندسة يشمل ثلاثة محاور أساسية في الامتحان: <b>المحيط</b> (Périmètre) — طول الحدود حول شكل، و<b>المساحة</b> (Aire) — سطح الشكل، و<b>الحجم</b> (Volume) — ما يتسع داخل شكل ثلاثي الأبعاد. كل قانون مشروح بثلاث لغات مع أمثلة محلولة خطوة بخطوة.':fr?'📐 Cette leçon complète de géométrie couvre trois axes essentiels pour l’examen : le <b>périmètre</b> — la longueur du tour d’une figure, l’<b>aire</b> — la surface d’une figure, et le <b>volume</b> — ce qu’un solide peut contenir. Chaque formule est expliquée en trois langues avec des exemples résolus étape par étape.':'📐 This complete geometry lesson covers three essential exam topics: <b>perimeter</b> — the length around a shape, <b>area</b> — the surface of a shape, and <b>volume</b> — what a solid can hold. Every formula is explained in three languages with step-by-step examples.'));
+
+  /* ============ 1. PÉRIMÈTRE ============ */
+  h+=H2('1️⃣ '+(ar?'المحيط — Le périmètre':fr?'Le périmètre — المحيط':'Perimeter — le périmètre'));
+  h+=card(tr("Le périmètre est la longueur totale du tour d'une figure.","المحيط هو الطول الإجمالي لحدود الشكل من الخارج.","The perimeter is the total length around a shape.")
+    +tr("On l'utilise pour calculer une clôture, un ruban, un bord de table...","نستعمله لحساب طول سياج أو شريط أو حافة طاولة...","We use it to calculate a fence, a ribbon, a table edge...")
+    +tr("L'unité du périmètre est une unité de longueur : cm, m, km.","وحدة المحيط هي وحدة طول: سم، م، كم.","The perimeter unit is a length unit: cm, m, km."));
+  h+=tbl(ar?'الشكل':(fr?'Figure':'Shape'), ar?'القانون — Formule':(fr?'Formule':'Formula'), ar?'الشرح':'Explication',
+    row(ar?'مربع — Carré':'Carré (côté c)','P = 4 × c',ar?'4 أضلاع متساوية':'4 côtés égaux')
+    +row(ar?'مستطيل — Rectangle':'Rectangle (L × l)','P = 2 × (L + l)',ar?'طولان وعرضان':'2 longueurs + 2 largeurs')
+    +row(ar?'مثلث — Triangle':'Triangle','P = a + b + c',ar?'مجموع الأضلاع الثلاثة':'somme des 3 côtés')
+    +row(ar?'دائرة — Cercle':'Cercle (rayon r)','P = 2 × π × r',ar?'π ≈ 3,14':'π ≈ 3,14'));
+  h+=card((ar?'💡 مثال محلول 1 — سياج حديقة:':'💡 Exemple résolu 1 — une clôture de jardin :'));
+  h+=tr("Un jardin rectangulaire mesure 12 m de long et 8 m de large. Quelle longueur de clôture faut-il ?","حديقة مستطيلة طولها 12 متراً وعرضها 8 أمتار. ما طول السياج المطلوب؟","A rectangular garden is 12 m long and 8 m wide. How much fencing is needed?");
+  h+=calc('P = 2 × (L + l) = 2 × (12 + 8) = 2 × 20 = <b>40 m</b>');
+  h+=(ar?'الخطوات: نجمع الطول والعرض (12+8=20) ثم نضرب في 2 لأن هناك طولين وعرضين. الناتج 40 متراً.':'Étapes : on additionne longueur et largeur (12+8=20) puis on multiplie par 2 car il y a 2 longueurs et 2 largeurs. Résultat : 40 m.');
+  h+=card((ar?'💡 مثال محلول 2 — حافة دائرية:':'💡 Exemple résolu 2 — un tour de cercle :'));
+  h+=tr("Une table ronde a un rayon de 50 cm. Calculez son périmètre.","طاولة دائرية نصف قطرها 50 سم. احسب محيطها.","A round table has a radius of 50 cm. Calculate its perimeter.");
+  h+=calc('P = 2 × π × r = 2 × 3,14 × 50 = <b>314 cm</b>');
+  h+=(ar?'نستعمل π ≈ 3,14 دائماً في الامتحان ما لم يُذكر غير ذلك.':'On utilise π ≈ 3,14 à l’examen sauf indication contraire.');
+
+  /* ============ 2. AIRE ============ */
+  h+=H2('2️⃣ '+(ar?'المساحة — L’aire':fr?'L’aire — المساحة':'Area — l’aire'));
+  h+=card(tr("L'aire est la mesure de la surface d'une figure.","المساحة هي قياس سطح الشكل.","Area is the measure of a shape's surface.")
+    +tr("On l'utilise pour calculer le carrelage, la peinture, le gazon...","نستعملها لحساب البلاط أو الطلاء أو العشب...","We use it for tiles, paint, lawn...")
+    +tr("L'unité d'aire est une unité au carré : cm², m², km².","وحدة المساحة وحدة مربعة: سم²، م²، كم².","The area unit is a squared unit: cm², m², km².")
+    +tr("1 m² = 10 000 cm² — attention aux conversions !","‏1 م² = 10000 سم² — انتبه للتحويلات!","1 m² = 10,000 cm² — watch out for conversions!"));
+  h+=tbl(ar?'الشكل':'Figure', ar?'القانون':'Formule', ar?'الشرح':'Explication',
+    row(ar?'مربع':'Carré','A = c × c = c²',ar?'الضلع × نفسه':'côté × côté')
+    +row(ar?'مستطيل':'Rectangle','A = L × l',ar?'الطول × العرض':'longueur × largeur')
+    +row(ar?'مثلث':'Triangle','A = (b × h) ÷ 2',ar?'القاعدة × الارتفاع ÷ 2':'base × hauteur ÷ 2')
+    +row(ar?'دائرة':'Cercle','A = π × r²',ar?'‎π × نصف القطر × نصفه':'π × rayon × rayon'));
+  h+=card((ar?'💡 مثال محلول 3 — بلاط غرفة:':'💡 Exemple résolu 3 — carrelage d’une pièce :'));
+  h+=tr("Une chambre rectangulaire mesure 5 m sur 4 m. Quelle est son aire ?","غرفة مستطيلة أبعادها 5 م في 4 م. ما مساحتها؟","A rectangular bedroom is 5 m by 4 m. What is its area?");
+  h+=calc('A = L × l = 5 × 4 = <b>20 m²</b>');
+  h+=(ar?'لا تنسَ كتابة الوحدة المربعة m² — نقطة مهمة في التصحيح!':'N’oublie pas l’unité au carré m² — important pour la correction !');
+  h+=card((ar?'💡 مثال محلول 4 — مساحة مثلث:':'💡 Exemple résolu 4 — aire d’un triangle :'));
+  h+=tr("Un triangle a une base de 10 cm et une hauteur de 6 cm. Calculez son aire.","مثلث قاعدته 10 سم وارتفاعه 6 سم. احسب مساحته.","A triangle has a base of 10 cm and a height of 6 cm. Calculate its area.");
+  h+=calc('A = (b × h) ÷ 2 = (10 × 6) ÷ 2 = 60 ÷ 2 = <b>30 cm²</b>');
+  h+=warn(ar?'فخ الامتحان الأشهر: نسيان القسمة على 2 في المثلث! من يكتب 60 يخطئ — الناتج الصحيح 30.':'Piège d’examen classique : oublier de diviser par 2 pour le triangle ! Celui qui écrit 60 se trompe — la bonne réponse est 30.');
+  h+=card((ar?'💡 مثال محلول 5 — مساحة دائرة:':'💡 Exemple résolu 5 — aire d’un disque :'));
+  h+=tr("Un disque a un rayon de 3 cm. Calculez son aire.","قرص نصف قطره 3 سم. احسب مساحته.","A disk has a radius of 3 cm. Calculate its area.");
+  h+=calc('A = π × r² = 3,14 × 3 × 3 = 3,14 × 9 = <b>28,26 cm²</b>');
+  h+=(ar?'انتبه: r² تعني r × r وليس r × 2!':'Attention : r² signifie r × r, pas r × 2 !');
+
+  /* ============ 3. VOLUME ============ */
+  h+=H2('3️⃣ '+(ar?'الحجم — Le volume':fr?'Le volume — الحجم':'Volume — le volume'));
+  h+=card(tr("Le volume est la mesure de l'espace occupé par un solide.","الحجم هو قياس الحيز الذي يشغله جسم صلب.","Volume measures the space occupied by a solid.")
+    +tr("On l'utilise pour les réservoirs, le béton, les cartons, les piscines...","نستعمله للخزانات والإسمنت والصناديق والمسابح...","We use it for tanks, concrete, boxes, pools...")
+    +tr("L'unité de volume est une unité au cube : cm³, m³.","وحدة الحجم وحدة مكعبة: سم³، م³.","The volume unit is a cubed unit: cm³, m³.")
+    +tr("1 m³ = 1 000 litres — conversion essentielle pour l'examen.","‏1 م³ = 1000 لتر — تحويل أساسي للامتحان.","1 m³ = 1,000 litres — essential conversion for the exam.")
+    +tr("1 litre = 1 000 cm³ = 1 dm³","‏1 لتر = 1000 سم³ = 1 دم³","1 litre = 1,000 cm³ = 1 dm³"));
+  h+=tbl(ar?'الشكل':'Solide', ar?'القانون':'Formule', ar?'الشرح':'Explication',
+    row(ar?'مكعب':'Cube','V = c × c × c = c³',ar?'الضلع × نفسه × نفسه':'côté × côté × côté')
+    +row(ar?'متوازي المستطيلات':'Pavé droit','V = L × l × h',ar?'الطول × العرض × الارتفاع':'longueur × largeur × hauteur')
+    +row(ar?'أسطوانة':'Cylindre','V = π × r² × h',ar?'مساحة القاعدة × الارتفاع':'aire de base × hauteur'));
+  h+=card((ar?'💡 مثال محلول 6 — صندوق:':'💡 Exemple résolu 6 — un carton :'));
+  h+=tr("Un carton mesure 50 cm de long, 40 cm de large et 30 cm de haut. Calculez son volume.","صندوق طوله 50 سم وعرضه 40 سم وارتفاعه 30 سم. احسب حجمه.","A box is 50 cm long, 40 cm wide and 30 cm high. Calculate its volume.");
+  h+=calc('V = L × l × h = 50 × 40 × 30 = <b>60 000 cm³</b>');
+  h+=(ar?'نضرب الأبعاد الثلاثة معاً. 50×40=2000 ثم 2000×30=60000 سم³.':'On multiplie les trois dimensions. 50×40=2000 puis 2000×30=60000 cm³.');
+  h+=card((ar?'💡 مثال محلول 7 — خزان ماء باللتر:':'💡 Exemple résolu 7 — un réservoir en litres :'));
+  h+=tr("Une cuve mesure 2 m × 1 m × 1,5 m. Combien de litres peut-elle contenir ?","خزان أبعاده 2 م × 1 م × 1,5 م. كم لتراً يتسع؟","A tank measures 2 m × 1 m × 1.5 m. How many litres can it hold?");
+  h+=calc('V = 2 × 1 × 1,5 = 3 m³<br>3 m³ × 1 000 = <b>3 000 litres</b>');
+  h+=(ar?'خطوتان: نحسب الحجم بالمتر المكعب ثم نحول إلى لتر بالضرب في 1000.':'Deux étapes : on calcule le volume en m³ puis on convertit en litres en multipliant par 1000.');
+
+  /* ============ 4. PIÈGES ============ */
+  h+=H2('4️⃣ '+(ar?'أخطاء الامتحان الشائعة — Les pièges':fr?'Les pièges de l’examen':'Exam traps'));
+  h+=warn((ar?'خلط المحيط والمساحة: المحيط طول (m) والمساحة سطح (m²). اقرأ السؤال: «clôture, tour, bord» ← محيط • «carrelage, surface, peinture» ← مساحة.':'Confondre périmètre et aire : le périmètre est une longueur (m), l’aire une surface (m²). Lis la question : « clôture, tour, bord » → périmètre • « carrelage, surface, peinture » → aire.'));
+  h+=warn((ar?'نسيان تربيع الوحدة أو تكعيبها: المساحة دائماً m² والحجم دائماً m³ — كتابة الوحدة إجبارية في التصحيح.':'Oublier le carré ou le cube de l’unité : l’aire est toujours en m² et le volume en m³ — l’unité est obligatoire dans la correction.'));
+  h+=warn((ar?'في المثلث: نسيان ÷ 2. وفي الدائرة: r² تعني r × r وليس 2r.':'Pour le triangle : oublier ÷ 2. Pour le disque : r² veut dire r × r, pas 2r.'));
+  h+=warn((ar?'التحويلات: 1 م² ≠ 100 سم² بل 10000 سم²! لأن 1م = 100سم فيُربَّع: 100×100.':'Conversions : 1 m² ≠ 100 cm² mais 10 000 cm² ! Car 1 m = 100 cm, et on met au carré : 100×100.'));
+
+  /* ============ 5. VOCABULAIRE ============ */
+  h+=H2('5️⃣ '+(ar?'مفردات الدرس — Vocabulaire':fr?'Vocabulaire — مفردات':'Vocabulary'));
+  const voc=[["Le périmètre","المحيط","Perimeter"],["L'aire","المساحة","Area"],["La surface","السطح","Surface"],["Le volume","الحجم","Volume"],["Le côté","الضلع","Side"],["La longueur","الطول","Length"],["La largeur","العرض","Width"],["La hauteur","الارتفاع","Height"],["La base","القاعدة","Base"],["Le rayon","نصف القطر","Radius"],["Le diamètre","القطر","Diameter"],["Le carré","المربع","Square"],["Le rectangle","المستطيل","Rectangle"],["Le triangle","المثلث","Triangle"],["Le cercle","الدائرة","Circle"],["Le disque","القرص","Disk"],["Le cube","المكعب","Cube"],["Le pavé droit","متوازي المستطيلات","Cuboid"],["Le cylindre","الأسطوانة","Cylinder"],["Mesurer","يقيس","To measure"],["Calculer","يحسب","To calculate"],["L'unité","الوحدة","Unit"]];
+  h+=card(voc.map(v=>'🇫🇷 <b>'+v[0]+'</b>'+spk(v[0],'fr')+' — 🇸🇾 '+v[1]+spk(v[1],'ar')+' — 🇬🇧 '+v[2]).join('<br>'));
+
+  /* ============ 6. FORMULES À MÉMORISER ============ */
+  h+=H2('6️⃣ 🧠 '+(ar?'قوانين الحفظ — À mémoriser':fr?'À mémoriser':'To memorize'));
+  h+=card('<div dir="ltr" style="text-align:center;line-height:2.4;font-size:.95rem">'+
+    '<b>Périmètres</b><br>Carré : P = 4c • Rectangle : P = 2(L+l) • Cercle : P = 2πr<br>'+
+    '<b>Aires</b><br>Carré : A = c² • Rectangle : A = L×l • Triangle : A = (b×h)÷2 • Disque : A = πr²<br>'+
+    '<b>Volumes</b><br>Cube : V = c³ • Pavé : V = L×l×h • Cylindre : V = πr²h<br>'+
+    '<b>Conversions</b><br>1 m³ = 1 000 L • 1 L = 1 000 cm³ • 1 m² = 10 000 cm²</div>');
+
+  h+=card('<div style="text-align:center;margin-top:10px">📏 <b>'+(ar?'تدرّب الآن — الاختبارات التدريجية في الأسفل 👇':'Entraîne-toi — les quiz progressifs sont dans le menu 👇')+'</b></div>');
+
+  show('<div style="padding:4px">'+h+'</div>');
+};
+
+/* ---- GEO quizzes — 3 niveaux, detailed trilingual expls ---- */
+const GEO5=[
+ {q:{ar:`مربع ضلعه 5 cm — ما محيطه؟`,fr:`Un carré a un côté de 5 cm. Quel est son périmètre ?`,en:`A square has a side of 5 cm. What is its perimeter?`},opts:["10 cm","20 cm","25 cm"],correct:1,
+  hint:{ar:`المحيط = 4 × الضلع`,fr:`périmètre = 4 × côté`,en:`perimeter = 4 × side`},
+  expl:{ar:`الخطوة 1: قانون محيط المربع P = 4 × c<br>الخطوة 2: P = 4 × 5 = 20<br>الناتج: 20 cm — فخ: 25 هو ناتج 5×5 أي المساحة وليس المحيط`,fr:`Étape 1 : formule du périmètre du carré P = 4 × c<br>Étape 2 : P = 4 × 5 = 20<br>Résultat : 20 cm — piège : 25 c'est 5×5, l'aire, pas le périmètre`,en:`Step 1: square perimeter formula P = 4 × c<br>Step 2: P = 4 × 5 = 20<br>Result: 20 cm — trap: 25 is 5×5, the area, not the perimeter`}},
+ {q:{ar:`مستطيل طوله 8 m وعرضه 3 m — مساحته؟`,fr:`Un rectangle mesure 8 m de long et 3 m de large. Quelle est son aire ?`,en:`A rectangle is 8 m long and 3 m wide. What is its area?`},opts:["11 m²","22 m²","24 m²"],correct:2,
+  hint:{ar:`المساحة = الطول × العرض`,fr:`aire = longueur × largeur`,en:`area = length × width`},
+  expl:{ar:`الخطوة 1: قانون مساحة المستطيل A = L × l<br>الخطوة 2: A = 8 × 3 = 24<br>الناتج: 24 m² — فخ: 11 هو الجمع (8+3) و22 هو المحيط`,fr:`Étape 1 : formule de l'aire A = L × l<br>Étape 2 : A = 8 × 3 = 24<br>Résultat : 24 m² — piège : 11 c'est l'addition (8+3) et 22 c'est le périmètre`,en:`Step 1: area formula A = L × l<br>Step 2: A = 8 × 3 = 24<br>Result: 24 m² — trap: 11 is addition (8+3) and 22 is the perimeter`}},
+ {q:{ar:`مثلث قاعدته 12 cm وارتفاعه 5 cm — مساحته؟`,fr:`Un triangle a une base de 12 cm et une hauteur de 5 cm. Quelle est son aire ?`,en:`A triangle has a base of 12 cm and height of 5 cm. What is its area?`},opts:["30 cm²","60 cm²","17 cm²"],correct:0,
+  hint:{ar:`لا تنسَ القسمة على 2`,fr:`n'oublie pas de diviser par 2`,en:`don't forget to divide by 2`},
+  expl:{ar:`الخطوة 1: A = (b × h) ÷ 2<br>الخطوة 2: 12 × 5 = 60<br>الخطوة 3: 60 ÷ 2 = 30<br>الناتج: 30 cm² — فخ الامتحان الأشهر: كتابة 60 بدون القسمة على 2`,fr:`Étape 1 : A = (b × h) ÷ 2<br>Étape 2 : 12 × 5 = 60<br>Étape 3 : 60 ÷ 2 = 30<br>Résultat : 30 cm² — piège d'examen classique : écrire 60 sans diviser par 2`,en:`Step 1: A = (b × h) ÷ 2<br>Step 2: 12 × 5 = 60<br>Step 3: 60 ÷ 2 = 30<br>Result: 30 cm² — classic exam trap: writing 60 without dividing by 2`}},
+ {q:{ar:`دائرة نصف قطرها 10 cm — محيطها؟ (π ≈ 3,14)`,fr:`Un cercle a un rayon de 10 cm. Quel est son périmètre ? (π ≈ 3,14)`,en:`A circle has a radius of 10 cm. What is its perimeter? (π ≈ 3.14)`},opts:["31,4 cm","62,8 cm","314 cm"],correct:1,
+  hint:{ar:`P = 2 × π × r`,fr:`P = 2 × π × r`,en:`P = 2 × π × r`},
+  expl:{ar:`الخطوة 1: P = 2 × π × r<br>الخطوة 2: P = 2 × 3,14 × 10<br>الخطوة 3: = 6,28 × 10 = 62,8<br>الناتج: 62,8 cm — فخ: 31,4 ناتج نسيان الضرب في 2 (استعمال قطر بدل المعادلة)`,fr:`Étape 1 : P = 2 × π × r<br>Étape 2 : P = 2 × 3,14 × 10<br>Étape 3 : = 6,28 × 10 = 62,8<br>Résultat : 62,8 cm — piège : 31,4 c'est oublier le × 2`,en:`Step 1: P = 2 × π × r<br>Step 2: P = 2 × 3.14 × 10<br>Step 3: = 6.28 × 10 = 62.8<br>Result: 62.8 cm — trap: 31.4 means forgetting the × 2`}},
+ {q:{ar:`مكعب ضلعه 4 cm — حجمه؟`,fr:`Un cube a un côté de 4 cm. Quel est son volume ?`,en:`A cube has a side of 4 cm. What is its volume?`},opts:["12 cm³","16 cm³","64 cm³"],correct:2,
+  hint:{ar:`الحجم = الضلع × نفسه × نفسه`,fr:`volume = côté × côté × côté`,en:`volume = side × side × side`},
+  expl:{ar:`الخطوة 1: V = c³ = c × c × c<br>الخطوة 2: 4 × 4 = 16<br>الخطوة 3: 16 × 4 = 64<br>الناتج: 64 cm³ — فخ: 16 هو 4×4 فقط (بُعدان) و12 هو 4×3 خطأً`,fr:`Étape 1 : V = c³ = c × c × c<br>Étape 2 : 4 × 4 = 16<br>Étape 3 : 16 × 4 = 64<br>Résultat : 64 cm³ — piège : 16 c'est seulement 4×4 (2 dimensions) et 12 c'est 4×3 par erreur`,en:`Step 1: V = c³ = c × c × c<br>Step 2: 4 × 4 = 16<br>Step 3: 16 × 4 = 64<br>Result: 64 cm³ — trap: 16 is only 4×4 (2 dimensions), 12 is 4×3 by mistake`}},
+];
+
+const GEO8=[
+ {q:{ar:`حديقة مستطيلة 15 m × 9 m — طول السياج حولها؟`,fr:`Un jardin rectangulaire mesure 15 m sur 9 m. Quelle longueur de clôture faut-il ?`,en:`A rectangular garden is 15 m by 9 m. How much fencing is needed?`},opts:["24 m","48 m","135 m"],correct:1,
+  hint:{ar:`السياج حول الحديقة = المحيط`,fr:`clôture autour = périmètre`,en:`fence around = perimeter`},
+  expl:{ar:`الخطوة 1: السياج يحيط بالحديقة إذن نحسب المحيط P = 2 × (L + l)<br>الخطوة 2: 15 + 9 = 24<br>الخطوة 3: 24 × 2 = 48<br>الناتج: 48 m — فخ: 135 هو 15×9 أي المساحة، و24 نسيت الضرب في 2`,fr:`Étape 1 : la clôture entoure le jardin, donc on calcule le périmètre P = 2 × (L + l)<br>Étape 2 : 15 + 9 = 24<br>Étape 3 : 24 × 2 = 48<br>Résultat : 48 m — piège : 135 c'est 15×9 l'aire, et 24 oublie le × 2`,en:`Step 1: the fence surrounds the garden, so perimeter P = 2 × (L + l)<br>Step 2: 15 + 9 = 24<br>Step 3: 24 × 2 = 48<br>Result: 48 m — trap: 135 is 15×9 the area, 24 forgets the × 2`}},
+ {q:{ar:`قرص نصف قطره 5 cm — مساحته؟ (π ≈ 3,14)`,fr:`Un disque a un rayon de 5 cm. Quelle est son aire ? (π ≈ 3,14)`,en:`A disk has a radius of 5 cm. What is its area? (π ≈ 3.14)`},opts:["31,4 cm²","78,5 cm²","15,7 cm²"],correct:1,
+  hint:{ar:`A = π × r × r`,fr:`A = π × r × r`,en:`A = π × r × r`},
+  expl:{ar:`الخطوة 1: A = π × r² أي π × r × r<br>الخطوة 2: 5 × 5 = 25<br>الخطوة 3: 3,14 × 25 = 78,5<br>الناتج: 78,5 cm² — فخ: 31,4 هو محيط الدائرة وليس مساحتها`,fr:`Étape 1 : A = π × r² c'est-à-dire π × r × r<br>Étape 2 : 5 × 5 = 25<br>Étape 3 : 3,14 × 25 = 78,5<br>Résultat : 78,5 cm² — piège : 31,4 c'est le périmètre du cercle, pas l'aire`,en:`Step 1: A = π × r² i.e. π × r × r<br>Step 2: 5 × 5 = 25<br>Step 3: 3.14 × 25 = 78.5<br>Result: 78.5 cm² — trap: 31.4 is the circle's perimeter, not its area`}},
+ {q:{ar:`صندوق 60 cm × 40 cm × 50 cm — حجمه؟`,fr:`Un carton mesure 60 cm × 40 cm × 50 cm. Quel est son volume ?`,en:`A box measures 60 cm × 40 cm × 50 cm. What is its volume?`},opts:["120 000 cm³","150 cm³","12 000 cm³"],correct:0,
+  hint:{ar:`اضرب الأبعاد الثلاثة`,fr:`multiplie les 3 dimensions`,en:`multiply the 3 dimensions`},
+  expl:{ar:`الخطوة 1: V = L × l × h<br>الخطوة 2: 60 × 40 = 2 400<br>الخطوة 3: 2 400 × 50 = 120 000<br>الناتج: 120 000 cm³ — فخ: 150 هو جمع الأبعاد وليس ضربها`,fr:`Étape 1 : V = L × l × h<br>Étape 2 : 60 × 40 = 2 400<br>Étape 3 : 2 400 × 50 = 120 000<br>Résultat : 120 000 cm³ — piège : 150 c'est l'addition des dimensions, pas la multiplication`,en:`Step 1: V = L × l × h<br>Step 2: 60 × 40 = 2,400<br>Step 3: 2,400 × 50 = 120,000<br>Result: 120,000 cm³ — trap: 150 is adding the dimensions, not multiplying`}},
+ {q:{ar:`خزان حجمه 2,5 m³ — كم لتراً يتسع؟`,fr:`Une cuve a un volume de 2,5 m³. Combien de litres peut-elle contenir ?`,en:`A tank has a volume of 2.5 m³. How many litres can it hold?`},opts:["25 L","250 L","2 500 L"],correct:2,
+  hint:{ar:`‏1 m³ = 1000 L`,fr:`1 m³ = 1 000 L`,en:`1 m³ = 1,000 L`},
+  expl:{ar:`الخطوة 1: التحويل الأساسي 1 m³ = 1 000 L<br>الخطوة 2: 2,5 × 1 000 = 2 500<br>الناتج: 2 500 L — هذا التحويل يأتي في كل امتحان تقريباً`,fr:`Étape 1 : conversion de base 1 m³ = 1 000 L<br>Étape 2 : 2,5 × 1 000 = 2 500<br>Résultat : 2 500 L — cette conversion revient dans presque chaque examen`,en:`Step 1: basic conversion 1 m³ = 1,000 L<br>Step 2: 2.5 × 1,000 = 2,500<br>Result: 2,500 L — this conversion appears in almost every exam`}},
+ {q:{ar:`مثلث قاعدته 8 m وارتفاعه 7 m — مساحته؟`,fr:`Un triangle a une base de 8 m et une hauteur de 7 m. Quelle est son aire ?`,en:`A triangle has a base of 8 m and height of 7 m. What is its area?`},opts:["56 m²","28 m²","15 m²"],correct:1,
+  hint:{ar:`اقسم على 2 في النهاية`,fr:`divise par 2 à la fin`,en:`divide by 2 at the end`},
+  expl:{ar:`الخطوة 1: A = (b × h) ÷ 2<br>الخطوة 2: 8 × 7 = 56<br>الخطوة 3: 56 ÷ 2 = 28<br>الناتج: 28 m² — فخ: 56 بدون قسمة خطأ شائع`,fr:`Étape 1 : A = (b × h) ÷ 2<br>Étape 2 : 8 × 7 = 56<br>Étape 3 : 56 ÷ 2 = 28<br>Résultat : 28 m² — piège : 56 sans division est une erreur fréquente`,en:`Step 1: A = (b × h) ÷ 2<br>Step 2: 8 × 7 = 56<br>Step 3: 56 ÷ 2 = 28<br>Result: 28 m² — trap: 56 without dividing is a common mistake`}},
+ {q:{ar:`ملعب مربع ضلعه 20 m — مساحته؟`,fr:`Un terrain carré a un côté de 20 m. Quelle est son aire ?`,en:`A square field has a side of 20 m. What is its area?`},opts:["80 m²","400 m²","40 m²"],correct:1,
+  hint:{ar:`المساحة = الضلع × نفسه`,fr:`aire = côté × côté`,en:`area = side × side`},
+  expl:{ar:`الخطوة 1: A = c² = c × c<br>الخطوة 2: 20 × 20 = 400<br>الناتج: 400 m² — فخ: 80 هو المحيط (4×20) وليس المساحة`,fr:`Étape 1 : A = c² = c × c<br>Étape 2 : 20 × 20 = 400<br>Résultat : 400 m² — piège : 80 c'est le périmètre (4×20), pas l'aire`,en:`Step 1: A = c² = c × c<br>Step 2: 20 × 20 = 400<br>Result: 400 m² — trap: 80 is the perimeter (4×20), not the area`}},
+ {q:{ar:`أسطوانة نصف قطرها 2 cm وارتفاعها 10 cm — حجمها؟ (π ≈ 3,14)`,fr:`Un cylindre a un rayon de 2 cm et une hauteur de 10 cm. Quel est son volume ? (π ≈ 3,14)`,en:`A cylinder has a radius of 2 cm and height of 10 cm. What is its volume? (π ≈ 3.14)`},opts:["125,6 cm³","62,8 cm³","40 cm³"],correct:0,
+  hint:{ar:`V = π × r² × h`,fr:`V = π × r² × h`,en:`V = π × r² × h`},
+  expl:{ar:`الخطوة 1: V = π × r² × h<br>الخطوة 2: r² = 2 × 2 = 4<br>الخطوة 3: 3,14 × 4 = 12,56 ثم 12,56 × 10 = 125,6<br>الناتج: 125,6 cm³ — فخ: 62,8 هو مساحة قاعدة × 5 خطأً أو محيط`,fr:`Étape 1 : V = π × r² × h<br>Étape 2 : r² = 2 × 2 = 4<br>Étape 3 : 3,14 × 4 = 12,56 puis 12,56 × 10 = 125,6<br>Résultat : 125,6 cm³ — piège : 62,8 vient d'une erreur sur r²`,en:`Step 1: V = π × r² × h<br>Step 2: r² = 2 × 2 = 4<br>Step 3: 3.14 × 4 = 12.56 then 12.56 × 10 = 125.6<br>Result: 125.6 cm³ — trap: 62.8 comes from an error on r²`}},
+ {q:{ar:`غرفة 6 m × 4 m — كم m² من البلاط نحتاج؟`,fr:`Une pièce mesure 6 m × 4 m. Combien de m² de carrelage faut-il ?`,en:`A room is 6 m × 4 m. How many m² of tiles are needed?`},opts:["10 m²","20 m²","24 m²"],correct:2,
+  hint:{ar:`البلاط يغطي السطح = المساحة`,fr:`le carrelage couvre la surface = l'aire`,en:`tiles cover the surface = area`},
+  expl:{ar:`الخطوة 1: البلاط يغطي الأرضية إذن مساحة A = L × l<br>الخطوة 2: 6 × 4 = 24<br>الناتج: 24 m² — فخ: 20 هو المحيط — «carrelage» دائماً مساحة`,fr:`Étape 1 : le carrelage couvre le sol, donc aire A = L × l<br>Étape 2 : 6 × 4 = 24<br>Résultat : 24 m² — piège : 20 c'est le périmètre — « carrelage » c'est toujours une aire`,en:`Step 1: tiles cover the floor, so area A = L × l<br>Step 2: 6 × 4 = 24<br>Result: 24 m² — trap: 20 is the perimeter — "carrelage" always means area`}},
+];
+
+const GEO10=[
+ {q:{ar:`مستطيل 9 cm × 7 cm — محيطه؟`,fr:`Un rectangle mesure 9 cm × 7 cm. Quel est son périmètre ?`,en:`A rectangle measures 9 cm × 7 cm. What is its perimeter?`},opts:["16 cm","32 cm","63 cm"],correct:1,
+  hint:{ar:`P = 2 × (L + l)`,fr:`P = 2 × (L + l)`,en:`P = 2 × (L + l)`},
+  expl:{ar:`الخطوة 1: P = 2 × (L + l)<br>الخطوة 2: 9 + 7 = 16<br>الخطوة 3: 2 × 16 = 32<br>الناتج: 32 cm — فخ: 16 نسيان ×2 و63 هو 9×7 المساحة`,fr:`Étape 1 : P = 2 × (L + l)<br>Étape 2 : 9 + 7 = 16<br>Étape 3 : 2 × 16 = 32<br>Résultat : 32 cm — piège : 16 oublie ×2 et 63 c'est 9×7 l'aire`,en:`Step 1: P = 2 × (L + l)<br>Step 2: 9 + 7 = 16<br>Step 3: 2 × 16 = 32<br>Result: 32 cm — trap: 16 forgets ×2, 63 is 9×7 the area`}},
+ {q:{ar:`مثلث مساحته 40 cm² وقاعدته 10 cm — ارتفاعه؟`,fr:`Un triangle a une aire de 40 cm² et une base de 10 cm. Quelle est sa hauteur ?`,en:`A triangle has an area of 40 cm² and a base of 10 cm. What is its height?`},opts:["4 cm","8 cm","30 cm"],correct:1,
+  hint:{ar:`اقلب القانون: h = (2 × A) ÷ b`,fr:`inverse la formule : h = (2 × A) ÷ b`,en:`invert the formula: h = (2 × A) ÷ b`},
+  expl:{ar:`الخطوة 1: A = (b × h) ÷ 2 إذن h = (2 × A) ÷ b<br>الخطوة 2: 2 × 40 = 80<br>الخطوة 3: 80 ÷ 10 = 8<br>الناتج: 8 cm — تحقق: (10 × 8) ÷ 2 = 40 ✓`,fr:`Étape 1 : A = (b × h) ÷ 2 donc h = (2 × A) ÷ b<br>Étape 2 : 2 × 40 = 80<br>Étape 3 : 80 ÷ 10 = 8<br>Résultat : 8 cm — vérification : (10 × 8) ÷ 2 = 40 ✓`,en:`Step 1: A = (b × h) ÷ 2 so h = (2 × A) ÷ b<br>Step 2: 2 × 40 = 80<br>Step 3: 80 ÷ 10 = 8<br>Result: 8 cm — check: (10 × 8) ÷ 2 = 40 ✓`}},
+ {q:{ar:`دائرة قطرها 20 cm — محيطها؟ (π ≈ 3,14)`,fr:`Un cercle a un diamètre de 20 cm. Quel est son périmètre ? (π ≈ 3,14)`,en:`A circle has a diameter of 20 cm. What is its perimeter? (π ≈ 3.14)`},opts:["62,8 cm","125,6 cm","31,4 cm"],correct:0,
+  hint:{ar:`القطر = 2 × نصف القطر — نصف القطر هنا 10`,fr:`diamètre = 2 × rayon — le rayon ici est 10`,en:`diameter = 2 × radius — radius here is 10`},
+  expl:{ar:`الخطوة 1: القطر 20 إذن نصف القطر r = 10<br>الخطوة 2: P = 2 × π × r = 2 × 3,14 × 10<br>الخطوة 3: = 62,8<br>الناتج: 62,8 cm — فخ الامتحان: استعمال 20 مباشرة كأنه نصف القطر يعطي 125,6 خطأً`,fr:`Étape 1 : diamètre 20 donc rayon r = 10<br>Étape 2 : P = 2 × π × r = 2 × 3,14 × 10<br>Étape 3 : = 62,8<br>Résultat : 62,8 cm — piège d'examen : utiliser 20 directement comme rayon donne 125,6 par erreur`,en:`Step 1: diameter 20 so radius r = 10<br>Step 2: P = 2 × π × r = 2 × 3.14 × 10<br>Step 3: = 62.8<br>Result: 62.8 cm — exam trap: using 20 directly as the radius wrongly gives 125.6`}},
+ {q:{ar:`مساحة مستطيل 54 m² وطوله 9 m — عرضه؟`,fr:`L'aire d'un rectangle est 54 m² et sa longueur est 9 m. Quelle est sa largeur ?`,en:`A rectangle's area is 54 m² and its length is 9 m. What is its width?`},opts:["6 m","45 m","7 m"],correct:0,
+  hint:{ar:`العرض = المساحة ÷ الطول`,fr:`largeur = aire ÷ longueur`,en:`width = area ÷ length`},
+  expl:{ar:`الخطوة 1: A = L × l إذن l = A ÷ L<br>الخطوة 2: 54 ÷ 9 = 6<br>الناتج: 6 m — تحقق: 9 × 6 = 54 ✓`,fr:`Étape 1 : A = L × l donc l = A ÷ L<br>Étape 2 : 54 ÷ 9 = 6<br>Résultat : 6 m — vérification : 9 × 6 = 54 ✓`,en:`Step 1: A = L × l so l = A ÷ L<br>Step 2: 54 ÷ 9 = 6<br>Result: 6 m — check: 9 × 6 = 54 ✓`}},
+ {q:{ar:`مكعب ضلعه 5 dm — حجمه باللتر؟`,fr:`Un cube a un côté de 5 dm. Quel est son volume en litres ?`,en:`A cube has a side of 5 dm. What is its volume in litres?`},opts:["25 L","125 L","15 L"],correct:1,
+  hint:{ar:`‏1 dm³ = 1 L`,fr:`1 dm³ = 1 L`,en:`1 dm³ = 1 L`},
+  expl:{ar:`الخطوة 1: V = c³ = 5 × 5 × 5 = 125 dm³<br>الخطوة 2: التحويل 1 dm³ = 1 L<br>الخطوة 3: 125 dm³ = 125 L<br>الناتج: 125 L — تحويل مهم: dm³ ولتر متساويان دائماً`,fr:`Étape 1 : V = c³ = 5 × 5 × 5 = 125 dm³<br>Étape 2 : conversion 1 dm³ = 1 L<br>Étape 3 : 125 dm³ = 125 L<br>Résultat : 125 L — conversion importante : dm³ et litre sont toujours égaux`,en:`Step 1: V = c³ = 5 × 5 × 5 = 125 dm³<br>Step 2: conversion 1 dm³ = 1 L<br>Step 3: 125 dm³ = 125 L<br>Result: 125 L — important conversion: dm³ and litre are always equal`}},
+ {q:{ar:`حائط 5 m × 2,5 m — كم m² من الطلاء نحتاج لطبقتين؟`,fr:`Un mur mesure 5 m × 2,5 m. Combien de m² de peinture faut-il pour 2 couches ?`,en:`A wall is 5 m × 2.5 m. How many m² of paint for 2 coats?`},opts:["12,5 m²","25 m²","15 m²"],correct:1,
+  hint:{ar:`احسب المساحة ثم اضرب في عدد الطبقات`,fr:`calcule l'aire puis multiplie par le nombre de couches`,en:`calculate area then multiply by the number of coats`},
+  expl:{ar:`الخطوة 1: مساحة الحائط A = 5 × 2,5 = 12,5 m²<br>الخطوة 2: طبقتان = 12,5 × 2 = 25<br>الناتج: 25 m² — فخ: نسيان الطبقة الثانية يعطي 12,5`,fr:`Étape 1 : aire du mur A = 5 × 2,5 = 12,5 m²<br>Étape 2 : 2 couches = 12,5 × 2 = 25<br>Résultat : 25 m² — piège : oublier la 2ᵉ couche donne 12,5`,en:`Step 1: wall area A = 5 × 2.5 = 12.5 m²<br>Step 2: 2 coats = 12.5 × 2 = 25<br>Result: 25 m² — trap: forgetting the 2nd coat gives 12.5`}},
+ {q:{ar:`قرص نصف قطره 4 cm — مساحته؟ (π ≈ 3,14)`,fr:`Un disque a un rayon de 4 cm. Quelle est son aire ? (π ≈ 3,14)`,en:`A disk has a radius of 4 cm. What is its area? (π ≈ 3.14)`},opts:["25,12 cm²","50,24 cm²","12,56 cm²"],correct:1,
+  hint:{ar:`r² = 4 × 4 = 16`,fr:`r² = 4 × 4 = 16`,en:`r² = 4 × 4 = 16`},
+  expl:{ar:`الخطوة 1: A = π × r²<br>الخطوة 2: r² = 4 × 4 = 16<br>الخطوة 3: 3,14 × 16 = 50,24<br>الناتج: 50,24 cm² — فخ: 25,12 هو ناتج الخطأ r² = 8 أي 4×2`,fr:`Étape 1 : A = π × r²<br>Étape 2 : r² = 4 × 4 = 16<br>Étape 3 : 3,14 × 16 = 50,24<br>Résultat : 50,24 cm² — piège : 25,12 vient de l'erreur r² = 8 c'est-à-dire 4×2`,en:`Step 1: A = π × r²<br>Step 2: r² = 4 × 4 = 16<br>Step 3: 3.14 × 16 = 50.24<br>Result: 50.24 cm² — trap: 25.12 comes from the error r² = 8 i.e. 4×2`}},
+ {q:{ar:`صندوق 100 cm × 50 cm × 40 cm — حجمه بـ m³؟`,fr:`Une caisse mesure 100 cm × 50 cm × 40 cm. Quel est son volume en m³ ?`,en:`A crate measures 100 cm × 50 cm × 40 cm. What is its volume in m³?`},opts:["0,2 m³","2 m³","200 000 m³"],correct:0,
+  hint:{ar:`حوّل الأبعاد إلى متر أولاً`,fr:`convertis les dimensions en mètres d'abord`,en:`convert dimensions to meters first`},
+  expl:{ar:`الخطوة 1: نحول إلى متر: 100cm=1m و50cm=0,5m و40cm=0,4m<br>الخطوة 2: V = 1 × 0,5 × 0,4 = 0,2<br>الناتج: 0,2 m³ — طريقة أخرى: 200000 cm³ ÷ 1000000 = 0,2 m³`,fr:`Étape 1 : conversion en mètres : 100cm=1m, 50cm=0,5m, 40cm=0,4m<br>Étape 2 : V = 1 × 0,5 × 0,4 = 0,2<br>Résultat : 0,2 m³ — autre méthode : 200 000 cm³ ÷ 1 000 000 = 0,2 m³`,en:`Step 1: convert to meters: 100cm=1m, 50cm=0.5m, 40cm=0.4m<br>Step 2: V = 1 × 0.5 × 0.4 = 0.2<br>Result: 0.2 m³ — other method: 200,000 cm³ ÷ 1,000,000 = 0.2 m³`}},
+ {q:{ar:`مثلث متساوي الأضلاع ضلعه 9 cm — محيطه؟`,fr:`Un triangle équilatéral a un côté de 9 cm. Quel est son périmètre ?`,en:`An equilateral triangle has a side of 9 cm. What is its perimeter?`},opts:["18 cm","27 cm","81 cm"],correct:1,
+  hint:{ar:`متساوي الأضلاع = 3 أضلاع متساوية`,fr:`équilatéral = 3 côtés égaux`,en:`equilateral = 3 equal sides`},
+  expl:{ar:`الخطوة 1: المثلث متساوي الأضلاع له 3 أضلاع متساوية<br>الخطوة 2: P = 3 × 9 = 27<br>الناتج: 27 cm — «équilatéral» كلمة امتحان مهمة تعني أضلاعاً متساوية`,fr:`Étape 1 : le triangle équilatéral a 3 côtés égaux<br>Étape 2 : P = 3 × 9 = 27<br>Résultat : 27 cm — « équilatéral » mot d'examen important = côtés égaux`,en:`Step 1: equilateral triangle has 3 equal sides<br>Step 2: P = 3 × 9 = 27<br>Result: 27 cm — "équilatéral" important exam word = equal sides`}},
+ {q:{ar:`بركة سباحة 10 m × 4 m × عمق 1,5 m — كم m³ ماء لملئها؟`,fr:`Une piscine mesure 10 m × 4 m × 1,5 m de profondeur. Combien de m³ d'eau pour la remplir ?`,en:`A pool is 10 m × 4 m × 1.5 m deep. How many m³ of water to fill it?`},opts:["60 m³","15,5 m³","600 m³"],correct:0,
+  hint:{ar:`حجم متوازي المستطيلات`,fr:`volume du pavé droit`,en:`cuboid volume`},
+  expl:{ar:`الخطوة 1: V = L × l × h<br>الخطوة 2: 10 × 4 = 40<br>الخطوة 3: 40 × 1,5 = 60<br>الناتج: 60 m³ — أي 60000 لتر! — فخ: 15,5 هو الجمع`,fr:`Étape 1 : V = L × l × h<br>Étape 2 : 10 × 4 = 40<br>Étape 3 : 40 × 1,5 = 60<br>Résultat : 60 m³ — soit 60 000 litres ! — piège : 15,5 c'est l'addition`,en:`Step 1: V = L × l × h<br>Step 2: 10 × 4 = 40<br>Step 3: 40 × 1.5 = 60<br>Result: 60 m³ — that's 60,000 litres! — trap: 15.5 is addition`}},
+];
+
 
 })();
