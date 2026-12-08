@@ -3528,7 +3528,7 @@ function capTimeMs(sec){
  return frac?base+'.'+String(1000+frac).slice(1).replace(/0+$/,''):base;
 }
 function hybridCaptionText(txt){
- if(!hasHybridCaptionMarkup(txt))return '';
+ if(!hasHybridCaptionMarkup(txt)||explicitCaptionTimingCount(txt)<2)return '';
  var cues=parseLoopCaptions(txt).filter(function(c){return cueLangKeys(c).length});
  if(cues.filter(function(c){return cueLangKeys(c).length>=2}).length<2)return '';
  return cues.map(function(c){
@@ -3548,18 +3548,31 @@ function sameUnitLines(a,b){
 }
 function mergeCaptionUnits(manualItems,capItems){
  capItems.forEach(function(ci){ci.cap=true});
- var keepManual=(manualItems||[]).filter(function(it){
-  return it.type!=='unit'||!capItems.some(function(ci){return sameUnitLines(it.lines,ci.lines)});
+ var used=capItems.map(function(){return false});
+ var merged=(manualItems||[]).map(function(it){
+  if(it.type!=='unit')return it;
+  for(var i=0;i<capItems.length;i++){
+   if(!used[i]&&sameUnitLines(it.lines,capItems[i].lines)){used[i]=true;return it}
+  }
+  return it;
  });
- capItems=capItems.filter(function(ci){
-  return !keepManual.some(function(it){return it.type==='unit'&&sameUnitLines(it.lines,ci.lines)});
- });
- return keepManual.concat(capItems);
+ capItems.forEach(function(ci,i){if(!used[i])merged.push(ci)});
+ return merged;
 }
 function captionUnitsStructureMatches(items,capItems){
  var units=(items||[]).filter(function(x){return x.type==='unit'});
  if(!units.length||units.length!==(capItems||[]).length)return false;
  for(var i=0;i<units.length;i++){
+  var a=units[i].lines||[],b=capItems[i].lines||[];
+  if(a.length!==b.length)return false;
+  for(var j=0;j<a.length;j++)if(a[j].lang!==b[j].lang)return false;
+ }
+ return true;
+}
+function captionUnitsPrefixStructureMatches(items,capItems){
+ var units=(items||[]).filter(function(x){return x.type==='unit'});
+ if(!units.length||units.length<(capItems||[]).length)return false;
+ for(var i=0;i<capItems.length;i++){
   var a=units[i].lines||[],b=capItems[i].lines||[];
   if(a.length!==b.length)return false;
   for(var j=0;j<a.length;j++)if(a[j].lang!==b[j].lang)return false;
@@ -3575,7 +3588,7 @@ function captionUnitsExactMatch(items,capItems){
 }
 function syncCaptionTextWithItems(caps,items){
  var cues=parseLoopCaptions(caps),units=(items||[]).filter(function(x){return x.type==='unit'});
- if(!cues.length||cues.length!==units.length)return caps;
+ if(!cues.length||units.length<cues.length)return caps;
  cues.forEach(function(c,i){cueLangKeys(c).forEach(function(l,j){if(units[i].lines[j])c[l]=units[i].lines[j].text})});
  return cues.map(function(c){
   return capTimeMs(c.start||0)+' --> '+capTimeMs(c.end||(c.start||0)+4)+'\n'+cueLangKeys(c).map(function(l){return langFlag(l)+' '+c[l]}).join(' | ');
@@ -3629,8 +3642,14 @@ function editLessonSheet(id){
   var oldCaps=((n.lesson.media&&n.lesson.media.captionText)||n.lesson.pendingCaptions||'').trim(),txtUnchanged=txt===originalLessonText.trim(),capsChanged=caps!==oldCaps;
   var wasCaptionDriven=!!(n.lesson&&n.lesson.fromCaptions)||captionUnitsExactMatch(n.lesson.items,captionLessonItems(parseLoopCaptions(oldCaps)));
   var regenerate=!!caps&&txtUnchanged&&capsChanged&&wasCaptionDriven;
-  var parsed=regenerate?parseLessonOrCaptions('',caps):parseLessonOrCaptions(txt,caps);if(!parsed.items.length){showToast(uiT('pasteLessonContent'));return}
-  if(!regenerate&&caps&&captionUnitsStructureMatches(parsed.items,captionLessonItems(parseLoopCaptions(caps))))caps=syncCaptionTextWithItems(caps,parsed.items);
+  var parsed=null;
+  if(regenerate)parsed=parseLessonOrCaptions('',caps);
+  else{
+   var textOnly=parseLessonText(txt);
+   if(caps&&captionUnitsPrefixStructureMatches(textOnly.items,captionLessonItems(parseLoopCaptions(caps))))caps=syncCaptionTextWithItems(caps,textOnly.items);
+   parsed=parseLessonOrCaptions(txt,caps);
+  }
+  if(!parsed.items.length){showToast(uiT('pasteLessonContent'));return}
   var nm=document.getElementById('editLessonName').value.trim()||parsed.title||n.name;
   collectLessonMedia(n.lesson.media,function(media){
    if(media===false)return;
