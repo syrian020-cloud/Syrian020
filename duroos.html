@@ -2945,7 +2945,7 @@ function renderLesson(n){
  var viewLangs={fr:state.langs.fr!==false,ar:state.langs.ar!==false,en:state.langs.en!==false};
  if(presentLangs.length&&!presentLangs.some(function(l){return viewLangs[l]}))viewLangs[presentLangs[0]]=true;
  var style=n.image?'background-image:linear-gradient(180deg,#07081630,#101326f2),url(\''+cssUrl(n.image)+'\');background-size:cover;background-position:center':'';
- var html='<section class="hero" style="'+style+'"><div class="lessonhead"><div class="flagbubble">🇫🇷</div><div><h2>'+esc(n.name)+'</h2><p>'+st.units+' '+uiT('lessonHelp')+'</p></div></div></section>';
+ var html='';
  html+='<div class="path">'+pathHtml()+'</div><div class="searchrow"><button class="round" data-alarmlesson="'+n.id+'" title="منبه المراجعة" style="font-size:1.2rem">'+(lessonAlarmOn(n.id)?'🔔':'🔕')+'</button><span class="countpill">'+st.units+' '+uiT('sentences')+'</span></div>';
 
  html+=lessonMediaHtml(n);
