@@ -2123,10 +2123,22 @@ function openLoopMediaDb(){
 function saveLoopMediaBlob(ref,blob){
  return openLoopMediaDb().then(function(db){return new Promise(function(resolve,reject){var tx=db.transaction('media','readwrite');tx.objectStore('media').put(blob,ref);tx.oncomplete=resolve;tx.onerror=function(){reject(tx.error)}})})
 }
+function firstHttpUrl(x){var m=String(x||'').match(/https?:\/\/\S+/i);return m?m[0].replace(/[),.،؛]+$/,''):''}
+function isTikTokMediaUrl(x){return /(?:^|\/\/)(?:www\.|m\.|vt\.)?tiktok\.com\//i.test(String(x||''))}
+function resolveTikTokMediaUrl(ref){
+ return fetch('https://www.tikwm.com/api/?url='+encodeURIComponent(ref)).then(function(r){return r.json()}).then(function(j){
+  var d=j&&j.data||{},u=d.hdplay||d.play||d.wmplay||'';
+  if(u&&u.indexOf('//')===0)u='https:'+u;
+  return u;
+ }).catch(function(){return ''});
+}
 function loadLoopMediaUrl(ref){
  if(!ref)return Promise.resolve('');
  if(loopMediaUrls[ref])return Promise.resolve(loopMediaUrls[ref]);
- if(ref.indexOf('mdb:')!==0)return Promise.resolve(ref);
+ if(ref.indexOf('mdb:')!==0){
+  if(isTikTokMediaUrl(ref))return resolveTikTokMediaUrl(ref).then(function(u){if(u)loopMediaUrls[ref]=u;return u});
+  return Promise.resolve(ref);
+ }
  return openLoopMediaDb().then(function(db){return new Promise(function(resolve,reject){var rq=db.transaction('media').objectStore('media').get(ref);rq.onsuccess=function(){if(rq.result){var u=URL.createObjectURL(rq.result);loopMediaUrls[ref]=u;resolve(u)}else resolve('')};rq.onerror=function(){reject(rq.error)}})}).catch(function(){return ''});
 }
 function loadLoopMediaBlob(ref){
@@ -2301,7 +2313,8 @@ function cueListHtml(cues,sections){
 function mountLessonMedia(n){
  var box=document.querySelector('.loopmedia'),m=n.lesson&&n.lesson.media;if(!box||!m)return;
  loadLoopMediaUrl(m.ref).then(function(url){
-  if(!url||!document.contains(box)||state.lessonId!==n.id)return;
+  if(!url){if(document.contains(box))box.innerHTML='<div class="empty">تعذر تشغيل هذا الرابط. إذا كان TikTok تأكد أن الرابط عام ثم أعد المحاولة.</div>';return}
+  if(!document.contains(box)||state.lessonId!==n.id)return;
   var kind=m.kind||guessLoopMediaKind(url),cues=parseLoopCaptions(m.captionText||''),sections=captionSections(m.captionText||''),tag=kind==='audio'?'audio':'video';
   box.innerHTML='<div class="loopmediaplayer '+kind+'"><'+tag+' id="lessonMediaEl" src="'+esc(url)+'" controls playsinline></'+tag+'><button class="mediabtn capthemectl" id="mediaCapTheme" title="ثيم الترجمة">🎨</button><button class="mediabtn capfontminus" id="mediaCapMinus" title="تصغير الترجمة">A-</button><button class="mediabtn capfontplus" id="mediaCapPlus" title="تكبير الترجمة">A+</button><button class="mediabtn seekback" id="mediaSeekBack" title="ترجيع">⏪</button><button class="mediabtn seekstepbtn" id="mediaRec" title="تسجيل المقطع مع الترجمة">⏺</button><button class="mediabtn seekfwd" id="mediaSeekFwd" title="تقديم">⏩</button><button class="mediabtn" id="mediaCapPaint" title="رسام العبارات" style="top:58px;right:10px">🖌</button><button class="mediabtn" id="mediaBgImg" title="صورة خلفية للتسجيل" style="top:58px;right:58px">🌄</button><button class="mediabtn" id="mediaBgImgX" title="إزالة الصورة" style="top:58px;right:106px;display:none;background:#ff4d7d99">✕</button><input type="file" id="mediaBgInput" accept="image/*" style="display:none"><button class="mediabtn" id="mediaSegLoop" title="تكرار الفيديو كاملًا">🔂</button><button class="mediabtn mediaaspect" id="mediaAspect" title="شكل العرض">⤢</button><button class="mediabtn mediaspeed" id="mediaSpeed" title="السرعة">1×</button><div class="mediacap" id="mediaCap"></div></div>'+(cues.length?'<div class="cuecount">'+cues.length+' مقطع مترجم · 🔁 يكرر الفيديو كاملًا</div>':'')+cueListHtml(cues,sections);
   var el=document.getElementById('lessonMediaEl'),cap=document.getElementById('mediaCap'),loopBtn=document.getElementById('mediaSegLoop'),segLoop=false,cur=-1,ar=0,manualSeek=false,rewinding=false,activeLoopCue=-1,pickedCue=false,mediaReady=kind==='audio',lastMediaT=-1,lastMediaProgress=Date.now(),lastMediaRecover=0;
@@ -3246,7 +3259,7 @@ function parseLessonOrCaptions(txt,caps){
 }
 function collectLessonMedia(existing,done,captionOverride){
  var fileEl=document.getElementById('lessonMediaFile'),file=fileEl&&fileEl.files&&fileEl.files[0];
- var url=(document.getElementById('lessonMediaUrl')||{}).value||'';url=url.trim();
+ var url=(document.getElementById('lessonMediaUrl')||{}).value||'';url=firstHttpUrl(url)||url.trim();
  var caps=captionOverride!=null?String(captionOverride||''):(((document.getElementById('lessonMediaCaptions')||{}).value||'').trim());
  var remove=document.getElementById('lessonMediaRemove');
  if(remove&&remove.checked){done(null);return}
