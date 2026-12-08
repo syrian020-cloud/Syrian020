@@ -3521,7 +3521,16 @@ function parseLessonOrCaptions(txt,caps){
  var text=(txt||'').trim(),capText=(caps||'').trim(),textIsCaptions=looksLikeTimedCaptions(text);
  var parsed=parseLessonText(text);
  var hasUnits=(parsed.items||[]).some(function(x){return x.type==='unit'});
- if(text&&!textIsCaptions&&hasUnits)return parsed;
+ if(text&&!textIsCaptions&&hasUnits){
+  if(capText){
+   var capItems=captionLessonItems(parseLoopCaptions(capText));
+   var seen={};
+   (parsed.items||[]).forEach(function(it){(it.lines||[]).forEach(function(l){seen[l.text]=1})});
+   capItems=capItems.filter(function(ci){return !ci.lines.every(function(l){return seen[l.text]})});
+   if(capItems.length){parsed.items=(parsed.items||[]).concat(capItems);parsed.fromCaptions=false}
+  }
+  return parsed;
+ }
  var capSource=capText||(textIsCaptions?text:'');
  var items=captionLessonItems(parseLoopCaptions(capSource));
  var mixed=false;
