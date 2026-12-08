@@ -4902,9 +4902,10 @@ function zeePlay(text,lang,run){
  function wsEdge(){
   if(!voice||voice==='device')return rv();
   return zeeEdgeTTS(text,voice,rate).then(function(blob){
-   if(!blob)throw new Error('edge voice unavailable');
+   if(!blob)return rv();
    if(run!=null&&run!==speechRun)throw new Error('speech stopped');
-   return zeePlayUrl(URL.createObjectURL(blob),run);
+   var u=URL.createObjectURL(blob);
+   return zeePlayUrl(u,run).then(function(){URL.revokeObjectURL(u)},function(e){URL.revokeObjectURL(u);throw e});
   },rv);
  }
  if(p&&voice!=='device'){
