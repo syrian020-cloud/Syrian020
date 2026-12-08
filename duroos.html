@@ -72,7 +72,7 @@ button{border:0;cursor:pointer}
  <header class="top">
   <div class="logo">L</div>
   <div class="brand"><h1>LOOP</h1><p id="place"></p></div>
-  <div class="uilangs"><button class="uilang" data-uilang="ar">AR</button><button class="uilang" data-uilang="en">EN</button><button class="uilang" data-uilang="fr">FR</button></div><button class="round danger" id="langBtn" title="تبديل لغات الدرس">🇫🇷</button>
+  <div class="uilangs"><button class="uilang on" id="uiLangCycle" title="تبديل لغة الواجهة">AR</button></div><button class="round danger" id="langBtn" title="تبديل لغات الدرس">🇫🇷</button>
   <button class="round" id="voiceBtn" title="إعدادات أصوات zeelang">🎙</button>
   <button class="round primary" id="addBtn" title="إضافة">＋</button>
  </header>
@@ -3125,7 +3125,7 @@ window.addEventListener('DOMContentLoaded',function(){_xlatObs.observe(document.
 
 function applyUiLang(){
  document.documentElement.lang=state.uiLang;document.documentElement.dir=state.uiLang==='ar'?'rtl':'ltr';
- document.querySelectorAll('.uilang').forEach(function(b){b.classList.toggle('on',b.dataset.uilang===state.uiLang)});
+ var cyc=document.getElementById('uiLangCycle');if(cyc)cyc.textContent=state.uiLang.toUpperCase();
  var map=[['homeDock','home'],['stopDock','stop'],['exportDock','backup'],['importDock','restore']];
  map.forEach(function(x){var el=document.getElementById(x[0]);if(el)el.childNodes[el.childNodes.length-1].textContent=uiT(x[1])});
 }
@@ -3172,6 +3172,7 @@ function voiceSettingsSheet(){
  })});
 }
 document.querySelectorAll('[data-uilang]').forEach(function(el){el.addEventListener('click',function(){setUiLang(el.dataset.uilang)})});
+var uiCycleBtn=document.getElementById('uiLangCycle');if(uiCycleBtn)uiCycleBtn.addEventListener('click',function(){var order=['ar','en','fr'];setUiLang(order[(order.indexOf(state.uiLang)+1)%order.length])});
 document.getElementById('langBtn').addEventListener('click',cycleLangQuick);
 document.getElementById('voiceBtn').addEventListener('click',voiceSettingsSheet);
 document.getElementById('addBtn').addEventListener('click',function(){
