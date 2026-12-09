@@ -23,7 +23,7 @@ window.viewRecyclicc=function(){
   const H2=(n,t)=>'<div style="font-weight:800;color:var(--gold);margin:18px 0 4px;font-size:1.05rem;border-top:1px solid var(--line);padding-top:12px">'+n+' — '+t+'</div>';
   const card=c=>'<div style="background:var(--card2);border-radius:10px;padding:10px;margin:7px 0;font-size:.87rem;line-height:2">'+c+'</div>';
   const photo=(file,cap)=>'<div style="margin:12px 0;text-align:center"><img src="img/'+file+'" style="width:100%;max-width:400px;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto" alt="'+cap+'"><div style="font-size:.78rem;color:var(--text2);margin-top:5px">📷 '+cap+'</div></div>';
-  const vimg=(file,cap)=>'<div style="margin:8px auto;text-align:center"><img src="img/'+file+'" style="width:150px;max-width:45%;border-radius:10px;border:1px solid var(--line)" alt="'+cap+'"><div style="font-size:.75rem;color:var(--text2);margin-top:3px">'+cap+'</div></div>';
+  const vimg=(file,cap)=>'<div style="margin:8px auto;text-align:center"><img src="img/'+file+'.jpg" style="width:150px;max-width:45%;border-radius:10px;border:1px solid var(--line)" alt="'+cap+'"><div style="font-size:.75rem;color:var(--text2);margin-top:3px">'+cap+'</div></div>';
   const qa=(n,q,a,b,c)=>card('<div style="font-weight:700;color:#7dd3fc;margin-bottom:4px">'+n+'. <span dir="ltr">'+q+'</span> '+spk(q,'fr')+'</div>'+tr(a,b,c));
   const ar=LANG==='ar';
   let h='';
