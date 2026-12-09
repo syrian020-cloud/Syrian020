@@ -59,6 +59,9 @@ select.txtinp option{background:#16213a}
 .rowflex{display:flex;align-items:center;gap:8px}
 .prog{height:6px;background:rgba(255,255,255,.09);border-radius:99px;margin-top:7px;overflow:hidden}
 .prog>div{height:100%;border-radius:99px;transition:width .5s ease}
+.cw{cursor:pointer;padding:1px 3px;border-radius:6px;transition:background .15s}
+.cw:active{background:rgba(56,189,248,.25)}
+.cw.looping{background:rgba(56,189,248,.3);animation:pulse 1s infinite}
 .phrase{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:9px}
 </style>
 </head>
@@ -136,7 +139,7 @@ var loopState={key:null,active:false};
 function stopLoop(){
   loopState.active=false; loopState.key=null;
   if(window.EdgeTTS && EdgeTTS.stop) try{EdgeTTS.stop()}catch(e){}
-  document.querySelectorAll('.flagbtn.looping').forEach(function(b){ b.classList.remove('looping'); });
+  document.querySelectorAll('.flagbtn.looping,.cw.looping').forEach(function(b){ b.classList.remove('looping'); });
 }
 window.flagLoop=function(btn,text,lang){
   var key=text+'|'+lang;
@@ -151,6 +154,52 @@ window.flagLoop=function(btn,text,lang){
     });
   })();
 };
+/* clickable words: tap = loop speak, double tap = google clipart search */
+var wordTapTimer={};
+window.wordTap=function(span,ev2){
+  ev2.stopPropagation();
+  var w=span.dataset.w, lg=span.dataset.l;
+  var now=Date.now();
+  if(wordTapTimer[span.dataset.wid] && now-wordTapTimer[span.dataset.wid]<350){
+    /* double tap -> google images */
+    wordTapTimer[span.dataset.wid]=0;
+    stopLoop();
+    var q=encodeURIComponent(w+' clipart');
+    window.open('https://www.google.com/search?tbm=isch&q='+q,'_system');
+    return;
+  }
+  wordTapTimer[span.dataset.wid]=now;
+  setTimeout(function(){
+    if(wordTapTimer[span.dataset.wid]!==now) return;
+    /* single tap -> loop speak word */
+    if(span.classList.contains('looping')){
+      stopLoop();
+    } else {
+      stopLoop();
+      loopState={key:w+'|'+lg,active:true};
+      span.classList.add('looping');
+      (function again(){
+        if(!loopState.active) { span.classList.remove('looping'); return; }
+        speak(w,lg).then(function(){
+          if(loopState.active&&loopState.key===w+'|'+lg) setTimeout(again,500);
+          else span.classList.remove('looping');
+        });
+      })();
+    }
+  },360);
+};
+var __wid=0;
+function clickableWords(text,lg){
+  return text.split(/(\s+)/).map(function(part){
+    if(/^\s+$/.test(part)||!part) return part;
+    var clean=part.replace(/^[.,!؟?;:'"«»()\[\]]+|[.,!؟?;:'"«»()\[\]]+$/g,'');
+    if(!clean) return esc(part);
+    var wid='w'+(++__wid);
+    var pre=part.slice(0,part.indexOf(clean));
+    var post=part.slice(part.indexOf(clean)+clean.length);
+    return esc(pre)+'<span class="cw" data-w="'+esc(clean)+'" data-l="'+lg+'" data-wid="'+wid+'" onclick="wordTap(this,event)">'+esc(clean)+'</span>'+esc(post);
+  }).join('');
+}
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
 
 /* ---------- comparison ---------- */
@@ -524,7 +573,7 @@ function viewFolder(fid){
       if(!ph) return;
       h+='<div class="phrase"><div class="rowflex">'+
        '<button class="flagbtn" onclick="flagLoop(this,this.dataset.t,this.dataset.l)" data-t="'+esc(ph)+'" data-l="'+plg.id+'">'+plg.flag+'</button>'+
-       '<div class="fr-line" style="flex:1;font-size:1rem" dir="auto">'+esc(ph)+'</div>'+
+       '<div class="fr-line" style="flex:1;font-size:1rem" dir="auto">'+clickableWords(ph,plg.id)+'</div>'+
        '<button class="minimic" onclick="trainPhrase(this.dataset.t,this.dataset.sl)" data-t="'+esc(ph)+'" data-sl="'+plg.sr+'">🎤</button>'+
        '</div>'+progHtml(ph)+'</div>';
     });
@@ -542,7 +591,7 @@ function viewTrain(target, langId){
   var lg=trLang(langId);
   var h='<div class="card">'+
    '<div class="rowflex"><button class="flagbtn" onclick="flagLoop(this,this.dataset.t,this.dataset.l)" data-t="'+esc(target)+'" data-l="'+langId+'">'+lg.flag+'</button>'+
-   '<div class="fr-line" style="flex:1" dir="auto">'+esc(target)+'</div>'+
+   '<div class="fr-line" style="flex:1" dir="auto">'+clickableWords(target,langId)+'</div>'+
    '<button class="spkbtn" onclick="speak(this.dataset.t,this.dataset.l)" data-t="'+esc(target)+'" data-l="'+langId+'">🔊</button></div>'+
    '<button class="micbtn" id="micbtn" onclick="micTap(\''+lg.sr+'\')">🎤</button>'+
    '<div class="hintnote" id="micstatus" dir="'+(LANG==='ar'?'rtl':'ltr')+'">'+T('اضغط الميكروفون وكرر العبارة بصوت واضح','Appuie sur le micro et répète clairement','Tap the mic and repeat clearly')+'</div>'+
