@@ -892,6 +892,7 @@ window.vidPicked=function(inp){
   var st=$('vidstage');
   st.innerHTML='<video id="vidplayer" controls playsinline style="width:100%;border-radius:12px;margin:10px 0;background:#000;max-height:32vh"></video>'+
    '<button class="bigbtn" style="background:linear-gradient(135deg,#22d3ee,#818cf8)" onclick="vidTranscribe()">🤖 '+T('تفريغ بالذكاء الاصطناعي','Transcription IA','AI transcription')+'</button>'+
+   '<div style="margin:4px 0">🤖 '+vidModelPicker()+'</div>'+
    '<div id="vidprog" style="font-size:.82rem;color:var(--text2);margin:6px 0"></div>'+
    '<div id="vidsubs"></div>';
   var v=$('vidplayer');
@@ -939,11 +940,28 @@ window.vidTranscribe=function(){
     });
   });
 };
+function vidModel(){ try{ return localStorage.getItem('parle_wmodel')||'Xenova/whisper-tiny'; }catch(e){ return 'Xenova/whisper-tiny'; } }
+window.setVidModel=function(m){
+  try{ localStorage.setItem('parle_wmodel', m); }catch(e){}
+  whisperPipe=null;
+};
+function vidModelPicker(){
+  var cur=vidModel();
+  var opts=[['Xenova/whisper-tiny','⚡ '+T('سريع (~40MB)','Rapide','Fast')],['Xenova/whisper-base','🎯 '+T('دقيق (~75MB)','Précis','Accurate')],['Xenova/whisper-small','👑 '+T('احترافي (~250MB بطيء)','Pro','Pro slow')]];
+  var h='<select onchange="setVidModel(this.value)" style="background:var(--glass);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:3px 6px;font-size:.8rem">';
+  opts.forEach(function(o){
+    h+='<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>';
+  });
+  h+='</select>';
+  return h;
+}
 function vidLoadPipe(cb){
-  if(whisperPipe){ cb(null, whisperPipe); return; }
+  var want=vidModel();
+  if(whisperPipe && whisperPipe._model===want){ cb(null, whisperPipe); return; }
   import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2').then(function(mod){
     mod.env.allowLocalModels=false;
-    mod.pipeline('automatic-speech-recognition','Xenova/whisper-tiny',{quantized:true}).then(function(p){
+    mod.pipeline('automatic-speech-recognition',want,{quantized:true}).then(function(p){
+      p._model=want;
       whisperPipe=p;
       cb(null,p);
     }).catch(function(e){ cb(e&&e.message?e.message:'model load failed'); });
