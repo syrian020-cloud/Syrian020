@@ -73,7 +73,7 @@ select.txtinp option{background:#16213a}
 </style>
 </head>
 <body>
-<header><button id="backBtn" onclick="goBack()" style="visibility:hidden">←</button><h1 id="hdr">🎤 Parle</h1><button id="liveBtn" onclick="openLive()" style="background:var(--glass);border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:.95rem;padding:5px 10px;cursor:pointer">📝</button><button id="chatBtn" onclick="openGlobalChat()" style="background:var(--glass);border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:.95rem;padding:5px 10px;cursor:pointer">💬</button><button id="voiceBtn" onclick="voiceMenu()" style="background:var(--glass);border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:.95rem;padding:5px 10px;cursor:pointer">🎙</button><button id="langBtn" onclick="cycleLang()">🌐 عربي</button></header>
+<header><button id="backBtn" onclick="goBack()" style="visibility:hidden">←</button><h1 id="hdr">🎤 Parle</h1><button id="vidBtn" onclick="openVideo()" style="background:var(--glass);border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:.95rem;padding:5px 10px;cursor:pointer">🎬</button><button id="liveBtn" onclick="openLive()" style="background:var(--glass);border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:.95rem;padding:5px 10px;cursor:pointer">📝</button><button id="chatBtn" onclick="openGlobalChat()" style="background:var(--glass);border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:.95rem;padding:5px 10px;cursor:pointer">💬</button><button id="voiceBtn" onclick="voiceMenu()" style="background:var(--glass);border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:.95rem;padding:5px 10px;cursor:pointer">🎙</button><button id="langBtn" onclick="cycleLang()">🌐 عربي</button></header>
 <main id="app"></main>
 <script src="edge-tts.js"></script>
 <script>
@@ -863,6 +863,132 @@ function pickDrill(phrases){
   }
   var p=phrases[Math.floor(Math.random()*phrases.length)];
   return {ask:p, answer:null};
+}
+
+
+/* ---------- video/audio subtitle studio ---------- */
+var vidSubs=[], vidObj={url:null}, whisperPipe=null;
+window.openVideo=function(){ nav(viewVideo,[],'🎬 Studio'); };
+function viewVideo(){
+  stopLoop();
+  var h='<div class="card" style="font-size:.85rem;color:var(--text2)" dir="'+(LANG==='ar'?'rtl':'ltr')+'">🎬 '+T('ارفع فيديو أو صوتاً — يفرّغه الذكاء الاصطناعي سطوراً متزامنة مع التشغيل، وبجانب كل سطر نطق loop. أول مرة يحتاج إنترنت لتحميل النموذج (~40MB) ثم يعمل دائماً.','Importe une vidéo — transcription IA synchronisée.','Upload video/audio — AI transcription synced line by line.')+'</div>'+
+   '<input type="file" id="vidfile" accept="video/*,audio/*" style="display:none" onchange="vidPicked(this)">'+
+   '<button class="bigbtn" onclick="document.getElementById(\'vidfile\').click()">📂 '+T('اختيار فيديو / صوت','Choisir vidéo / audio','Pick video / audio')+'</button>'+
+   '<div id="vidstage"></div>';
+  show(h);
+}
+window.vidPicked=function(inp){
+  var f=inp.files && inp.files[0];
+  if(!f) return;
+  if(vidObj.url) try{ URL.revokeObjectURL(vidObj.url); }catch(e){}
+  vidObj.url=URL.createObjectURL(f);
+  vidObj.file=f;
+  vidSubs=[];
+  var st=$('vidstage');
+  st.innerHTML='<video id="vidplayer" controls playsinline style="width:100%;border-radius:12px;margin:10px 0;background:#000;max-height:32vh"></video>'+
+   '<button class="bigbtn" style="background:linear-gradient(135deg,#22d3ee,#818cf8)" onclick="vidTranscribe()">🤖 '+T('تفريغ بالذكاء الاصطناعي','Transcription IA','AI transcription')+'</button>'+
+   '<div id="vidprog" style="font-size:.82rem;color:var(--text2);margin:6px 0"></div>'+
+   '<div id="vidsubs"></div>';
+  var v=$('vidplayer');
+  v.src=vidObj.url;
+  v.ontimeupdate=function(){ vidSync(v.currentTime); };
+};
+window.vidTranscribe=function(){
+  var prog=$('vidprog');
+  if(!vidObj.file) return;
+  prog.textContent=T('⏳ تحميل نموذج الذكاء الاصطناعي... (أول مرة فقط)','⏳ Chargement du modèle IA...','⏳ Loading AI model...');
+  vidLoadPipe(function(err,pipe){
+    if(err){ prog.textContent='❌ '+err; return; }
+    prog.textContent=T('⏳ فكّ ترميز الصوت...','⏳ Décodage audio...','⏳ Decoding audio...');
+    vidDecodeAudio(vidObj.file, function(err2,pcm){
+      if(err2){ prog.textContent='❌ '+err2; return; }
+      prog.textContent=T('⏳ التفريغ جارٍ — قد يأخذ دقائق حسب طول المقطع...','⏳ Transcription en cours...','⏳ Transcribing...');
+      try{
+        pipe(pcm, {chunk_length_s:30, stride_length_s:5, return_timestamps:true}).then(function(out){
+          vidSubs=[];
+          if(out && out.chunks){
+            out.chunks.forEach(function(c){
+              var ts=c.timestamp||[0,0];
+              var txt=(c.text||'').trim();
+              if(txt) vidSubs.push({start:ts[0]||0, end:ts[1]||0, text:txt});
+            });
+          }
+          if(!vidSubs.length && out && out.text) vidSubs.push({start:0,end:0,text:out.text});
+          prog.textContent='✅ '+vidSubs.length+' '+T('سطراً','lignes','lines');
+          renderVidSubs();
+        }).catch(function(e){
+          prog.textContent='❌ '+(e&&e.message?e.message:'transcription error');
+        });
+      }catch(e){ prog.textContent='❌ '+(e&&e.message?e.message:e); }
+    });
+  });
+};
+function vidLoadPipe(cb){
+  if(whisperPipe){ cb(null, whisperPipe); return; }
+  import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2').then(function(mod){
+    mod.env.allowLocalModels=false;
+    mod.pipeline('automatic-speech-recognition','Xenova/whisper-tiny',{quantized:true}).then(function(p){
+      whisperPipe=p;
+      cb(null,p);
+    }).catch(function(e){ cb(e&&e.message?e.message:'model load failed'); });
+  }).catch(function(e){ cb(e&&e.message?e.message:'cdn load failed — internet needed'); });
+}
+function vidDecodeAudio(file, cb){
+  var fr=new FileReader();
+  fr.onload=function(){
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      var ac=new AC();
+      ac.decodeAudioData(fr.result, function(buf){
+        /* resample to 16k mono via OfflineAudioContext */
+        var len=Math.ceil(buf.duration*16000);
+        var OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+        var oc=new OC(1,len,16000);
+        var src=oc.createBufferSource();
+        src.buffer=buf;
+        src.connect(oc.destination);
+        src.start(0);
+        oc.startRendering().then(function(rb){
+          cb(null, rb.getChannelData(0));
+        }).catch(function(e){ cb('resample failed'); });
+      }, function(e){ cb(T('تعذر فك صوت الملف','audio decode failed','audio decode failed')); });
+    }catch(e){ cb(e&&e.message?e.message:'decode error'); }
+  };
+  fr.onerror=function(){ cb('read error'); };
+  fr.readAsArrayBuffer(file);
+}
+function renderVidSubs(){
+  var box=$('vidsubs');
+  if(!box) return;
+  var h='';
+  vidSubs.forEach(function(sg,i){
+    h+='<div class="subline" data-i="'+i+'" style="display:flex;align-items:center;gap:6px;padding:7px 8px;margin-bottom:6px;background:var(--glass);border-radius:10px;border:1px solid transparent;cursor:pointer" onclick="vidSeek('+sg.start+')">'+
+     '<button class="flagbtn" onclick="event.stopPropagation();flagLoop(this,this.dataset.t,\'fr\')" data-t="'+esc(sg.text)+'">🇫🇷</button>'+
+     '<span style="flex:1;font-size:.92rem;line-height:1.5">'+esc(sg.text)+'</span>'+
+     '<span style="font-size:.7rem;color:var(--text2)">'+fmtTime(sg.start)+'</span></div>';
+  });
+  box.innerHTML=h;
+}
+function fmtTime(t){
+  t=Math.floor(t||0);
+  var m=Math.floor(t/60), ss=t%60;
+  return m+':'+(ss<10?'0':'')+ss;
+}
+window.vidSeek=function(t){
+  var v=$('vidplayer');
+  if(v){ v.currentTime=t; v.play(); }
+};
+function vidSync(ct){
+  var lines=document.querySelectorAll('.subline');
+  if(!lines.length) return;
+  var best=-1;
+  vidSubs.forEach(function(sg,i){ if(ct>=sg.start-0.15) best=i; });
+  lines.forEach(function(el,i){
+    var on=(i===best);
+    el.style.borderColor=on?'#38bdf8':'transparent';
+    el.style.background=on?'#38bdf822':'var(--glass)';
+    if(on) el.scrollIntoView({block:'nearest'});
+  });
 }
 
 /* ---------- live transcription (understand the teacher) ---------- */
