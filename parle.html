@@ -707,7 +707,7 @@ var CHAT_FALLBACK=[
  'D\'accord ! Posez-moi une question en français.',
  'Hmm, répétez lentement, je vous écoute.'
 ];
-function lessonPhrases(onlyLid){
+function lessonPhrases(onlyLid, onlyTargetLang){
   var d=loadData(), out=[];
   d.folders.forEach(function(f){
     f.lessons.forEach(function(l){
@@ -717,10 +717,14 @@ function lessonPhrases(onlyLid){
         var det=detectFlag(phRaw);
         var ph=det?det.rest:phRaw;
         var plg=det?det.lang:lg;
-        if(ph) out.push({text:ph, lang:plg, lesson:l.name||'', folder:f.name, lid:l.id});
+        if(ph) out.push({text:ph, lang:plg, mainLang:lg, lesson:l.name||'', folder:f.name, lid:l.id});
       });
     });
   });
+  if(onlyTargetLang){
+    var targetOnly=out.filter(function(p){ return p.lang===p.mainLang; });
+    if(targetOnly.length) return targetOnly;
+  }
   return out;
 }
 var chatState={awaiting:null, lessonFilter:null};
@@ -739,7 +743,7 @@ function chatReplySimple(text){
 }
 function chatReply(text){
   var n=norm(text);
-  var phrases=lessonPhrases(chatState.lessonFilter);
+  var phrases=lessonPhrases(chatState.lessonFilter, true);
 
   /* if coach asked user to repeat a lesson phrase, check similarity */
   if(chatState.awaiting){
@@ -751,7 +755,7 @@ function chatReply(text){
       var more=phrases[Math.floor(Math.random()*phrases.length)];
       if(more && more.text!==target.text){
         chatState.awaiting=more;
-        return 'Bravo, excellente prononciation ! Maintenant, répétez : ' + more.text;
+        return 'Bravo, excellente prononciation ! ' + (/\?\s*$/.test(more.text)?'Maintenant, répondez : ':'Maintenant, répétez : ') + more.text;
       }
       return 'Bravo ! Excellente prononciation ! Vous parlez très bien.';
     } else if(isQuestion){
@@ -760,7 +764,7 @@ function chatReply(text){
       var natural=chatReplySimple(text);
       if(nextp && nextp.text!==target.text){
         chatState.awaiting=nextp;
-        return (natural||'Très bonne réponse !') + ' Maintenant, répétez : ' + nextp.text;
+        return (natural||'Très bonne réponse !') + ' ' + (/\?\s*$/.test(nextp.text)?'Maintenant, répondez : ':'Maintenant, répétez : ') + nextp.text;
       }
       return natural||'Très bonne réponse ! Vous parlez bien.';
     } else {
@@ -773,7 +777,7 @@ function chatReply(text){
   if(/leçon|lecon|lesson|pratique|pratiquer|étudie|etudie|exercice|entraîn|entrain|révis|revis/.test(n) && phrases.length){
     var p=phrases[Math.floor(Math.random()*phrases.length)];
     chatState.awaiting=p;
-    return 'D\'accord, pratiquons vos leçons ! Répétez après moi : ' + p.text;
+    return 'D\'accord, pratiquons vos leçons ! ' + (/\?\s*$/.test(p.text)?'Répondez : ':'Répétez après moi : ') + p.text;
   }
 
   /* user says something close to a lesson phrase — recognize and encourage */
@@ -810,11 +814,11 @@ window.startLessonChat=function(lid){
   chatState.lessonFilter=lid;
   chatState.awaiting=null;
   chatLog=[];
-  var phrases=lessonPhrases(lid);
+  var phrases=lessonPhrases(lid, true);
   if(phrases.length){
     var p=phrases[0];
     chatState.awaiting=p;
-    chatLog.push({who:'bot',text:'Bienvenue ! Pratiquons cette leçon ensemble. Répétez après moi : '+p.text});
+    chatLog.push({who:'bot',text:'Bienvenue ! Pratiquons cette leçon ensemble. ' + (/\?\s*$/.test(p.text)?'Répondez : ':'Répétez après moi : ') + p.text});
   }
   nav(viewChat,[],'💬 Chat');
 };
