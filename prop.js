@@ -1266,6 +1266,13 @@ window.quizPick = function(i){
     if(typeof reactWrong==='function') reactWrong();
   }
   renderQuizQ();
+  try{
+    const co = q.opts[q.correct];
+    const coTxt = (co&&typeof co==='object')?(co[LANG]||co.fr||''):co;
+    const exTxt = (q.expl&&q.expl[LANG])||'';
+    const say = (coTxt?coTxt+'. ':'')+exTxt;
+    if(say.trim()) speak(say.replace(/<[^>]*>/g,''), LANG);
+  }catch(e){}
 };
 window.quizNext = function(){
   const s = quiz;
