@@ -165,7 +165,7 @@ function requestedLangs(text){
  found=found.sort(function(a,b){return a[0]-b[0]}).map(function(x){return x[1]}).filter(function(x,i,a){return a.indexOf(x)===i});
  return found.length?found:['fr','ar','en'];
 }
-var speechRun=0,edgeAudio=null,wordTimer=null,loopOn=false,loopToken=0,phraseLoopToken=0,activePhraseLoop=null,generatedDraft=null;
+var speechRun=0,edgeAudio=null,wordTimer=null,loopOn=false,loopToken=0,phraseLoopToken=0,activePhraseLoop=null,generatedDraft=null,gameSpeechLoopToken=0;
 var UI_I18N={
 'أصوات Edge':{fr:'Voix Edge',en:'Edge voices'},'الرئيسية':{fr:'Accueil',en:'Home'},'لغة الواجهة':{fr:'Langue de l’interface',en:'Interface language'},'✨ إنشاء درس AI':{fr:'✨ Créer une leçon AI',en:'✨ Create AI lesson'},'📁 مجلد جديد':{fr:'📁 Nouveau dossier',en:'📁 New folder'},'💾 تصدير نسخة':{fr:'💾 Exporter',en:'💾 Export backup'},'📥 استيراد نسخة':{fr:'📥 Importer',en:'📥 Import backup'},
 'راجع بذكاء مع zeek AI':{fr:'Révisez intelligemment avec zeek AI',en:'Review smarter with zeek AI'},'ولّد دروس فرنسية بالذكاء الصناعي، أو الصق نصًا ثلاثيًا، ثم راجعه بالنطق المتكرر والكلمات التفاعلية.':{fr:'Générez des leçons de français avec l’IA, ou collez un texte trilingue, puis révisez avec la lecture en boucle et des mots interactifs.',en:'Generate French lessons with AI, or paste trilingual text, then review with looped speech and interactive words.'},'مجلدات ودروس هذا القسم.':{fr:'Dossiers et leçons de cette section.',en:'Folders and lessons in this section.'},'🏠 الرئيسية':{fr:'🏠 Accueil',en:'🏠 Home'},'↩ رجوع':{fr:'↩ Retour',en:'↩ Back'},'حذف':{fr:'Supprimer',en:'Delete'},
@@ -610,6 +610,16 @@ async function toggleLessonLoop(lesson){
   }
  }finally{if(btn)btn.classList.remove('on');loopOn=false}
 }
+function stopGameSpeechLoop(){gameSpeechLoopToken++;stopSpeech()}
+async function loopGameSpeech(text,lang){
+ stopGameSpeechLoop();if(!text)return;
+ var token=++gameSpeechLoopToken;
+ while(token===gameSpeechLoopToken){
+  await speakAudio(text,lang,null).catch(function(){});
+  if(token!==gameSpeechLoopToken)break;
+  await new Promise(function(r){setTimeout(r,260)});
+ }
+}
 function shuffleArr(x){x=x.slice();for(var i=x.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=x[i];x[i]=x[j];x[j]=t}return x}
 function sampleArr(x,n){return shuffleArr(x).slice(0,n)}
 function collectGameLessons(){
@@ -622,7 +632,7 @@ function gameCards(){
 }
 function gamePairs(){return gameCards().filter(function(x){return x.target&&x.meaning})}
 function gameShell(title,body){
- openSheet('<header><h3>🎮 '+esc(title)+'</h3><button class="iconbtn" id="closeSheet">✕</button></header>'+body);
+ stopGameSpeechLoop();openSheet('<header><h3>🎮 '+esc(title)+'</h3><button class="iconbtn" id="closeSheet">✕</button></header>'+body);
  document.getElementById('closeSheet').onclick=closeSheet;
 }
 function openGamesMenu(){
@@ -640,13 +650,13 @@ function startMatchGame(){
  window._match={l:null,r:null,hits:0,total:pairs.length};
  gameShell(tt('لعبة الوصل'),'<div class="gamescore">'+tt('النقاط')+': <span id="matchScore">0</span> / '+pairs.length+'</div><div class="gamecols"><div>'+left.map(function(o){return '<button class="gamebtn" data-ml="'+o.i+'">'+esc(o.x.target)+'</button>'}).join('')+'</div><div>'+right.map(function(o){return '<button class="gamebtn" data-mr="'+o.i+'">'+esc(o.x.meaning)+'</button>'}).join('')+'</div></div>');
  function check(){
-  var st=window._match;if(st.l==null||st.r==null)return;
+  var st=window._match;if(st.l==null||st.r==null)return;stopGameSpeechLoop();
   var lb=document.querySelector('[data-ml="'+st.l+'"]'),rb=document.querySelector('[data-mr="'+st.r+'"]');
   if(st.l===st.r){st.hits++;if(lb)lb.classList.add('good');if(rb)rb.classList.add('good');if(lb)lb.disabled=true;if(rb)rb.disabled=true;var sc=document.getElementById('matchScore');if(sc)sc.textContent=st.hits;if(st.hits>=st.total)setTimeout(function(){gameFinish(tt('لعبة الوصل'),st.hits,st.total)},650)}
   else{if(lb)lb.classList.add('bad');if(rb)rb.classList.add('bad');setTimeout(function(){if(lb)lb.classList.remove('bad','sel');if(rb)rb.classList.remove('bad','sel')},420)}
   st.l=null;st.r=null;
  }
- document.querySelectorAll('[data-ml]').forEach(function(b){b.onclick=function(){if(b.disabled)return;document.querySelectorAll('[data-ml]').forEach(function(x){x.classList.remove('sel')});b.classList.add('sel');window._match.l=+b.dataset.ml;check()}});
+ document.querySelectorAll('[data-ml]').forEach(function(b){b.onclick=function(){if(b.disabled)return;document.querySelectorAll('[data-ml]').forEach(function(x){x.classList.remove('sel')});b.classList.add('sel');window._match.l=+b.dataset.ml;var gp=pairs[+b.dataset.ml];if(gp)loopGameSpeech(gp.target,gp.lang);check()}});
  document.querySelectorAll('[data-mr]').forEach(function(b){b.onclick=function(){if(b.disabled)return;document.querySelectorAll('[data-mr]').forEach(function(x){x.classList.remove('sel')});b.classList.add('sel');window._match.r=+b.dataset.mr;check()}});
 }
 function startListeningGame(){
@@ -656,9 +666,9 @@ function startListeningGame(){
 function nextListeningQuestion(arr){
  var st=window._listen,q=st.used[st.round],wrong=sampleArr(arr.filter(function(x){return x.meaning!==q.meaning}),3),opts=shuffleArr([q].concat(wrong));
  gameShell(tt('لعبة الاستماع'),'<div class="gamescore">'+tt('النقاط')+': '+st.score+' / '+st.total+' · '+(st.round+1)+'/'+st.total+'</div><div class="actions"><button class="primary" id="hearBtn">🔊 '+tt('استمع')+'</button></div>'+opts.map(function(x){return '<button class="gamechoice" data-ans="'+esc(x.meaning)+'">'+esc(x.meaning)+'</button>'}).join(''));
- document.getElementById('hearBtn').onclick=function(){speakOnce(q.target,null,q.lang)};
- setTimeout(function(){speakOnce(q.target,null,q.lang)},250);
- document.querySelectorAll('[data-ans]').forEach(function(b){b.onclick=function(){var ok=b.dataset.ans===q.meaning;if(ok)st.score++;b.classList.add(ok?'good':'bad');document.querySelectorAll('[data-ans]').forEach(function(x){if(x.dataset.ans===q.meaning)x.classList.add('good');x.disabled=true});setTimeout(function(){st.round++;if(st.round>=st.total)gameFinish(tt('لعبة الاستماع'),st.score,st.total);else nextListeningQuestion(arr)},800)}});
+ document.getElementById('hearBtn').onclick=function(){loopGameSpeech(q.target,q.lang)};
+ setTimeout(function(){loopGameSpeech(q.target,q.lang)},250);
+ document.querySelectorAll('[data-ans]').forEach(function(b){b.onclick=function(){stopGameSpeechLoop();var ok=b.dataset.ans===q.meaning;if(ok)st.score++;b.classList.add(ok?'good':'bad');document.querySelectorAll('[data-ans]').forEach(function(x){if(x.dataset.ans===q.meaning)x.classList.add('good');x.disabled=true});setTimeout(function(){st.round++;if(st.round>=st.total)gameFinish(tt('لعبة الاستماع'),st.score,st.total);else nextListeningQuestion(arr)},800)}});
 }
 function normAnswer(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.,;:!?؟،«»"“”'’‘()[\]{}…_-]/g,'').replace(/\s+/g,' ').trim()}
 function startWritingGame(){
@@ -695,7 +705,7 @@ function nextRescueQuestion(){
  document.querySelectorAll('[data-rescue]').forEach(function(b){b.onclick=function(){var ok=b.dataset.rescue===answer;if(ok)st.score++;b.classList.add(ok?'good':'bad');document.querySelectorAll('[data-rescue]').forEach(function(x){if(x.dataset.rescue===answer)x.classList.add('good');x.disabled=true});if(ok)speakOnce(o.x.target,null,o.x.lang);setTimeout(function(){st.round++;if(st.round>=st.total)gameFinish(tt('إنقاذ الكلمات والعبارات'),st.score,st.total);else nextRescueQuestion()},900)}});
 }
 function openSheet(html){document.getElementById('sheet').innerHTML=html;document.getElementById('sheetBg').classList.add('show');localizeInterface()}
-function closeSheet(){var bg=document.getElementById('sheetBg'),was=!!(bg&&bg.classList.contains('show'));if(bg)bg.classList.remove('show');return was}
+function closeSheet(){stopGameSpeechLoop();var bg=document.getElementById('sheetBg'),was=!!(bg&&bg.classList.contains('show'));if(bg)bg.classList.remove('show');return was}
 function openVoiceSettings(){
  function group(lang,i){var voices=EDGE_VOICE_OPTIONS[lang]||[],cur=storedVoice(lang),opts=voices.concat([['device','صوت الجهاز']]);return '<details class="voicegroup" '+(i<3?'open':'')+'><summary><b>'+esc(EDGE_LANG_NAMES[lang]||lang)+'</b> <span class="meta">'+voices.length+' صوت</span></summary><select class="field" data-voicesel="'+lang+'">'+opts.map(function(x){return '<option value="'+x[0]+'" '+(cur===x[0]?'selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select><button class="ghost" data-testvoice="'+lang+'">تجربة</button></details>'}
  var langs=Object.keys(EDGE_VOICE_OPTIONS);
