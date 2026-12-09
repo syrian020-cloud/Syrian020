@@ -1,0 +1,44 @@
+// ===== RECYCLICC TP : Activités 1 à 6 =====
+(function(){
+const T3=(ar,fr,en)=>LANG==='ar'?ar:LANG==='fr'?fr:en;
+window.viewRecyTP=function(){
+  const spk=(txt,lang)=>'<button onclick="speak(this.dataset.t,this.dataset.l)" data-t="'+txt.replace(/"/g,'&quot;')+'" data-l="'+lang+'" style="background:none;border:none;font-size:.95rem;cursor:pointer;padding:0 2px">🔊</button>';
+  const tr=(fr,ar,en)=>'<div style="margin:7px 0;padding-bottom:6px;border-bottom:1px dashed rgba(255,255,255,.07)"><div dir="ltr" style="text-align:left">🇫🇷 '+fr+' '+spk(fr,'fr')+'</div><div dir="rtl" style="text-align:right;color:var(--text2);font-size:.85rem;margin-top:2px">🇸🇾 '+ar+' '+spk(ar,'ar')+'</div><div dir="ltr" style="text-align:left;color:var(--text2);font-size:.85rem;margin-top:2px">🇬🇧 '+en+' '+spk(en,'en')+'</div></div>';
+  const voc=(fr,ar,en)=>'<div style="margin:4px 0;padding:5px 8px;background:rgba(255,255,255,.03);border-radius:8px"><div dir="ltr" style="text-align:left;font-size:.9rem">🇫🇷 <b>'+fr+'</b> '+spk(fr,'fr')+'</div><div dir="rtl" style="text-align:right;color:var(--text2);font-size:.82rem">🇸🇾 '+ar+' '+spk(ar,'ar')+'</div><div dir="ltr" style="text-align:left;color:var(--text2);font-size:.82rem">🇬🇧 '+en+' '+spk(en,'en')+'</div></div>';
+  const H2=(t)=>'<div style="font-weight:800;color:var(--gold);margin:18px 0 4px;font-size:1.02rem;border-top:1px solid var(--line);padding-top:12px">'+t+'</div>';
+  let h='';
+  h+='<div style="background:var(--card2);border-radius:10px;padding:10px;margin:7px 0;font-size:.87rem;line-height:2">📋 <b>RECYCLICC – TP : Activités 1 à 6</b><br>إجابات فرنسية قصيرة جاهزة للنسخ في ورقة TP مع الترجمة للحفظ</div>';
+  h+=H2("ACTIVITÉ 1 – Démarrer le système – تشغيل النظام");
+  h+=tr("Je mets l'interrupteur principal et les trois interrupteurs de mise en service sous tension. J'ouvre la vanne d'air comprimé, j'initialise la machine en mode manuel, puis je passe en mode automatique et je règle les paramètres.","أوصل القاطع الرئيسي ومفاتيح التشغيل الثلاثة، وأفتح صمام الهواء المضغوط، وأهيّئ الآلة في الوضع اليدوي، ثم أنتقل إلى الوضع الآلي وأضبط الإعدادات.","I switch on the main power and the three start-up switches. I open the compressed-air valve, initialize the machine in manual mode, then switch to automatic mode and set the parameters.");
+  h+=H2("ACTIVITÉ 2 – Faire un cycle complet – تنفيذ دورة كاملة");
+  h+=tr("Je démarre le broyeur, puis le cycle de la machine. Je surveille le fonctionnement jusqu'à l'obtention des briquettes.","أشغّل الكسّارة، ثم أبدأ دورة الآلة، وأراقب التشغيل حتى الحصول على قوالب البريكيت.","I start the grinder, then the machine cycle. I monitor the operation until the briquettes are produced.");
+  h+=H2("ACTIVITÉ 3 – Arrêter le système – إيقاف النظام");
+  h+=tr("J'arrête le système à la fin du cycle en respectant les consignes de sécurité. En cas de danger, j'appuie sur l'arrêt d'urgence et je préviens l'enseignant.","أوقف النظام عند نهاية الدورة مع احترام تعليمات السلامة. وفي حالة الخطر، أضغط على زر التوقف الطارئ وأُبلغ الأستاذ.","I stop the system at the end of the cycle while following safety instructions. In case of danger, I press the emergency stop and inform the instructor.");
+  h+=H2("ACTIVITÉ 4 – MOE et MOS");
+  h+='<div dir="ltr" style="margin:6px 0;font-size:.9rem;font-weight:700;color:#7dd3fc">MOE – Matière d\'Œuvre d\'Entrée</div>';
+  h+=tr("La MOE est constituée des matières premières qui entrent dans la machine.","مادة الدخول هي المواد الأولية التي تدخل إلى الآلة.","The input material consists of the raw materials entering the machine.");
+  h+='<div dir="ltr" style="margin:6px 0;font-size:.9rem;font-weight:700;color:#7dd3fc">MOS – Matière d\'Œuvre de Sortie</div>';
+  h+=tr("La MOS est constituée des briquettes obtenues à la sortie de la machine.","مادة الخروج هي قوالب البريكيت الناتجة عند خروجها من الآلة.","The output material consists of the briquettes produced by the machine.");
+  h+=H2("ACTIVITÉ 5 – Critère de contrôle sur la MOS – معيار المراقبة");
+  h+=tr("Je contrôle l'aspect visuel, la fermeté et la bonne forme des briquettes.","أراقب المظهر الخارجي، والصلابة، والشكل الصحيح لقوالب البريكيت.","I check the appearance, firmness, and correct shape of the briquettes.");
+  h+=H2("ACTIVITÉ 6 – Réaction en cas de non-conformité – التصرف عند عدم المطابقة");
+  h+=tr("J'écarte le produit non conforme, je préviens l'enseignant et je note le problème sur la fiche de suivi.","أعزل المنتج غير المطابق، وأُبلغ الأستاذ، وأسجّل المشكلة في بطاقة المتابعة.","I separate the non-compliant product, inform the instructor, and record the problem on the monitoring sheet.");
+  h+=H2('Vocabulaire clé – أهم الكلمات للحفظ');
+  h+=voc("Broyeur","الكسّارة / المفرمة","Grinder / shredder");
+  h+=voc("Matières premières","المواد الأولية","Raw materials");
+  h+=voc("Interrupteur principal","القاطع الرئيسي","Main switch");
+  h+=voc("Interrupteurs de mise en service","مفاتيح التهيئة والتشغيل","Start-up switches");
+  h+=voc("Air comprimé","الهواء المضغوط","Compressed air");
+  h+=voc("Initialisation","التهيئة الأولية","Initialization");
+  h+=voc("Paramètres machine","إعدادات الآلة","Machine parameters");
+  h+=voc("Briquette","قالب مضغوط","Briquette");
+  h+=voc("Fermeté","التماسك / الصلابة","Firmness");
+  h+=voc("Produit non conforme","منتج غير مطابق","Non-compliant product");
+  h+=H2('Question possible du professeur – سؤال مهم قد يطرحه الأستاذ');
+  h+='<div style="margin:8px 0;padding:8px 10px;background:rgba(255,255,255,.03);border-radius:9px">';
+  h+=tr("Quelle est la différence entre RECYCLICC et ECOLPAP ?","ما الفرق بين RECYCLICC وECOLPAP؟","What is the difference between RECYCLICC and ECOLPAP?");
+  h+=tr("RECYCLICC fabrique des briquettes à partir de matières premières, tandis qu'ECOLPAP transforme des feuilles de papier en produit compacté.","آلة RECYCLICC تصنع قوالب مضغوطة من المواد الأولية، بينما آلة ECOLPAP تعالج أوراق الورق وتحولها إلى منتج مضغوط.","RECYCLICC makes briquettes from raw materials, whereas ECOLPAP processes paper sheets into a compacted product.");
+  h+='</div>';
+  show('<div style="padding:4px">'+h+'</div>');
+};
+})();

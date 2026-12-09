@@ -10,6 +10,9 @@ window.viewProdMenu=function(){
   html+=`<div class="lesson" onclick="nav(viewRecyclicc,[],'♻️')">
    <div class="lt">♻️ ${T3('آلة RECYCLICC SIMPLEX — الدرس الكامل','RECYCLICC SIMPLEX — leçon complète','RECYCLICC SIMPLEX — complete lesson')}</div>
    <div class="ls">${T3('62 سؤالاً وجواباً في 12 قسماً + المفردات بالصور — مع النطق','62 questions/réponses en 12 sections + vocabulaire illustré — audio','62 Q&A in 12 sections + illustrated vocabulary — audio')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(viewRecyTP,[],'📋')">
+   <div class="lt">📋 ${T3('RECYCLICC TP — الأنشطة الستة','RECYCLICC TP — activités 1 à 6','RECYCLICC TP — activities 1-6')}</div>
+   <div class="ls">${T3('إجابات جاهزة للنسخ في ورقة TP + مفردات + سؤال الأستاذ','Réponses prêtes pour la fiche TP + vocabulaire','Ready answers for the TP sheet + vocabulary')}</div></div>`;
   html+=`<div class="lesson" onclick="nav(viewRecy2,[],'♻️')">
    <div class="lt">♻️ ${T3('RECYCLICC — الجزء 2: المكوّنات والعمل والأعطال','RECYCLICC — partie 2 : composants, fonctionnement, pannes','RECYCLICC — part 2: components, operation, faults')}</div>
    <div class="ls">${T3('8 مكوّنات + دورة الإنتاج + أوامر التحكم + 5 أعطال + مراقبة الجودة + أسئلة الأستاذ','8 composants + cycle + commandes + 5 pannes + contrôle qualité + Q/R','8 components + cycle + controls + 5 faults + quality control + Q&A')}</div></div>`;
