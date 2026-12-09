@@ -22,6 +22,18 @@ window.viewProdMenu=function(){
   html+=`<div class="lesson" onclick="nav(startPropQuiz,['recy3q'],'🎯')">
    <div class="lt">🎯 ${T3('اختبار لوحة التحكم — الجزء 3','Quiz pupitre — partie 3','Panel quiz — part 3')}</div>
    <div class="ls">5 ${T3('أسئلة','questions','questions')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(viewExam4,[],'🎓')">
+   <div class="lt">🎓 ${T3('الامتحان الشامل — الأنظمة الأربعة','Examen général — les 4 systèmes','General exam — the 4 systems')}</div>
+   <div class="ls">${T3('ECOLPAP · RECYCLICC · PALETTICC · RAVOUX — أسئلة وأجوبة + مفردات + جمل الامتحان العملي','Q/R + vocabulaire + phrases examen','Q&A + vocabulary + exam phrases')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(viewEcoQA,[],'📄')">
+   <div class="lt">📄 ${T3('ECOLPAP — أسئلة الأستاذ في TP','ECOLPAP — questions du professeur','ECOLPAP — professor questions')}</div>
+   <div class="ls">${T3('20 سؤالاً وجواباً — تشغيل + كهرباء + سلامة + MOE/MOS','20 Q/R — fonctionnement + sécurité + MOE/MOS','20 Q&A — operation + safety + MOE/MOS')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(startPropQuiz,['exam4q'],'🎯')">
+   <div class="lt">🎯 ${T3('الامتحان الشامل — 10 أسئلة','Examen général — 10 questions','General exam — 10 questions')}</div>
+   <div class="ls">10 ${T3('أسئلة','questions','questions')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(startPropQuiz,['ecoorq'],'🎯')">
+   <div class="lt">🎯 ${T3('اختبار ECOLPAP الشفهي — 8 أسئلة','Test oral ECOLPAP — 8 questions','ECOLPAP oral test — 8 questions')}</div>
+   <div class="ls">8 ${T3('أسئلة','questions','questions')}</div></div>`;
   html+=`<div class="lesson" onclick="nav(startPropQuiz,['recy'],'♻️')">
    <div class="lt">🎯 ${T3('اختبار RECYCLICC — سؤال وجواب','Quiz RECYCLICC — questions/réponses','RECYCLICC quiz — Q&A')}</div>
    <div class="ls">12 ${T3('سؤالاً عن الأجزاء والتشغيل والسلامة','questions sur les parties, la conduite et la sécurité','questions on parts, operation and safety')}</div></div>`;
