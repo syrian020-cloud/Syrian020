@@ -914,9 +914,9 @@ function liveLoop(){
       });
     } else { liveCur=''; }
     /* restart — continuous listening */
-    setTimeout(liveLoop, 150);
+    setTimeout(liveLoop, 60);
   }).catch(function(){
-    if(liveActive) setTimeout(liveLoop, 400);
+    if(liveActive) setTimeout(liveLoop, 200);
   });
 }
 window.openLive=function(){
