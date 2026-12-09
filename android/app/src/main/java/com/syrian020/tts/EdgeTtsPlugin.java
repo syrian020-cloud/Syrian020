@@ -133,10 +133,11 @@ public class EdgeTtsPlugin extends Plugin {
 
     /** Small native HTTP bridge for YouTube caption endpoints. WebView fetch is
      * blocked by CORS there, while these endpoints are only read-only metadata. */
-    private static boolean isYoutubeApiUrl(String url) {
+    private static boolean isAllowedApiUrl(String url) {
         try {
             String host = new java.net.URL(url).getHost();
-            return "youtube.com".equals(host) || "www.youtube.com".equals(host);
+            return "youtube.com".equals(host) || "www.youtube.com".equals(host)
+                    || "text.pollinations.ai".equals(host);
         } catch (Exception e) {
             return false;
         }
@@ -146,7 +147,7 @@ public class EdgeTtsPlugin extends Plugin {
     public void postJson(PluginCall call) {
         final String url = call.getString("url");
         final String body = call.getString("body", "{}");
-        if (url == null || !url.startsWith("https://") || !isYoutubeApiUrl(url)) {
+        if (url == null || !url.startsWith("https://") || !isAllowedApiUrl(url)) {
             call.reject("missing or insecure url");
             return;
         }
@@ -172,7 +173,7 @@ public class EdgeTtsPlugin extends Plugin {
     @PluginMethod
     public void getText(PluginCall call) {
         final String url = call.getString("url");
-        if (url == null || !url.startsWith("https://") || !isYoutubeApiUrl(url)) {
+        if (url == null || !url.startsWith("https://") || !isAllowedApiUrl(url)) {
             call.reject("missing or insecure url");
             return;
         }
