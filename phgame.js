@@ -73,13 +73,13 @@ function phgRender(){
   const G=window.PHG;
   if(G.i>=G.qs.length){ phgEnd(); return; }
   const q=G.qs[G.i];
-  const qlang=LANG==='fr'?'ar':LANG==='en'?'en':'ar';
-  const tlang='fr';
+  const qlang=LANG==='fr'?'fr':LANG==='en'?'en':'ar';
+  const tlang=qlang;
   const qtext=q[qlang];
   const correct=q[tlang];
   const others=phgShuffle(G.pool.filter(p=>p.fr!==q.fr)).slice(0,2).map(p=>p[tlang]);
   const opts=phgShuffle([correct].concat(others));
-  const tname=tlang==='fr'?'🇫🇷':'🇸🇾';
+  const tname=tlang==='fr'?'🇫🇷':tlang==='en'?'🇬🇧':'🇸🇾';
   let h='<div style="padding:6px">';
   h+='<div style="display:flex;justify-content:space-between;align-items:center;font-size:.82rem;color:var(--text2);margin-bottom:8px"><span>🎮 '+T3('سؤال','Question','Question')+' '+(G.i+1)+'/'+G.qs.length+'</span><span>⭐ '+G.score+'</span></div>';
   h+='<div style="background:var(--card2);border-radius:10px;padding:12px;margin:8px 0;font-size:.95rem;line-height:1.9" dir="auto">'+qtext+' <button onclick="event.stopPropagation();speak(this.dataset.t,this.dataset.l)" data-t="'+qtext.replace(/"/g,'&quot;')+'" data-l="'+qlang+'" style="background:none;border:none;font-size:1rem;cursor:pointer">🔊</button></div>';
