@@ -37,6 +37,36 @@ window.viewProdMenu=function(){
   html+=`<div class="lesson" onclick="nav(startPropQuiz,['ecoorq'],'🎯')">
    <div class="lt">🎯 ${T3('اختبار ECOLPAP الشفهي — 8 أسئلة','Test oral ECOLPAP — 8 questions','ECOLPAP oral test — 8 questions')}</div>
    <div class="ls">8 ${T3('أسئلة','questions','questions')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(viewRecyProf,[],'♻️')">
+   <div class="lt">♻️ ${T3('RECYCLICC — أسئلة الأستاذ 20 س/ج','RECYCLICC — questions du professeur','RECYCLICC — professor questions')}</div>
+   <div class="ls">${T3('تشغيل + أوامر + سلامة بالصور + جودة + الجملة الذهبية','Fonctionnement + sécurité + qualité + phrase en or','Operation + safety + quality + golden phrase')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(viewPalett,[],'📦')">
+   <div class="lt">📦 ${T3('PALETTICC — درس كامل TP','PALETTICC — TP complet','PALETTICC — full TP lesson')}</div>
+   <div class="ls">${T3('6 أنشطة + 20 مفردة + أوامر + سلامة + أسئلة أستاذ — كلها بالصور','6 activités + vocabulaire + sécurité + Q/R — illustré','6 activities + vocabulary + safety + Q&A — illustrated')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(viewEcoPannes,[],'📄')">
+   <div class="lt">📄 ${T3('ECOLPAP — الأعطال والمشكلات وحلولها','ECOLPAP — pannes et anomalies','ECOLPAP — faults and anomalies')}</div>
+   <div class="ls">${T3('الدرس 39: 20 عطلاً + شرح المشكلة للمشرف + الجملة الذهبية','Leçon 39 : 20 pannes + phrases + phrase en or','Lesson 39: 20 faults + phrases + golden phrase')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(viewRavQCM,[],'💊')">
+   <div class="lt">💊 ${T3('RAVOUX — مراجعة التشغيل والمفردات','RAVOUX — révision mise en service','RAVOUX — operation review')}</div>
+   <div class="ls">${T3('مفردات القارورة والسدادة والحساس + الجملة الذهبية','Vocabulaire flacon + capteur + phrase en or','Bottle vocabulary + sensor + golden phrase')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(viewLesson16,[],'🗣️')">
+   <div class="lt">🗣️ ${T3('الدرس 16 — التواصل المهني في المصنع','Leçon 16 — communication en usine','Lesson 16 — workplace communication')}</div>
+   <div class="ls">${T3('الإبلاغ عن عطل + طلب الصيانة + تسليم الوردية + حوار واقعي','Signaler une panne + maintenance + transmission + dialogue','Report a fault + maintenance + handover + dialogue')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(startPropQuiz,['recyprofq'],'🎯')">
+   <div class="lt">🎯 ${T3('امتحان RECYCLICC — 10 أسئلة','Examen RECYCLICC — 10 questions','RECYCLICC exam — 10 questions')}</div>
+   <div class="ls">10 ${T3('أسئلة','questions','questions')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(startPropQuiz,['paletq'],'🎯')">
+   <div class="lt">🎯 ${T3('امتحان PALETTICC — 10 أسئلة','Examen PALETTICC — 10 questions','PALETTICC exam — 10 questions')}</div>
+   <div class="ls">10 ${T3('أسئلة','questions','questions')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(startPropQuiz,['eco16q'],'🎯')">
+   <div class="lt">🎯 ${T3('امتحان ECOLPAP — 16 سؤالاً','Examen ECOLPAP — 16 questions','ECOLPAP exam — 16 questions')}</div>
+   <div class="ls">16 ${T3('سؤالاً','questions','questions')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(startPropQuiz,['rav20q'],'🎯')">
+   <div class="lt">🎯 ${T3('امتحان RAVOUX — 20 سؤالاً','Examen RAVOUX — 20 questions','RAVOUX exam — 20 questions')}</div>
+   <div class="ls">20 ${T3('سؤالاً','questions','questions')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(startPropQuiz,['com5q'],'🎯')">
+   <div class="lt">🎯 ${T3('اختبار التواصل المهني — 5 أسئلة','Test communication — 5 questions','Communication test — 5 questions')}</div>
+   <div class="ls">5 ${T3('أسئلة','questions','questions')}</div></div>`;
   html+=`<div class="lesson" onclick="nav(startPropQuiz,['recy'],'♻️')">
    <div class="lt">🎯 ${T3('اختبار RECYCLICC — سؤال وجواب','Quiz RECYCLICC — questions/réponses','RECYCLICC quiz — Q&A')}</div>
    <div class="ls">12 ${T3('سؤالاً عن الأجزاء والتشغيل والسلامة','questions sur les parties, la conduite et la sécurité','questions on parts, operation and safety')}</div></div>`;
