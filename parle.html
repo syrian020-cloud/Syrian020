@@ -555,7 +555,9 @@ function detectFlag(text){
 /* split lesson text into phrases */
 function splitPhrases(text){
   var parts=text.split(/(?<=[.!؟?…\n])\s+/);
-  return parts.map(function(p){return p.trim()}).filter(Boolean);
+  return parts.map(function(p){
+    return p.trim().replace(/^[#*\-\u2022\d]+[.)\]:\s]+/, '').replace(/^\d+\s*[.)\-]?\s+/, '').trim();
+  }).filter(function(p){ return p && p.replace(/[^\p{L}]/gu,'').length>=2; });
 }
 
 /* ---------- views ---------- */
