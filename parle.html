@@ -73,7 +73,7 @@ select.txtinp option{background:#16213a}
 </style>
 </head>
 <body>
-<header><button id="backBtn" onclick="goBack()" style="visibility:hidden">←</button><h1 id="hdr">🎤 Parle</h1><button id="chatBtn" onclick="openGlobalChat()" style="background:var(--glass);border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:.95rem;padding:5px 10px;cursor:pointer">💬</button><button id="voiceBtn" onclick="voiceMenu()" style="background:var(--glass);border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:.95rem;padding:5px 10px;cursor:pointer">🎙</button><button id="langBtn" onclick="cycleLang()">🌐 عربي</button></header>
+<header><button id="backBtn" onclick="goBack()" style="visibility:hidden">←</button><h1 id="hdr">🎤 Parle</h1><button id="liveBtn" onclick="openLive()" style="background:var(--glass);border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:.95rem;padding:5px 10px;cursor:pointer">📝</button><button id="chatBtn" onclick="openGlobalChat()" style="background:var(--glass);border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:.95rem;padding:5px 10px;cursor:pointer">💬</button><button id="voiceBtn" onclick="voiceMenu()" style="background:var(--glass);border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:.95rem;padding:5px 10px;cursor:pointer">🎙</button><button id="langBtn" onclick="cycleLang()">🌐 عربي</button></header>
 <main id="app"></main>
 <script src="edge-tts.js"></script>
 <script>
@@ -114,6 +114,7 @@ function trLang(id){ var r=TRLANGS[0]; TRLANGS.forEach(function(l){ if(l.id===id
 function nav(fn,args,title){ navStack.push({fn:fn,args:args,title:title}); $('backBtn').style.visibility='visible'; $('hdr').textContent=title; fn.apply(null,args); }
 function goBack(){
   stopLoop(); if(listening) stopListen();
+  if(liveActive){ liveActive=false; try{ getSR().stop(); }catch(e){} }
   navStack.pop();
   if(navStack.length){ var p=navStack[navStack.length-1]; navStack.pop(); nav(p.fn,p.args,p.title); }
   else { $('backBtn').style.visibility='hidden'; $('hdr').textContent=hdrHome(); viewHome(); }
@@ -863,6 +864,99 @@ function pickDrill(phrases){
   var p=phrases[Math.floor(Math.random()*phrases.length)];
   return {ask:p, answer:null};
 }
+
+/* ---------- live transcription (understand the teacher) ---------- */
+var liveActive=false, liveSegs=[], liveCur='';
+function tr8n(text, cb){
+  /* free no-key translation via MyMemory */
+  fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair=fr|ar')
+   .then(function(r){ return r.json(); })
+   .then(function(j){
+     var t=(j&&j.responseData&&j.responseData.translatedData)||(j&&j.responseData&&j.responseData.translatedText)||'';
+     cb(t||'');
+   }).catch(function(){ cb(''); });
+}
+function renderLive(){
+  var fr=$('livefr'), ar=$('livear');
+  if(!fr||!ar) return;
+  var hf='', ha='';
+  liveSegs.forEach(function(sg){
+    hf+='<div style="margin-bottom:8px;padding:8px 10px;background:var(--glass);border-radius:10px">'+esc(sg.fr)+'</div>';
+    ha+='<div style="margin-bottom:8px;padding:8px 10px;background:var(--glass);border-radius:10px" dir="rtl">'+esc(sg.ar||'…')+'</div>';
+  });
+  if(liveCur) hf+='<div style="padding:8px 10px;border:1px dashed var(--line);border-radius:10px;color:var(--text2)">'+esc(liveCur)+'</div>';
+  fr.innerHTML=hf||'<div style="color:var(--text2);text-align:center;padding:20px">…</div>';
+  ar.innerHTML=ha||'<div style="color:var(--text2);text-align:center;padding:20px">…</div>';
+  fr.scrollTop=fr.scrollHeight; ar.scrollTop=ar.scrollHeight;
+}
+function liveLoop(){
+  if(!liveActive) return;
+  SR=getSR();
+  if(!SR){ liveActive=false; return; }
+  try{ SR.removeAllListeners(); }catch(e){}
+  try{
+    SR.addListener('partialResults', function(d){
+      if(d && d.matches && d.matches.length){ liveCur=d.matches[0]; renderLive(); }
+    });
+  }catch(e){}
+  SR.start({language:'fr-FR', maxResults:1, partialResults:true, popup:false, prompt:''}).then(function(res){
+    if(!liveActive) return;
+    var finalTxt='';
+    if(res && res.matches && res.matches.length) finalTxt=res.matches[0];
+    else if(liveCur) finalTxt=liveCur;
+    if(finalTxt){
+      var seg={fr:finalTxt, ar:''};
+      liveSegs.push(seg);
+      liveCur='';
+      renderLive();
+      tr8n(finalTxt, function(ar){
+        seg.ar=ar||'—';
+        renderLive();
+      });
+    } else { liveCur=''; }
+    /* restart — continuous listening */
+    setTimeout(liveLoop, 150);
+  }).catch(function(){
+    if(liveActive) setTimeout(liveLoop, 400);
+  });
+}
+window.openLive=function(){
+  nav(viewLive,[],'📝 Live');
+};
+function viewLive(){
+  stopLoop();
+  var mc=$('main');
+  mc.innerHTML=
+   '<div class="card" style="font-size:.85rem;color:var(--text2)" dir="'+(LANG==='ar'?'rtl':'ltr')+'">📝 '+T('استماع مباشر — يستمع للفرنسية باستمرار ويكتبها فوق ويترجمها للعربية تحت. اضغط الميكروفون للبدء ولا يتوقف حتى تضغطه مجدداً.','Écoute directe — transcription française en haut, traduction arabe en bas.','Live listening — French transcript on top, Arabic translation below.')+'</div>'+
+   '<div style="text-align:center;margin:10px 0"><button id="livemic" class="micbtn" style="width:74px;height:74px;font-size:1.9rem" onclick="liveToggle()">🎤</button><div id="livestatus" class="micst"></div></div>'+
+   '<div style="display:grid;grid-template-rows:1fr 1fr;gap:8px;height:52vh">'+
+    '<div style="display:flex;flex-direction:column"><div style="font-weight:800;margin-bottom:4px">🇫🇷 Français</div><div id="livefr" style="flex:1;overflow-y:auto;font-size:.95rem;line-height:1.6"></div></div>'+
+    '<div style="display:flex;flex-direction:column"><div style="font-weight:800;margin-bottom:4px">🇸🇾 العربية</div><div id="livear" style="flex:1;overflow-y:auto;font-size:.95rem;line-height:1.6"></div></div>'+
+   '</div>';
+  renderLive();
+}
+window.liveToggle=function(){
+  if(liveActive){
+    liveActive=false;
+    try{ getSR().stop(); }catch(e){}
+    var lm=$('livemic'); if(lm) lm.classList.remove('rec');
+    var st=$('livestatus'); if(st) st.textContent='';
+    return;
+  }
+  SR=getSR();
+  if(!SR){ alert(T('التعرف الصوتي غير متوفر هنا — جرّب على الهاتف.','Test sur le téléphone.','Test on your phone.')); return; }
+  stopLoop();
+  if(window.EdgeTTS && EdgeTTS.stop) try{EdgeTTS.stop()}catch(e){}
+  SR.requestPermissions().then(function(){
+    liveActive=true;
+    var lm=$('livemic'); if(lm) lm.classList.add('rec');
+    var st=$('livestatus'); if(st) st.textContent=T('🔴 يستمع باستمرار...','🔴 Écoute continue...','🔴 Continuous listening...');
+    liveLoop();
+  }).catch(function(){
+    alert(T('إذن الميكروفون مرفوض.','Autorisation micro refusée.','Mic permission denied.'));
+  });
+};
+
 var chatState={awaiting:null, lessonFilter:null, langChoice:null};
 function chatReplySimple(text){
   var n=norm(text);
