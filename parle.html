@@ -124,11 +124,20 @@ document.addEventListener('deviceready', function(){
       Capacitor.Plugins.App.addListener('backButton', function(){
         if(sheetEl){ closeSheet(); return; }
         if(navStack.length) goBack();
-        else Capacitor.Plugins.App.exitApp();
+        else confirmExit();
       });
     }
   }catch(e){}
 });
+window.confirmExit=function(){
+  var inner='<div style="font-weight:800;margin-bottom:10px;text-align:center" dir="'+(LANG==='ar'?'rtl':'ltr')+'">🚪 '+T('هل تريد الخروج من التطبيق؟','Quitter l\'application ?','Exit the app?')+'</div>'+
+   '<button class="sheetbtn" style="color:var(--red)" onclick="reallyExit()">✔ '+T('نعم، خروج','Oui, quitter','Yes, exit')+'</button>'+
+   '<button class="sheetbtn" onclick="closeSheet()">'+T('لا، ابقاء','Non, rester','No, stay')+'</button>';
+  openSheet(inner);
+};
+window.reallyExit=function(){
+  try{ Capacitor.Plugins.App.exitApp(); }catch(e){}
+};
 function refreshCurrent(){
   if(navStack.length){ var p=navStack[navStack.length-1]; navStack.pop(); nav(p.fn,p.args,p.title); }
   else viewHome();
