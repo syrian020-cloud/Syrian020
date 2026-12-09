@@ -874,7 +874,7 @@ function viewVideo(){
   var h='<div class="card" style="font-size:.85rem;color:var(--text2)" dir="'+(LANG==='ar'?'rtl':'ltr')+'">🎬 '+T('ارفع فيديو أو صوتاً — يفرّغه الذكاء الاصطناعي سطوراً متزامنة مع التشغيل، وبجانب كل سطر نطق loop. أول مرة يحتاج إنترنت لتحميل النموذج (~40MB) ثم يعمل دائماً.','Importe une vidéo — transcription IA synchronisée.','Upload video/audio — AI transcription synced line by line.')+'</div>'+
    '<input type="file" id="vidfile" accept="video/*,audio/*" style="display:none" onchange="vidPicked(this)">'+
    '<button class="bigbtn" onclick="document.getElementById(\'vidfile\').click()">📂 '+T('اختيار فيديو / صوت','Choisir vidéo / audio','Pick video / audio')+'</button>'+
-   '<div id="vidstage"></div>';
+   '<div style="margin:6px 0">⇄ '+trLangPicker()+'</div><div id="vidstage"></div>';
   show(h);
 }
 window.vidPicked=function(inp){
@@ -964,7 +964,8 @@ function renderVidSubs(){
   vidSubs.forEach(function(sg,i){
     h+='<div class="subline" data-i="'+i+'" style="display:flex;align-items:center;gap:6px;padding:7px 8px;margin-bottom:6px;background:var(--glass);border-radius:10px;border:1px solid transparent;cursor:pointer" onclick="vidSeek('+sg.start+')">'+
      '<button class="flagbtn" onclick="event.stopPropagation();flagLoop(this,this.dataset.t,\'fr\')" data-t="'+esc(sg.text)+'">🇫🇷</button>'+
-     '<span style="flex:1;font-size:.92rem;line-height:1.5">'+esc(sg.text)+'</span>'+
+     '<span style="flex:1;font-size:.92rem;line-height:1.5">'+esc(sg.text)+(sg.tr?'<br><span dir="auto" style="color:#7dd3fc;font-size:.85rem">'+esc(sg.tr)+'</span>':'')+'</span>'+
+     '<button onclick="event.stopPropagation();trSub('+i+')" style="background:none;border:none;color:#7dd3fc;cursor:pointer;font-size:.8rem;padding:2px">⇄</button>'+
      '<span style="font-size:.7rem;color:var(--text2)">'+fmtTime(sg.start)+'</span></div>';
   });
   box.innerHTML=h;
@@ -974,6 +975,17 @@ function fmtTime(t){
   var m=Math.floor(t/60), ss=t%60;
   return m+':'+(ss<10?'0':'')+ss;
 }
+window.trSub=function(i){
+  var sg=vidSubs[i];
+  if(!sg) return;
+  if(sg.tr){ sg.tr=''; renderVidSubs(); return; }
+  sg.tr='…';
+  renderVidSubs();
+  tr8n(sg.text, function(t){
+    sg.tr=t||'—';
+    renderVidSubs();
+  });
+};
 window.vidSeek=function(t){
   var v=$('vidplayer');
   if(v){ v.currentTime=t; v.play(); }
@@ -993,8 +1005,22 @@ function vidSync(ct){
 
 /* ---------- live transcription (understand the teacher) ---------- */
 var liveActive=false, liveSegs=[], liveCur='';
+function trTarget(){ try{ return localStorage.getItem('parle_trlang')||'ar'; }catch(e){ return 'ar'; } }
+window.setTrTarget=function(l){
+  try{ localStorage.setItem('parle_trlang', l); }catch(e){}
+};
+function trLangPicker(){
+  var cur=trTarget();
+  var opts=[['ar','🇸🇾 العربية'],['en','🇬🇧 English'],['de','🇩🇪 Deutsch'],['es','🇪🇸 Español'],['it','🇮🇹 Italiano'],['tr','🇹🇷 Türkçe']];
+  var h='<select onchange="setTrTarget(this.value)" style="background:var(--glass);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:3px 6px;font-size:.8rem">';
+  opts.forEach(function(o){
+    h+='<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>';
+  });
+  h+='</select>';
+  return h;
+}
 function tr8n(text, cb){
-  var url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=fr&tl=ar&dt=t&q='+encodeURIComponent(text);
+  var url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=fr&tl='+trTarget()+'&dt=t&q='+encodeURIComponent(text);
   function done(j){
     var t='';
     try{ if(j && j[0]) j[0].forEach(function(seg){ if(seg&&seg[0]) t+=seg[0]; }); }catch(e){}
@@ -1012,7 +1038,7 @@ function tr8n(text, cb){
   fetch(url).then(function(r){ return r.json(); }).then(done).catch(function(){ tr8nMyMem(text,cb); });
 }
 function tr8nMyMem(text, cb){
-  fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair=fr|ar')
+  fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair=fr|'+trTarget())
    .then(function(r){ return r.json(); })
    .then(function(j){
      var t=(j&&j.responseData&&j.responseData.translatedText)||'';
@@ -1085,7 +1111,7 @@ function viewLive(){
   mc.innerHTML=
    '<div class="card" style="font-size:.85rem;color:var(--text2)" dir="'+(LANG==='ar'?'rtl':'ltr')+'">📝 '+T('استماع مباشر — يستمع للفرنسية باستمرار ويكتبها فوق ويترجمها للعربية تحت. اضغط الميكروفون للبدء ولا يتوقف حتى تضغطه مجدداً.','Écoute directe — transcription française en haut, traduction arabe en bas.','Live listening — French transcript on top, Arabic translation below.')+'</div>'+
    '<div style="text-align:center;margin:10px 0"><button id="livemic" class="micbtn" style="width:74px;height:74px;font-size:1.9rem" onclick="liveToggle()">🎤</button><div id="livestatus" class="micst"></div></div>'+
-   '<div style="font-weight:800;margin-bottom:4px">🇫🇷 Français <span style="color:#7dd3fc">/ 🇸🇾 العربية</span></div>'+
+   '<div style="font-weight:800;margin-bottom:4px">🇫🇷 Français <span style="color:#7dd3fc">⇄</span> '+trLangPicker()+'</div>'+
    '<div id="livefr" style="overflow-y:auto;font-size:.95rem;line-height:1.6;height:56vh"></div>';
   renderLive();
 }
