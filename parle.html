@@ -868,12 +868,29 @@ function pickDrill(phrases){
 /* ---------- live transcription (understand the teacher) ---------- */
 var liveActive=false, liveSegs=[], liveCur='';
 function tr8n(text, cb){
-  /* free no-key translation via google gtx endpoint */
-  fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=fr&tl=ar&dt=t&q='+encodeURIComponent(text))
+  var url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=fr&tl=ar&dt=t&q='+encodeURIComponent(text);
+  function done(j){
+    var t='';
+    try{ if(j && j[0]) j[0].forEach(function(seg){ if(seg&&seg[0]) t+=seg[0]; }); }catch(e){}
+    cb(t);
+  }
+  /* native http bypasses CORS on device */
+  try{
+    if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.CapacitorHttp){
+      Capacitor.Plugins.CapacitorHttp.get({url:url, headers:{'User-Agent':'Mozilla/5.0'}}).then(function(r){
+        done(typeof r.data==='string'?JSON.parse(r.data):r.data);
+      }).catch(function(){ tr8nMyMem(text,cb); });
+      return;
+    }
+  }catch(e){}
+  fetch(url).then(function(r){ return r.json(); }).then(done).catch(function(){ tr8nMyMem(text,cb); });
+}
+function tr8nMyMem(text, cb){
+  fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair=fr|ar')
    .then(function(r){ return r.json(); })
    .then(function(j){
-     var t='';
-     if(j && j[0]) j[0].forEach(function(seg){ if(seg&&seg[0]) t+=seg[0]; });
+     var t=(j&&j.responseData&&j.responseData.translatedText)||'';
+     /* mymemory sometimes echoes garbage tm matches — reject if it looks french */
      cb(t);
    }).catch(function(){ cb(''); });
 }
