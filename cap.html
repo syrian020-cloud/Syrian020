@@ -408,7 +408,13 @@ function toggleMute(){
 document.getElementById('muteBtn').textContent = MUTED ? '🔇' : '🔊';
   if(!MUTED) sndCorrect();
 }
-function speak(text, lang){ if(window.EdgeTTS){ EdgeTTS.play(text, lang||'fr').catch(()=>{}); } }
+var __speakQ = Promise.resolve();
+function speak(text, lang){
+  if(!window.EdgeTTS) return;
+  __speakQ = __speakQ.then(function(){
+    return EdgeTTS.play(text, lang||'fr').catch(function(){});
+  });
+}
 function speakExLang(tk, i, lang){
   const ex = tb(tk).examples[i];
   speak(ex.expl[lang], lang);
