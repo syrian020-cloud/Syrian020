@@ -149,6 +149,9 @@ window.viewJqMenu=function(){
   PARTS.forEach((p,i)=>{
     html+='<div class="lesson" onclick="nav(startPropQuiz,[\'jq'+(i+1)+'\'],\''+p.icon+'\')"><div class="lt">'+p.icon+' '+T3(p.ar,p.fr,p.en)+'</div><div class="ls">'+p.qa.length+' '+T3('أسئلة','questions','questions')+'</div></div>';
   });
+  if(window.JQ_SERIES) JQ_SERIES.forEach(s=>{
+    html+='<div class="lesson" style="border-color:var(--gold)" onclick="nav(viewJqSerie,['+s.n+'],\'📚\')"><div class="lt">📚 '+T3(s.ar,s.fr,s.en)+'</div><div class="ls">5 '+T3('أقسام + امتحان السلسلة — 50 سؤالاً','parties + examen — 50 questions','topics + exam — 50 questions')+'</div></div>';
+  });
   html+='<div class="lesson" onclick="nav(startPropQuiz,[\'jqall\'],\'🎓\')"><div class="lt">🎓 '+T3('الامتحان الشامل — كل الأسئلة','Examen complet — toutes les questions','Full exam — all questions')+'</div><div class="ls">100 '+T3('أسئلة','questions','questions')+'</div></div>';
   show(html);
   fabVis(false);
