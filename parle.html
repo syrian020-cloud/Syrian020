@@ -837,6 +837,7 @@ window.startLessonChat=function(lid){
     chatLog.push({who:'bot',text:'Bienvenue ! Pratiquons cette leçon ensemble. ' + (/\?\s*$/.test(dr.ask.text)?'Répondez : ':'Répétez après moi : ') + dr.ask.text});
   }
   nav(viewChat,[],'💬 Chat');
+  if(chatLog.length) speak(chatLog[0].text,'fr');
 };
 function viewChat(){
   removeFab();
