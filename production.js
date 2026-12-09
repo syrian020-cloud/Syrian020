@@ -91,6 +91,21 @@ window.viewProdMenu=function(){
   html+=`<div class="lesson" onclick="nav(startPropQuiz,['lotvfq'],'🎯')">
    <div class="lt">🎯 ${T3('اختبار الدفعة 3 — صح أم خطأ','Test 3 — Vrai ou Faux','Test 3 — True or False')}</div>
    <div class="ls">10 ${T3('أسئلة','questions','questions')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(viewProdTopics,[],'🏭')">
+   <div class="lt">🏭 ${T3('مواضيع الإنتاج — GRETA وبرنامج المراجعة','Production — sujets GRETA','Production — GRETA topics')}</div>
+   <div class="ls">${T3('مراقبة + جودة + صيانة مستوى 1 + تزويد + عدم مطابقة + 6 مواضيع إضافية + 13 خطوة مراجعة','Surveillance + qualité + maintenance + programme 13 étapes','Monitoring + quality + maintenance + 13-step program')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(viewSurvProd,[],'🏭')">
+   <div class="lt">🏭 ${T3('الدرس 3 — مراقبة الإنتاج','Leçon 3 — surveillance de production','Lesson 3 — production monitoring')}</div>
+   <div class="ls">${T3('الإعدادات بالصور + فحص المنتجات + الفحص الدوري + التزويد + الحالات غير الطبيعية + حوار','Paramètres illustrés + contrôles + anomalies + dialogue','Illustrated parameters + checks + anomalies + dialogue')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(viewQualCtrl,[],'✅')">
+   <div class="lt">✅ ${T3('الدرس 4 — الجودة والمنتجات غير المطابقة','Leçon 4 — contrôle qualité','Lesson 4 — quality control')}</div>
+   <div class="ls">${T3('العيوب بالصور + إجراء العزل + وثائق الجودة + 30 سؤالاً وجواباً','Défauts illustrés + isolement + 30 Q/R','Illustrated defects + isolation + 30 Q&A')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(startPropQuiz,['survqcm'],'🎯')">
+   <div class="lt">🎯 ${T3('اختبار مراقبة الإنتاج — 8 أسئلة','Quiz surveillance — 8 questions','Monitoring quiz — 8 questions')}</div>
+   <div class="ls">8 ${T3('أسئلة','questions','questions')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(startPropQuiz,['qualqcm'],'🎯')">
+   <div class="lt">🎯 ${T3('اختبار الجودة — 5 أسئلة','Quiz qualité — 5 questions','Quality quiz — 5 questions')}</div>
+   <div class="ls">5 ${T3('أسئلة','questions','questions')}</div></div>`;
   html+=`<div class="lesson" onclick="nav(startPropQuiz,['recy'],'♻️')">
    <div class="lt">🎯 ${T3('اختبار RECYCLICC — سؤال وجواب','Quiz RECYCLICC — questions/réponses','RECYCLICC quiz — Q&A')}</div>
    <div class="ls">12 ${T3('سؤالاً عن الأجزاء والتشغيل والسلامة','questions sur les parties, la conduite et la sécurité','questions on parts, operation and safety')}</div></div>`;
