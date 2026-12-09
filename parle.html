@@ -890,7 +890,8 @@ function chatReply(text){
     var res=compareSpeech(expected.text, text);
     var isQuestion=/[?\u061F]\s*$/.test(target.text);
     var drill=pickDrill(phrases);
-    if(res.score>=65){
+    var noMiss=res.marks.indexOf('miss')<0;
+    if(res.score>=80 && noMiss){
       if(drill.ask){
         chatState.awaiting=drill.ask;
         chatState.expectAnswer=drill.answer;
