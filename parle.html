@@ -903,7 +903,7 @@ function chatReply(text){
       chatState.awaiting=target;
       chatState.expectAnswer=(expected!==target)?expected:null;
       if(isQuestion && expected!==target){
-        return CT('Pas tout à fait — la réponse est : « ','Not quite — the answer is: « ','ليس تماماً — الجواب: « ')+expected.text+CT(' ». Essayez encore : ',' ». Try again: ',' ». حاول مجدداً: ')+target.text;
+        return CT('Pas tout à fait — la réponse est : ','Not quite — the answer is: ','ليس تماماً — الجواب: ')+'[[A]]'+expected.text+'[[/A]]'+CT('. Essayez encore : ','. Try again: ','. حاول مجدداً: ')+target.text;
       }
       return CT('Presque ! Écoutez et répétez encore : ','Almost! Listen and repeat again: ','قريب! استمع وكرّر مجدداً: ') + target.text;
     }
@@ -1037,13 +1037,26 @@ function viewChat(){
   h+='<div style="font-size:.78rem;color:var(--text2);text-align:center" dir="'+(LANG==='ar'?'rtl':'ltr')+'">'+T('جرّب: Bonjour / Comment allez-vous / Je m\'appelle... / Je travaille dans une usine / J\'habite à Strasbourg','Essaie : Bonjour / Comment allez-vous / Je m\'appelle...','Try: Bonjour / Comment allez-vous / Je m\'appelle...')+'</div>';
   show(h);
 }
+function plainChat(t){ return t.replace(/\[\[A\]\]/g,'').replace(/\[\[\/A\]\]/g,''); }
+function fmtChatText(t){
+  var e=esc(t);
+  return e.replace(/\[\[A\]\](.*?)\[\[\/A\]\]/g, function(_,ans){
+    return '<span class="ansrev" data-ans="'+ans.replace(/"/g,'&quot;')+'" onclick="revealAns(event,this)" style="display:inline-block;background:#f59e0b22;border:1px solid #f59e0b;border-radius:8px;padding:2px 8px;cursor:pointer;color:#fbbf24;font-weight:700">👁 '+ans.replace(/\S/g,'•')+'</span>';
+  });
+}
+window.revealAns=function(ev,el){
+  ev.stopPropagation();
+  var ans=el.getAttribute('data-ans');
+  el.outerHTML='<b style="color:#4ade80">'+ans+'</b>';
+  speak(ans, chatState.langChoice||'fr');
+};
 function renderChatLog(){
   var h='';
   chatLog.forEach(function(m,i){
     if(m.who==='me'){
-      h+='<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><div onclick="speak(this.dataset.t,\'fr\')" data-t="'+esc(m.text)+'" style="background:linear-gradient(135deg,#6366f1,#38bdf8);border-radius:16px 16px 4px 16px;padding:10px 13px;max-width:80%;font-size:.92rem;cursor:pointer">'+esc(m.text)+'</div></div>';
+      h+='<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><div onclick="speak(this.dataset.t,this.dataset.l)" data-t="'+esc(plainChat(m.text))+'" data-l="'+(chatState.langChoice||'fr')+'" style="background:linear-gradient(135deg,#6366f1,#38bdf8);border-radius:16px 16px 4px 16px;padding:10px 13px;max-width:80%;font-size:.92rem;cursor:pointer">'+esc(m.text)+'</div></div>';
     } else {
-      h+='<div style="display:flex;margin-bottom:8px"><div onclick="speak(this.dataset.t,\'fr\')" data-t="'+esc(m.text)+'" style="background:var(--glass);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:10px 13px;max-width:80%;font-size:.92rem;cursor:pointer">🤖 '+esc(m.text)+'</div></div>';
+      h+='<div style="display:flex;margin-bottom:8px"><div onclick="speak(this.dataset.t,this.dataset.l)" data-t="'+esc(plainChat(m.text))+'" data-l="'+(chatState.langChoice||'fr')+'" style="background:var(--glass);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:10px 13px;max-width:80%;font-size:.92rem;cursor:pointer">🤖 '+fmtChatText(m.text)+'</div></div>';
     }
   });
   return h;
