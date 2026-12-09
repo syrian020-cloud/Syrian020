@@ -894,12 +894,7 @@ function liveLoop(){
   SR=getSR();
   if(!SR){ liveActive=false; return; }
   try{ SR.removeAllListeners(); }catch(e){}
-  try{
-    SR.addListener('partialResults', function(d){
-      if(d && d.matches && d.matches.length){ liveCur=d.matches[0]; renderLive(); }
-    });
-  }catch(e){}
-  SR.start({language:'fr-FR', maxResults:1, partialResults:true, popup:false, prompt:''}).then(function(res){
+  SR.start({language:'fr-FR', maxResults:1, partialResults:false, popup:false, prompt:''}).then(function(res){
     if(!liveActive) return;
     var finalTxt='';
     if(res && res.matches && res.matches.length) finalTxt=res.matches[0];
