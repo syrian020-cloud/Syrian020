@@ -704,8 +704,62 @@ var CHAT_FALLBACK=[
  'D\'accord ! Posez-moi une question en français.',
  'Hmm, répétez lentement, je vous écoute.'
 ];
+function lessonPhrases(){
+  var d=loadData(), out=[];
+  d.folders.forEach(function(f){
+    f.lessons.forEach(function(l){
+      var lg=l.lang||'fr';
+      splitPhrases(l.text).forEach(function(phRaw){
+        var det=detectFlag(phRaw);
+        var ph=det?det.rest:phRaw;
+        var plg=det?det.lang:lg;
+        if(ph) out.push({text:ph, lang:plg, lesson:l.name||'', folder:f.name});
+      });
+    });
+  });
+  return out;
+}
+var chatState={awaiting:null};
 function chatReply(text){
   var n=norm(text);
+  var phrases=lessonPhrases();
+
+  /* if coach asked user to repeat a lesson phrase, check similarity */
+  if(chatState.awaiting){
+    var target=chatState.awaiting;
+    chatState.awaiting=null;
+    var res=compareSpeech(target.text, text);
+    if(res.score>=70){
+      var more=phrases[Math.floor(Math.random()*phrases.length)];
+      if(more && more.text!==target.text){
+        chatState.awaiting=more;
+        return 'Bravo, excellente prononciation ! Maintenant, répétez : ' + more.text;
+      }
+      return 'Bravo ! Excellente prononciation ! Vous parlez très bien.';
+    } else {
+      chatState.awaiting=target;
+      return 'Presque ! Écoutez et répétez encore : ' + target.text;
+    }
+  }
+
+  /* user asks to practice lessons */
+  if(/leçon|lecon|lesson|pratique|pratiquer|étudie|etudie|exercice|entraîn|entrain|révis|revis/.test(n) && phrases.length){
+    var p=phrases[Math.floor(Math.random()*phrases.length)];
+    chatState.awaiting=p;
+    return 'D\'accord, pratiquons vos leçons ! Répétez après moi : ' + p.text;
+  }
+
+  /* user says something close to a lesson phrase — recognize and encourage */
+  var best=null, bestScore=0;
+  phrases.forEach(function(p){
+    var sc=compareSpeech(p.text, text).score;
+    if(sc>bestScore){ bestScore=sc; best=p; }
+  });
+  if(best && bestScore>=75){
+    return 'Très bien dit ! C\'est dans votre leçon « '+best.lesson+' ». Voulez-vous pratiquer les leçons ? Dites : pratiquer.';
+  }
+
+  /* keyword rules */
   for(var i=0;i<CHAT_RULES.length;i++){
     var keys=CHAT_RULES[i][0];
     for(var k=0;k<keys.length;k++){
@@ -714,6 +768,13 @@ function chatReply(text){
         return replies[Math.floor(Math.random()*replies.length)];
       }
     }
+  }
+
+  /* fallback: if user has lessons, sometimes prompt lesson practice */
+  if(phrases.length && Math.random()<0.45){
+    var p2=phrases[Math.floor(Math.random()*phrases.length)];
+    chatState.awaiting=p2;
+    return 'Hmm, pratiquons ! Répétez après moi : ' + p2.text;
   }
   return CHAT_FALLBACK[Math.floor(Math.random()*CHAT_FALLBACK.length)];
 }
