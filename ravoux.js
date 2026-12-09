@@ -16,9 +16,15 @@ window.viewRavMenu=function(){
   html+=`<div class="lesson" onclick="nav(viewRavSecu,[],'🦺')">
    <div class="lt">🦺 ${T3('بطاقة السلامة — Fiche sécurité','Fiche sécurité RAVOUX','RAVOUX safety sheet')}</div>
    <div class="ls">${T3('صورة البطاقة الرسمية + مفردات الآلة والتشغيل والسلامة بالنطق','La fiche officielle + vocabulaire machine, mise en service et sécurité avec audio','Official sheet + machine, operation and safety vocabulary with audio')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(viewRavRemp,[],'🧴')">
+   <div class="lt">🧴 ${T3('مرحلة التعبئة والتسكير — فيديو + درس','Remplissage et bouchonnage — vidéo + leçon','Filling and capping — video + lesson')}</div>
+   <div class="ls">${T3('فيديو حقيقي + دورة العمل بأقسامها الثمانية + الحساسات + اختبار','Vidéo réelle + cycle en 8 étapes + capteurs + quiz','Real video + 8-step cycle + sensors + quiz')}</div></div>`;
   html+=`<div class="lesson" onclick="nav(startPropQuiz,['ravq1'],'🎯')">
    <div class="lt">🎯 ${T3('اختبار الدرس 1 — RAVOUX','Quiz leçon 1 — RAVOUX','Quiz lesson 1 — RAVOUX')}</div>
    <div class="ls">5 ${T3('أسئلة','questions','questions')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(startPropQuiz,['ravq3'],'🎯')">
+   <div class="lt">🎯 ${T3('اختبار التعبئة والتسكير','Quiz remplissage/bouchonnage','Filling/capping quiz')}</div>
+   <div class="ls">3 ${T3('أسئلة','questions','questions')}</div></div>`;
   html+=`<div class="lesson" onclick="nav(startPropQuiz,['ravq2'],'🎯')">
    <div class="lt">🎯 ${T3('اختبار الدرس 2 — RAVOUX','Quiz leçon 2 — RAVOUX','Quiz lesson 2 — RAVOUX')}</div>
    <div class="ls">6 ${T3('أسئلة','questions','questions')}</div></div>`;
@@ -373,6 +379,118 @@ window.viewRavSecu=function(){
   show('<div style="padding:4px">'+h+'</div>');
 };
 
+
+window.viewRavRemp=function(){
+  const spk=(txt,lang)=>'<button onclick="speak(this.dataset.t,this.dataset.l)" data-t="'+txt.replace(/"/g,'&quot;')+'" data-l="'+lang+'" style="background:none;border:none;font-size:.95rem;cursor:pointer;padding:0 2px">🔊</button>';
+  const tr=(fr,ar,en)=>'<div style="margin:7px 0;padding-bottom:6px;border-bottom:1px dashed rgba(255,255,255,.07)"><div dir="ltr" style="text-align:left">🇫🇷 '+fr+' '+spk(fr,'fr')+'</div><div dir="rtl" style="text-align:right;color:var(--text2);font-size:.85rem;margin-top:2px">🇸🇾 '+ar+' '+spk(ar,'ar')+'</div><div dir="ltr" style="text-align:left;color:var(--text2);font-size:.85rem;margin-top:2px">🇬🇧 '+en+' '+spk(en,'en')+'</div></div>';
+  const voc=(fr,ar)=>'<div style="margin:4px 0;padding:5px 8px;background:rgba(255,255,255,.03);border-radius:8px"><div dir="ltr" style="text-align:left;font-size:.9rem">🇫🇷 <b>'+fr+'</b> '+spk(fr,'fr')+'</div><div dir="rtl" style="text-align:right;color:var(--text2);font-size:.82rem">🇸🇾 '+ar+' '+spk(ar,'ar')+'</div></div>';
+  const H2=(t)=>'<div style="font-weight:800;color:var(--gold);margin:18px 0 4px;font-size:1.02rem;border-top:1px solid var(--line);padding-top:12px">'+t+'</div>';
+  const photo=(file,cap)=>'<div style="margin:10px 0;text-align:center"><img src="img/'+file+'" style="width:100%;max-width:400px;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto"><div style="font-size:.76rem;color:var(--text2);margin-top:4px">📷 '+cap+'</div></div>';
+  let h='';
+  h+='<div style="background:var(--card2);border-radius:10px;padding:10px;margin:7px 0;font-size:.87rem;line-height:2">🧴 <b>Remplissage et bouchonnage du flacon</b> — مرحلة تعبئة القارورة بالأقراص ثم وضع الغطاء وإغلاقها في آلة RAVOUX</div>';
+
+  h+='<div style="margin:12px 0;text-align:center"><video controls playsinline preload="metadata" style="width:100%;max-width:400px;border-radius:12px;border:1px solid var(--line)"><source src="vid/rav-remplissage.mp4" type="video/mp4"></video><div style="font-size:.78rem;color:var(--text2);margin-top:5px">🎬 Vidéo réelle — تعبئة القارورة بالأقراص ثم وضع الغطاء وإغلاقها</div></div>';
+
+  /* ===== partie 1 : les 4 phases ===== */
+  h+=H2('1. Le remplissage — تعبئة القارورة');
+  h+=photo('rf-fill1.jpg','Le remplissage — التعبئة');
+  h+=tr("Le flacon arrive au poste de remplissage.","تصل القارورة إلى محطة التعبئة.","The bottle arrives at the filling station.");
+  h+=tr("Les comprimés tombent dans le flacon.","تسقط الأقراص داخل القارورة.","The tablets fall into the bottle.");
+  h+=tr("Le flacon se remplit de comprimés.","تمتلئ القارورة بالأقراص.","The bottle is filled with tablets.");
+
+  h+=H2('2. La pose du bouchon — وضع الغطاء');
+  h+=photo('rf-cap1.jpg','La pose du bouchon — وضع الغطاء');
+  h+=tr("Le bouchon est placé sur le flacon.","يتم وضع الغطاء على القارورة.","The cap is placed on the bottle.");
+  h+=tr("Le système positionne le bouchon.","يقوم النظام بتحديد موضع الغطاء.","The system positions the cap.");
+
+  h+=H2('3. Le bouchonnage — إغلاق القارورة');
+  h+=photo('rf-capper.jpg','Le bouchonnage — التسكير');
+  h+=tr("Le bouchon est serré.","يتم إحكام الغطاء.","The cap is tightened.");
+  h+=tr("Le flacon est fermé.","تم إغلاق القارورة.","The bottle is closed.");
+
+  h+=H2("4. L'évacuation du produit fini — إخراج المنتج النهائي");
+  h+=tr("Le flacon fermé avance sur le convoyeur.","تتحرك القارورة المغلقة على السير الناقل.","The closed bottle moves along the conveyor.");
+  h+=tr("Le produit fini est évacué.","يتم إخراج المنتج النهائي.","The finished product is discharged.");
+
+  h+=H2('Les mots techniques — المفردات التقنية المهمة');
+  h+=voc("Remplissage","التعبئة");
+  h+=voc("Flacon","قارورة");
+  h+=voc("Comprimés","أقراص");
+  h+=voc("Trémie","قادوس");
+  h+=voc("Goulotte","مجرى إسقاط");
+  h+=voc("Distribution","توزيع");
+  h+=voc("Dosage","تحديد الكمية");
+  h+=voc("Pose du bouchon","وضع الغطاء");
+  h+=voc("Bouchonnage","تسكير القارورة");
+  h+=voc("Serrage","إحكام الشد");
+  h+=voc("Fermeture","الإغلاق");
+  h+=voc("Produit fini","المنتج النهائي");
+
+  /* ===== partie 2 : le cycle complet en 8 etapes ===== */
+  h+=H2('🔄 دورة العمل الكاملة — Le cycle complet en détail');
+
+  h+='<div style="font-weight:700;color:#7dd3fc;margin:10px 0 2px">1. Arrivée du flacon au poste de remplissage — وصول القارورة إلى محطة التعبئة</div>';
+  h+=tr("Le convoyeur transporte le flacon vers le poste de remplissage.","السير الناقل ينقل القارورة إلى محطة التعبئة.","The conveyor transports the bottle to the filling station.");
+  h+=tr("Le capteur détecte la présence du flacon.","المستشعر يكتشف وجود القارورة.","The sensor detects the presence of the bottle.");
+
+  h+='<div style="font-weight:700;color:#7dd3fc;margin:10px 0 2px">2. Remplissage du flacon avec des comprimés — تعبئة القارورة بالأقراص</div>';
+  h+=photo('rf-fill2.jpg','Les comprimés distribués — توزيع الأقراص');
+  h+=tr("Les comprimés sont distribués dans le flacon.","يتم توزيع الأقراص داخل القارورة.","The tablets are dispensed into the bottle.");
+  h+=tr("La goulotte guide les comprimés vers le flacon.","مجرى التوجيه يوجّه الأقراص نحو القارورة.","The chute guides the tablets into the bottle.");
+
+  h+='<div style="font-weight:700;color:#7dd3fc;margin:10px 0 2px">3. Transfert vers le poste de bouchonnage — انتقال القارورة إلى محطة التسكير</div>';
+  h+=tr("Le flacon rempli avance sur le convoyeur.","القارورة الممتلئة تتقدم على السير الناقل.","The filled bottle moves along the conveyor.");
+  h+=tr("Le capteur S5 détecte le passage du support.","المستشعر S5 يكتشف مرور الحامل.","Sensor S5 detects the passage of the holder.");
+
+  h+='<div style="font-weight:700;color:#7dd3fc;margin:10px 0 2px">4. Positionnement du flacon — تحديد موضع القارورة</div>';
+  h+=tr("Le flacon arrive devant le poste de bouchonnage.","تصل القارورة أمام محطة التسكير.","The bottle arrives at the capping station.");
+  h+=tr("Le support s'arrête à la position souhaitée.","يتوقف الحامل في الموضع المطلوب.","The holder stops at the required position.");
+  h+=tr("Le capteur S8 détecte la présence du support.","المستشعر S8 يكتشف وجود الحامل.","Sensor S8 detects the presence of the holder.");
+
+  h+='<div style="font-weight:700;color:#7dd3fc;margin:10px 0 2px">5. Pose et fermeture du bouchon — وضع الغطاء وإغلاق القارورة</div>';
+  h+=photo('rf-cap2.jpg','Le vérin descend — نزول الأسطوانة');
+  h+=tr("Le vérin pneumatique descend.","تنزل الأسطوانة الهوائية.","The pneumatic cylinder moves down.");
+  h+=tr("Le mécanisme effectue l'opération de bouchonnage.","تقوم الآلية بعملية وضع وإغلاق الغطاء.","The mechanism performs the capping operation.");
+  h+=tr("Le vérin pneumatique remonte.","ترتفع الأسطوانة الهوائية.","The pneumatic cylinder moves up.");
+
+  h+='<div style="font-weight:700;color:#7dd3fc;margin:10px 0 2px">6. Évacuation du flacon terminé — إخراج القارورة النهائية</div>';
+  h+=tr("Le convoyeur reprend son mouvement.","يستأنف السير الناقل حركته.","The conveyor resumes moving.");
+  h+=tr("Le flacon bouchonné quitte le poste de travail.","تغادر القارورة المغلقة محطة العمل.","The capped bottle leaves the workstation.");
+  h+=tr("Le produit fini est évacué.","يتم إخراج المنتج النهائي.","The finished product is discharged.");
+
+  h+=H2('7. Les éléments de la vidéo — وظيفة العناصر التي ظهرت في الفيديو');
+  h+=voc("S5","اكتشاف مرور الحامل أو المنتج");
+  h+=voc("S8","اكتشاف وجود الحامل في المحطة");
+  h+=voc("Convoyeur","نقل القارورة");
+  h+=voc("Vérin pneumatique","تنفيذ حركة ميكانيكية");
+  h+=voc("Flexible bleu","نقل الهواء المضغوط");
+  h+=voc("Goulotte","توجيه الأقراص");
+  h+=voc("Support","حمل القارورة");
+  h+='<div style="background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.25);border-radius:10px;padding:9px;margin:9px 0;font-size:.82rem;line-height:1.9" dir="rtl">⚠️ ملاحظة تقنية: هذه وظائف مبدئية وفق وصف الفيديو. لا يمكن تأكيد أن S5 وS8 يتحكمان تحديداً في التعبئة أو التسكير دون رؤية المخطط الكهربائي والهوائي.</div>';
+
+  h+=H2('8. Cycle de fonctionnement — احفظ هذه الدورة للامتحان');
+  const steps=[["Arrivée du flacon","وصول القارورة"],["Détection","الكشف عن القارورة"],["Remplissage","تعبئة الأقراص"],["Transfert","نقل القارورة"],["Positionnement","تحديد الموضع"],["Bouchonnage","وضع الغطاء وإغلاقه"],["Évacuation","إخراج المنتج النهائي"]];
+  h+='<div style="background:rgba(74,222,128,.07);border:1px solid rgba(74,222,128,.3);border-radius:10px;padding:10px;margin:8px 0;line-height:2.1">';
+  steps.forEach((s,i)=>{ h+='<div>'+(i+1)+'️⃣ <b dir="ltr">'+s[0]+'</b> '+spk(s[0],'fr')+' — <span dir="rtl">'+s[1]+'</span></div>'; });
+  h+='</div>';
+
+  show('<div style="padding:4px">'+h+'</div>');
+};
+
+window.RAVQ3=[
+ {q:{ar:`ما اسم عملية تعبئة القارورة؟`,fr:`Comment appelle-t-on l'opération de remplissage du flacon ?`,en:`What is the bottle-filling operation called?`},
+  opts:[{ar:`le bouchonnage`,fr:`Le bouchonnage`,en:`Capping`},{ar:`le remplissage`,fr:`Le remplissage`,en:`Filling`},{ar:`l'évacuation`,fr:`L'évacuation`,en:`Discharge`}],correct:1,
+  hint:{ar:`remplir = يملأ`,fr:`remplir = to fill`,en:`remplir = to fill`},
+  expl:{ar:`remplissage = التعبئة — من الفعل remplir يملأ<br>bouchonnage = التسكير ووضع الغطاء<br>évacuation = الإخراج<br>الناتج: le remplissage`,fr:`remplissage vient du verbe remplir — c'est l'opération qui remplit le flacon<br>bouchonnage = pose et serrage du bouchon<br>évacuation = sortie du produit<br>Résultat : le remplissage`,en:`remplissage comes from the verb remplir (to fill)<br>bouchonnage = capping<br>évacuation = discharge<br>Result: le remplissage`}},
+ {q:{ar:`ما اسم القطعة التي تنفذ حركة هوائية؟`,fr:`Quel est le nom de la pièce qui effectue un mouvement pneumatique ?`,en:`What is the part that performs a pneumatic movement called?`},
+  opts:[{ar:`الأسطوانة الهوائية`,fr:`Le vérin pneumatique`,en:`The pneumatic cylinder`},{ar:`الناقل`,fr:`Le convoyeur`,en:`The conveyor`},{ar:`القادوس`,fr:`La trémie`,en:`The hopper`}],correct:0,
+  hint:{ar:`تنزل وترتفع عند التسكير`,fr:`il descend et remonte au bouchonnage`,en:`it moves down and up during capping`},
+  expl:{ar:`le vérin pneumatique = الأسطوانة الهوائية — descend ثم remonte عند عملية bouchonnage<br>تحركها الهواء المضغوط عبر flexible bleu<br>الناتج: le vérin pneumatique`,fr:`le vérin pneumatique descend puis remonte pendant le bouchonnage<br>il est actionné par l'air comprimé via le flexible bleu<br>Résultat : le vérin pneumatique`,en:`the pneumatic cylinder moves down then up during capping<br>it is powered by compressed air through the blue hose<br>Result: the pneumatic cylinder`}},
+ {q:{ar:`ما اسم إغلاق القارورة بالغطاء؟`,fr:`Comment appelle-t-on la fermeture du flacon avec un bouchon ?`,en:`What is closing the bottle with a cap called?`},
+  opts:[{ar:`le positionnement`,fr:`Le positionnement`,en:`Positioning`},{ar:`la détection`,fr:`La détection`,en:`Detection`},{ar:`le bouchonnage`,fr:`Le bouchonnage`,en:`Capping`}],correct:2,
+  hint:{ar:`bouchon = غطاء`,fr:`bouchon = cap`,en:`bouchon = cap`},
+  expl:{ar:`bouchonnage = تسكير القارورة — من bouchon الغطاء<br>positionnement = تحديد الموضع<br>détection = الكشف<br>الناتج: le bouchonnage`,fr:`bouchonnage vient de bouchon — c'est la fermeture du flacon avec le bouchon<br>positionnement = mise en position<br>détection = détection par capteur<br>Résultat : le bouchonnage`,en:`bouchonnage comes from bouchon (cap) — closing the bottle with the cap<br>positionnement = positioning<br>détection = sensor detection<br>Result: le bouchonnage`}},
+];
 window.RAVQ1=[
  {q:{ar:`ما وظيفة نظام RAVOUX؟`,fr:`Quelle est la fonction du système RAVOUX ?`,en:`What is the function of the RAVOUX system?`},
   opts:[{ar:`تعبئة الأقراص في القوارير`,fr:`Conditionner des comprimés en flacons`,en:`Packaging tablets into bottles`},{ar:`صناعة القوارير`,fr:`Fabriquer des bouteilles`,en:`Manufacturing bottles`},{ar:`غسل المنصات`,fr:`Laver des palettes`,en:`Washing pallets`}],correct:0,

@@ -18,6 +18,7 @@ cp calc.js www/
 cp time.js www/
 cp prop.js capx.js month1.js month2.js month3.js month4.js month5.js month6.js production.js ravoux.js www/
 cp -r img www/
+cp -r vid www/
 cp fonctions-graph.png www/
 # bump versionCode/versionName every build so Android always treats it as a real upgrade
 python3 bump_version.py
