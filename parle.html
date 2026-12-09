@@ -157,30 +157,70 @@ function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').rep
 function norm(s){
   return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
 }
+/* accent-tolerant fuzzy comparison */
+function levenshtein(a,b){
+  var la=a.length,lb=b.length;
+  if(!la) return lb; if(!lb) return la;
+  var row=[]; for(var i=0;i<=lb;i++) row.push(i);
+  for(var i2=1;i2<=la;i2++){
+    var prev=row[0]; row[0]=i2;
+    for(var j=1;j<=lb;j++){
+      var tmp=row[j];
+      row[j]=Math.min(row[j]+1, row[j-1]+1, prev+(a[i2-1]===b[j-1]?0:1));
+      prev=tmp;
+    }
+  }
+  return row[lb];
+}
+function wordSim(a,b){
+  if(a===b) return 1;
+  var mx=Math.max(a.length,b.length);
+  if(!mx) return 1;
+  return 1 - levenshtein(a,b)/mx;
+}
+/* phonetic simplification tolerant to arabic-accented french */
+function phon(s){
+  return s.replace(/eaux|eau|au/g,'o').replace(/ou/g,'u').replace(/oi/g,'wa')
+   .replace(/ill/g,'y').replace(/gn/g,'n').replace(/ph/g,'f').replace(/ch/g,'sh')
+   .replace(/qu/g,'k').replace(/[kc]h/g,'k').replace(/é|è|ê/g,'e').replace(/s$/,'')
+   .replace(/es$/,'').replace(/nt$/,'');
+}
+function wordScore(tw2, sw2){
+  var sim=wordSim(tw2,sw2);
+  var psim=wordSim(phon(tw2),phon(sw2));
+  return Math.max(sim,psim);
+}
 window.compareSpeech=function(target, said){
   var tw=norm(target).split(' ').filter(Boolean);
   var sw=norm(said).split(' ').filter(Boolean);
   var n=tw.length,m=sw.length;
-  var dp=[]; for(var i=0;i<=n;i++){dp.push(new Array(m+1).fill(0));}
-  for(var i2=n-1;i2>=0;i2--)for(var j=m-1;j>=0;j--){
-    dp[i2][j]= tw[i2]===sw[j]? dp[i2+1][j+1]+1 : Math.max(dp[i2+1][j],dp[i2][j+1]);
+  /* greedy best-match alignment with similarity */
+  var used={};
+  var sims=[], marks=[];
+  for(var i=0;i<n;i++){
+    var best=-1, bestJ=-1;
+    for(var j=0;j<m;j++){
+      if(used[j]) continue;
+      var sc=wordScore(tw[i],sw[j]);
+      /* small penalty for distance in sequence */
+      var dist=Math.abs(j-i)*0.02;
+      var adj=sc-dist;
+      if(adj>best){ best=adj; bestJ=j; }
+    }
+    if(bestJ>=0 && best>=0.45){
+      used[bestJ]=true;
+      var raw=wordScore(tw[i],sw[bestJ]);
+      sims.push(raw);
+      marks.push(raw>=0.85?'ok':raw>=0.6?'close':'miss');
+    } else {
+      sims.push(0);
+      marks.push('miss');
+    }
   }
-  var marks=[], ai=0,aj=0;
-  while(ai<n&&aj<m){
-    if(tw[ai]===sw[aj]){marks.push('ok');ai++;aj++;}
-    else if(dp[ai+1][j]>=dp[ai][j+1]){
-      var rest=sw.slice(aj).indexOf(tw[ai]);
-      marks.push(rest>=0?'close':'miss'); ai++;
-    } else { aj++; }
-  }
-  while(ai<n){
-    var rest2=sw.slice(aj).indexOf(tw[ai]);
-    marks.push(rest2>=0?'close':'miss'); ai++;
-  }
-  var okc=marks.filter(function(x){return x==='ok'}).length;
-  var clc=marks.filter(function(x){return x==='close'}).length;
-  var score=n? Math.round(((okc+clc*0.5)/n)*100) : 0;
-  return {score:score, marks:marks, tw:tw, ok:okc, close:clc};
+  var total=0;
+  sims.forEach(function(x){ total+=x; });
+  var score=n? Math.round((total/n)*100) : 0;
+  return {score:score, marks:marks, tw:tw, sims:sims};
 };
 
 /* ---------- speech recognition ---------- */
