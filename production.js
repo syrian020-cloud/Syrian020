@@ -13,6 +13,9 @@ window.viewProdMenu=function(){
   html+=`<div class="lesson" onclick="nav(viewRavMenu,[],'💊 RAVOUX')">
    <div class="lt">💊 ${T3('آلة RAVOUX — PILULIER','RAVOUX — PILULIER','RAVOUX — PILULIER')}</div>
    <div class="ls">${T3('درسان كاملان + قاموس مصوّر 52 مفردة + اختباران','2 leçons complètes + dictionnaire illustré 52 mots + 2 quiz','2 full lessons + illustrated dictionary 52 words + 2 quizzes')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(viewGfcMenu,[],'📊 GRAFCET')">
+   <div class="lt">📊 ${T3('GRAFCET — مخطط تسلسل عمل الآلة','GRAFCET — séquences automatisées','GRAFCET — automated sequences')}</div>
+   <div class="ls">${T3('3 دروس كاملة: الأساسي + المتقدم + التطبيق على RAVOUX + اختباران','3 leçons : bases + avancé + application RAVOUX + 2 quiz','3 lessons: basics + advanced + RAVOUX application + 2 quizzes')}</div></div>`;
   html+=`<div class="lesson" onclick="nav(startPropQuiz,['recyx'],'🎓')">
    <div class="lt">🎓 ${T3('اختبار الامتحان — RECYCLICC','Examen — RECYCLICC','Exam — RECYCLICC')}</div>
    <div class="ls">10 ${T3('أسئلة بنمط الامتحان بشروحات مفصلة','questions style examen avec explications','exam-style questions with explanations')}</div></div>`;
