@@ -211,13 +211,14 @@ function phgRender(){
   }
   let h='<div style="padding:6px">';
   h+='<div style="display:flex;justify-content:space-between;align-items:center;font-size:.82rem;color:var(--text2);margin-bottom:8px"><span>🎮 '+T3('سؤال','Question','Question')+' '+(G.i+1)+'/'+G.qs.length+'</span><span>⭐ '+G.score+'</span></div>';
-  h+='<div style="background:var(--card2);border-radius:10px;padding:12px;margin:8px 0;font-size:.95rem;line-height:1.9" dir="auto">'+qtext+' <button onclick="event.stopPropagation();speak(this.dataset.t,this.dataset.l)" data-t="'+qtext.replace(/"/g,'&quot;')+'" data-l="'+lang+'" style="background:none;border:none;font-size:1rem;cursor:pointer">🔊</button></div>';
+  const spoken=qtext.replace(/^✏️\s*/,'').replace('______','');
+  h+='<div style="background:var(--card2);border-radius:10px;padding:12px;margin:8px 0;font-size:.95rem;line-height:1.9" dir="auto">'+qtext+' <button onclick="event.stopPropagation();speak(this.dataset.t,this.dataset.l)" data-t="'+spoken.replace(/"/g,'&quot;')+'" data-l="'+lang+'" style="background:none;border:none;font-size:1rem;cursor:pointer">🔊</button></div>';
   opts.forEach(o=>{
     h+='<button class="phg-opt" data-correct="'+(o===correctText?1:0)+'" data-fr="'+(q.cloze?q.sentence.fr:q.correct.fr).replace(/"/g,'&quot;')+'" onclick="phgAnswer(this)" style="display:block;width:100%;text-align:start;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0;font-size:.88rem;color:inherit;cursor:pointer;line-height:1.7" dir="auto">'+o+'</button>';
   });
   h+='</div>';
   show(h);
-  if(window.speak) try{ speak(qtext,lang); }catch(e){}
+  if(window.speak) try{ speak(spoken,lang); }catch(e){}
 }
 
 window.phgAnswer=function(btn){
