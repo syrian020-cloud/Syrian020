@@ -19,9 +19,15 @@ window.viewRavMenu=function(){
   html+=`<div class="lesson" onclick="nav(viewRavRemp,[],'🧴')">
    <div class="lt">🧴 ${T3('مرحلة التعبئة والتسكير — فيديو + درس','Remplissage et bouchonnage — vidéo + leçon','Filling and capping — video + lesson')}</div>
    <div class="ls">${T3('فيديو حقيقي + دورة العمل بأقسامها الثمانية + الحساسات + اختبار','Vidéo réelle + cycle en 8 étapes + capteurs + quiz','Real video + 8-step cycle + sensors + quiz')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(viewRavCmd,[],'🗼')">
+   <div class="lt">🗼 ${T3('التحكم والإشارة — العمود الضوئي والمتحكم','Commande et signalisation — tour lumineuse et automate','Control and signalling — tower light and PLC')}</div>
+   <div class="ls">${T3('سلسلة المعلومات والطاقة + الخزانة الكهربائية + اختبار','Chaîne d\'information et d\'énergie + armoire + quiz','Information/energy chains + cabinet + quiz')}</div></div>`;
   html+=`<div class="lesson" onclick="nav(startPropQuiz,['ravq1'],'🎯')">
    <div class="lt">🎯 ${T3('اختبار الدرس 1 — RAVOUX','Quiz leçon 1 — RAVOUX','Quiz lesson 1 — RAVOUX')}</div>
    <div class="ls">5 ${T3('أسئلة','questions','questions')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(startPropQuiz,['ravq4'],'🎯')">
+   <div class="lt">🎯 ${T3('اختبار التحكم والإشارة','Quiz commande/signalisation','Control/signalling quiz')}</div>
+   <div class="ls">4 ${T3('أسئلة','questions','questions')}</div></div>`;
   html+=`<div class="lesson" onclick="nav(startPropQuiz,['ravq3'],'🎯')">
    <div class="lt">🎯 ${T3('اختبار التعبئة والتسكير','Quiz remplissage/bouchonnage','Filling/capping quiz')}</div>
    <div class="ls">3 ${T3('أسئلة','questions','questions')}</div></div>`;
@@ -490,6 +496,83 @@ window.RAVQ3=[
   opts:[{ar:`le positionnement`,fr:`Le positionnement`,en:`Positioning`},{ar:`la détection`,fr:`La détection`,en:`Detection`},{ar:`le bouchonnage`,fr:`Le bouchonnage`,en:`Capping`}],correct:2,
   hint:{ar:`bouchon = غطاء`,fr:`bouchon = cap`,en:`bouchon = cap`},
   expl:{ar:`bouchonnage = تسكير القارورة — من bouchon الغطاء<br>positionnement = تحديد الموضع<br>détection = الكشف<br>الناتج: le bouchonnage`,fr:`bouchonnage vient de bouchon — c'est la fermeture du flacon avec le bouchon<br>positionnement = mise en position<br>détection = détection par capteur<br>Résultat : le bouchonnage`,en:`bouchonnage comes from bouchon (cap) — closing the bottle with the cap<br>positionnement = positioning<br>détection = sensor detection<br>Result: le bouchonnage`}},
+];
+
+window.viewRavCmd=function(){
+  const spk=(txt,lang)=>'<button onclick="speak(this.dataset.t,this.dataset.l)" data-t="'+txt.replace(/"/g,'&quot;')+'" data-l="'+lang+'" style="background:none;border:none;font-size:.95rem;cursor:pointer;padding:0 2px">🔊</button>';
+  const tr=(fr,ar,en)=>'<div style="margin:7px 0;padding-bottom:6px;border-bottom:1px dashed rgba(255,255,255,.07)"><div dir="ltr" style="text-align:left">🇫🇷 '+fr+' '+spk(fr,'fr')+'</div><div dir="rtl" style="text-align:right;color:var(--text2);font-size:.85rem;margin-top:2px">🇸🇾 '+ar+' '+spk(ar,'ar')+'</div><div dir="ltr" style="text-align:left;color:var(--text2);font-size:.85rem;margin-top:2px">🇬🇧 '+en+' '+spk(en,'en')+'</div></div>';
+  const voc=(fr,ar,en)=>'<div style="margin:4px 0;padding:5px 8px;background:rgba(255,255,255,.03);border-radius:8px"><div dir="ltr" style="text-align:left;font-size:.9rem">🇫🇷 <b>'+fr+'</b> '+spk(fr,'fr')+'</div><div dir="rtl" style="text-align:right;color:var(--text2);font-size:.82rem">🇸🇾 '+ar+' '+spk(ar,'ar')+'</div>'+(en?'<div dir="ltr" style="text-align:left;color:var(--text2);font-size:.82rem">🇬🇧 '+en+' '+spk(en,'en')+'</div>':'')+'</div>';
+  const H2=(t)=>'<div style="font-weight:800;color:var(--gold);margin:18px 0 4px;font-size:1.02rem;border-top:1px solid var(--line);padding-top:12px">'+t+'</div>';
+  const photo=(file,cap)=>'<div style="margin:10px 0;text-align:center"><img src="img/'+file+'" style="width:100%;max-width:400px;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto"><div style="font-size:.76rem;color:var(--text2);margin-top:4px">📷 '+cap+'</div></div>';
+  let h='';
+  h+='<div style="background:var(--card2);border-radius:10px;padding:10px;margin:7px 0;font-size:.87rem;line-height:2">🗼 <b>Commande et signalisation RAVOUX</b> — التحكم والإشارة في آلة RAVOUX: كل عنصر بالفرنسية والعربية والإنجليزية مع النطق</div>';
+
+  h+=H2('1. La tour lumineuse — العمود الضوئي');
+  h+=photo('rf-tour.jpg','La tour lumineuse — العمود الضوئي');
+  h+=tr("La tour lumineuse indique l'état de fonctionnement de la machine.","العمود الضوئي يوضح حالة تشغيل الآلة.","The signal tower indicates the machine's operating status.");
+  h+='<div style="background:rgba(255,255,255,.03);border-radius:10px;padding:9px;margin:8px 0;font-size:.86rem;line-height:2">🔴 <b>Rouge</b> '+spk('Rouge','fr')+' — défaut, alarme ou arrêt selon le programme — عطل أو إنذار أو توقف<br>🟢 <b>Vert</b> '+spk('Vert','fr')+' — fonctionnement normal ou machine disponible — عمل طبيعي أو الآلة جاهزة<br>⚪ <b>Blanc</b> '+spk('Blanc','fr')+' — حالة مخصصة حسب برمجة الآلة</div>';
+  h+=voc("Un voyant lumineux","ضوء إشارة","Indicator light");
+  h+=voc("Une alarme","إنذار","Alarm");
+  h+=voc("Un défaut","عطل","Fault");
+  h+=voc("L'état de fonctionnement","حالة التشغيل","Operating status");
+
+  h+=H2('2. Le voyant SOUS TENSION — مؤشر وجود الكهرباء');
+  h+=photo('rf-voyant.jpg','Le voyant SOUS TENSION — مؤشر الكهرباء');
+  h+=tr("Le voyant SOUS TENSION indique que l'armoire électrique est alimentée.","ضوء SOUS TENSION يشير إلى أن الخزانة الكهربائية موصولة بالطاقة.","The power indicator shows that the electrical cabinet is energized.");
+  h+=voc("Mettre sous tension","تشغيل التغذية الكهربائية","Switch on");
+  h+=voc("Mettre hors tension","فصل التغذية الكهربائية","Switch off");
+  h+=voc("L'alimentation électrique","التغذية الكهربائية","Electrical supply");
+
+  h+=H2("3. L'armoire électrique — الخزانة الكهربائية");
+  h+=photo('rf-armoire.jpg',"L'armoire électrique — الخزانة الكهربائية");
+  h+=tr("L'armoire électrique contient les composants de commande et de protection.","الخزانة الكهربائية تحتوي على مكونات التحكم والحماية.","The electrical cabinet contains control and protection components.");
+  h+=voc("Armoire électrique","خزانة كهربائية","Electrical cabinet");
+  h+=voc("Rail DIN","سكة تثبيت","DIN rail");
+  h+=voc("Disjoncteur","قاطع كهربائي","Circuit breaker");
+  h+=voc("Automate programmable","متحكم مبرمج","PLC");
+  h+=voc("Module d'entrées","وحدة مداخل","Input module");
+  h+=voc("Module de sorties","وحدة مخارج","Output module");
+  h+=voc("Câblage","توصيل الأسلاك","Wiring");
+  h+=voc("Protection électrique","حماية كهربائية","Electrical protection");
+
+  h+=H2("4. L'automate Siemens — المتحكم الآلي");
+  h+=photo('rf-api.jpg',"L'automate Siemens — المتحكم المبرمج");
+  h+=tr("L'automate programmable commande le fonctionnement de la machine.","المتحكم المبرمج يدير عمل الآلة.","The programmable controller controls the machine.");
+  h+='<div style="font-weight:700;color:#7dd3fc;margin:8px 0 2px">كيف يعمل؟ — Comment ça marche ?</div>';
+  h+=tr("Il reçoit les informations des capteurs.","يستقبل المعلومات من المستشعرات.","It receives information from the sensors.");
+  h+=tr("Il traite les informations.","يعالج المعلومات.","It processes the information.");
+  h+=tr("Il commande les actionneurs.","يتحكم بالمشغلات.","It controls the actuators.");
+
+  h+=H2("5. La chaîne d'information — سلسلة المعلومات");
+  h+='<div style="background:rgba(125,211,252,.07);border:1px solid rgba(125,211,252,.3);border-radius:10px;padding:10px;margin:8px 0;line-height:2.1;font-size:.9rem">📥 <b>ACQUÉRIR</b> '+spk('Acquérir','fr')+' — الحصول على المعلومات ← <b>Capteurs</b> المستشعرات<br>⚙️ <b>TRAITER</b> '+spk('Traiter','fr')+' — معالجة المعلومات ← <b>Automate Siemens</b> المتحكم<br>📤 <b>COMMUNIQUER</b> '+spk('Communiquer','fr')+' — إرسال وعرض المعلومات ← <b>Voyants — Tour lumineuse — Écran</b> الأضواء والشاشة</div>';
+
+  h+=H2("6. La chaîne d'énergie — سلسلة الطاقة");
+  h+='<div style="background:rgba(253,224,71,.06);border:1px solid rgba(253,224,71,.3);border-radius:10px;padding:10px;margin:8px 0;line-height:2.1;font-size:.9rem">1️⃣ <b>ALIMENTER</b> '+spk('Alimenter','fr')+' تزويد بالطاقة ← Alimentation électrique / Air comprimé<br>2️⃣ <b>DISTRIBUER</b> '+spk('Distribuer','fr')+' توزيع الطاقة ← Disjoncteurs / Électrovannes<br>3️⃣ <b>CONVERTIR</b> '+spk('Convertir','fr')+' تحويل الطاقة ← Moteur / Vérin pneumatique<br>4️⃣ <b>TRANSMETTRE</b> '+spk('Transmettre','fr')+' نقل الحركة ← Mécanisme / Convoyeur<br>5️⃣ <b>AGIR</b> '+spk('Agir','fr')+' تنفيذ العمل ← Déplacer / Remplir / Bouchonner</div>';
+
+  h+=H2('7. Résumé pour l\u2019examen — ملخص للحفظ في الامتحان');
+  h+=tr("La chaîne d'information acquiert, traite et communique les informations.","سلسلة المعلومات تجمع المعلومات وتعالجها وتنقلها.","The information chain acquires, processes and communicates information.");
+  h+=tr("La chaîne d'énergie alimente, distribue, convertit et transmet l'énergie pour réaliser une action.","سلسلة الطاقة تزود الطاقة وتوزعها وتحولها وتنقلها لتنفيذ العمل.","The energy chain supplies, distributes, converts and transmits energy to perform an action.");
+
+  show('<div style="padding:4px">'+h+'</div>');
+};
+
+window.RAVQ4=[
+ {q:{ar:`أي مكوّن يستقبل معلومات المستشعرات؟`,fr:`Quel composant reçoit les informations des capteurs ?`,en:`Which component receives sensor information?`},
+  opts:[{ar:`الأسطوانة`,fr:`Le vérin`,en:`The cylinder`},{ar:`المتحكم المبرمج`,fr:`L'automate programmable`,en:`The PLC`},{ar:`الناقل`,fr:`Le convoyeur`,en:`The conveyor`}],correct:1,
+  hint:{ar:`عقل الآلة`,fr:`le cerveau de la machine`,en:`the machine's brain`},
+  expl:{ar:`l'automate programmable يستقبل المعلومات des capteurs ← يعالجها traite ← يتحكم بالمشغلات actionneurs<br>الناتج: l'automate programmable`,fr:`l'automate programmable reçoit les informations des capteurs, les traite, puis commande les actionneurs<br>Résultat : l'automate programmable`,en:`the PLC receives sensor information, processes it, then controls the actuators<br>Result: the PLC`}},
+ {q:{ar:`أي عنصر يوضح حالة الآلة؟`,fr:`Quel élément indique l'état de la machine ?`,en:`Which element shows the machine's status?`},
+  opts:[{ar:`العمود الضوئي`,fr:`La tour lumineuse`,en:`The signal tower`},{ar:`القادوس`,fr:`La trémie`,en:`The hopper`},{ar:`القارورة`,fr:`Le flacon`,en:`The bottle`}],correct:0,
+  hint:{ar:`أضواء ملونة حمراء وخضراء`,fr:`des lumières rouge et verte`,en:`red and green lights`},
+  expl:{ar:`la tour lumineuse = العمود الضوئي — يوضح حالة التشغيل: 🔴 rouge عطل/إنذار 🟢 vert عمل طبيعي<br>الناتج: la tour lumineuse`,fr:`la tour lumineuse indique l'état de fonctionnement : 🔴 rouge = défaut/alarme, 🟢 vert = fonctionnement normal<br>Résultat : la tour lumineuse`,en:`the signal tower shows operating status: 🔴 red = fault/alarm, 🟢 green = normal operation<br>Result: the signal tower`}},
+ {q:{ar:`ما دور مؤشر SOUS TENSION؟`,fr:`Quel est le rôle du voyant SOUS TENSION ?`,en:`What is the role of the SOUS TENSION indicator?`},
+  opts:[{ar:`الإشارة لوجود التغذية الكهربائية`,fr:`Indiquer la présence de l'alimentation électrique`,en:`Indicating the presence of electrical supply`},{ar:`تعبئة القارورة`,fr:`Remplir le flacon`,en:`Filling the bottle`},{ar:`تحريك الناقل`,fr:`Déplacer le convoyeur`,en:`Moving the conveyor`}],correct:0,
+  hint:{ar:`tension = كهرباء`,fr:`tension = voltage`,en:`tension = voltage`},
+  expl:{ar:`voyant SOUS TENSION يشير إلى أن armoire électrique موصولة بالطاقة alimentée<br>mettre sous tension = تشغيل التغذية / mettre hors tension = فصلها<br>الناتج: indiquer l'alimentation électrique`,fr:`le voyant SOUS TENSION indique que l'armoire électrique est alimentée<br>mettre sous tension = alimenter / mettre hors tension = couper<br>Résultat : indiquer la présence de l'alimentation électrique`,en:`the SOUS TENSION indicator shows the electrical cabinet is energized<br>mettre sous tension = power on / mettre hors tension = power off<br>Result: indicating the presence of electrical supply`}},
+ {q:{ar:`في أي سلسلة توجد وظيفة ACQUÉRIR؟`,fr:`Dans quelle chaîne trouve-t-on la fonction ACQUÉRIR ?`,en:`In which chain is the ACQUÉRIR function found?`},
+  opts:[{ar:`سلسلة الطاقة`,fr:`Chaîne d'énergie`,en:`Energy chain`},{ar:`سلسلة المعلومات`,fr:`Chaîne d'information`,en:`Information chain`},{ar:`السلسلة الميكانيكية`,fr:`Chaîne mécanique`,en:`Mechanical chain`}],correct:1,
+  hint:{ar:`المستشعرات تجمع المعلومات`,fr:`les capteurs acquièrent`,en:`sensors acquire`},
+  expl:{ar:`chaîne d'information: ACQUÉRIR (capteurs) ← TRAITER (automate) ← COMMUNIQUER (voyants/écran)<br>أما chaîne d'énergie: alimenter ← distribuer ← convertir ← transmettre ← agir<br>الناتج: chaîne d'information`,fr:`chaîne d'information : ACQUÉRIR (capteurs) → TRAITER (automate) → COMMUNIQUER (voyants/écran)<br>la chaîne d'énergie : alimenter → distribuer → convertir → transmettre → agir<br>Résultat : chaîne d'information`,en:`information chain: ACQUIRE (sensors) → PROCESS (PLC) → COMMUNICATE (lights/screen)<br>energy chain: supply → distribute → convert → transmit → act<br>Result: information chain`}},
 ];
 window.RAVQ1=[
  {q:{ar:`ما وظيفة نظام RAVOUX؟`,fr:`Quelle est la fonction du système RAVOUX ?`,en:`What is the function of the RAVOUX system?`},
