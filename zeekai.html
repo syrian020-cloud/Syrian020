@@ -646,13 +646,20 @@ function gameFinish(title,score,total){
 }
 function startMatchGame(){
  var pairs=shuffleArr(gamePairs());if(pairs.length<2){notEnoughGames();return}
- var left=shuffleArr(pairs.map(function(x,i){return {x:x,i:i}})),right=shuffleArr(pairs.map(function(x,i){return {x:x,i:i}}));
+ window._matchAll={pairs:pairs,pos:0,score:0,total:pairs.length};
+ startMatchRound();
+}
+function startMatchRound(){
+ var all=window._matchAll,pairs=all.pairs.slice(all.pos,all.pos+8),left=shuffleArr(pairs.map(function(x,i){return {x:x,i:i}})),right=shuffleArr(pairs.map(function(x,i){return {x:x,i:i}}));
  window._match={l:null,r:null,hits:0,total:pairs.length};
- gameShell(tt('لعبة الوصل'),'<div class="gamescore">'+tt('النقاط')+': <span id="matchScore">0</span> / '+pairs.length+'</div><div class="gamecols"><div>'+left.map(function(o){return '<button class="gamebtn" data-ml="'+o.i+'">'+esc(o.x.target)+'</button>'}).join('')+'</div><div>'+right.map(function(o){return '<button class="gamebtn" data-mr="'+o.i+'">'+esc(o.x.meaning)+'</button>'}).join('')+'</div></div>');
+ gameShell(tt('لعبة الوصل'),'<div class="gamescore">'+tt('النقاط')+': <span id="matchScore">'+all.score+'</span> / '+all.total+' · '+(all.pos+1)+'-'+Math.min(all.pos+pairs.length,all.total)+'</div><div class="gamecols"><div>'+left.map(function(o){return '<button class="gamebtn" data-ml="'+o.i+'">'+esc(o.x.target)+'</button>'}).join('')+'</div><div>'+right.map(function(o){return '<button class="gamebtn" data-mr="'+o.i+'">'+esc(o.x.meaning)+'</button>'}).join('')+'</div></div>');
  function check(){
   var st=window._match;if(st.l==null||st.r==null)return;stopGameSpeechLoop();
   var lb=document.querySelector('[data-ml="'+st.l+'"]'),rb=document.querySelector('[data-mr="'+st.r+'"]');
-  if(st.l===st.r){st.hits++;if(lb)lb.classList.add('good');if(rb)rb.classList.add('good');if(lb)lb.disabled=true;if(rb)rb.disabled=true;var sc=document.getElementById('matchScore');if(sc)sc.textContent=st.hits;if(st.hits>=st.total)setTimeout(function(){gameFinish(tt('لعبة الوصل'),st.hits,st.total)},650)}
+  if(st.l===st.r){
+   st.hits++;all.score++;if(lb)lb.classList.add('good');if(rb)rb.classList.add('good');if(lb)lb.disabled=true;if(rb)rb.disabled=true;var sc=document.getElementById('matchScore');if(sc)sc.textContent=all.score;
+   if(st.hits>=st.total){all.pos+=pairs.length;setTimeout(function(){if(all.pos>=all.total)gameFinish(tt('لعبة الوصل'),all.score,all.total);else startMatchRound()},650)}
+  }
   else{if(lb)lb.classList.add('bad');if(rb)rb.classList.add('bad');setTimeout(function(){if(lb)lb.classList.remove('bad','sel');if(rb)rb.classList.remove('bad','sel')},420)}
   st.l=null;st.r=null;
  }
