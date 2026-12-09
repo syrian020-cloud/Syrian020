@@ -1008,7 +1008,7 @@ window.startLessonChatGo=function(lid){
     chatLog.push({who:'bot',text:CT('Bienvenue ! Pratiquons cette leçon ensemble. ','Welcome! Let\'s practice this lesson together. ') + firstPrompt(dr.ask.text) + dr.ask.text});
   }
   nav(viewChat,[],'💬 Chat');
-  if(chatLog.length) speak(chatLog[0].text,'fr');
+  if(chatLog.length) speak(chatLog[0].text, chatState.langChoice||'fr');
 };
 function viewChat(){
   removeFab();
