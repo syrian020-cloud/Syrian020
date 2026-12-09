@@ -896,7 +896,18 @@ function liveLoop(){
   SR=getSR();
   if(!SR){ liveActive=false; return; }
   try{ SR.removeAllListeners(); }catch(e){}
-  SR.start({language:'fr-FR', maxResults:1, partialResults:false, popup:false, prompt:''}).then(function(res){
+  var gotPartial=false;
+  try{
+    SR.addListener('partialResults', function(d){
+      if(d && d.matches && d.matches.length){ gotPartial=true; liveCur=d.matches[0]; renderLive(); }
+    });
+  }catch(e){}
+  /* watchdog: force-finalize the segment every 5s so text appears fast even without silence */
+  var wd=setTimeout(function(){
+    if(liveActive){ try{ SR.stop(); }catch(e){} }
+  }, 5000);
+  SR.start({language:'fr-FR', maxResults:1, partialResults:true, popup:false, prompt:''}).then(function(res){
+    clearTimeout(wd);
     if(!liveActive) return;
     var finalTxt='';
     if(res && res.matches && res.matches.length) finalTxt=res.matches[0];
@@ -914,6 +925,7 @@ function liveLoop(){
     /* restart — continuous listening */
     setTimeout(liveLoop, 60);
   }).catch(function(){
+    clearTimeout(wd);
     if(liveActive) setTimeout(liveLoop, 200);
   });
 }
