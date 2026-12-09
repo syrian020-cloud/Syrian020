@@ -167,6 +167,7 @@
 <header>
   <button class="back-btn hidden" id="back-btn" onclick="goHome()">→</button>
   <h1 id="app-title">🎮 ألعاب اللغة الفرنسية</h1>
+  <button class="back-btn" id="looppair-btn" style="font-size:0.8rem;min-width:52px" onclick="cycleLoopPair()" title="loop pair">🇫🇷🔁🇸🇾</button>
   <button class="back-btn" style="font-size:0.95rem" onclick="openVoiceSettings()" title="⚙️">⚙️</button>
   <button class="back-btn" style="font-size:0.95rem" onclick="cycleUILang()" title="🌐">🌐</button>
 </header>
@@ -216,19 +217,110 @@ function stopLoop() {
   if (loopBtn) { loopBtn.classList.remove('looping'); loopBtn = null; }
   if (wasLooping) stopSpeechAudio();
 }
-function toggleLoop(btn, txt) {
-  if (!txt) return;
+/* loop language pair: ordered pair of languages the loop alternates between */
+const LOOP_PAIRS = ['fr-ar','ar-fr','fr-en','en-fr','ar-en','en-ar'];
+const PAIR_FLAGS = { fr: '🇫🇷', ar: '🇸🇾', en: '🇬🇧' };
+let LOOP_PAIR = 'fr-ar';
+try { LOOP_PAIR = localStorage.getItem('games-looppair') || 'fr-ar'; } catch(e){}
+function paintLoopPairBtn() {
+  const b = document.getElementById('looppair-btn');
+  if (!b) return;
+  const parts = LOOP_PAIR.split('-');
+  b.textContent = PAIR_FLAGS[parts[0]] + '🔁' + PAIR_FLAGS[parts[1]];
+}
+function cycleLoopPair() {
+  const i = LOOP_PAIRS.indexOf(LOOP_PAIR);
+  LOOP_PAIR = LOOP_PAIRS[(i + 1) % LOOP_PAIRS.length];
+  try { localStorage.setItem('games-looppair', LOOP_PAIR); } catch(e){}
+  paintLoopPairBtn();
+
+/* ---------- small card images (free, via Openverse) — toggleable ---------- */
+function cardImagesOn() {
+  try { return localStorage.getItem('games-card-images') === '1'; } catch(e){ return false; }
+}
+function setCardImages(on) {
+  try { localStorage.setItem('games-card-images', on ? '1' : '0'); } catch(e){}
+}
+const _imgCache = {};
+try { Object.assign(_imgCache, JSON.parse(localStorage.getItem('games-img-cache') || '{}')); } catch(e){}
+function saveImgCache() {
+  try {
+    const keys = Object.keys(_imgCache);
+    if (keys.length > 400) delete _imgCache[keys[0]];
+    localStorage.setItem('games-img-cache', JSON.stringify(_imgCache));
+  } catch(e){}
+}
+function fetchCardImage(query, cb) {
+  const key = query.toLowerCase().trim();
+  if (key in _imgCache) { cb(_imgCache[key]); return; }
+  fetch('https://api.openverse.org/v1/images/?q=' + encodeURIComponent(key) + '&page_size=1')
+    .then(r => r.json())
+    .then(d => {
+      const u = d && d.results && d.results[0] ? (d.results[0].thumbnail || d.results[0].url) : '';
+      _imgCache[key] = u || null;
+      saveImgCache();
+      cb(_imgCache[key]);
+    })
+    .catch(() => { _imgCache[key] = null; cb(null); });
+}
+function decorateCardImages(rootEl) {
+  if (!cardImagesOn()) return;
+  const rows = (rootEl || document.body).querySelectorAll('.row');
+  rows.forEach(row => {
+    if (row.querySelector('.card-img-thumb') || row.dataset.imgtried) return;
+    const frEl = row.querySelector('.fr-text');
+    if (!frEl) return;
+    const txt = frEl.textContent.trim();
+    if (!txt || txt.length > 60) return;
+    row.dataset.imgtried = '1';
+    const words = txt.replace(/^(le|la|les|un|une|des|l'|je|tu|il|elle|nous|vous|ils|elles)\s+/i, '').split(/\s+/);
+    const q = words.slice(0, 3).join(' ');
+    fetchCardImage(q, url => {
+      if (!url || !row.isConnected) return;
+      if (row.querySelector('.card-img-thumb')) return;
+      const im = document.createElement('img');
+      im.className = 'card-img-thumb';
+      im.src = url;
+      im.loading = 'lazy';
+      im.style.cssText = 'width:46px;height:46px;object-fit:cover;border-radius:8px;margin-inline-end:8px;flex:none;border:1px solid #444';
+      im.onerror = () => im.remove();
+      const grow = row.querySelector('.grow');
+      if (grow) row.insertBefore(im, grow); else row.insertBefore(im, row.firstChild);
+    });
+  });
+}
+new MutationObserver(muts => {
+  if (!cardImagesOn()) return;
+  let need = false;
+  muts.forEach(m => { if (m.addedNodes.length) need = true; });
+  if (need) { clearTimeout(window._imgDecoT); window._imgDecoT = setTimeout(() => decorateCardImages(document.body), 350); }
+}).observe(document.body, { childList: true, subtree: true });
+document.addEventListener('DOMContentLoaded', () => { if (cardImagesOn()) decorateCardImages(document.body); });
+
+}
+function toggleLoop(btn, txt, texts) {
+  if (!txt && !texts) return;
   if (loopBtn === btn) { stopLoop(); return; }
   stopLoop();
   loopBtn = btn;
   btn.classList.add('looping');
+  const pair = LOOP_PAIR.split('-');
+  let step = 0;
   const again = () => {
     if (loopBtn !== btn || !btn.isConnected) { stopLoop(); return; }
-    speak(txt);
-    loopTimer = setTimeout(again, 1700 + txt.length * 95);
+    let cur = txt || '', lang = 'fr';
+    if (texts) {
+      lang = pair[step % 2];
+      cur = texts[lang] || texts.fr || texts.ar || texts.en || '';
+      if (!cur) { lang = pair[0]; cur = texts[lang] || ''; }
+    }
+    if (cur) speak(cur, 0.92, lang);
+    step++;
+    loopTimer = setTimeout(again, 1700 + cur.length * 95);
   };
   again();
 }
+paintLoopPairBtn();
 document.addEventListener('click', e => {
   const lb = e.target.closest('.loop-btn');
   if (!lb) return;
@@ -251,7 +343,20 @@ document.addEventListener('click', e => {
   let sib = lb.previousElementSibling;
   if (!sib || !sib.classList || !sib.classList.contains('speak-btn')) sib = null;
   const tagged = sib && sib.dataset ? sib.dataset.txt : '';
-  toggleLoop(lb, tagged || (fr ? fr.textContent.trim() : (window._lastSpeak || '')));
+  let texts = null;
+  if (row) {
+    const scope = row.querySelector('.grow') || row;
+    const frEl = scope.querySelector('.fr-text'), arEl = scope.querySelector('.ar-text'), enEl = scope.querySelector('.en-text');
+    if (frEl || arEl || enEl) {
+      texts = {
+        fr: frEl ? frEl.textContent.trim() : '',
+        ar: arEl ? arEl.textContent.trim() : '',
+        en: enEl ? enEl.textContent.trim() : ''
+      };
+    }
+  }
+  if (!texts && tagged) texts = null;
+  toggleLoop(lb, texts ? null : (tagged || (fr ? fr.textContent.trim() : (window._lastSpeak || ''))), texts);
 }, true);
 new MutationObserver(muts => {
   muts.forEach(m => m.addedNodes.forEach(n => {
@@ -323,10 +428,23 @@ function speakNativeFallback(text, rate, lang) {
   }
   speakWeb(text, rate, lang);
 }
+function deviceVoiceOn(lang) {
+  try {
+    const d = JSON.parse(localStorage.getItem('games_device_voices') || '{}');
+    return !!d[lang];
+  } catch(e){ return false; }
+}
+function setDeviceVoice(lang, on) {
+  let d = {};
+  try { d = JSON.parse(localStorage.getItem('games_device_voices') || '{}'); } catch(e){}
+  d[lang] = on;
+  try { localStorage.setItem('games_device_voices', JSON.stringify(d)); } catch(e){}
+}
 function speak(text, rate, lang) {
   lang = lang || 'fr';
   window._lastSpeak = text;
   stopSpeechAudio();
+  if (deviceVoiceOn(lang)) { speakNativeFallback(text, rate, lang); return; }
   if (window.EdgeTTS && EdgeTTS.supported()) {
     EdgeTTS.stop();
     var prevRate = EdgeTTS.rates[lang];
@@ -586,9 +704,12 @@ function openVoiceSettings() {
     <label style="display:flex;gap:8px;align-items:center;margin-bottom:14px;font-size:0.92rem"><input type="checkbox" id="edge-enabled-cb" ${edgeOn ? 'checked' : ''}> ${enLbl}</label>`;
   ['fr','ar','en'].forEach(l => {
     html += `<div style="margin-bottom:12px"><label style="font-size:0.9rem;display:block;margin-bottom:4px">${L[l][UILANG] || L[l].ar}</label>
-      <div style="display:flex;gap:6px"><select class="ctl" id="edge-voice-${l}" style="flex:1;min-width:0;padding:8px;border-radius:8px;background:var(--bg,#12152a);color:var(--text-primary,#eee);border:1px solid #444">${EDGE_VOICE_OPTIONS[l].map(v => `<option value="${v[0]}" ${window.EdgeTTS && EdgeTTS.voices[l] === v[0] ? 'selected' : ''}>${v[1]}</option>`).join('')}</select>
+      <div style="display:flex;gap:6px"><select class="ctl" id="edge-voice-${l}" style="flex:1;min-width:0;padding:8px;border-radius:8px;background:var(--bg,#12152a);color:var(--text-primary,#eee);border:1px solid #444"><option value="__device__" ${deviceVoiceOn(l) ? 'selected' : ''}>📱 ${{ ar:'صوت الجهاز (يعمل بلا إنترنت)', fr:'Voix de l\'appareil (hors ligne)', en:'Device voice (offline)' }[UILANG]}</option>${EDGE_VOICE_OPTIONS[l].map(v => `<option value="${v[0]}" ${!deviceVoiceOn(l) && window.EdgeTTS && EdgeTTS.voices[l] === v[0] ? 'selected' : ''}>${v[1]}</option>`).join('')}</select>
       <button class="speak-btn" style="width:38px;height:38px" onclick="previewVoice('${l}')">▶</button></div></div>`;
   });
+  const imgOn = cardImagesOn();
+  const imgLbl = { ar:'🖼️ صور صغيرة داخل البطاقات (تحتاج إنترنت — صور مجانية)', fr:'🖼️ Petites images dans les cartes (internet requis — images libres)', en:'🖼️ Small images in cards (internet needed — free images)' }[UILANG];
+  html += `<label style="display:flex;gap:8px;align-items:center;margin:10px 0 4px;font-size:0.92rem;border-top:1px solid #444;padding-top:12px"><input type="checkbox" id="card-images-cb" ${imgOn ? 'checked' : ''}> ${imgLbl}</label>`;
   html += `<div style="font-size:0.78rem;opacity:0.6;margin-top:6px">${{ ar:'الأصوات تحتاج إنترنت. عند انقطاعه يستخدم التطبيق صوت الجهاز.', fr:"Les voix nécessitent internet. Hors ligne, l'application utilise la voix de l'appareil.", en:'Voices need internet. Offline, the app uses the device voice.' }[UILANG]}</div>`;
   $('#voice-modal-body').innerHTML = html;
   $('#edge-enabled-cb').onchange = function() {
@@ -596,10 +717,20 @@ function openVoiceSettings() {
     EdgeTTS.setEnabled(this.checked);
     if (!this.checked) stopSpeechAudio();
   };
+  $('#card-images-cb').onchange = function() {
+    setCardImages(this.checked);
+    if (this.checked) decorateCardImages(document.body);
+    else document.querySelectorAll('.card-img-thumb').forEach(im => im.remove());
+  };
   ['fr','ar','en'].forEach(l => {
     $('#edge-voice-' + l).onchange = function() {
-      if (window.EdgeTTS) EdgeTTS.voices[l] = this.value;
-      saveVoicePrefs();
+      if (this.value === '__device__') {
+        setDeviceVoice(l, true);
+      } else {
+        setDeviceVoice(l, false);
+        if (window.EdgeTTS) EdgeTTS.voices[l] = this.value;
+        saveVoicePrefs();
+      }
       stopSpeechAudio();
     };
   });
@@ -609,7 +740,7 @@ function closeVoiceSettings() { $('#voice-modal').style.display = 'none'; }
 function previewVoice(l) {
   loadVoicePrefs();
   stopSpeechAudio();
-  if (!window.EdgeTTS || !EdgeTTS.supported()) { speakNativeFallback(EDGE_SAMPLES[l], 0.92, l); return; }
+  if (deviceVoiceOn(l) || !window.EdgeTTS || !EdgeTTS.supported()) { speakNativeFallback(EDGE_SAMPLES[l], 0.92, l); return; }
   EdgeTTS.play(EDGE_SAMPLES[l], l).catch(function(e){ if (e && e.stopped) return; speakNativeFallback(EDGE_SAMPLES[l], 0.92, l); });
 }
 loadVoicePrefs();
