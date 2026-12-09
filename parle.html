@@ -829,7 +829,7 @@ function CT(fr,en,ar){
   return ar||en;
 }
 function drillPrompt(qtext){
-  var isq=/\?\s*$/.test(qtext);
+  var isq=/[?\u061F]\s*$/.test(qtext);
   var ll=chatState.langChoice||'fr';
   if(ll==='en'){
     return isq?'Now, answer: ':'Now, repeat: ';
@@ -840,7 +840,7 @@ function drillPrompt(qtext){
   return isq?'Maintenant, répondez : ':'Maintenant, répétez : ';
 }
 function firstPrompt(qtext){
-  var isq=/\?\s*$/.test(qtext);
+  var isq=/[?\u061F]\s*$/.test(qtext);
   var ll2=chatState.langChoice||'fr';
   if(ll2==='en'){
     return isq?'Answer: ':'Repeat after me: ';
@@ -854,7 +854,7 @@ function pickDrill(phrases){
   /* prefer a question that has a following answer phrase */
   var qs=[];
   for(var i=0;i<phrases.length-1;i++){
-    if(/\?\s*$/.test(phrases[i].text)) qs.push(i);
+    if(/[?\u061F]\s*$/.test(phrases[i].text)) qs.push(i);
   }
   if(qs.length){
     var qi=qs[Math.floor(Math.random()*qs.length)];
@@ -888,7 +888,7 @@ function chatReply(text){
     chatState.awaiting=null;
     chatState.expectAnswer=null;
     var res=compareSpeech(expected.text, text);
-    var isQuestion=/\?\s*$/.test(target.text);
+    var isQuestion=/[?\u061F]\s*$/.test(target.text);
     var drill=pickDrill(phrases);
     if(res.score>=65){
       if(drill.ask){
