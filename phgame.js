@@ -73,8 +73,8 @@ function phgRender(){
   const G=window.PHG;
   if(G.i>=G.qs.length){ phgEnd(); return; }
   const q=G.qs[G.i];
-  const qlang=LANG==='fr'?'fr':LANG==='en'?'en':'ar';
-  const tlang=LANG==='fr'?'ar':'fr';
+  const qlang=LANG==='fr'?'ar':LANG==='en'?'en':'ar';
+  const tlang='fr';
   const qtext=q[qlang];
   const correct=q[tlang];
   const others=phgShuffle(G.pool.filter(p=>p.fr!==q.fr)).slice(0,2).map(p=>p[tlang]);
