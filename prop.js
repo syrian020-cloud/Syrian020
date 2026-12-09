@@ -1218,7 +1218,7 @@ const QP3 = [
 ];
 let quiz = null;
 window.startPropQuiz = function(bank){
-  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20, rev5:REV5, exam3:EXAM3, cm:CM4, pc:PC4, fn:FN5, fx:FX5, appr:APPR6, sc3:SC3, comp:COMP4, eq:EQ6, qp:QP3, augdim:AUGDIM4, ad5:AD5, ad8:AD8, ad10:AD10, adqcm:ADQCM5, geo5:GEO5, geo8:GEO8, geo10:GEO10, recy:(window.RECYQ||[])};
+  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20, rev5:REV5, exam3:EXAM3, cm:CM4, pc:PC4, fn:FN5, fx:FX5, appr:APPR6, sc3:SC3, comp:COMP4, eq:EQ6, qp:QP3, augdim:AUGDIM4, ad5:AD5, ad8:AD8, ad10:AD10, adqcm:ADQCM5, geo5:GEO5, geo8:GEO8, geo10:GEO10, recy:(window.RECYQ||[]), recyx:(window.RECYX||[])};
   const qs = bank && banks[bank] ? [...banks[bank]] : [...QUIZ_TABLES, ...[...QUIZ].sort(()=>Math.random()-0.5)];
   quiz = {qs, idx:0, score:0, answered:false, fb:'', fbCls:'', results:[]}; window.__pq = quiz;
   renderQuizQ();
@@ -1232,10 +1232,12 @@ window.renderQuizQ = function(){
       if(i === q.correct) cls += ' on';
       else if(i === s.picked) cls += ' wrongpick';
     }
-    return `<button class="${cls}" style="width:100%;margin-bottom:8px;padding:13px;font-size:1rem;${s.answered&&i===q.correct?'border-color:var(--green);background:#052e16':''}${s.answered&&i===s.picked&&i!==q.correct?';border-color:var(--red);background:#450a0a':''}" onclick="quizPick(${i})" ${s.answered?'disabled':''}>${o}</button>`;
+    const ot = (o&&typeof o==='object')?(o[LANG]||o.fr||''):o;
+    return `<button class="${cls}" style="width:100%;margin-bottom:8px;padding:13px;font-size:1rem;${s.answered&&i===q.correct?'border-color:var(--green);background:#052e16':''}${s.answered&&i===s.picked&&i!==q.correct?';border-color:var(--red);background:#450a0a':''}" onclick="quizPick(${i})" ${s.answered?'disabled':''}>${ot}</button>`;
   }).join('');
   let fb = '';
   if(s.fb) fb = `<div class="fb ${s.fbCls}">${s.fb}</div>`;
+  if(!s.answered && s.spokenIdx !== s.idx){ s.spokenIdx = s.idx; try{ const txt=(q.q.fr||'').replace(/<[^>]*>/g,''); if(txt) speak(txt,'fr'); }catch(e){} }
   show(`
    <div class="qbar"><span>${LANG==='ar'?'سؤال':'Question'} ${s.idx+1} / ${s.qs.length}</span><span>${PC('pScore')}: ${s.score}</span></div>
    <div class="card">
@@ -1276,7 +1278,7 @@ window.quizNext = function(){
       <div style="font-size:1.3rem;font-weight:800;margin:8px 0">${s.score} / ${s.qs.length}</div></div>`;
     if(wrong.length){
       html += `<div class="card"><b>${LANG==='ar'?'راجع أخطاءك':LANG==='fr'?'Revois tes erreurs':'Review your mistakes'}</b>` +
-        wrong.map(r=>`<div style="padding:4px 0;border-bottom:1px solid var(--line);font-size:.85rem">${r.q.q[LANG]}<br><span style="color:var(--green)" dir="ltr">${r.q.opts[r.q.correct]}</span></div>`).join('')+'</div>';
+        wrong.map(r=>`<div style="padding:4px 0;border-bottom:1px solid var(--line);font-size:.85rem">${r.q.q[LANG]}<br><span style="color:var(--green)" dir="ltr">${(()=>{const oo=r.q.opts[r.q.correct];return (oo&&typeof oo==='object')?(oo[LANG]||oo.fr):oo})()}</span></div>`).join('')+'</div>';
     }
     html += `<button class="bigbtn" onclick="startPropQuiz()">${LANG==='ar'?'🔄 جولة جديدة':LANG==='fr'?'🔄 Nouveau quiz':'🔄 New quiz'}</button>`;
     show(html);
