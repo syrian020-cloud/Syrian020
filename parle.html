@@ -709,7 +709,8 @@ function viewLesson(fid,lid){
   if(!l){ goBack(); return; }
   var lg=trLang(l.lang||'fr');
   var phrases=splitPhrases(l.text);
-  var h='<button class="bigbtn" style="background:linear-gradient(135deg,#a78bfa,#f472b6);margin-bottom:12px" onclick="startLessonChat(\''+lid+'\')">💬 '+T('تحادث مع المدرّب في هذا الدرس','Discuter avec le coach sur cette leçon','Chat with the coach about this lesson')+'</button>'+
+  var h=''+(lsn.vpath?'<button class="bigbtn" style="background:linear-gradient(135deg,#f59e0b,#ef4444);margin-bottom:12px" onclick="openLessonStudio(\''+lid+'\')">🎬 '+T('فتح في الاستوديو مع الفيديو','Ouvrir au studio avec la vidéo','Open in studio with video')+'</button>':'')+
+   '<button class="bigbtn" style="background:linear-gradient(135deg,#a78bfa,#f472b6);margin-bottom:12px" onclick="startLessonChat(\''+lid+'\')">💬 '+T('تحادث مع المدرّب في هذا الدرس','Discuter avec le coach sur cette leçon','Chat with the coach about this lesson')+'</button>'+
    '<div class="card" style="padding:13px"><div class="rowflex" style="margin-bottom:8px"><div style="flex:1;font-size:.8rem;color:var(--text2)">'+lg.flag+' '+lg.name+' — '+phrases.length+' '+T('عبارة','phrases','phrases')+'</div><button class="dotsbtn" onclick="lessonMenu(\''+fid+'\',\''+lid+'\',event)">⋮</button></div>';
   phrases.forEach(function(phRaw){
     var det=detectFlag(phRaw);
@@ -990,6 +991,33 @@ function fmtTime(t){
   var m=Math.floor(t/60), ss=t%60;
   return m+':'+(ss<10?'0':'')+ss;
 }
+window.openLessonStudio=function(lid){
+  var d=loadData(), lsn=null;
+  d.folders.forEach(function(f){ (f.lessons||[]).forEach(function(l){ if(l.id===lid) lsn=l; }); });
+  if(!lsn || !lsn.vpath) return;
+  nav(viewVideo,[],'🎬 Studio');
+  try{
+    var FS=Capacitor.Plugins.Filesystem;
+    FS.getUri({path:lsn.vpath, directory:'DATA'}).then(function(res){
+      vidObj.url=Capacitor.convertFileSrc(res.uri);
+      vidObj.file=null;
+      vidSubs=(lsn.vsubs||[]).map(function(sg){ return {start:sg.start, end:sg.end, text:sg.text}; });
+      var st=$('vidstage');
+      st.innerHTML='<video id="vidplayer" controls playsinline style="width:100%;border-radius:12px;margin:10px 0;background:#000;max-height:32vh"></video>'+
+       '<div id="vidprog" style="font-size:.82rem;color:var(--text2);margin:6px 0">📁 '+esc(lsn.name)+'</div>'+
+       '<div id="vidsubs"></div>';
+      var v=$('vidplayer');
+      v.src=vidObj.url;
+      v.ontimeupdate=function(){ vidSync(v.currentTime); };
+      v.onplay=function(){ stopLoop(); if(window.EdgeTTS&&EdgeTTS.stop) try{EdgeTTS.stop()}catch(e){} };
+      renderVidSubs();
+    }).catch(function(){
+      alert(T('تعذر تحميل ملف الفيديو','Vidéo introuvable','Video file not found'));
+    });
+  }catch(e){
+    alert(T('تعذر تحميل ملف الفيديو','Vidéo introuvable','Video file not found'));
+  }
+};
 window.vidSaveUI=function(){
   if(!vidSubs.length) return;
   var d=loadData();
@@ -1013,10 +1041,32 @@ window.vidDoSave=function(fid){
   var f=findFolder(d,fid);
   if(!f){ closeSheet(); return; }
   var text=vidSubs.map(function(sg){ return sg.text; }).join('\n');
-  f.lessons.push({id:'l'+Date.now(), name:name, text:text, lang:'fr'});
-  saveData(d);
-  closeSheet();
-  alert('✅ '+T('حُفظ الدرس','Leçon sauvegardée','Lesson saved'));
+  var lid='l'+Date.now();
+  var lesson={id:lid, name:name, text:text, lang:'fr', vsubs:vidSubs.map(function(sg){ return {start:sg.start, end:sg.end, text:sg.text}; })};
+  f.lessons.push(lesson);
+  function finish(){
+    saveData(d);
+    closeSheet();
+    alert('✅ '+T('حُفظ الدرس','Leçon sauvegardée','Lesson saved'));
+  }
+  /* persist the video file next to the lesson when possible */
+  if(vidObj.file){
+    try{
+      var FS=Capacitor.Plugins.Filesystem;
+      var fr=new FileReader();
+      fr.onload=function(){
+        var b64=String(fr.result).split(',')[1]||'';
+        var ext=(vidObj.file.name.match(/\.[a-z0-9]+$/i)||['.mp4'])[0];
+        FS.writeFile({path:'parlevid_'+lid+ext, data:b64, directory:'DATA', recursive:true}).then(function(){
+          lesson.vpath='parlevid_'+lid+ext;
+          lesson.vmime=vidObj.file.type||'video/mp4';
+          finish();
+        }).catch(function(){ finish(); });
+      };
+      fr.onerror=function(){ finish(); };
+      fr.readAsDataURL(vidObj.file);
+    }catch(e){ finish(); }
+  } else finish();
 };
 window.trSub=function(i){
   var sg=vidSubs[i];
