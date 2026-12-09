@@ -202,6 +202,9 @@ window.viewRavL2=function(){
 };
 
 window.viewRavDict=function(){
+  const voc2=(fr,ar,en)=>'<div style="margin:4px 0;padding:5px 8px;background:rgba(255,255,255,.03);border-radius:8px"><div dir="ltr" style="text-align:left;font-size:.9rem">🇫🇷 <b>'+fr+'</b> '+spk(fr,'fr')+'</div><div dir="rtl" style="text-align:right;color:var(--text2);font-size:.82rem">🇸🇾 '+ar+' '+spk(ar,'ar')+'</div><div dir="ltr" style="text-align:left;color:var(--text2);font-size:.82rem">🇬🇧 '+en+' '+spk(en,'en')+'</div></div>';
+  const tr2=(fr,ar,en)=>'<div style="margin:7px 0;padding-bottom:6px;border-bottom:1px dashed rgba(255,255,255,.07)"><div dir="ltr" style="text-align:left">🇫🇷 '+fr+' '+spk(fr,'fr')+'</div><div dir="rtl" style="text-align:right;color:var(--text2);font-size:.85rem;margin-top:2px">🇸🇾 '+ar+' '+spk(ar,'ar')+'</div><div dir="ltr" style="text-align:left;color:var(--text2);font-size:.85rem;margin-top:2px">🇬🇧 '+en+' '+spk(en,'en')+'</div></div>';
+
   const spk=(txt,lang)=>'<button onclick="speak(this.dataset.t,this.dataset.l)" data-t="'+txt.replace(/"/g,'&quot;')+'" data-l="'+lang+'" style="background:none;border:none;font-size:.95rem;cursor:pointer;padding:0 2px">🔊</button>';
   const tr=(fr,ar,en)=>'<div style="margin:7px 0;padding-bottom:6px;border-bottom:1px dashed rgba(255,255,255,.07)"><div dir="ltr" style="text-align:left">🇫🇷 '+fr+' '+spk(fr,'fr')+'</div><div dir="rtl" style="text-align:right;color:var(--text2);font-size:.85rem;margin-top:2px">🇸🇾 '+ar+' '+spk(ar,'ar')+'</div><div dir="ltr" style="text-align:left;color:var(--text2);font-size:.85rem;margin-top:2px">🇬🇧 '+en+' '+spk(en,'en')+'</div></div>';
   const voc=(fr,ar,en)=>'<div style="margin:4px 0;padding:5px 8px;background:rgba(255,255,255,.03);border-radius:8px"><div dir="ltr" style="text-align:left;font-size:.9rem">🇫🇷 <b>'+fr+'</b> '+spk(fr,'fr')+'</div><div dir="rtl" style="text-align:right;color:var(--text2);font-size:.82rem">🇸🇾 '+ar+' '+spk(ar,'ar')+'</div><div dir="ltr" style="text-align:left;color:var(--text2);font-size:.82rem">🇬🇧 '+en+' '+spk(en,'en')+'</div></div>';
@@ -343,6 +346,77 @@ window.viewRavDict=function(){
 };
 
 function finishLesson(h){
+  h+=`<div style="font-weight:800;color:var(--gold);margin:18px 0 4px;font-size:1.02rem;border-top:1px solid var(--line);padding-top:12px">المجموعة 10: أجزاء ميكانيكية إضافية — Les pièces mécaniques</div>`;
+  h+=`<div style="margin:10px 0;text-align:center"><img src="img/rg-meca.jpg" style="width:100%;max-width:400px;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto"><div style="font-size:.76rem;color:var(--text2);margin-top:4px">📷 Les pièces mécaniques — أجزاء ميكانيكية</div></div>`;
+  h+=voc2("L'arbre","العمود الميكانيكي","Shaft");
+  h+=voc2("Le roulement","المحمل","Bearing");
+  h+=voc2("L'accouplement","وصلة ربط المحاور","Coupling");
+  h+=voc2("L'engrenage","التروس","Gear");
+  h+=voc2("La poulie","البكرة","Pulley");
+  h+=voc2("La courroie","السير","Belt");
+  h+=voc2("Le ressort","النابض","Spring");
+  h+=voc2("La butée mécanique","محدّد الحركة","Mechanical stop");
+  h+=voc2("Le guide","دليل التوجيه","Guide");
+  h+=voc2("Le support","الحامل","Support");
+  h+=`<div style="font-weight:800;color:var(--gold);margin:18px 0 4px;font-size:1.02rem;border-top:1px solid var(--line);padding-top:12px">المجموعة 11: عناصر كهربائية إضافية — Les composants électriques</div>`;
+  h+=`<div style="margin:10px 0;text-align:center"><img src="img/rg-elec.jpg" style="width:100%;max-width:400px;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto"><div style="font-size:.76rem;color:var(--text2);margin-top:4px">📷 Le variateur de vitesse — مغير السرعة</div></div>`;
+  h+=voc2("Le variateur de vitesse","مغير السرعة","Speed drive");
+  h+=voc2("L'alimentation 24 V","مزوّد طاقة 24 فولت","24V power supply");
+  h+=voc2("Le transformateur","المحوّل الكهربائي","Transformer");
+  h+=voc2("Le bornier","كتلة التوصيلات","Terminal block");
+  h+=voc2("Le relais de sécurité","مرحّل السلامة","Safety relay");
+  h+=voc2("Le fusible","المصهر","Fuse");
+  h+=voc2("Le câble électrique","الكابل الكهربائي","Electrical cable");
+  h+=voc2("Le voyant lumineux","ضوء المؤشر","Indicator light");
+  h+=voc2("Le bouton-poussoir","زر الضغط","Push button");
+  h+=voc2("Le sectionneur général","القاطع الرئيسي للعزل","Main isolator");
+  h+=`<div style="font-weight:800;color:var(--gold);margin:18px 0 4px;font-size:1.02rem;border-top:1px solid var(--line);padding-top:12px">المجموعة 12: مفردات الحركة والتشغيل — Les mouvements</div>`;
+  h+=`<div style="margin:10px 0;text-align:center"><img src="img/rg-move.jpg" style="width:100%;max-width:400px;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto"><div style="font-size:.76rem;color:var(--text2);margin-top:4px">📷 Les mouvements — الحركات</div></div>`;
+  h+=voc2("Avancer","يتقدم","Move forward");
+  h+=voc2("Reculer","يرجع إلى الخلف","Move backward");
+  h+=voc2("Monter","يصعد","Move up");
+  h+=voc2("Descendre","ينزل","Move down");
+  h+=voc2("Tourner","يدور","Rotate");
+  h+=voc2("Pousser","يدفع","Push");
+  h+=voc2("Tirer","يسحب","Pull");
+  h+=voc2("Serrer","يشدّ / يثبت","Tighten / Clamp");
+  h+=voc2("Relâcher","يحرّر","Release");
+  h+=voc2("Détecter","يكتشف","Detect");
+  h+=voc2("Compter","يعدّ","Count");
+  h+=voc2("Transférer","ينقل","Transfer");
+  h+=`<div style="font-weight:800;color:var(--gold);margin:18px 0 4px;font-size:1.02rem;border-top:1px solid var(--line);padding-top:12px">المجموعة 13: مفردات الأعطال — Les pannes et les anomalies</div>`;
+  h+=`<div style="margin:10px 0;text-align:center"><img src="img/rg-panne.jpg" style="width:100%;max-width:400px;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto"><div style="font-size:.76rem;color:var(--text2);margin-top:4px">📷 Un bourrage — انحشار</div></div>`;
+  h+=voc2("Une panne","عطل","Breakdown");
+  h+=voc2("Un défaut","خلل","Fault");
+  h+=voc2("Un bourrage","انحشار","Jam");
+  h+=voc2("Une fuite d'air","تسرّب هواء","Air leak");
+  h+=voc2("Un capteur défectueux","حساس معطّل","Faulty sensor");
+  h+=voc2("Un vérin bloqué","أسطوانة عالقة","Stuck cylinder");
+  h+=voc2("Une perte de pression","انخفاض الضغط","Pressure loss");
+  h+=voc2("Un mauvais positionnement","وضعية غير صحيحة","Incorrect positioning");
+  h+=voc2("Un défaut de comptage","خطأ في العدّ","Counting error");
+  h+=voc2("Une alarme","إنذار","Alarm");
+  h+=voc2("Réinitialiser","إعادة ضبط","Reset");
+  h+=voc2("Acquitter un défaut","تأكيد ومسح العطل","Acknowledge a fault");
+  h+=`<div style="font-weight:800;color:var(--gold);margin:18px 0 4px;font-size:1.02rem;border-top:1px solid var(--line);padding-top:12px">المجموعة 14: أوضاع التشغيل وأزرار الآلة — Les modes de fonctionnement</div>`;
+  h+=`<div style="margin:10px 0;text-align:center"><img src="img/rg-mode.jpg" style="width:100%;max-width:400px;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto"><div style="font-size:.76rem;color:var(--text2);margin-top:4px">📷 Les boutons — أزرار الآلة</div></div>`;
+  h+=voc2("Le mode automatique (AUTO)","الوضع الآلي","Automatic mode");
+  h+=voc2("Le mode manuel (MANU)","الوضع اليدوي","Manual mode");
+  h+=voc2("Le mode pas à pas","التشغيل خطوة بخطوة","Step-by-step mode");
+  h+=voc2("La mise en service","وضع الآلة في الخدمة","Commissioning");
+  h+=voc2("L'initialisation (INIT)","التهيئة الأولية","Initialization");
+  h+=voc2("Le départ cycle (DCY)","بدء الدورة","Cycle start");
+  h+=voc2("L'arrêt cycle","إيقاف الدورة","Cycle stop");
+  h+=voc2("La machine prête","الآلة جاهزة","Machine ready");
+  h+=voc2("Le défaut actif","العطل نشط","Active fault");
+  h+=voc2("La remise à zéro","إعادة التصفير","Reset to zero");
+  h+=`<div style="font-weight:800;color:var(--gold);margin:18px 0 4px;font-size:1.02rem;border-top:1px solid var(--line);padding-top:12px">المجموعة 15: عبارات مهمة في الورشة — Phrases en atelier</div>`;
+  h+=tr2("Où se trouve le capteur de présence ?","أين يوجد حساس الوجود؟","Where is the presence sensor?");
+  h+=tr2("Le vérin ne sort pas.","الأسطوانة لا تخرج.","The cylinder does not extend.");
+  h+=tr2("La palette ne s'arrête pas.","المنصة لا تتوقف.","The pallet does not stop.");
+  h+=tr2("Il n'y a pas assez de pression d'air.","لا يوجد ضغط هواء كافٍ.","There isn't enough air pressure.");
+  h+=tr2("Comment réinitialiser la machine ?","كيف أعيد تهيئة الآلة؟","How do I reset the machine?");
+  h+=`<div style="background:rgba(74,222,128,.07);border:1px solid rgba(74,222,128,.3);border-radius:10px;padding:10px;margin:10px 0;font-size:.85rem;line-height:2" dir="rtl">💡 نصيحة: لا تكتفِ بحفظ أسماء القطع؛ تعلّم اسم القطعة، صورتها، مكانها على الآلة، وظيفتها، وكيف تعرف أنها معطّلة — هذا يجهّزك للتطبيق العملي والامتحان.</div>`;
   show('<div style="padding:4px">'+h+'</div>');
 }
 
