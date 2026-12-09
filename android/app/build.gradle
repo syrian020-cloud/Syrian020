@@ -7,8 +7,8 @@ android {
         applicationId "com.syrian020.tayyibat"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 17968551
-        versionName "1.0.17968551"
+        versionCode 17968552
+        versionName "1.0.17968552"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
