@@ -817,21 +817,31 @@ function lessonPhrases(onlyLid, onlyTargetLang){
   return out;
 }
 
-function CT(fr,en){
+function CT(fr,en,ar){
   var l=chatState.langChoice||'fr';
-  return (l==='en')?en:fr;
+  if(l==='en') return en;
+  if(l==='fr') return fr;
+  return ar||en;
 }
 function drillPrompt(qtext){
   var isq=/\?\s*$/.test(qtext);
-  if((chatState.langChoice||'fr')==='en'){
+  var ll=chatState.langChoice||'fr';
+  if(ll==='en'){
     return isq?'Now, answer: ':'Now, repeat: ';
+  }
+  if(ll!=='fr'){
+    return isq?'الآن أجب: ':'الآن كرّر: ';
   }
   return isq?'Maintenant, répondez : ':'Maintenant, répétez : ';
 }
 function firstPrompt(qtext){
   var isq=/\?\s*$/.test(qtext);
-  if((chatState.langChoice||'fr')==='en'){
+  var ll2=chatState.langChoice||'fr';
+  if(ll2==='en'){
     return isq?'Answer: ':'Repeat after me: ';
+  }
+  if(ll2!=='fr'){
+    return isq?'أجب: ':'كرّر بعدي: ';
   }
   return isq?'Répondez : ':'Répétez après moi : ';
 }
@@ -879,18 +889,18 @@ function chatReply(text){
       if(drill.ask){
         chatState.awaiting=drill.ask;
         chatState.expectAnswer=drill.answer;
-        var praise=isQuestion&&expected!==target?CT('Très bonne réponse ! ','Very good answer! '):CT('Bravo, excellente prononciation ! ','Bravo, excellent pronunciation! ');
+        var praise=isQuestion&&expected!==target?CT('Très bonne réponse ! ','Very good answer! ','إجابة صحيحة! '):CT('Bravo, excellente prononciation ! ','Bravo, excellent pronunciation! ','برافو، نطق ممتاز! ');
         return praise + drillPrompt(drill.ask.text) + drill.ask.text;
       }
-      return CT('Bravo ! Vous parlez très bien.','Bravo! You speak very well.');
+      return CT('Bravo ! Vous parlez très bien.','Bravo! You speak very well.','برافو! تتكلم بشكل ممتاز.');
     } else {
       /* retry: keep same question/answer */
       chatState.awaiting=target;
       chatState.expectAnswer=(expected!==target)?expected:null;
       if(isQuestion && expected!==target){
-        return CT('Pas tout à fait — la réponse est : « ','Not quite — the answer is: « ')+expected.text+CT(' ». Essayez encore : ',' ». Try again: ')+target.text;
+        return CT('Pas tout à fait — la réponse est : « ','Not quite — the answer is: « ','ليس تماماً — الجواب: « ')+expected.text+CT(' ». Essayez encore : ',' ». Try again: ',' ». حاول مجدداً: ')+target.text;
       }
-      return CT('Presque ! Écoutez et répétez encore : ','Almost! Listen and repeat again: ') + target.text;
+      return CT('Presque ! Écoutez et répétez encore : ','Almost! Listen and repeat again: ','قريب! استمع وكرّر مجدداً: ') + target.text;
     }
   }
 
@@ -899,7 +909,7 @@ function chatReply(text){
     var dr=pickDrill(phrases);
     chatState.awaiting=dr.ask;
     chatState.expectAnswer=dr.answer;
-    return CT('D\'accord, pratiquons vos leçons ! ','OK, let\'s practice your lessons! ') + firstPrompt(dr.ask.text) + dr.ask.text;
+    return CT('D\'accord, pratiquons vos leçons ! ','OK, let\'s practice your lessons! ','حسناً، لنتدرّب على دروسك! ') + firstPrompt(dr.ask.text) + dr.ask.text;
   }
 
   /* user says something close to a lesson phrase — recognize and encourage */
@@ -909,7 +919,7 @@ function chatReply(text){
     if(sc>bestScore){ bestScore=sc; best=p; }
   });
   if(best && bestScore>=75){
-    return CT('Très bien dit ! C\'est dans votre leçon « '+best.lesson+' ». Voulez-vous pratiquer les leçons ? Dites : pratiquer.','Well said! That\'s from your lesson « '+best.lesson+' ». Want to practice? Say: practice.');
+    return CT('Très bien dit ! C\'est dans votre leçon « '+best.lesson+' ». Voulez-vous pratiquer les leçons ? Dites : pratiquer.','Well said! That\'s from your lesson « '+best.lesson+' ». Want to practice? Say: practice.','أحسنت! هذا من درسك « '+best.lesson+' ». هل تريد التدريب؟ قل: تدريب');
   }
 
   /* keyword rules */
@@ -927,7 +937,7 @@ function chatReply(text){
   if(phrases.length && Math.random()<0.45){
     var p2=phrases[Math.floor(Math.random()*phrases.length)];
     chatState.awaiting=p2;
-    return CT('Hmm, pratiquons ! ','Hmm, let\'s practice! ') + firstPrompt(p2.text) + p2.text;
+    return CT('Hmm, pratiquons ! ','Hmm, let\'s practice! ','همم، لنتدرّب! ') + firstPrompt(p2.text) + p2.text;
   }
   return CHAT_FALLBACK[Math.floor(Math.random()*CHAT_FALLBACK.length)];
 }
@@ -1015,7 +1025,8 @@ function viewChat(){
   var tl=(chatState.langChoice||'fr');
   var hints={fr:T('تكلم بالفرنسية — اضغط الميكروفون وقل أي شيء، وسيرد عليك المدرّب صوتاً. اضغط أي رسالة لسماعها مجدداً.','Parle en français — appuie sur le micro, le coach te répond vocalement.','Speak French — tap the mic, the coach answers by voice.'),
   en:T('تكلم بالإنجليزية — اضغط الميكروفون وقل أي شيء، وسيرد عليك المدرّب صوتاً.','Speak English — tap the mic, the coach answers by voice.','Speak English — tap the mic, the coach answers by voice.')};
-  var h='<div class="card" style="font-size:.85rem;color:var(--text2)" dir="'+(LANG==='ar'?'rtl':'ltr')+'">💬 '+(hints[tl]||hints.fr)+'</div>';
+  var hintOther='تكلّم — اضغط الميكروفون وقل أي شيء، وسيرد عليك المدرّب صوتاً.';
+  var h='<div class="card" style="font-size:.85rem;color:var(--text2)" dir="'+((LANG==='ar'||tl==='ar')?'rtl':'ltr')+'">💬 '+(hints[tl]||hintOther)+'</div>';
   h+='<div id="chatlog" style="margin-bottom:10px">'+renderChatLog()+'</div>';
   h+='<div class="card" style="text-align:center;padding:16px"><button class="micbtn" id="chatmic" style="width:100px;height:100px;margin:4px auto" onclick="chatMicTap()">🎤</button><div class="hintnote" id="chatstatus"></div></div>';
   h+='<div style="font-size:.78rem;color:var(--text2);text-align:center" dir="'+(LANG==='ar'?'rtl':'ltr')+'">'+T('جرّب: Bonjour / Comment allez-vous / Je m\'appelle... / Je travaille dans une usine / J\'habite à Strasbourg','Essaie : Bonjour / Comment allez-vous / Je m\'appelle...','Try: Bonjour / Comment allez-vous / Je m\'appelle...')+'</div>';
