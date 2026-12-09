@@ -79,6 +79,18 @@ window.viewProdMenu=function(){
   html+=`<div class="lesson" onclick="nav(startPropQuiz,['alcoa6q'],'🎯')">
    <div class="lt">🎯 ${T3('اختبار ALCOA+/BPF — 6 أسئلة','Quiz ALCOA+/BPF — 6 questions','ALCOA+/GMP quiz — 6 questions')}</div>
    <div class="ls">6 ${T3('أسئلة','questions','questions')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(viewLotRev,[],'📋')">
+   <div class="lt">📋 ${T3('مراجعة الدفعة — التسلسل والاختصارات','Révision — chronologie et abréviations','Review — chronology and abbreviations')}</div>
+   <div class="ls">${T3('الترتيب الزمني + مفردات + VDZ/VDC/PP/PA/PV/MOE/MOS + جملتا الحفظ','Ordre + vocabulaire + abréviations + phrases','Order + vocabulary + abbreviations + phrases')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(startPropQuiz,['lots1q'],'🎯')">
+   <div class="lt">🎯 ${T3('اختبار الدفعة 1 — QCM 10 أسئلة','Test 1 — QCM 10 questions','Test 1 — QCM 10 questions')}</div>
+   <div class="ls">10 ${T3('أسئلة','questions','questions')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(startPropQuiz,['lots2q'],'🎯')">
+   <div class="lt">🎯 ${T3('اختبار الدفعة 2 — ترتيب المراحل','Test 2 — ordre des étapes','Test 2 — step ordering')}</div>
+   <div class="ls">10 ${T3('أسئلة','questions','questions')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(startPropQuiz,['lotvfq'],'🎯')">
+   <div class="lt">🎯 ${T3('اختبار الدفعة 3 — صح أم خطأ','Test 3 — Vrai ou Faux','Test 3 — True or False')}</div>
+   <div class="ls">10 ${T3('أسئلة','questions','questions')}</div></div>`;
   html+=`<div class="lesson" onclick="nav(startPropQuiz,['recy'],'♻️')">
    <div class="lt">🎯 ${T3('اختبار RECYCLICC — سؤال وجواب','Quiz RECYCLICC — questions/réponses','RECYCLICC quiz — Q&A')}</div>
    <div class="ls">12 ${T3('سؤالاً عن الأجزاء والتشغيل والسلامة','questions sur les parties, la conduite et la sécurité','questions on parts, operation and safety')}</div></div>`;
