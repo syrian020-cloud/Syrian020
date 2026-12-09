@@ -67,6 +67,18 @@ window.viewProdMenu=function(){
   html+=`<div class="lesson" onclick="nav(startPropQuiz,['com5q'],'🎯')">
    <div class="lt">🎯 ${T3('اختبار التواصل المهني — 5 أسئلة','Test communication — 5 questions','Communication test — 5 questions')}</div>
    <div class="ls">5 ${T3('أسئلة','questions','questions')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(viewLotChrono,[],'💊')">
+   <div class="lt">💊 ${T3('التسلسل الزمني للدفعة — الصناعة الدوائية','Chronologie d\'un lot — pharma','Batch chronology — pharma')}</div>
+   <div class="ls">${T3('الدفعات L/L-1/L+1 + 4 مراحل كاملة + مفردات + اختصارات VDZ/VDC/BPF','Lots L/L-1/L+1 + 4 étapes + vocabulaire + abréviations','Batches L/L-1/L+1 + 4 stages + vocabulary + abbreviations')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(viewAlcoa,[],'📋')">
+   <div class="lt">📋 ${T3('ALCOA+ وBPF — التوثيق والجودة','ALCOA+ et BPF — documentation','ALCOA+ and GMP — documentation')}</div>
+   <div class="ls">${T3('9 مبادئ ALCOA+ + وثائق الدفعة + الأخطاء الممنوعة + مواقف عملية','9 principes + documentation + erreurs + situations','9 principles + documentation + errors + situations')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(startPropQuiz,['lot5q'],'🎯')">
+   <div class="lt">🎯 ${T3('اختبار الدفعة — 5 أسئلة','Quiz lot — 5 questions','Batch quiz — 5 questions')}</div>
+   <div class="ls">5 ${T3('أسئلة','questions','questions')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(startPropQuiz,['alcoa6q'],'🎯')">
+   <div class="lt">🎯 ${T3('اختبار ALCOA+/BPF — 6 أسئلة','Quiz ALCOA+/BPF — 6 questions','ALCOA+/GMP quiz — 6 questions')}</div>
+   <div class="ls">6 ${T3('أسئلة','questions','questions')}</div></div>`;
   html+=`<div class="lesson" onclick="nav(startPropQuiz,['recy'],'♻️')">
    <div class="lt">🎯 ${T3('اختبار RECYCLICC — سؤال وجواب','Quiz RECYCLICC — questions/réponses','RECYCLICC quiz — Q&A')}</div>
    <div class="ls">12 ${T3('سؤالاً عن الأجزاء والتشغيل والسلامة','questions sur les parties, la conduite et la sécurité','questions on parts, operation and safety')}</div></div>`;
