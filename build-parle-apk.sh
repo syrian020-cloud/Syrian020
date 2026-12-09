@@ -142,7 +142,7 @@ public class MainActivity extends BridgeActivity {
 }
 JAVAEOF
 
-ICON_SRC="$ROOT/icon-cap-512.png"
+ICON_SRC="$ROOT/icon-parle-512.png"
 MIPMAP="$ROOT/android/app/src/main/res"
 if [ -f "$ICON_SRC" ] && command -v convert >/dev/null 2>&1; then
   mkdir -p "$MIPMAP/mipmap-mdpi" "$MIPMAP/mipmap-hdpi" "$MIPMAP/mipmap-xhdpi" "$MIPMAP/mipmap-xxhdpi" "$MIPMAP/mipmap-xxxhdpi"
