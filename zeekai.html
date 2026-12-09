@@ -645,7 +645,7 @@ function gameFinish(title,score,total){
  document.getElementById('gamesBack').onclick=openGamesMenu;
 }
 function startMatchGame(){
- var pairs=sampleArr(gamePairs(),4);if(pairs.length<2){notEnoughGames();return}
+ var pairs=shuffleArr(gamePairs());if(pairs.length<2){notEnoughGames();return}
  var left=shuffleArr(pairs.map(function(x,i){return {x:x,i:i}})),right=shuffleArr(pairs.map(function(x,i){return {x:x,i:i}}));
  window._match={l:null,r:null,hits:0,total:pairs.length};
  gameShell(tt('لعبة الوصل'),'<div class="gamescore">'+tt('النقاط')+': <span id="matchScore">0</span> / '+pairs.length+'</div><div class="gamecols"><div>'+left.map(function(o){return '<button class="gamebtn" data-ml="'+o.i+'">'+esc(o.x.target)+'</button>'}).join('')+'</div><div>'+right.map(function(o){return '<button class="gamebtn" data-mr="'+o.i+'">'+esc(o.x.meaning)+'</button>'}).join('')+'</div></div>');
@@ -661,7 +661,7 @@ function startMatchGame(){
 }
 function startListeningGame(){
  var arr=gamePairs();if(arr.length<4){notEnoughGames();return}
- window._listen={round:0,score:0,total:Math.min(5,arr.length),used:sampleArr(arr,Math.min(5,arr.length))};nextListeningQuestion(arr);
+ window._listen={round:0,score:0,total:arr.length,used:shuffleArr(arr)};nextListeningQuestion(arr);
 }
 function nextListeningQuestion(arr){
  var st=window._listen,q=st.used[st.round],wrong=sampleArr(arr.filter(function(x){return x.meaning!==q.meaning}),3),opts=shuffleArr([q].concat(wrong));
@@ -673,7 +673,7 @@ function nextListeningQuestion(arr){
 function normAnswer(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.,;:!?؟،«»"“”'’‘()[\]{}…_-]/g,'').replace(/\s+/g,' ').trim()}
 function startWritingGame(){
  var arr=gamePairs();if(arr.length<2){notEnoughGames();return}
- window._write={round:0,score:0,total:Math.min(5,arr.length),used:sampleArr(arr,Math.min(5,arr.length))};nextWritingQuestion();
+ window._write={round:0,score:0,total:arr.length,used:shuffleArr(arr)};nextWritingQuestion();
 }
 function nextWritingQuestion(){
  var st=window._write,q=st.used[st.round];
@@ -693,7 +693,7 @@ function rescuePool(){
 }
 function startRescueGame(){
  var arr=rescuePool();if(arr.length<2){notEnoughGames();return}
- window._rescue={round:0,score:0,total:Math.min(5,arr.length),used:sampleArr(arr,Math.min(5,arr.length)),pool:arr};nextRescueQuestion();
+ window._rescue={round:0,score:0,total:arr.length,used:shuffleArr(arr),pool:arr};nextRescueQuestion();
 }
 function nextRescueQuestion(){
  var st=window._rescue,o=st.used[st.round],wi=0,best='';
