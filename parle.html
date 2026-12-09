@@ -1012,7 +1012,10 @@ window.startLessonChatGo=function(lid){
 };
 function viewChat(){
   removeFab();
-  var h='<div class="card" style="font-size:.85rem;color:var(--text2)" dir="'+(LANG==='ar'?'rtl':'ltr')+'">💬 '+T('تكلم بالفرنسية — اضغط الميكروفون وقل أي شيء، وسيرد عليك المدرّب صوتاً. اضغط أي رسالة لسماعها مجدداً.','Parle en français — appuie sur le micro, le coach te répond vocalement.','Speak French — tap the mic, the coach answers by voice.')+'</div>';
+  var tl=(chatState.langChoice||'fr');
+  var hints={fr:T('تكلم بالفرنسية — اضغط الميكروفون وقل أي شيء، وسيرد عليك المدرّب صوتاً. اضغط أي رسالة لسماعها مجدداً.','Parle en français — appuie sur le micro, le coach te répond vocalement.','Speak French — tap the mic, the coach answers by voice.'),
+  en:T('تكلم بالإنجليزية — اضغط الميكروفون وقل أي شيء، وسيرد عليك المدرّب صوتاً.','Speak English — tap the mic, the coach answers by voice.','Speak English — tap the mic, the coach answers by voice.')};
+  var h='<div class="card" style="font-size:.85rem;color:var(--text2)" dir="'+(LANG==='ar'?'rtl':'ltr')+'">💬 '+(hints[tl]||hints.fr)+'</div>';
   h+='<div id="chatlog" style="margin-bottom:10px">'+renderChatLog()+'</div>';
   h+='<div class="card" style="text-align:center;padding:16px"><button class="micbtn" id="chatmic" style="width:100px;height:100px;margin:4px auto" onclick="chatMicTap()">🎤</button><div class="hintnote" id="chatstatus"></div></div>';
   h+='<div style="font-size:.78rem;color:var(--text2);text-align:center" dir="'+(LANG==='ar'?'rtl':'ltr')+'">'+T('جرّب: Bonjour / Comment allez-vous / Je m\'appelle... / Je travaille dans une usine / J\'habite à Strasbourg','Essaie : Bonjour / Comment allez-vous / Je m\'appelle...','Try: Bonjour / Comment allez-vous / Je m\'appelle...')+'</div>';
