@@ -709,7 +709,7 @@ function viewLesson(fid,lid){
   if(!l){ goBack(); return; }
   var lg=trLang(l.lang||'fr');
   var phrases=splitPhrases(l.text);
-  var h=''+(lsn.vpath?'<button class="bigbtn" style="background:linear-gradient(135deg,#f59e0b,#ef4444);margin-bottom:12px" onclick="openLessonStudio(\''+lid+'\')">🎬 '+T('فتح في الاستوديو مع الفيديو','Ouvrir au studio avec la vidéo','Open in studio with video')+'</button>':'')+
+  var h=''+(l.vpath?'<button class="bigbtn" style="background:linear-gradient(135deg,#f59e0b,#ef4444);margin-bottom:12px" onclick="openLessonStudio(\''+lid+'\')">🎬 '+T('فتح في الاستوديو مع الفيديو','Ouvrir au studio avec la vidéo','Open in studio with video')+'</button>':'')+
    '<button class="bigbtn" style="background:linear-gradient(135deg,#a78bfa,#f472b6);margin-bottom:12px" onclick="startLessonChat(\''+lid+'\')">💬 '+T('تحادث مع المدرّب في هذا الدرس','Discuter avec le coach sur cette leçon','Chat with the coach about this lesson')+'</button>'+
    '<div class="card" style="padding:13px"><div class="rowflex" style="margin-bottom:8px"><div style="flex:1;font-size:.8rem;color:var(--text2)">'+lg.flag+' '+lg.name+' — '+phrases.length+' '+T('عبارة','phrases','phrases')+'</div><button class="dotsbtn" onclick="lessonMenu(\''+fid+'\',\''+lid+'\',event)">⋮</button></div>';
   phrases.forEach(function(phRaw){
