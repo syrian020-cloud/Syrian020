@@ -815,7 +815,7 @@ function pickDrill(phrases){
   var p=phrases[Math.floor(Math.random()*phrases.length)];
   return {ask:p, answer:null};
 }
-var chatState={awaiting:null, lessonFilter:null};
+var chatState={awaiting:null, lessonFilter:null, langChoice:null};
 function chatReplySimple(text){
   var n=norm(text);
   for(var i=0;i<CHAT_RULES.length;i++){
@@ -831,7 +831,7 @@ function chatReplySimple(text){
 }
 function chatReply(text){
   var n=norm(text);
-  var phrases=lessonPhrases(chatState.lessonFilter, true);
+  var phrases=chatState.langChoice ? lessonPhrases(chatState.lessonFilter, false).filter(function(p){return p.lang===chatState.langChoice}) : lessonPhrases(chatState.lessonFilter, true);
 
   /* if coach asked user to repeat a lesson phrase, check similarity */
   if(chatState.awaiting){
@@ -899,11 +899,38 @@ function chatReply(text){
   return CHAT_FALLBACK[Math.floor(Math.random()*CHAT_FALLBACK.length)];
 }
 var chatLog=[];
+function langsInLesson(lid){
+  var all=lessonPhrases(lid, false);
+  var seen={};
+  all.forEach(function(p){ seen[p.lang]=true; });
+  return Object.keys(seen);
+}
 window.startLessonChat=function(lid){
   chatState.lessonFilter=lid;
   chatState.awaiting=null;
+  chatState.langChoice=null;
   chatLog=[];
-  var phrases=lessonPhrases(lid, true);
+  var langs=langsInLesson(lid);
+  if(langs.length>1){
+    var inner='<div style="font-weight:800;margin-bottom:10px" dir="'+(LANG==='ar'?'rtl':'ltr')+'">🌍 '+T('هذا الدرس يحتوي عدة لغات — بأي لغة تريد التدريب؟','Cette leçon contient plusieurs langues — dans quelle langue t\'entraîner ?','This lesson has several languages — which one to practice?')+'</div>';
+    langs.forEach(function(lg){
+      var l=trLang(lg);
+      inner+='<button class="sheetbtn" onclick="startLessonChatLang(\''+lid+'\',\''+lg+'\')">'+l.flag+' '+l.name+'</button>';
+    });
+    openSheet(inner);
+    return;
+  }
+  if(langs.length===1) chatState.langChoice=langs[0];
+  startLessonChatGo(lid);
+};
+window.startLessonChatLang=function(lid, lg){
+  chatState.langChoice=lg;
+  closeSheet();
+  chatLog=[];
+  startLessonChatGo(lid);
+};
+window.startLessonChatGo=function(lid){
+  var phrases=chatState.langChoice ? lessonPhrases(lid, false).filter(function(p){return p.lang===chatState.langChoice}) : lessonPhrases(lid, true);
   if(phrases.length){
     var dr=pickDrill(phrases);
     chatState.awaiting=dr.ask;
