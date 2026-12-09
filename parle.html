@@ -903,7 +903,7 @@ function chatReply(text){
       chatState.awaiting=target;
       chatState.expectAnswer=(expected!==target)?expected:null;
       if(isQuestion && expected!==target){
-        return CT('Pas tout à fait — la réponse est : ','Not quite — the answer is: ','ليس تماماً — الجواب: ')+'[[A]]'+expected.text.replace(/[.!؟?…]+\s*$/,'')+'[[/A]]'+CT('. Essayez encore : ','. Try again: ','. حاول مجدداً: ')+target.text;
+        return CT('Pas tout à fait — la réponse est : ','Not quite — the answer is: ','ليس تماماً — الجواب: ')+'[[A]]'+expected.text.replace(/[.!؟?…]+\s*$/,'')+'[[/A]]'+CT(' — Essayez encore : ',' — Try again: ',' — حاول مجدداً: ')+target.text;
       }
       return CT('Presque ! Écoutez et répétez encore : ','Almost! Listen and repeat again: ','قريب! استمع وكرّر مجدداً: ') + target.text;
     }
