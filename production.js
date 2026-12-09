@@ -4,9 +4,6 @@ const T3=(ar,fr,en)=>LANG==='ar'?ar:LANG==='fr'?fr:en;
 
 window.viewProdMenu=function(){
   let html='';
-  html+=`<div class="lesson" onclick="nav(viewPhraseGame,[],'🎮')">
-   <div class="lt">🎮 ${T3('لعبة العبارات — أسئلة وأجوبة من الدروس','Jeu des phrases — QCM depuis les leçons','Phrase game — quiz from lessons')}</div>
-   <div class="ls">${T3('اختر الدرس وتتحول عباراته إلى أسئلة اختيار من متعدد مع النطق','Choisis une leçon : ses phrases deviennent des QCM avec audio','Pick a lesson: its phrases become multiple-choice questions with audio')}</div></div>`;
   html+=`<div class="lesson" onclick="nav(viewRecyclicc,[],'♻️')">
    <div class="lt">♻️ ${T3('آلة RECYCLICC SIMPLEX — الدرس الكامل','RECYCLICC SIMPLEX — leçon complète','RECYCLICC SIMPLEX — complete lesson')}</div>
    <div class="ls">${T3('62 سؤالاً وجواباً في 12 قسماً + المفردات بالصور — مع النطق','62 questions/réponses en 12 sections + vocabulaire illustré — audio','62 Q&A in 12 sections + illustrated vocabulary — audio')}</div></div>`;
