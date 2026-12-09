@@ -73,7 +73,7 @@ select.txtinp option{background:#16213a}
 </style>
 </head>
 <body>
-<header><button id="backBtn" onclick="goBack()" style="visibility:hidden">←</button><h1 id="hdr">🎤 Parle</h1><button id="chatBtn" onclick="chatState.lessonFilter=null;nav(viewChat,[],'💬 Chat')" style="background:var(--glass);border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:.95rem;padding:5px 10px;cursor:pointer">💬</button><button id="voiceBtn" onclick="voiceMenu()" style="background:var(--glass);border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:.95rem;padding:5px 10px;cursor:pointer">🎙</button><button id="langBtn" onclick="cycleLang()">🌐 عربي</button></header>
+<header><button id="backBtn" onclick="goBack()" style="visibility:hidden">←</button><h1 id="hdr">🎤 Parle</h1><button id="chatBtn" onclick="openGlobalChat()" style="background:var(--glass);border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:.95rem;padding:5px 10px;cursor:pointer">💬</button><button id="voiceBtn" onclick="voiceMenu()" style="background:var(--glass);border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:.95rem;padding:5px 10px;cursor:pointer">🎙</button><button id="langBtn" onclick="cycleLang()">🌐 عربي</button></header>
 <main id="app"></main>
 <script src="edge-tts.js"></script>
 <script>
@@ -905,6 +905,43 @@ function langsInLesson(lid){
   all.forEach(function(p){ seen[p.lang]=true; });
   return Object.keys(seen);
 }
+window.openGlobalChat=function(){
+  chatState.lessonFilter=null;
+  chatState.awaiting=null;
+  chatState.langChoice=null;
+  chatLog=[];
+  var all=lessonPhrases(null, false);
+  var seen={};
+  all.forEach(function(p){ seen[p.lang]=true; });
+  var langs=Object.keys(seen);
+  if(langs.length>1){
+    var inner='<div style="font-weight:800;margin-bottom:10px" dir="'+(LANG==='ar'?'rtl':'ltr')+'">🌍 '+T('دروسك تحتوي عدة لغات — بأي لغة تريد التدريب؟','Tes leçons contiennent plusieurs langues — dans quelle langue t\'entraîner ?','Your lessons have several languages — which one to practice?')+'</div>';
+    langs.forEach(function(lg){
+      var l=trLang(lg);
+      inner+='<button class="sheetbtn" onclick="setGlobalLang(\''+lg+'\')">'+l.flag+' '+l.name+'</button>';
+    });
+    inner+='<button class="sheetbtn" onclick="setGlobalLang(\'\')">💬 '+T('محادثة حرة بدون تدريب','Conversation libre','Free conversation')+'</button>';
+    openSheet(inner);
+    return;
+  }
+  if(langs.length===1) chatState.langChoice=langs[0];
+  nav(viewChat,[],'💬 Chat');
+};
+window.setGlobalLang=function(lg){
+  chatState.langChoice=lg||null;
+  closeSheet();
+  if(lg){
+    var phrases=lessonPhrases(null, false).filter(function(p){return p.lang===lg});
+    if(phrases.length){
+      var dr=pickDrill(phrases);
+      chatState.awaiting=dr.ask;
+      chatState.expectAnswer=dr.answer;
+      chatLog.push({who:'bot',text:'Bienvenue ! Pratiquons. ' + (/\?\s*$/.test(dr.ask.text)?'Répondez : ':'Répétez après moi : ') + dr.ask.text});
+    }
+  }
+  nav(viewChat,[],'💬 Chat');
+  if(chatLog.length) speak(chatLog[0].text,'fr');
+};
 window.startLessonChat=function(lid){
   chatState.lessonFilter=lid;
   chatState.awaiting=null;
