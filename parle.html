@@ -1029,11 +1029,38 @@ window.trSub=function(i){
     renderVidSubs();
   });
 };
+var vidSegLoop=null;
 window.vidSeek=function(t){
   var v=$('vidplayer');
-  if(v){ v.currentTime=t; v.play(); }
+  if(!v) return;
+  /* toggle: tapping the currently looping segment stops the loop */
+  if(vidSegLoop && Math.abs(vidSegLoop.start-t)<0.01){
+    vidSegLoop=null;
+    v.pause();
+    document.querySelectorAll('.subline').forEach(function(el){ el.style.outline=''; });
+    return;
+  }
+  /* find segment bounds */
+  var seg=null;
+  vidSubs.forEach(function(sg){ if(Math.abs(sg.start-t)<0.01) seg=sg; });
+  if(seg && seg.end>seg.start){
+    vidSegLoop={start:seg.start, end:seg.end};
+    v.currentTime=seg.start;
+    v.play();
+  } else {
+    vidSegLoop=null;
+    v.currentTime=t;
+    v.play();
+  }
 };
 function vidSync(ct){
+  var v=$('vidplayer');
+  if(vidSegLoop && v){
+    if(ct>=vidSegLoop.end || ct<vidSegLoop.start-0.4){
+      v.currentTime=vidSegLoop.start;
+      return;
+    }
+  }
   var lines=document.querySelectorAll('.subline');
   if(!lines.length) return;
   var best=-1;
