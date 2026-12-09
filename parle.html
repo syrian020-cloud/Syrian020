@@ -868,26 +868,26 @@ function pickDrill(phrases){
 /* ---------- live transcription (understand the teacher) ---------- */
 var liveActive=false, liveSegs=[], liveCur='';
 function tr8n(text, cb){
-  /* free no-key translation via MyMemory */
-  fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(text)+'&langpair=fr|ar')
+  /* free no-key translation via google gtx endpoint */
+  fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=fr&tl=ar&dt=t&q='+encodeURIComponent(text))
    .then(function(r){ return r.json(); })
    .then(function(j){
-     var t=(j&&j.responseData&&j.responseData.translatedData)||(j&&j.responseData&&j.responseData.translatedText)||'';
-     cb(t||'');
+     var t='';
+     if(j && j[0]) j[0].forEach(function(seg){ if(seg&&seg[0]) t+=seg[0]; });
+     cb(t);
    }).catch(function(){ cb(''); });
 }
 function renderLive(){
-  var fr=$('livefr'), ar=$('livear');
-  if(!fr||!ar) return;
-  var hf='', ha='';
+  var fr=$('livefr');
+  if(!fr) return;
+  var hf='';
   liveSegs.forEach(function(sg){
-    hf+='<div style="margin-bottom:8px;padding:8px 10px;background:var(--glass);border-radius:10px">'+esc(sg.fr)+'</div>';
-    ha+='<div style="margin-bottom:8px;padding:8px 10px;background:var(--glass);border-radius:10px" dir="rtl">'+esc(sg.ar||'…')+'</div>';
+    hf+='<div style="margin-bottom:8px;padding:8px 10px;background:var(--glass);border-radius:10px">'+esc(sg.fr)+
+     '<div dir="rtl" style="margin-top:4px;padding-top:4px;border-top:1px solid var(--line);color:#7dd3fc;font-size:.9rem">'+esc(sg.ar||'…')+'</div></div>';
   });
   if(liveCur) hf+='<div style="padding:8px 10px;border:1px dashed var(--line);border-radius:10px;color:var(--text2)">'+esc(liveCur)+'</div>';
   fr.innerHTML=hf||'<div style="color:var(--text2);text-align:center;padding:20px">…</div>';
-  ar.innerHTML=ha||'<div style="color:var(--text2);text-align:center;padding:20px">…</div>';
-  fr.scrollTop=fr.scrollHeight; ar.scrollTop=ar.scrollHeight;
+  fr.scrollTop=fr.scrollHeight;
 }
 function liveLoop(){
   if(!liveActive) return;
@@ -899,6 +899,10 @@ function liveLoop(){
     var finalTxt='';
     if(res && res.matches && res.matches.length) finalTxt=res.matches[0];
     else if(liveCur) finalTxt=liveCur;
+    if(finalTxt){
+      finalTxt=finalTxt.trim();
+      if(liveSegs.length && norm(liveSegs[liveSegs.length-1].fr)===norm(finalTxt)){ finalTxt=''; }
+    }
     if(finalTxt){
       var seg={fr:finalTxt, ar:''};
       liveSegs.push(seg);
@@ -924,10 +928,8 @@ function viewLive(){
   mc.innerHTML=
    '<div class="card" style="font-size:.85rem;color:var(--text2)" dir="'+(LANG==='ar'?'rtl':'ltr')+'">📝 '+T('استماع مباشر — يستمع للفرنسية باستمرار ويكتبها فوق ويترجمها للعربية تحت. اضغط الميكروفون للبدء ولا يتوقف حتى تضغطه مجدداً.','Écoute directe — transcription française en haut, traduction arabe en bas.','Live listening — French transcript on top, Arabic translation below.')+'</div>'+
    '<div style="text-align:center;margin:10px 0"><button id="livemic" class="micbtn" style="width:74px;height:74px;font-size:1.9rem" onclick="liveToggle()">🎤</button><div id="livestatus" class="micst"></div></div>'+
-   '<div style="display:grid;grid-template-rows:1fr 1fr;gap:8px;height:52vh">'+
-    '<div style="display:flex;flex-direction:column"><div style="font-weight:800;margin-bottom:4px">🇫🇷 Français</div><div id="livefr" style="flex:1;overflow-y:auto;font-size:.95rem;line-height:1.6"></div></div>'+
-    '<div style="display:flex;flex-direction:column"><div style="font-weight:800;margin-bottom:4px">🇸🇾 العربية</div><div id="livear" style="flex:1;overflow-y:auto;font-size:.95rem;line-height:1.6"></div></div>'+
-   '</div>';
+   '<div style="font-weight:800;margin-bottom:4px">🇫🇷 Français <span style="color:#7dd3fc">/ 🇸🇾 العربية</span></div>'+
+   '<div id="livefr" style="overflow-y:auto;font-size:.95rem;line-height:1.6;height:56vh"></div>';
   renderLive();
 }
 window.liveToggle=function(){
