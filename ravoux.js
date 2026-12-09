@@ -342,11 +342,7 @@ window.viewRavDict=function(){
   h+=`<div style="font-weight:800;color:var(--gold);margin:18px 0 4px;font-size:1.02rem;border-top:1px solid var(--line);padding-top:12px">ملاحظة مهمة للحفظ</div>`;
   h+=`<div dir="rtl" style="text-align:right;margin:6px 0;font-size:.88rem;color:var(--text2)">هذه 52 مفردة مصوّرة، والصور الفردية لبعض القطع هي صور توضيحية للمكوّن الصناعي وليست بالضرورة صورة القطعة المركبة في نسختك من RAVOUX. أما الصور الموسومة RAVOUX فهي صور مرجعية للنظام أو لوحداته. تختلف بعض التفاصيل حسب نسخة الآلة. Éduscol STI +2</div>`;
   h+=`<div dir="rtl" style="text-align:right;margin:6px 0;font-size:.88rem;color:var(--text2)">الخطوة التالية المفيدة هي أن نعمل قاموساً مصوّراً خاصاً بأزرار لوحة التحكم ومؤشرات الأعطال في RAVOUX، مع شرح وظيفة كل زر.</div>`;
-  finishLesson(h);
-};
-
-function finishLesson(h){
-  h+=`<div style="font-weight:800;color:var(--gold);margin:18px 0 4px;font-size:1.02rem;border-top:1px solid var(--line);padding-top:12px">المجموعة 10: أجزاء ميكانيكية إضافية — Les pièces mécaniques</div>`;
+    h+=`<div style="font-weight:800;color:var(--gold);margin:18px 0 4px;font-size:1.02rem;border-top:1px solid var(--line);padding-top:12px">المجموعة 10: أجزاء ميكانيكية إضافية — Les pièces mécaniques</div>`;
   h+=`<div style="margin:10px 0;text-align:center"><img src="img/rg-meca.jpg" style="width:100%;max-width:400px;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto"><div style="font-size:.76rem;color:var(--text2);margin-top:4px">📷 Les pièces mécaniques — أجزاء ميكانيكية</div></div>`;
   h+=voc2("L'arbre","العمود الميكانيكي","Shaft");
   h+=voc2("Le roulement","المحمل","Bearing");
@@ -417,7 +413,11 @@ function finishLesson(h){
   h+=tr2("Il n'y a pas assez de pression d'air.","لا يوجد ضغط هواء كافٍ.","There isn't enough air pressure.");
   h+=tr2("Comment réinitialiser la machine ?","كيف أعيد تهيئة الآلة؟","How do I reset the machine?");
   h+=`<div style="background:rgba(74,222,128,.07);border:1px solid rgba(74,222,128,.3);border-radius:10px;padding:10px;margin:10px 0;font-size:.85rem;line-height:2" dir="rtl">💡 نصيحة: لا تكتفِ بحفظ أسماء القطع؛ تعلّم اسم القطعة، صورتها، مكانها على الآلة، وظيفتها، وكيف تعرف أنها معطّلة — هذا يجهّزك للتطبيق العملي والامتحان.</div>`;
-  show('<div style="padding:4px">'+h+'</div>');
+    finishLesson(h);
+};
+
+function finishLesson(h){
+show('<div style="padding:4px">'+h+'</div>');
 }
 
 
