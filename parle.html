@@ -1065,11 +1065,13 @@ function vidSync(ct){
   if(!lines.length) return;
   var best=-1;
   vidSubs.forEach(function(sg,i){ if(ct>=sg.start-0.15) best=i; });
+  var changed=(best!==vidSync._last);
+  vidSync._last=best;
   lines.forEach(function(el,i){
     var on=(i===best);
     el.style.borderColor=on?'#38bdf8':'transparent';
     el.style.background=on?'#38bdf822':'var(--glass)';
-    if(on) el.scrollIntoView({block:'nearest'});
+    if(on && changed) el.scrollIntoView({block:'nearest'});
   });
 }
 
