@@ -315,7 +315,13 @@ function startListen(target, srLang){
     curRec={target:target};
     renderRecState();
     try{ SR.removeAllListeners(); }catch(e){}
-    SR.start({language:srLang||'fr-FR', maxResults:3, partialResults:false, popup:false, prompt:''}).then(function(res){
+    try{
+      SR.addListener('partialResults', function(d){
+        var st=$('micstatus');
+        if(st && d && d.matches && d.matches.length) st.textContent='🎤 '+d.matches[0];
+      });
+    }catch(e){}
+    SR.start({language:srLang||'fr-FR', maxResults:3, partialResults:true, popup:false, prompt:''}).then(function(res){
       listening=false;
       var said='';
       if(res && res.matches && res.matches.length) said=res.matches[0];
@@ -904,7 +910,13 @@ function chatReply(text){
       chatState.awaiting=target;
       chatState.expectAnswer=(expected!==target)?expected:null;
       if(isQuestion && expected!==target){
-        return CT('Pas tout à fait — la réponse est : ','Not quite — the answer is: ','ليس تماماً — الجواب: ')+'[[A]]'+expected.text.replace(/[.!؟?…]+\s*$/,'')+'[[/A]]'+CT(' — Essayez encore : ',' — Try again: ',' — حاول مجدداً: ')+target.text;
+        var awords=expected.text.replace(/[.!؟?…]+\s*$/,'').split(/\s+/).filter(Boolean);
+      var acol=awords.map(function(w,i){
+        var mk=res.marks[i]||'miss';
+        var tag=mk==='ok'?'g':mk==='close'?'c':'r';
+        return '[['+tag+']]'+w+'[[/'+tag+']]';
+      }).join(' ');
+      return CT('Pas tout à fait — la réponse est : ','Not quite — the answer is: ','ليس تماماً — الجواب: ')+'[[A]]'+acol+'[[/A]]'+CT(' — Essayez encore : ',' — Try again: ',' — حاول مجدداً: ')+target.text;
       }
       return CT('Presque ! Écoutez et répétez encore : ','Almost! Listen and repeat again: ','قريب! استمع وكرّر مجدداً: ') + target.text;
     }
@@ -1038,18 +1050,28 @@ function viewChat(){
   h+='<div style="font-size:.78rem;color:var(--text2);text-align:center" dir="'+(LANG==='ar'?'rtl':'ltr')+'">'+T('جرّب: Bonjour / Comment allez-vous / Je m\'appelle... / Je travaille dans une usine / J\'habite à Strasbourg','Essaie : Bonjour / Comment allez-vous / Je m\'appelle...','Try: Bonjour / Comment allez-vous / Je m\'appelle...')+'</div>';
   show(h);
 }
-function plainChat(t){ return t.replace(/\[\[A\]\]/g,'').replace(/\[\[\/A\]\]/g,''); }
+function plainChat(t){ return t.replace(/\[\[A\]\]/g,'').replace(/\[\[\/A\]\]/g,'').replace(/\[\[\/?[gcr]\]\]/g,''); }
+function colorizeMrk(x){
+  return x.replace(/\[\[g\]\](.*?)\[\[\/g\]\]/g,'<span style="color:#4ade80;font-weight:700">$1</span>')
+   .replace(/\[\[c\]\](.*?)\[\[\/c\]\]/g,'<span style="color:#fbbf24;font-weight:700">$1</span>')
+   .replace(/\[\[r\]\](.*?)\[\[\/r\]\]/g,'<span style="color:#ef4444;font-weight:700;text-decoration:underline">$1</span>');
+}
+function stripMrk(x){ return x.replace(/<\/?span[^>]*>/g,'').replace(/\[\[\/?[gcr]\]\]/g,''); }
 function fmtChatText(t){
   var e=esc(t);
+  e=colorizeMrk(e);
   return e.replace(/\[\[A\]\](.*?)\[\[\/A\]\]/g, function(_,ans){
-    return '<span class="ansrev" data-ans="'+ans.replace(/"/g,'&quot;')+'" onclick="revealAns(event,this)" style="display:inline-block;background:#f59e0b22;border:1px solid #f59e0b;border-radius:8px;padding:2px 8px;cursor:pointer;color:#fbbf24;font-weight:700">👁 '+ans.replace(/\S/g,'•')+'</span>';
+    var plain=stripMrk(ans);
+    var colored=colorizeMrk(ans);
+    return '<span class="ansrev" data-plain="'+plain.replace(/"/g,'&quot;')+'" data-html="'+colored.replace(/"/g,'&quot;')+'" onclick="revealAns(event,this)" style="display:inline-block;background:#f59e0b22;border:1px solid #f59e0b;border-radius:8px;padding:2px 8px;cursor:pointer;color:#fbbf24;font-weight:700">👁 '+plain.replace(/\S/g,'•')+'</span>';
   });
 }
 window.revealAns=function(ev,el){
   ev.stopPropagation();
-  var ans=el.getAttribute('data-ans');
-  el.outerHTML='<b style="color:#4ade80">'+ans+'</b>';
-  speak(ans, chatState.langChoice||'fr');
+  var html=el.getAttribute('data-html');
+  var plain=el.getAttribute('data-plain');
+  el.outerHTML='<span>'+(html||plain)+'</span>';
+  speak(plain, chatState.langChoice||'fr');
 };
 function renderChatLog(){
   var h='';
@@ -1074,8 +1096,14 @@ window.chatMicTap=function(){
     var cm=$('chatmic'); if(cm){ cm.classList.add('rec'); cm.textContent='⏹'; }
     var cs=$('chatstatus'); if(cs) cs.textContent=T('🔴 أستمع... تكلم الآن','🔴 J\'écoute... parle','🔴 Listening... speak');
     try{ SR.removeAllListeners(); }catch(e){}
+    try{
+      SR.addListener('partialResults', function(d){
+        var cs=$('chatstatus');
+        if(cs && d && d.matches && d.matches.length) cs.textContent='🎤 '+d.matches[0];
+      });
+    }catch(e){}
     var srLang=(chatState.langChoice?trLang(chatState.langChoice).sr:'fr-FR');
-    SR.start({language:srLang, maxResults:3, partialResults:false, popup:false, prompt:''}).then(function(res){
+    SR.start({language:srLang, maxResults:3, partialResults:true, popup:false, prompt:''}).then(function(res){
       chatListening=false;
       var cm2=$('chatmic'); if(cm2){ cm2.classList.remove('rec'); cm2.textContent='🎤'; }
       var cs2=$('chatstatus'); if(cs2) cs2.textContent='';
