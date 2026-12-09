@@ -10,6 +10,18 @@ window.viewProdMenu=function(){
   html+=`<div class="lesson" onclick="nav(viewRecyclicc,[],'♻️')">
    <div class="lt">♻️ ${T3('آلة RECYCLICC SIMPLEX — الدرس الكامل','RECYCLICC SIMPLEX — leçon complète','RECYCLICC SIMPLEX — complete lesson')}</div>
    <div class="ls">${T3('62 سؤالاً وجواباً في 12 قسماً + المفردات بالصور — مع النطق','62 questions/réponses en 12 sections + vocabulaire illustré — audio','62 Q&A in 12 sections + illustrated vocabulary — audio')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(viewRecy2,[],'♻️')">
+   <div class="lt">♻️ ${T3('RECYCLICC — الجزء 2: المكوّنات والعمل والأعطال','RECYCLICC — partie 2 : composants, fonctionnement, pannes','RECYCLICC — part 2: components, operation, faults')}</div>
+   <div class="ls">${T3('8 مكوّنات + دورة الإنتاج + أوامر التحكم + 5 أعطال + مراقبة الجودة + أسئلة الأستاذ','8 composants + cycle + commandes + 5 pannes + contrôle qualité + Q/R','8 components + cycle + controls + 5 faults + quality control + Q&A')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(viewRecy3,[],'🎛️')">
+   <div class="lt">🎛️ ${T3('RECYCLICC — الجزء 3: لوحة التحكم والأزرار','RECYCLICC — partie 3 : pupitre de commande','RECYCLICC — part 3: control panel')}</div>
+   <div class="ls">${T3('6 أزرار بالصور + أوامر الهواء + شاشة IHM + المصابيح + جمل أمام الأستاذ','6 boutons illustrés + pneumatique + IHM + voyants + phrases','6 illustrated buttons + pneumatics + HMI + lights + phrases')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(startPropQuiz,['recy2q'],'🎯')">
+   <div class="lt">🎯 ${T3('اختبار RECYCLICC — الجزء 2','Quiz RECYCLICC — partie 2','RECYCLICC quiz — part 2')}</div>
+   <div class="ls">5 ${T3('أسئلة','questions','questions')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(startPropQuiz,['recy3q'],'🎯')">
+   <div class="lt">🎯 ${T3('اختبار لوحة التحكم — الجزء 3','Quiz pupitre — partie 3','Panel quiz — part 3')}</div>
+   <div class="ls">5 ${T3('أسئلة','questions','questions')}</div></div>`;
   html+=`<div class="lesson" onclick="nav(startPropQuiz,['recy'],'♻️')">
    <div class="lt">🎯 ${T3('اختبار RECYCLICC — سؤال وجواب','Quiz RECYCLICC — questions/réponses','RECYCLICC quiz — Q&A')}</div>
    <div class="ls">12 ${T3('سؤالاً عن الأجزاء والتشغيل والسلامة','questions sur les parties, la conduite et la sécurité','questions on parts, operation and safety')}</div></div>`;
