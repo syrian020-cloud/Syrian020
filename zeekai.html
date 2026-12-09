@@ -202,11 +202,15 @@ function cleanWord(w){return String(w||'').replace(/[\u{1F300}-\u{1FAFF}\u{1F1E6
 function wordSpans(text,lang){return String(text||'').split(/\s+/).filter(Boolean).map(function(tok){var w=cleanWord(tok);return '<span class="w" data-lang="'+lang+'" data-word="'+esc(w)+'">'+esc(tok)+'</span>'}).join(' ')}
 function aiImagesEnabled(){return localStorage.getItem('zeekai_ai_images')==='1'}
 function aiSeed(x){var h=0;x=String(x||'');for(var i=0;i<x.length;i++)h=(h*31+x.charCodeAt(i))>>>0;return h%100000}
-function clipartKeyword(item){
- var text=String(item.en||item.fr||item.ar||'').toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-zà-ÿ0-9\s-]/g,' '),stop={i:1,me:1,my:1,we:1,you:1,he:1,she:1,it:1,the:1,a:1,an:1,am:1,is:1,are:1,to:1,for:1,from:1,of:1,in:1,on:1,at:1,with:1,and:1,im:1,"i'm":1,going:1,looking:1,taking:1,collecting:1,searching:1,using:1,making:1,getting:1,doing:1,putting:1,cutting:1,cooking:1,washing:1,eating:1,drinking:1,buying:1,asking:1,opening:1,closing:1,finding:1,je:1,j:1,le:1,la:1,les:1,un:1,une:1,des:1,de:1,du:1,au:1,aux:1,et:1,dans:1,sur:1,pour:1,avec:1,suis:1,vais:1,prends:1,cherche:1,coupe:1,fais:1,met:1,utilise:1,trouve:1,récupère:1,recupere:1};
- var words=text.split(/\s+/).filter(function(w){return w.length>2&&!stop[w]});
- return words[0]||text.split(/\s+/).filter(Boolean).pop()||'object';
+function clipartStopwords(){
+ return {i:1,me:1,my:1,we:1,you:1,your:1,he:1,she:1,it:1,its:1,the:1,a:1,an:1,am:1,is:1,are:1,was:1,were:1,to:1,for:1,from:1,of:1,in:1,on:1,at:1,with:1,and:1,or:1,im:1,"i'm":1,going:1,looking:1,taking:1,take:1,collecting:1,collect:1,searching:1,search:1,using:1,use:1,making:1,make:1,getting:1,get:1,doing:1,do:1,putting:1,put:1,cutting:1,cut:1,cooking:1,cook:1,washing:1,wash:1,eating:1,eat:1,drinking:1,drink:1,buying:1,buy:1,asking:1,ask:1,opening:1,open:1,closing:1,close:1,finding:1,find:1,bring:1,give:1,have:1,has:1,need:1,want:1,like:1,keep:1,leave:1,call:1,come:1,go:1,sit:1,stand:1,turn:1,say:1,tell:1,je:1,j:1,tu:1,il:1,elle:1,nous:1,vous:1,le:1,la:1,les:1,un:1,une:1,des:1,de:1,du:1,au:1,aux:1,et:1,dans:1,sur:1,pour:1,avec:1,suis:1,vais:1,prends:1,cherche:1,coupe:1,fais:1,met:1,mets:1,mettez:1,mettre:1,utilise:1,trouve:1,récupère:1,recupere:1};
 }
+function searchKeywordFromText(text){
+ text=String(text||'').toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-zà-ÿ0-9\s-]/g,' ');
+ var stop=clipartStopwords(),words=text.split(/\s+/).filter(function(w){return w.length>2&&!stop[w]});
+ return words[0]||text.split(/\s+/).filter(Boolean).pop()||'';
+}
+function clipartKeyword(item){return searchKeywordFromText(item.en||item.fr||item.ar)||'object'}
 function clipartQuery(item){return clipartKeyword(item)+' clipart'}
 var clipartCache={};
 async function fetchClipartSearch(q){
@@ -221,6 +225,32 @@ async function fetchClipartSearch(q){
  clipartCache[q]=arr;return arr;
 }
 function fetchClipartResults(item){return fetchClipartSearch(clipartQuery(item))}
+function normSearchText(x){return String(x||'').toLowerCase().replace(/[.,;:!?؟،.]/g,'').replace(/\s+/g,' ').trim()}
+async function translateClipartText(q,item){
+ q=String(q||'').trim();if(!q)return '';
+ if(item&&item.en&&(normSearchText(q)===normSearchText(item.fr)||normSearchText(q)===normSearchText(item.ar)||normSearchText(q)===normSearchText(item.en)))return item.en;
+ var arabic=/[\u0600-\u06FF]/.test(q),frenchWord=/\b(le|la|les|un|une|des|je|tu|il|elle|nous|vous|au|aux|du|dans|sur|avec|pour|mettez|mettre|frigo)\b/i.test(q),frenchAccent=/[àâäçéèêëîïôöùûüÿœæ]/i.test(q);
+ if(!arabic&&!frenchWord&&!frenchAccent)return q;
+ var url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(q)+'&langpair='+(arabic?'ar|en':'fr|en');
+ try{
+  var plug=zeePlugin&&zeePlugin(),j=null;
+  if(plug&&typeof plug.getText==='function'){var rr=await plug.getText({url:url});j=JSON.parse((rr&&rr.body)||'{}')}
+  else{var res=await fetch(url);j=await res.json()}
+  var t=j&&j.responseData&&j.responseData.translatedText;
+  if(t&&String(t).trim())return String(t).replace(/\s+/g,' ').trim();
+ }catch(e){}
+ return q;
+}
+function addSearchCandidate(arr,x){x=String(x||'').replace(/\s+/g,' ').trim();if(x&&arr.indexOf(x)<0)arr.push(x)}
+async function clipartSearchCandidates(q,item){
+ var out=[],translated=await translateClipartText(q,item);
+ addSearchCandidate(out,translated);
+ addSearchCandidate(out,searchKeywordFromText(translated));
+ addSearchCandidate(out,q);
+ addSearchCandidate(out,searchKeywordFromText(q));
+ if(item&&item.en)addSearchCandidate(out,searchKeywordFromText(item.en));
+ return out.filter(Boolean);
+}
 async function resolveClipartImage(item){
  if(item.customImage){item._clipartUrl=item.customImage;item._clipartTitle=item.customImageTitle||clipartQuery(item);return item.customImage}
  var q=clipartQuery(item),arr=await fetchClipartResults(item);if(!arr.length)return '';
@@ -250,9 +280,15 @@ function bindClipartResultClicks(item,img){
 }
 async function runClipartSearch(item,img){
  var input=document.getElementById('clipSearch'),out=document.getElementById('clipResults');if(!input||!out)return;
- var q=input.value.trim();if(!q)return;if(!/clipart/i.test(q))q+=' clipart';
+ var q=input.value.trim();if(!q)return;
  out.innerHTML='<div class="meta">…</div>';
- var arr=await fetchClipartSearch(q);window._clipartSearchResults=arr;
+ var terms=await clipartSearchCandidates(q,item),arr=[];
+ for(var ti=0;ti<terms.length;ti++){
+  var query=terms[ti]+(/\bclipart\b/i.test(terms[ti])?'':' clipart');
+  arr=await fetchClipartSearch(query);
+  if(arr.length)break;
+ }
+ window._clipartSearchResults=arr;
  if(!arr.length){out.innerHTML='<div class="meta">'+tt('لا توجد نتائج')+'</div>';return}
  out.innerHTML=arr.slice(0,9).map(function(x,i){return '<img data-clipresult="'+i+'" src="'+esc(x.url)+'" loading="lazy" alt="">'}).join('');
  bindClipartResultClicks(item,img);
@@ -260,7 +296,7 @@ async function runClipartSearch(item,img){
 function openCardImage(item,img){
  var src=item._clipartUrl||(img&&img.src&&img.src.indexOf('https://')===0?img.src:'');
  if(!src){toast(tt('انتظر تحميل الصورة'));return}
- openSheet('<header><h3>🖼 '+tt('صورة البطاقة')+'</h3><button class="iconbtn" id="closeSheet">✕</button></header><img class="viewimg" src="'+esc(src)+'" alt=""><div class="meta" id="clipMeta">'+esc(item._clipartTitle||'')+' · CC0</div><div class="actions"><button class="primary" id="anotherImg">🔄 '+tt('صورة أخرى')+'</button></div><div class="clipsearch"><input class="field" id="clipSearch" value="'+esc(clipartKeyword(item))+'" placeholder="'+esc(tt('اكتب الكلمة الدقيقة'))+'"><button class="ghost" id="clipSearchBtn">🔎 '+tt('بحث')+'</button><button class="ghost" id="googleClipBtn">Google</button></div><div class="hint">'+tt('اضغط مطولًا على الصورة لتثبيتها')+'</div><div class="clipgrid" id="clipResults"></div>');
+ openSheet('<header><h3>🖼 '+tt('صورة البطاقة')+'</h3><button class="iconbtn" id="closeSheet">✕</button></header><img class="viewimg" src="'+esc(src)+'" alt=""><div class="meta" id="clipMeta">'+esc(item._clipartTitle||'')+' · CC0</div><div class="actions"><button class="primary" id="anotherImg">🔄 '+tt('صورة أخرى')+'</button></div><div class="clipsearch"><input class="field" id="clipSearch" value="'+esc(clipartKeyword(item))+'" placeholder="'+esc(tt('اكتب كلمة أو عبارة بأي لغة'))+'"><button class="ghost" id="clipSearchBtn">🔎 '+tt('بحث')+'</button><button class="ghost" id="googleClipBtn">Google</button></div><div class="hint">'+tt('اضغط مطولًا على الصورة لتثبيتها')+'</div><div class="clipgrid" id="clipResults"></div>');
  document.getElementById('closeSheet').onclick=closeSheet;
  document.getElementById('anotherImg').onclick=function(){closeSheet();regenerateCardImage(item,img)};
  document.getElementById('clipSearchBtn').onclick=function(){runClipartSearch(item,img)};
@@ -454,7 +490,7 @@ async function toggleLessonLoop(lesson){
  }finally{if(btn)btn.classList.remove('on');loopOn=false}
 }
 function openSheet(html){document.getElementById('sheet').innerHTML=html;document.getElementById('sheetBg').classList.add('show');localizeInterface()}
-function closeSheet(){document.getElementById('sheetBg').classList.remove('show')}
+function closeSheet(){var bg=document.getElementById('sheetBg'),was=!!(bg&&bg.classList.contains('show'));if(bg)bg.classList.remove('show');return was}
 function openVoiceSettings(){
  function group(lang,i){var voices=EDGE_VOICE_OPTIONS[lang]||[],cur=storedVoice(lang),opts=voices.concat([['device','صوت الجهاز']]);return '<details class="voicegroup" '+(i<3?'open':'')+'><summary><b>'+esc(EDGE_LANG_NAMES[lang]||lang)+'</b> <span class="meta">'+voices.length+' صوت</span></summary><select class="field" data-voicesel="'+lang+'">'+opts.map(function(x){return '<option value="'+x[0]+'" '+(cur===x[0]?'selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select><button class="ghost" data-testvoice="'+lang+'">تجربة</button></details>'}
  var langs=Object.keys(EDGE_VOICE_OPTIONS);
@@ -464,7 +500,7 @@ function openVoiceSettings(){
  document.querySelectorAll('[data-testvoice]').forEach(function(btn){btn.onclick=function(){speakOnce(EDGE_VOICE_SAMPLE[btn.dataset.testvoice]||EDGE_VOICE_SAMPLE.en,btn,btn.dataset.testvoice)}});
 }
 function render(){stopPhraseLoop();if(view.type==='editor')renderEditor();else if(view.type==='lesson')renderLesson();else renderFolder();updateFab();localizeInterface()}
-function goBack(){closeSheet();if(view.type==='editor'||view.type==='lesson'){view={type:'folder',folderId:view.folderId};render();return}if(view.folderId){var path=folderPath(view.folderId);view={type:'folder',folderId:path.length>1?path[path.length-2].id:null};render();return}var app=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(confirm(tt('هل تريد الخروج من zeek AI؟'))){if(app&&app.exitApp)app.exitApp();else window.close()}}
+function goBack(){if(closeSheet())return;if(view.type==='editor'||view.type==='lesson'){view={type:'folder',folderId:view.folderId};render();return}if(view.folderId){var path=folderPath(view.folderId);view={type:'folder',folderId:path.length>1?path[path.length-2].id:null};render();return}var app=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(confirm(tt('هل تريد الخروج من zeek AI؟'))){if(app&&app.exitApp)app.exitApp();else window.close()}}
 function downloadBackupFallback(txt){
  var blob=new Blob([txt],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='zeek-ai-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);toast(tt('تم حفظ النسخة الاحتياطية'))
 }

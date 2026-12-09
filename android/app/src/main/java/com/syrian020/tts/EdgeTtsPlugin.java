@@ -138,7 +138,8 @@ public class EdgeTtsPlugin extends Plugin {
             String host = new java.net.URL(url).getHost();
             return "youtube.com".equals(host) || "www.youtube.com".equals(host)
                     || "text.pollinations.ai".equals(host)
-                    || "api.openverse.org".equals(host);
+                    || "api.openverse.org".equals(host)
+                    || "api.mymemory.translated.net".equals(host);
         } catch (Exception e) {
             return false;
         }
