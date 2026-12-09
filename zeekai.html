@@ -20,7 +20,7 @@ button{border:0;cursor:pointer}.app{max-width:980px;margin:auto;padding:14px 14p
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.card{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:22px;padding:16px;background:linear-gradient(145deg,#ffffff10,#ffffff06);box-shadow:0 10px 32px #00000035}.card:active{transform:.98}.card h3{margin:0 0 8px;font-size:18px}.meta{color:var(--muted);font-size:12px;line-height:1.7}.card .big{font-size:30px;margin-bottom:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.fabrow{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0 16px}.empty{padding:30px 18px;text-align:center;border:1px dashed #ffffff22;border-radius:22px;color:var(--muted);line-height:1.9}.editor,.lesson{display:flex;flex-direction:column;gap:13px}.field{width:100%;border:1px solid var(--line);border-radius:17px;background:#07101ddd;padding:13px 14px;outline:0}textarea.field{min-height:150px;resize:vertical;line-height:1.8}.field:focus{border-color:#67e8f977;box-shadow:0 0 0 3px #67e8f916}.label{font-size:13px;color:var(--muted);margin:0 3px -5px}.status{min-height:22px;color:var(--gold);font-size:13px;line-height:1.7}.preview{white-space:pre-wrap;border:1px solid var(--line);border-radius:18px;padding:13px;background:#ffffff08;color:var(--muted);max-height:270px;overflow:auto;line-height:1.8}.section{margin:12px 0 16px}.sectitle{display:flex;align-items:center;gap:9px;margin:2px 0 10px;color:var(--brand);font-weight:900}.sectitle:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--brand);box-shadow:0 0 18px var(--brand)}
 .clipsearch{display:flex;gap:7px;margin:10px 0 7px}.clipsearch input{flex:1;min-width:0;width:auto}.clipgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.clipgrid img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:13px;border:2px solid transparent;cursor:pointer}.clipgrid img:active{border-color:var(--brand)}
 .viewimg{width:100%;max-height:62vh;object-fit:contain;border-radius:20px;background:#fff;border:1px solid var(--line)}
-.aiimg{cursor:pointer;width:78px;min-width:78px;height:78px;object-fit:cover;border-radius:15px;border:1px solid var(--line);background:#fff;margin-top:2px;display:none}.aiimg[data-loaded="1"]{display:block}.imgbtn.on{background:#34d39933;border-color:#34d39988}
+.aiimg{cursor:pointer;width:78px;min-width:78px;height:78px;object-fit:contain;border-radius:15px;border:1px solid var(--line);background:#e2e8f0;margin-top:2px;display:none;padding:3px}.aiimg[data-loaded="1"]{display:block}.imgbtn.on{background:#34d39933;border-color:#34d39988}
 .item{display:flex;gap:10px;position:relative;margin:10px 0;padding:14px;border-radius:21px;background:linear-gradient(135deg,#ffffff10,#ffffff06);border:1px solid var(--line);transition:.18s}.item.playing{border-color:#67e8f9aa;box-shadow:0 0 0 3px #67e8f916,0 10px 28px #06b6d41f}.lines{display:grid;gap:8px;flex:1}.phrase{display:flex;align-items:flex-start;gap:9px;line-height:1.65}.flag{width:27px;min-width:27px;font-size:19px}.ptext{flex:1;overflow-wrap:anywhere}.ptext.fr{direction:ltr;text-align:left;font-family:CairoZ,Arial,sans-serif;font-size:17px}.ptext.en{direction:ltr;text-align:left;color:#c7d6ef;font-size:14px}.ptext.ar{color:#f4e8d8;font-size:16px}.say{min-width:34px;height:34px;padding:0;border-radius:12px;background:#67e8f914;border:1px solid #67e8f922}.say.playing{background:#34d39933;border-color:#34d39988}.w{cursor:pointer;border-radius:5px;padding:0 1px}.w:hover{background:#67e8f924}.titlebar{display:flex;align-items:center;justify-content:space-between;gap:10px}.titlebar h2{margin:0}.looplangrow{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid var(--line);border-radius:13px;margin:8px 0;background:#ffffff07}.looplangrow input{width:20px;height:20px}
 .lessonhead{display:flex;gap:10px;align-items:center;justify-content:space-between}.lessonhead h2{margin:0;font-size:24px}.loopbtn.on{background:#34d39933;border-color:#34d39988}.sheetbg{position:fixed;inset:0;background:#020617b8;z-index:50;display:none;padding:18px}.sheetbg.show{display:block}.sheet{max-width:720px;max-height:86vh;overflow:auto;margin:4vh auto;padding:16px;border-radius:24px;background:#101a2d;border:1px solid var(--line);box-shadow:0 25px 90px #000c}.sheet header{display:flex;align-items:center;justify-content:space-between;gap:10px}.sheet h3{margin:0}.voicegroup{margin:8px 0;border:1px solid var(--line);border-radius:16px;background:#ffffff07;padding:10px}.voicegroup summary{cursor:pointer;padding:4px}.voicegroup select{margin:9px 0}.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);padding:10px 16px;background:#e0f2fe;color:#082f49;border-radius:999px;z-index:80;transition:.2s;font-weight:800;box-shadow:0 9px 30px #0008}.toast.show{transform:translateX(-50%) translateY(0)}.kbd{border:1px solid #ffffff22;border-radius:7px;padding:1px 5px;background:#ffffff10;font-size:11px}.hint{color:var(--muted);font-size:12px;line-height:1.8}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}@media(max-width:600px){.two{grid-template-columns:1fr}.hero h1{font-size:24px}.app{padding-inline:10px}.grid{gap:7px}.card{padding:10px;border-radius:17px}.card h3{font-size:14px;overflow-wrap:anywhere}.card .big{font-size:22px;margin-bottom:5px}.meta{font-size:10px}.card .actions{margin:7px 0 0}.smallbtn{font-size:10px;padding:5px 7px}}
 .card{overflow:visible}.card.menuopen{z-index:25}.cardimg{width:100%;height:72px;object-fit:cover;border-radius:13px;margin-bottom:8px;border:1px solid var(--line);display:block}.dots{position:absolute;top:7px;inset-inline-end:7px;width:29px;height:29px;border-radius:10px;background:#07101dc9;border:1px solid var(--line);z-index:3;font-size:18px;line-height:1}.dotsmenu{position:absolute;top:38px;inset-inline-end:7px;min-width:112px;display:none;flex-direction:column;gap:4px;padding:6px;border-radius:14px;background:#101a2df5;border:1px solid var(--line);box-shadow:0 12px 34px #000b;z-index:8}.dotsmenu.show{display:flex}.dotsmenu button{text-align:start;border-radius:9px;padding:7px 8px;background:transparent;font-size:12px}.dotsmenu button:hover{background:#ffffff12}
@@ -240,12 +240,22 @@ function wordSpans(text,lang){return String(text||'').split(/\s+/).filter(Boolea
 function aiImagesEnabled(){return localStorage.getItem('zeekai_ai_images')==='1'}
 function aiSeed(x){var h=0;x=String(x||'');for(var i=0;i<x.length;i++)h=(h*31+x.charCodeAt(i))>>>0;return h%100000}
 function clipartStopwords(){
- return {i:1,me:1,my:1,we:1,you:1,your:1,he:1,she:1,it:1,its:1,the:1,a:1,an:1,am:1,is:1,are:1,was:1,were:1,to:1,for:1,from:1,of:1,in:1,on:1,at:1,with:1,and:1,or:1,im:1,"i'm":1,going:1,looking:1,taking:1,take:1,collecting:1,collect:1,searching:1,search:1,using:1,use:1,making:1,make:1,getting:1,get:1,doing:1,do:1,putting:1,put:1,cutting:1,cut:1,cooking:1,cook:1,washing:1,wash:1,eating:1,eat:1,drinking:1,drink:1,buying:1,buy:1,asking:1,ask:1,opening:1,open:1,closing:1,close:1,finding:1,find:1,bring:1,give:1,have:1,has:1,need:1,want:1,like:1,keep:1,leave:1,call:1,come:1,go:1,sit:1,stand:1,turn:1,say:1,tell:1,je:1,j:1,tu:1,il:1,elle:1,nous:1,vous:1,le:1,la:1,les:1,un:1,une:1,des:1,de:1,du:1,au:1,aux:1,et:1,dans:1,sur:1,pour:1,avec:1,suis:1,vais:1,prends:1,cherche:1,coupe:1,fais:1,met:1,mets:1,mettez:1,mettre:1,utilise:1,trouve:1,récupère:1,recupere:1};
+ return {i:1,me:1,my:1,we:1,you:1,your:1,he:1,she:1,it:1,its:1,the:1,a:1,an:1,am:1,is:1,are:1,was:1,were:1,to:1,for:1,from:1,of:1,in:1,on:1,at:1,with:1,and:1,or:1,im:1,"i'm":1,going:1,looking:1,taking:1,take:1,collecting:1,collect:1,searching:1,search:1,using:1,use:1,making:1,make:1,getting:1,get:1,doing:1,do:1,putting:1,put:1,cutting:1,cut:1,cooking:1,cook:1,washing:1,wash:1,eating:1,eat:1,drinking:1,drink:1,buying:1,buy:1,asking:1,ask:1,opening:1,open:1,closing:1,close:1,finding:1,find:1,bring:1,give:1,have:1,has:1,need:1,want:1,like:1,keep:1,leave:1,call:1,come:1,go:1,sit:1,stand:1,turn:1,say:1,tell:1,je:1,j:1,tu:1,il:1,elle:1,nous:1,vous:1,le:1,la:1,les:1,un:1,une:1,des:1,de:1,du:1,au:1,aux:1,et:1,dans:1,sur:1,pour:1,avec:1,suis:1,vais:1,prends:1,cherche:1,coupe:1,fais:1,met:1,mets:1,mettez:1,mettre:1,utilise:1,trouve:1,récupère:1,recupere:1,l:1,d:1,m:1,t:1,c:1,est:1,sont:1,etes:1,être:1,etre:1,avoir:1,avons:1,avez:1,ont:1,peux:1,peut:1,pouvez:1,pouvoir:1,aider:1,aide:1,faire:1,fait:1,faites:1,aller:1,va:1,vas:1,vont:1,prendre:1,prend:1,prenez:1,mettre:1,laisser:1,laisse:1,rincer:1,rince:1,frotter:1,frotte:1,nettoyer:1,nettoie:1,laver:1,lave:1,essuyer:1,essuie:1,jeter:1,jette:1,sortir:1,sors:1,ouvrir:1,ouvre:1,fermer:1,ferme:1,demandez:1,demande:1,voudrais:1,veux:1,voulez:1,ici:1,cela:1,cette:1,ce:1,ces:1,mon:1,ma:1,mes:1,ton:1,ta:1,tes:1,son:1,sa:1,ses:1,à:1,a:1,y:1,en:1,ne:1,pas:1,plus:1,très:1,tres:1,bien:1,peu:1,beaucoup:1,comment:1,pourquoi:1,quand:1,où:1,ou:1,si:1,que:1,qui:1,quoi:1,quel:1,quelle:1,quelles:1,quels:1};
+}
+function searchKeywordPhrasesFromText(text){
+ text=String(text||'').toLowerCase().replace(/[’‘']/g,' ').replace(/[^a-zà-ÿ0-9\s-]/g,' ');
+ var stop=clipartStopwords(),raw=text.split(/\s+/).filter(Boolean),words=raw.filter(function(w){return w.length>2&&!stop[w]}),out=[];
+ function add(x){x=String(x||'').trim();if(x&&out.indexOf(x)<0)out.push(x)}
+ if(words.length>1)add(words.slice(-2).join(' '));
+ if(words.length)add(words[words.length-1]);
+ if(words.length)add(words[0]);
+ words.forEach(add);
+ if(!out.length&&raw.length)add(raw[raw.length-1]);
+ return out;
 }
 function searchKeywordFromText(text){
- text=String(text||'').toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-zà-ÿ0-9\s-]/g,' ');
- var stop=clipartStopwords(),words=text.split(/\s+/).filter(function(w){return w.length>2&&!stop[w]});
- return words[0]||text.split(/\s+/).filter(Boolean).pop()||'';
+ var arr=searchKeywordPhrasesFromText(text);
+ return arr[0]||'';
 }
 function clipartKeyword(item){var ls=itemLangs(item);return searchKeywordFromText(item.en||item.fr||item.ar||(ls.length?item[ls[0]]:''))||'object'}
 function clipartQuery(item){return clipartKeyword(item)+' clipart'}
@@ -262,10 +272,24 @@ async function fetchClipartSearch(q){
  clipartCache[q]=arr;return arr;
 }
 function fetchClipartResults(item){return fetchClipartSearch(clipartQuery(item))}
+var translateCache={};
+async function translateTextToEnglish(q,lang){
+ q=String(q||'').trim();lang=canonLangKey(lang)||lang;if(!q||lang==='en')return q;
+ var key=lang+'|'+q;if(translateCache[key])return translateCache[key];
+ var url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(q)+'&langpair='+encodeURIComponent(lang+'|en'),out=q;
+ try{
+  var plug=zeePlugin&&zeePlugin(),j=null;
+  if(plug&&typeof plug.getText==='function'){var rr=await plug.getText({url:url});j=JSON.parse((rr&&rr.body)||'{}')}
+  else{var res=await fetch(url);j=await res.json()}
+  var t=j&&j.responseData&&j.responseData.translatedText;
+  if(t&&String(t).trim())out=String(t).replace(/\s+/g,' ').trim();
+ }catch(e){}
+ translateCache[key]=out;return out;
+}
 function normSearchText(x){return String(x||'').toLowerCase().replace(/[.,;:!?؟،.]/g,'').replace(/\s+/g,' ').trim()}
 async function translateClipartText(q,item){
  q=String(q||'').trim();if(!q)return '';
- if(item&&item.en&&(normSearchText(q)===normSearchText(item.fr)||normSearchText(q)===normSearchText(item.ar)||normSearchText(q)===normSearchText(item.en)))return item.en;
+ if(item){var ils=itemLangs(item);for(var il=0;il<ils.length;il++){var lk=ils[il];if(normSearchText(q)===normSearchText(item[lk]))return item.en?item.en:translateTextToEnglish(q,lk)}}
  var arabic=/[\u0600-\u06FF]/.test(q),frenchWord=/\b(le|la|les|un|une|des|je|tu|il|elle|nous|vous|au|aux|du|dans|sur|avec|pour|mettez|mettre|frigo)\b/i.test(q),frenchAccent=/[àâäçéèêëîïôöùûüÿœæ]/i.test(q);
  if(!arabic&&!frenchWord&&!frenchAccent)return q;
  var url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(q)+'&langpair='+(arabic?'ar|en':'fr|en');
@@ -290,7 +314,17 @@ async function clipartSearchCandidates(q,item){
 }
 async function resolveClipartImage(item){
  if(item.customImage){item._clipartUrl=item.customImage;item._clipartTitle=item.customImageTitle||clipartQuery(item);return item.customImage}
- var q=clipartQuery(item),arr=await fetchClipartResults(item);if(!arr.length)return '';
+ var ls=itemLangs(item),baseLang=item.en?'en':(ls[0]||'fr'),base=item.en||item[baseLang]||'',translated=baseLang==='en'?base:await translateTextToEnglish(base,baseLang),terms=[];
+ searchKeywordPhrasesFromText(translated).forEach(function(x){if(terms.indexOf(x)<0)terms.push(x)});
+ searchKeywordPhrasesFromText(base).forEach(function(x){if(terms.indexOf(x)<0)terms.push(x)});
+ if(!terms.length)terms=[clipartKeyword(item)];
+ var arr=[],q='';
+ for(var ti=0;ti<terms.length;ti++){
+  q=terms[ti]+' clipart';
+  arr=await fetchClipartSearch(q);
+  if(arr.length)break;
+ }
+ if(!arr.length)return '';
  var seed=item.imgSeed||aiSeed(q),ix=seed%arr.length,pick=arr[ix];
  item._clipartSeed=seed;item._clipartUrl=pick.url;item._clipartTitle=pick.title||q;return pick.url;
 }
@@ -352,20 +386,22 @@ function openCardImage(item,img){
  runClipartSearch(item,img);
 }
 function startAiImages(){
- var job=++aiImageJob,imgs=Array.from(document.querySelectorAll('.aiimg[data-aiix]'));
- function next(i){
+ var job=++aiImageJob,imgs=Array.from(document.querySelectorAll('.aiimg[data-aiix]')),ix=0,active=0;
+ function pump(){
   if(job!==aiImageJob)return;
-  if(i>=imgs.length)return;
-  var img=imgs[i],item=(window._zeekImageItems||[])[+img.dataset.aiix];
-  if(!img.isConnected||!item||img.dataset.loaded==='1'){next(i+1);return}
-  var done=false;
-  function fin(){if(done)return;done=true;setTimeout(function(){next(i+1)},450)}
+  while(active<3&&ix<imgs.length)loadOne(imgs[ix++]);
+ }
+ function loadOne(img){
+  var item=(window._zeekImageItems||[])[+img.dataset.aiix];
+  if(!img.isConnected||!item||img.dataset.loaded==='1'){setTimeout(pump,0);return}
+  active++;var done=false;
+  function fin(){if(done)return;done=true;active--;setTimeout(pump,160)}
   img.onload=function(){img.dataset.loaded='1';fin()};img.onerror=fin;
-  setTimeout(fin,18000);
+  setTimeout(fin,14000);
   Promise.resolve(resolveClipartImage(item)).then(function(url){if(job!==aiImageJob)return;if(url)img.src=url;else fin()},fin);
  }
  imgs.forEach(function(img){img.onclick=function(e){e.stopPropagation();var item=(window._zeekImageItems||[])[+img.dataset.aiix];if(item)openCardImage(item,img)}});
- next(0);
+ pump();
 }
 function lessonItemHtml(item,i){
  window._zeekImageItems=window._zeekImageItems||[];var aiix=window._zeekImageItems.push(item)-1;
@@ -440,7 +476,7 @@ async function generateLessonWithAI(request){
  var langs=requestedLangs(request),exampleItem={};
  langs.forEach(function(l){exampleItem[l]='natural sentence or translation in '+langMeta(l).enName});
  var shape=JSON.stringify({title:'short Arabic title',sections:[{title:'section title',items:[exampleItem]}]});
- var system='You create practical language-learning lessons. Detect the languages requested by the user. Return ONLY valid JSON with no markdown in this shape: '+shape+'. Use exactly these lowercase language keys: '+langs.join(', ')+'. Do not add French, Syrian Arabic, or English unless the user asked for them. Make the first requested language natural and useful in daily life, and make the other requested languages accurate translations. Follow the exact number and topic requested by the user. Prefer grouped sections when teaching verbs or vocabulary, with common example phrases.';
+ var system='You create practical language-learning lessons. Detect the languages requested by the user. Return ONLY valid JSON with no markdown in this shape: '+shape+'. Use exactly these lowercase language keys: '+langs.join(', ')+'. Do not add French, Syrian Arabic, or English unless the user asked for them. Make the first requested language natural and useful in daily life, and make the other requested languages accurate translations. Each value must contain only text in the language named by its key; never combine languages or translations inside one value. Follow the exact number and topic requested by the user. Prefer grouped sections when teaching verbs or vocabulary, with common example phrases.';
  var payload={model:'openai',jsonMode:true,temperature:0.35,messages:[{role:'system',content:system},{role:'user',content:request}]},data=null;
  var plug=zeePlugin&&zeePlugin();
  if(plug&&typeof plug.postJson==='function'){
