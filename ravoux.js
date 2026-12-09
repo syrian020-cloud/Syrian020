@@ -13,6 +13,9 @@ window.viewRavMenu=function(){
   html+=`<div class="lesson" onclick="nav(viewRavDict,[],'📖')">
    <div class="lt">📖 ${T3('القاموس المصوّر — 52 مفردة','Dictionnaire illustré — 52 mots','Illustrated dictionary — 52 words')}</div>
    <div class="ls">${T3('9 مجموعات بالصور: الأجزاء، الحساسات، الهواء، الكهرباء، السلامة','9 groupes illustrés : parties, capteurs, pneumatique, électricité, sécurité','9 illustrated groups: parts, sensors, pneumatics, electrics, safety')}</div></div>`;
+  html+=`<div class="lesson" onclick="nav(viewRavSecu,[],'🦺')">
+   <div class="lt">🦺 ${T3('بطاقة السلامة — Fiche sécurité','Fiche sécurité RAVOUX','RAVOUX safety sheet')}</div>
+   <div class="ls">${T3('صورة البطاقة الرسمية + مفردات الآلة والتشغيل والسلامة بالنطق','La fiche officielle + vocabulaire machine, mise en service et sécurité avec audio','Official sheet + machine, operation and safety vocabulary with audio')}</div></div>`;
   html+=`<div class="lesson" onclick="nav(startPropQuiz,['ravq1'],'🎯')">
    <div class="lt">🎯 ${T3('اختبار الدرس 1 — RAVOUX','Quiz leçon 1 — RAVOUX','Quiz lesson 1 — RAVOUX')}</div>
    <div class="ls">5 ${T3('أسئلة','questions','questions')}</div></div>`;
@@ -330,6 +333,45 @@ window.viewRavDict=function(){
 function finishLesson(h){
   show('<div style="padding:4px">'+h+'</div>');
 }
+
+
+window.viewRavSecu=function(){
+  const spk=(txt,lang)=>'<button onclick="speak(this.dataset.t,this.dataset.l)" data-t="'+txt.replace(/"/g,'&quot;')+'" data-l="'+lang+'" style="background:none;border:none;font-size:.95rem;cursor:pointer;padding:0 2px">🔊</button>';
+  const tr=(fr,ar,en)=>'<div style="margin:7px 0;padding-bottom:6px;border-bottom:1px dashed rgba(255,255,255,.07)"><div dir="ltr" style="text-align:left">🇫🇷 '+fr+' '+spk(fr,'fr')+'</div><div dir="rtl" style="text-align:right;color:var(--text2);font-size:.85rem;margin-top:2px">🇸🇾 '+ar+' '+spk(ar,'ar')+'</div><div dir="ltr" style="text-align:left;color:var(--text2);font-size:.85rem;margin-top:2px">🇬🇧 '+en+' '+spk(en,'en')+'</div></div>';
+  const H2=(t)=>'<div style="font-weight:800;color:var(--gold);margin:18px 0 4px;font-size:1.02rem;border-top:1px solid var(--line);padding-top:12px">'+t+'</div>';
+  let h='';
+  h+='<div style="background:var(--card2);border-radius:10px;padding:10px;margin:7px 0;font-size:.87rem;line-height:2">🦺 <b>Fiche sécurité système RAVOUX</b> — بطاقة السلامة الرسمية للآلة (Lycée Marcel Rudloff — Bac Pro MSPC) مع المفردات باللغات الثلاث والنطق</div>';
+  h+='<div style="margin:12px 0;text-align:center"><img src="img/rav-fiche.jpg" style="width:100%;max-width:420px;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto"><div style="font-size:.78rem;color:var(--text2);margin-top:5px">📷 Fiche sécurité RAVOUX — EPI, mise en service, accident, produit fini</div></div>';
+
+  h+=H2('1. Les mots de base de la machine — المفردات الأساسية للآلة');
+  h+=tr("La machine RAVOUX","آلة RAVOUX","RAVOUX machine");
+  h+=tr("Le châssis métallique","الهيكل المعدني","Metal frame");
+  h+=tr("Le pupitre de commande","لوحة التحكم","Control panel");
+  h+=tr("La trémie","قادوس التغذية","Hopper");
+  h+=tr("Les comprimés","الأقراص الدوائية","Tablets");
+  h+=tr("Le flacon","القارورة","Bottle");
+  h+=tr("Le bouchon","الغطاء","Cap");
+  h+=tr("Le produit fini","المنتج النهائي","Finished product");
+
+  h+=H2('2. La mise en service — تشغيل الآلة');
+  h+=tr("L'interrupteur principal","المفتاح الكهربائي الرئيسي","Main switch");
+  h+=tr("La vanne d'air comprimé","صمام الهواء المضغوط","Compressed-air valve");
+  h+=tr("Les paramètres machine","إعدادات الآلة","Machine parameters");
+  h+=tr("Acquitter tous les défauts","تأكيد وإزالة إشعارات الأعطال","Acknowledge all faults");
+  h+=tr("Appuyer sur F1","الضغط على زر F1","Press F1");
+  h+=tr("La condition initiale","الحالة الابتدائية","Initial condition");
+  h+=tr("Démarrer le cycle machine","تشغيل دورة الآلة","Start the machine cycle");
+  h+='<div style="background:rgba(253,224,71,.08);border:1px solid rgba(253,224,71,.3);border-radius:10px;padding:10px;margin:10px 0;font-size:.85rem;line-height:2">📋 <b>Mise en service — خطوات التشغيل السبع:</b><br>1️⃣ Mettre l\u2019interrupteur principal sous tension — تشغيل المفتاح الرئيسي<br>2️⃣ Ouvrir la vanne d\u2019air comprimé — فتح صمام الهواء المضغوط<br>3️⃣ Charger la trémie avec des comprimés — ملء القادوس بالأقراص<br>4️⃣ Mettre les paramètres machine — ضبط إعدادات الآلة<br>5️⃣ Acquitter tous les défauts — تأكيد إزالة الأعطال<br>6️⃣ Appuyer sur F1 : condition initiale — الضغط على F1 للحالة الابتدائية<br>7️⃣ Démarrer le cycle machine — تشغيل دورة الآلة</div>';
+
+  h+=H2('3. La sécurité — السلامة');
+  h+=tr("Le risque d'écrasement des mains","خطر انحشار وسحق اليدين","Risk of hand crushing");
+  h+=tr("Les équipements de protection individuelle (EPI)","معدات الوقاية الشخصية","Personal protective equipment");
+  h+=tr("Le bouton d'arrêt d'urgence","زر التوقف الاضطراري","Emergency stop button");
+  h+='<div style="background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.3);border-radius:10px;padding:10px;margin:10px 0;font-size:.85rem;line-height:2">🚨 <b>En cas d\u2019accident — عند وقوع حادث:</b><br>1️⃣ Activer un des boutons d\u2019arrêt d\u2019urgence — اضغط أحد أزرار التوقف الطارئ<br>2️⃣ Prévenir l\u2019enseignant — أبلغ المعلّم/المسؤول<br>3️⃣ Appeler l\u2019infirmerie ou les secours — اتصل بالممرضة أو الإسعاف<br><br>☎️ <b>Numéros d\u2019urgence:</b> 112 Europe — 15 SAMU — 18 Pompiers — 17 Police</div>';
+  h+='<div style="background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.3);border-radius:10px;padding:10px;margin:10px 0;font-size:.85rem;line-height:2">🧴 <b>Produit fini — المنتج النهائي:</b> flacons remplis et bouchés — قوارير مملوءة بالأقراص ومغلقة بالأغطية — filled and capped bottles</div>';
+
+  show('<div style="padding:4px">'+h+'</div>');
+};
 
 window.RAVQ1=[
  {q:{ar:`ما وظيفة نظام RAVOUX؟`,fr:`Quelle est la fonction du système RAVOUX ?`,en:`What is the function of the RAVOUX system?`},
