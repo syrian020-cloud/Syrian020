@@ -925,7 +925,7 @@ window.openLive=function(){
 };
 function viewLive(){
   stopLoop();
-  var mc=$('main');
+  var mc=$('app');
   mc.innerHTML=
    '<div class="card" style="font-size:.85rem;color:var(--text2)" dir="'+(LANG==='ar'?'rtl':'ltr')+'">📝 '+T('استماع مباشر — يستمع للفرنسية باستمرار ويكتبها فوق ويترجمها للعربية تحت. اضغط الميكروفون للبدء ولا يتوقف حتى تضغطه مجدداً.','Écoute directe — transcription française en haut, traduction arabe en bas.','Live listening — French transcript on top, Arabic translation below.')+'</div>'+
    '<div style="text-align:center;margin:10px 0"><button id="livemic" class="micbtn" style="width:74px;height:74px;font-size:1.9rem" onclick="liveToggle()">🎤</button><div id="livestatus" class="micst"></div></div>'+
