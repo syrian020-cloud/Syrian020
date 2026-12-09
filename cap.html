@@ -160,6 +160,7 @@ table.mini td .cm{position:absolute;bottom:-5px;right:2px;font-size:1.9rem;color
 <script src="month4.js?v=1"></script>
 <script src="month5.js?v=1"></script>
 <script src="month6.js?v=1"></script>
+<script src="production.js?v=1"></script>
 <script>
 const R = document.getElementById('root');
 /* ---------- language ---------- */
@@ -469,6 +470,10 @@ function viewFolders(){ fabVis(false);
    <div class="folder" onclick="nav(viewLessons,[],'🧮 ${T('mathFolder')}')">
      <div class="em">🧮</div>
      <div><div class="nm">${T('mathFolder')}</div><div class="sub">${n} ${T('lessonsAvail')}</div></div>
+   </div>
+   <div class="folder" onclick="nav(viewProdMenu,[],'🏭 Production')">
+     <div class="em">🏭</div>
+     <div><div class="nm">Production</div><div class="sub">${LANG==='ar'?'آلة RECYCLICC — التشغيل والسلامة':LANG==='fr'?'Machine RECYCLICC — conduite et sécurité':'RECYCLICC machine — operation and safety'}</div></div>
    </div>`);
 }
 function viewLessons(){ fabVis(false);
