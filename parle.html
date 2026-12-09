@@ -917,7 +917,13 @@ window.vidTranscribe=function(){
             out.chunks.forEach(function(c){
               var ts=c.timestamp||[0,0];
               var txt=(c.text||'').trim();
-              if(txt) vidSubs.push({start:ts[0]||0, end:ts[1]||0, text:txt});
+              if(!txt) return;
+              /* drop whisper hallucinations: same char spammed (LLLLL...), or single repeated token */
+              var squashed=txt.replace(/\s/g,'');
+              if(squashed.length>8 && /(.)\1{7,}/.test(squashed)) return;
+              var toks=txt.split(/\s+/).filter(Boolean);
+              if(toks.length>4 && new Set(toks).size===1) return;
+              vidSubs.push({start:ts[0]||0, end:ts[1]||0, text:txt});
             });
           }
           if(!vidSubs.length && out && out.text) vidSubs.push({start:0,end:0,text:out.text});
@@ -996,9 +1002,9 @@ function renderVidSubs(){
   if(!box) return;
   var h='';
   vidSubs.forEach(function(sg,i){
-    h+='<div class="subline" data-i="'+i+'" style="display:flex;align-items:center;gap:6px;padding:7px 8px;margin-bottom:6px;background:var(--glass);border-radius:10px;border:1px solid transparent;cursor:pointer" onclick="vidSeek('+sg.start+')">'+
+    h+='<div class="subline" data-i="'+i+'" style="display:flex;align-items:center;gap:6px;padding:7px 8px;margin-bottom:6px;background:var(--glass);border-radius:10px;border:1px solid transparent;cursor:pointer;max-width:100%;overflow:hidden" onclick="vidSeek('+sg.start+')">'+
      '<button class="flagbtn" onclick="event.stopPropagation();flagLoop(this,this.dataset.t,\'fr\')" data-t="'+esc(sg.text)+'">🇫🇷</button>'+
-     '<span style="flex:1;font-size:.92rem;line-height:1.5">'+esc(sg.text)+(sg.tr?'<br><span dir="auto" style="color:#7dd3fc;font-size:.85rem">'+esc(sg.tr)+'</span>':'')+'</span>'+
+     '<span style="flex:1;font-size:.92rem;line-height:1.5;min-width:0;word-wrap:break-word;overflow-wrap:anywhere">'+esc(sg.text)+(sg.tr?'<br><span dir="auto" style="color:#7dd3fc;font-size:.85rem">'+esc(sg.tr)+'</span>':'')+'</span>'+
      '<button onclick="event.stopPropagation();trSub('+i+')" style="background:none;border:none;color:#7dd3fc;cursor:pointer;font-size:.8rem;padding:2px">⇄</button>'+
      '<span style="font-size:.7rem;color:var(--text2)">'+fmtTime(sg.start)+'</span></div>';
   });
