@@ -73,7 +73,7 @@ select.txtinp option{background:#16213a}
 </style>
 </head>
 <body>
-<header><button id="backBtn" onclick="goBack()" style="visibility:hidden">←</button><h1 id="hdr">🎤 Parle</h1><button id="voiceBtn" onclick="voiceMenu()" style="background:var(--glass);border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:.95rem;padding:5px 10px;cursor:pointer">🎙</button><button id="langBtn" onclick="cycleLang()">🌐 عربي</button></header>
+<header><button id="backBtn" onclick="goBack()" style="visibility:hidden">←</button><h1 id="hdr">🎤 Parle</h1><button id="chatBtn" onclick="nav(viewChat,[],'💬 Chat')" style="background:var(--glass);border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:.95rem;padding:5px 10px;cursor:pointer">💬</button><button id="voiceBtn" onclick="voiceMenu()" style="background:var(--glass);border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:.95rem;padding:5px 10px;cursor:pointer">🎙</button><button id="langBtn" onclick="cycleLang()">🌐 عربي</button></header>
 <main id="app"></main>
 <script src="edge-tts.js"></script>
 <script>
@@ -668,6 +668,106 @@ function viewStats(){
   h+='</div>';
   show(h);
 }
+
+
+/* ---------- voice chat (rule-based, offline brain) ---------- */
+var CHAT_RULES=[
+ [['bonjour','salut','bonsoir','coucou'],['Bonjour ! Comment allez-vous aujourd\'hui ?','Salut ! Ça va ? Tu veux pratiquer le français ?']],
+ [['ça va','ca va','comment allez','comment vas'],['Je vais très bien, merci ! Et vous, comment allez-vous ?']],
+ [['je vais bien','très bien','tres bien'],['C\'est super ! Je suis content pour vous. Que voulez-vous pratiquer ?']],
+ [['nom','appelle','appelles'],['Je m\'appelle Parle, votre coach de français. Et vous, comment vous appelez-vous ?']],
+ [['je m\'appelle','mohammad','mohammed','mohamad'],['Enchanté ! C\'est un très joli nom. Vous habitez où ?']],
+ [['habite','strasbourg','france','j\'habite'],['Strasbourg est une belle ville ! Depuis combien de temps vous y habitez ?']],
+ [['ans','année','mois','depuis'],['Très bien ! Vous parlez déjà bien français. Continuez comme ça !']],
+ [['merci'],['De rien ! Je suis là pour vous aider.','Avec plaisir ! Voulez-vous pratiquer autre chose ?']],
+ [['au revoir','bye','à bientôt','a bientot'],['Au revoir ! À bientôt, bonne journée !']],
+ [['travail','travaille','boulot','usine'],['Vous travaillez dans une usine ? C\'est un métier important. Qu\'est-ce que vous faites exactement ?']],
+ [['machine','production'],['Ah, la production industrielle ! Vous contrôlez les machines ?']],
+ [['fatigué','fatigue','tired'],['Reposez-vous bien ! Le sommeil est important pour apprendre.']],
+ [['manger','faim','restaurant','café'],['J\'aime la cuisine française ! Qu\'est-ce que vous aimez manger ?']],
+ [['heure','quelle heure'],['Je n\'ai pas de montre, mais il est toujours l\'heure de pratiquer le français !']],
+ [['météo','meteo','temps','pluie','soleil','froid','chaud'],['Le temps change souvent à Strasbourg ! Il faut toujours avoir un parapluie.']],
+ [['famille','enfants','enfant','fils','fille'],['La famille, c\'est très important. Combien d\'enfants avez-vous ?']],
+ [['apprendre','français','francais','pratiquer','pratique'],['Excellent ! Répétez après moi : Je pratique le français chaque jour.']],
+ [['aide','aider','problème','probleme'],['Je suis là pour vous aider. Posez-moi vos questions en français !']],
+ [['aime','aimer','love','adore'],['C\'est magnifique ! Parlez-moi de ce que vous aimez.']],
+ [['où est','ou est','gare','adresse'],['Pour demander votre chemin, dites : Excusez-moi, où est la gare, s\'il vous plaît ?']],
+ [['combien','prix','coûte','coute'],['Pour demander le prix, dites : Combien ça coûte, s\'il vous plaît ?']],
+ [['qui','pourquoi','quand','comment'],['Bonne question ! En français, on utilise qui, quoi, où, quand, pourquoi, comment.']],
+ [['oui'],['Très bien ! Dites-moi en plus.']],
+ [['non'],['Pas de problème. Que voulez-vous faire alors ?']]
+];
+var CHAT_FALLBACK=[
+ 'Intéressant ! Pouvez-vous répéter avec une phrase complète ?',
+ 'Je comprends. Essayez de dire cela en français : je veux apprendre.',
+ 'Très bien ! Parlez-moi de votre journée.',
+ 'D\'accord ! Posez-moi une question en français.',
+ 'Hmm, répétez lentement, je vous écoute.'
+];
+function chatReply(text){
+  var n=norm(text);
+  for(var i=0;i<CHAT_RULES.length;i++){
+    var keys=CHAT_RULES[i][0];
+    for(var k=0;k<keys.length;k++){
+      if(n.indexOf(norm(keys[k]))>=0){
+        var replies=CHAT_RULES[i][1];
+        return replies[Math.floor(Math.random()*replies.length)];
+      }
+    }
+  }
+  return CHAT_FALLBACK[Math.floor(Math.random()*CHAT_FALLBACK.length)];
+}
+var chatLog=[];
+function viewChat(){
+  removeFab();
+  var h='<div class="card" style="font-size:.85rem;color:var(--text2)" dir="'+(LANG==='ar'?'rtl':'ltr')+'">💬 '+T('تكلم بالفرنسية — اضغط الميكروفون وقل أي شيء، وسيرد عليك المدرّب صوتاً. اضغط أي رسالة لسماعها مجدداً.','Parle en français — appuie sur le micro, le coach te répond vocalement.','Speak French — tap the mic, the coach answers by voice.')+'</div>';
+  h+='<div id="chatlog" style="margin-bottom:10px">'+renderChatLog()+'</div>';
+  h+='<div class="card" style="text-align:center;padding:16px"><button class="micbtn" id="chatmic" style="width:100px;height:100px;margin:4px auto" onclick="chatMicTap()">🎤</button><div class="hintnote" id="chatstatus"></div></div>';
+  h+='<div style="font-size:.78rem;color:var(--text2);text-align:center" dir="'+(LANG==='ar'?'rtl':'ltr')+'">'+T('جرّب: Bonjour / Comment allez-vous / Je m\'appelle... / Je travaille dans une usine / J\'habite à Strasbourg','Essaie : Bonjour / Comment allez-vous / Je m\'appelle...','Try: Bonjour / Comment allez-vous / Je m\'appelle...')+'</div>';
+  show(h);
+}
+function renderChatLog(){
+  var h='';
+  chatLog.forEach(function(m,i){
+    if(m.who==='me'){
+      h+='<div style="display:flex;justify-content:flex-end;margin-bottom:8px"><div onclick="speak(this.dataset.t,\'fr\')" data-t="'+esc(m.text)+'" style="background:linear-gradient(135deg,#6366f1,#38bdf8);border-radius:16px 16px 4px 16px;padding:10px 13px;max-width:80%;font-size:.92rem;cursor:pointer">'+esc(m.text)+'</div></div>';
+    } else {
+      h+='<div style="display:flex;margin-bottom:8px"><div onclick="speak(this.dataset.t,\'fr\')" data-t="'+esc(m.text)+'" style="background:var(--glass);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:10px 13px;max-width:80%;font-size:.92rem;cursor:pointer">🤖 '+esc(m.text)+'</div></div>';
+    }
+  });
+  return h;
+}
+var chatListening=false;
+window.chatMicTap=function(){
+  if(chatListening){ try{getSR().stop()}catch(e){}; return; }
+  SR=getSR();
+  if(!SR){ alert(T('التعرف الصوتي غير متوفر هنا — جرّب على الهاتف.','Test sur le téléphone.','Test on your phone.')); return; }
+  SR.requestPermissions().then(function(){
+    chatListening=true;
+    var cm=$('chatmic'); if(cm){ cm.classList.add('rec'); cm.textContent='⏹'; }
+    var cs=$('chatstatus'); if(cs) cs.textContent=T('🔴 أستمع... تكلم الآن','🔴 J\'écoute... parle','🔴 Listening... speak');
+    try{ SR.removeAllListeners(); }catch(e){}
+    SR.start({language:'fr-FR', maxResults:3, partialResults:false, popup:false, prompt:''}).then(function(res){
+      chatListening=false;
+      var cm2=$('chatmic'); if(cm2){ cm2.classList.remove('rec'); cm2.textContent='🎤'; }
+      var cs2=$('chatstatus'); if(cs2) cs2.textContent='';
+      var said='';
+      if(res && res.matches && res.matches.length) said=res.matches[0];
+      if(said){
+        chatLog.push({who:'me',text:said});
+        var reply=chatReply(said);
+        chatLog.push({who:'bot',text:reply});
+        var cl=$('chatlog'); if(cl){ cl.innerHTML=renderChatLog(); cl.scrollIntoView(false); }
+        speak(reply,'fr');
+      } else {
+        var cs3=$('chatstatus'); if(cs3) cs3.textContent=T('لم أسمع شيئاً — حاول مجدداً','Je n\'ai rien entendu — réessaie','I heard nothing — try again');
+      }
+    }).catch(function(){
+      chatListening=false;
+      var cm3=$('chatmic'); if(cm3){ cm3.classList.remove('rec'); cm3.textContent='🎤'; }
+    });
+  });
+};
 
 /* ---------- edge voice picker ---------- */
 var VOICE_OPTS={
