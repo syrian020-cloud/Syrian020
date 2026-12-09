@@ -979,7 +979,7 @@ window.setGlobalLang=function(lg){
       var dr=pickDrill(phrases);
       chatState.awaiting=dr.ask;
       chatState.expectAnswer=dr.answer;
-      chatLog.push({who:'bot',text:CT('Bienvenue ! Pratiquons. ','Welcome! Let\'s practice. ') + firstPrompt(dr.ask.text) + dr.ask.text});
+      chatLog.push({who:'bot',text:CT('Bienvenue ! Pratiquons. ','Welcome! Let\'s practice. ','أهلاً بك! لنتدرّب. ') + firstPrompt(dr.ask.text) + dr.ask.text});
     }
   }
   nav(viewChat,[],'💬 Chat');
@@ -1015,7 +1015,7 @@ window.startLessonChatGo=function(lid){
     var dr=pickDrill(phrases);
     chatState.awaiting=dr.ask;
     chatState.expectAnswer=dr.answer;
-    chatLog.push({who:'bot',text:CT('Bienvenue ! Pratiquons cette leçon ensemble. ','Welcome! Let\'s practice this lesson together. ') + firstPrompt(dr.ask.text) + dr.ask.text});
+    chatLog.push({who:'bot',text:CT('Bienvenue ! Pratiquons cette leçon ensemble. ','Welcome! Let\'s practice this lesson together. ','أهلاً بك! لنتدرّب على هذا الدرس معاً. ') + firstPrompt(dr.ask.text) + dr.ask.text});
   }
   nav(viewChat,[],'💬 Chat');
   if(chatLog.length) speak(chatLog[0].text, chatState.langChoice||'fr');
