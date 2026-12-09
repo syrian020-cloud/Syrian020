@@ -63,11 +63,11 @@ select.txtinp option{background:#16213a}
 .cw:active{background:rgba(56,189,248,.25)}
 .cw.looping{background:rgba(56,189,248,.3);animation:pulse 1s infinite}
 .fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
-.ficon{background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:16px;padding:14px 6px 10px;text-align:center;cursor:pointer;transition:transform .15s,background .15s;position:relative}
+.ficon{background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:18px;padding:20px 6px 14px;text-align:center;cursor:pointer;transition:transform .15s,background .15s;position:relative}
 .ficon:active{background:var(--glass2);transform:scale(.95)}
-.ficon .fem{font-size:1.9rem;display:block;margin-bottom:5px}
-.ficon .fnm{font-size:.78rem;font-weight:700;line-height:1.3;word-break:break-word}
-.ficon .fct{font-size:.65rem;color:var(--text2);margin-top:2px}
+.ficon .fem{font-size:2.4rem;display:block;margin-bottom:7px}
+.ficon .fnm{font-size:.88rem;font-weight:700;line-height:1.3;word-break:break-word}
+.ficon .fct{font-size:.72rem;color:var(--text2);margin-top:3px}
 .ficon .dotsbtn{position:absolute;top:2px;inset-inline-end:2px;font-size:.95rem;padding:2px 4px}
 .phrase{background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:9px}
 </style>
@@ -494,13 +494,33 @@ window.lessonMenu=function(fid,lid,ev2){
   openSheet(inner);
 };
 window.delFolder=function(fid){
+  var d=loadData();
+  var f=findFolder(d,fid);
+  var nm=f?f.name:'';
+  var inner='<div style="font-weight:800;margin-bottom:8px" dir="'+(LANG==='ar'?'rtl':'ltr')+'">⚠️ '+T('حذف المجلد؟','Supprimer le dossier ?','Delete folder?')+'</div>'+
+   '<div style="color:var(--text2);font-size:.9rem;margin-bottom:12px" dir="'+(LANG==='ar'?'rtl':'ltr')+'">'+T('سيُحذف «'+esc(nm)+'» وكل دروسه نهائياً.','«'+esc(nm)+'» et toutes ses leçons seront supprimés.','"'+esc(nm)+'" and all its lessons will be permanently deleted.')+'</div>'+
+   '<button class="sheetbtn" style="color:var(--red);border-color:rgba(239,68,68,.4)" onclick="delFolderYes(\''+fid+'\')">🗑 '+T('نعم، احذف','Oui, supprimer','Yes, delete')+'</button>'+
+   '<button class="sheetbtn" onclick="closeSheet()">'+T('إلغاء','Annuler','Cancel')+'</button>';
+  openSheet(inner);
+};
+window.delFolderYes=function(fid){
   closeSheet();
   var d=loadData();
   d.folders=d.folders.filter(function(f){return f.id!==fid});
   saveData(d);
+  if(navStack.length && navStack[navStack.length-1].args && navStack[navStack.length-1].args[0]===fid){
+    goBack();
+  }
   refreshCurrent();
 };
 window.delLesson=function(fid,lid){
+  var inner='<div style="font-weight:800;margin-bottom:8px" dir="'+(LANG==='ar'?'rtl':'ltr')+'">⚠️ '+T('حذف الدرس؟','Supprimer la leçon ?','Delete lesson?')+'</div>'+
+   '<div style="color:var(--text2);font-size:.9rem;margin-bottom:12px" dir="'+(LANG==='ar'?'rtl':'ltr')+'">'+T('سيُحذف هذا الدرس نهائياً.','Cette leçon sera supprimée définitivement.','This lesson will be permanently deleted.')+'</div>'+
+   '<button class="sheetbtn" style="color:var(--red);border-color:rgba(239,68,68,.4)" onclick="delLessonYes(\''+fid+'\',\''+lid+'\')">🗑 '+T('نعم، احذف','Oui, supprimer','Yes, delete')+'</button>'+
+   '<button class="sheetbtn" onclick="closeSheet()">'+T('إلغاء','Annuler','Cancel')+'</button>';
+  openSheet(inner);
+};
+window.delLessonYes=function(fid,lid){
   closeSheet();
   var d=loadData();
   var f=findFolder(d,fid);
