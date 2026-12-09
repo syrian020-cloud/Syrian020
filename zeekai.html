@@ -197,7 +197,7 @@ function renderFolder(){
 }
 function languageLine(lang,text){
  var flag={fr:'🇫🇷',ar:'🇸🇾',en:'🇺🇸'}[lang]||'🌐';
- return '<div class="phrase"><span class="flag">'+flag+'</span><div class="ptext '+lang+'">'+wordSpans(text,lang)+'</div><button class="say" data-say="'+esc(text)+'" data-lang="'+lang+'">🔊</button><button class="say loopsay" data-loopsay="'+esc(text)+'" data-lang="'+lang+'">🔁</button></div>'
+ return '<div class="phrase"><span class="flag">'+flag+'</span><div class="ptext '+lang+'">'+wordSpans(text,lang)+'</div><button class="say loopsay" data-loopsay="'+esc(text)+'" data-lang="'+lang+'">🔁</button></div>'
 }
 function cleanWord(w){return String(w||'').replace(/[\u{1F300}-\u{1FAFF}\u{1F1E6}-\u{1F1FF}]/gu,'').replace(/^[\s«»"“”'’‘()[\]{}.,;:!?؟،、…]+|[\s«»"“”'’‘()[\]{}.,;:!?؟،、…]+$/g,'')}
 function wordSpans(text,lang){return String(text||'').split(/\s+/).filter(Boolean).map(function(tok){var w=cleanWord(tok);return '<span class="w" data-lang="'+lang+'" data-word="'+esc(w)+'">'+esc(tok)+'</span>'}).join(' ')}
