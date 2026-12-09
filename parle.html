@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Parle — Coach de prononciation</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#16213a;--line:#334155;--text:#f1f5f9;--text2:#94a3b8;--gold:#f59e0b;--accent:#38bdf8;--green:#22c55e;--red:#ef4444;--orange:#fb923c}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;min-height:100vh;padding-bottom:40px}
+header{position:sticky;top:0;background:var(--card2);padding:10px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);z-index:10}
+header h1{font-size:1rem;font-weight:800}
+#backBtn{background:none;border:none;color:var(--accent);font-size:1.4rem;cursor:pointer;padding:0 6px}
+main{padding:12px;max-width:560px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.lesson{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;cursor:pointer}
+.lesson:active{background:#263449}
+.lt{font-weight:700;font-size:.95rem}
+.ls{color:var(--text2);font-size:.8rem;margin-top:3px}
+.bigbtn{display:block;width:100%;background:var(--accent);color:#0c2233;border:none;border-radius:12px;padding:14px;font-size:1.05rem;font-weight:800;cursor:pointer;margin-top:8px}
+.bigbtn:active{opacity:.85}
+.micbtn{display:block;width:110px;height:110px;margin:14px auto;border-radius:50%;border:none;background:var(--green);color:#fff;font-size:2.6rem;cursor:pointer;box-shadow:0 4px 20px rgba(34,197,94,.35)}
+.micbtn.rec{background:var(--red);animation:pulse 1s infinite;box-shadow:0 4px 24px rgba(239,68,68,.5)}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.fr-line{font-size:1.35rem;font-weight:800;line-height:1.6;direction:ltr;text-align:left}
+.ar-line{color:var(--text2);font-size:.9rem;direction:rtl;text-align:right;margin-top:6px}
+.spkbtn{background:var(--gold);border:none;border-radius:9px;font-size:1.1rem;padding:5px 10px;cursor:pointer}
+.scorering{text-align:center;font-size:2.6rem;font-weight:900;margin:8px 0}
+.w{padding:2px 4px;border-radius:6px;margin:0 1px}
+.w.ok{background:rgba(34,197,94,.22);color:#86efac}
+.w.close{background:rgba(251,146,60,.22);color:#fdba74}
+.w.miss{background:rgba(239,68,68,.2);color:#fca5a5}
+.heard{background:#020617;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:.95rem;direction:ltr;color:#a5b4fc;margin-top:8px}
+.fb2{border-radius:10px;padding:10px;margin-top:10px;font-size:.95rem;line-height:1.6}
+.fb2.good{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4)}
+.fb2.mid{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.35)}
+.fb2.low{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.35)}
+textarea{width:100%;background:#020617;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:1rem;min-height:70px}
+.stat{display:flex;justify-content:space-between;font-size:.8rem;color:var(--text2);margin-bottom:6px}
+.hintnote{font-size:.8rem;color:var(--text2);text-align:center;margin-top:8px}
+.cat-emoji{font-size:1.5rem}
+</style>
+</head>
+<body>
+<header><button id="backBtn" onclick="goBack()" style="visibility:hidden">←</button><h1 id="hdr">🎤 Parle — مدرّب النطق</h1></header>
+<main id="app"></main>
+<script src="edge-tts.js"></script>
+<script>
+var navStack=[];
+var SR=null, srAvail=false, listening=false;
+function $(id){return document.getElementById(id)}
+function show(html){ $('app').innerHTML=html; }
+function nav(fn,args,title){ navStack.push({fn,args}); $('backBtn').style.visibility='visible'; $('hdr').textContent=title; fn(...args); }
+function goBack(){
+  if(listening){ stopListen(); }
+  navStack.pop();
+  if(navStack.length){ const p=navStack[navStack.length-1]; navStack.pop(); nav(p.fn,p.args,$('hdr').textContent); }
+  else { $('backBtn').style.visibility='hidden'; viewHome(); $('hdr').textContent='🎤 Parle — مدرّب النطق'; }
+}
+var __speakQ=Promise.resolve();
+function speak(text,lang){
+  if(!window.EdgeTTS) return;
+  __speakQ=__speakQ.then(function(){ return EdgeTTS.play(text,lang||'fr').catch(function(){}); });
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+
+/* ---------- content ---------- */
+var CATS=[
+ {id:'salut',emoji:'👋',fr:'Salutations',ar:'التحيات اليومية',items:[
+  ['Bonjour, comment allez-vous ?','صباح الخير، كيف حالك؟'],
+  ['Je vais bien, merci. Et vous ?','أنا بخير، شكراً. وأنت؟'],
+  ['Je m\'appelle Mohammad.','اسمي محمد.'],
+  ['Enchanté de faire votre connaissance.','سعيد بالتعرف عليك.'],
+  ['Excusez-moi, je ne comprends pas.','عذراً، لا أفهم.'],
+  ['Pouvez-vous répéter, s\'il vous plaît ?','هل يمكنك التكرار من فضلك؟'],
+  ['Parlez plus lentement, s\'il vous plaît.','تكلم ببطء أكثر من فضلك.'],
+  ['Merci beaucoup pour votre aide.','شكراً جزيلاً على مساعدتك.'],
+  ['À demain, bonne journée !','إلى الغد، نهارك سعيد!'],
+  ['Je suis désolé, je suis en retard.','أنا آسف، لقد تأخرت.']]},
+ {id:'vie',emoji:'🏠',fr:'Vie quotidienne',ar:'الحياة اليومية',items:[
+  ['Je vais au travail en bus.','أذهب إلى العمل بالحافلة.'],
+  ['J\'habite à Strasbourg depuis deux ans.','أسكن في ستراسبورغ منذ سنتين.'],
+  ['Je dois faire les courses ce soir.','يجب أن أتسوق هذا المساء.'],
+  ['Le train arrive à huit heures trente.','يصل القطار في الثامنة والنصف.'],
+  ['Je voudrais un café, s\'il vous plaît.','أريد قهوة من فضلك.'],
+  ['Combien ça coûte ?','كم يكلف هذا؟'],
+  ['Où est la gare, s\'il vous plaît ?','أين محطة القطار من فضلك؟'],
+  ['Je cherche cette adresse.','أبحث عن هذا العنوان.'],
+  ['Il fait froid aujourd\'hui.','الجو بارد اليوم.'],
+  ['Je suis fatigué, je vais me reposer.','أنا متعب، سأرتاح.']]},
+ {id:'usine',emoji:'🏭',fr:'Au travail',ar:'في العمل والمصنع',items:[
+  ['Je vérifie la machine avant le démarrage.','أتحقق من الآلة قبل التشغيل.'],
+  ['La production est arrêtée à cause d\'un défaut.','الإنتاج متوقف بسبب عطل.'],
+  ['Je signale immédiatement toute anomalie.','أبلغ فوراً عن أي حالة غير طبيعية.'],
+  ['Je respecte les consignes de sécurité.','أحترم تعليمات السلامة.'],
+  ['Pouvez-vous envoyer un technicien de maintenance ?','هل يمكنك إرسال فني صيانة؟'],
+  ['J\'ai terminé mon poste.','انتهيت من ورديتي.'],
+  ['Il y a des produits non conformes.','توجد منتجات غير مطابقة.'],
+  ['La machine fonctionne normalement.','الآلة تعمل بشكل طبيعي.'],
+  ['Je ne peux pas redémarrer la machine sans autorisation.','لا أستطيع إعادة تشغيل الآلة دون تصريح.'],
+  ['Je documente chaque opération correctement.','أوثّق كل عملية بشكل صحيح.']]},
+ {id:'exam',emoji:'🎓',fr:'Examen et formation',ar:'الامتحان والتكوين',items:[
+  ['Je présente le système et sa fonction principale.','أشرح النظام ووظيفته الرئيسية.'],
+  ['Je vérifie les dispositifs de sécurité avant le démarrage.','أتحقق من أجهزة السلامة قبل التشغيل.'],
+  ['Le système transforme les matières premières en briquettes.','النظام يحوّل المواد الأولية إلى قوالب مضغوطة.'],
+  ['En cas de danger, j\'appuie sur l\'arrêt d\'urgence.','في حالة الخطر أضغط على زر الطوارئ.'],
+  ['Je contrôle la qualité des produits finis.','أفحص جودة المنتجات النهائية.'],
+  ['La matière d\'œuvre d\'entrée est contrôlée.','المواد الداخلة تخضع للفحص.'],
+  ['Je réalise les contrôles périodiques.','أجري الفحوصات الدورية.'],
+  ['Le produit est conforme aux spécifications.','المنتج مطابق للمواصفات.'],
+  ['Je préviens le responsable et le service qualité.','أبلغ المسؤول وقسم الجودة.'],
+  ['Je respecte les procédures de fabrication.','أحترم إجراءات التصنيع.']]}
+];
+
+/* ---------- comparison ---------- */
+function norm(s){
+  return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9àâäéèêëîïôöùûüÿçœæ\s]/g,' ').replace(/\s+/g,' ').trim();
+}
+window.compareSpeech=function(target, said){
+  var tw=norm(target).split(' ').filter(Boolean);
+  var sw=norm(said).split(' ').filter(Boolean);
+  // LCS alignment
+  var n=tw.length,m=sw.length;
+  var dp=[]; for(var i=0;i<=n;i++){dp.push(new Array(m+1).fill(0));}
+  for(var i2=n-1;i2>=0;i2--)for(var j=m-1;j>=0;j--){
+    dp[i2][j]= tw[i2]===sw[j]? dp[i2+1][j+1]+1 : Math.max(dp[i2+1][j],dp[i2][j+1]);
+  }
+  var marks=[], ai=0,aj=0;
+  while(ai<n&&aj<m){
+    if(tw[ai]===sw[aj]){marks.push('ok');ai++;aj++;}
+    else if(dp[ai+1][j]>=dp[ai][j+1]){
+      // is target word present later in spoken?
+      var rest=sw.slice(aj).indexOf(tw[ai]);
+      marks.push(rest>=0?'close':'miss'); ai++;
+    } else { aj++; }
+  }
+  while(ai<n){
+    var rest2=sw.slice(aj).indexOf(tw[ai]);
+    marks.push(rest2>=0?'close':'miss'); ai++;
+  }
+  var okc=marks.filter(function(x){return x==='ok'}).length;
+  var clc=marks.filter(function(x){return x==='close'}).length;
+  var score=n? Math.round(((okc+clc*0.5)/n)*100) : 0;
+  return {score:score, marks:marks, tw:tw, ok:okc, close:clc};
+};
+
+/* ---------- speech recognition ---------- */
+function getSR(){
+  try{
+    if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.SpeechRecognition){
+      return Capacitor.Plugins.SpeechRecognition;
+    }
+  }catch(e){}
+  return null;
+}
+function initSR(){
+  SR=getSR();
+  if(!SR) return;
+  SR.available().then(function(r){ srAvail=!!(r&&r.available); });
+}
+document.addEventListener('deviceready', initSR);
+initSR();
+
+var curRec=null;
+function startListen(target, itemIdx){
+  SR=getSR();
+  if(!SR){
+    alert('Reconnaissance vocale indisponible ici — teste sur le téléphone.');
+    return;
+  }
+  SR.requestPermissions().then(function(){
+    listening=true;
+    curRec={target:target, itemIdx:itemIdx};
+    renderRecState();
+    try{ SR.removeAllListeners(); }catch(e){}
+    SR.addListener('partialResults', function(){});
+    SR.start({language:'fr-FR', maxResults:3, partialResults:false, popup:false, prompt:''}).then(function(res){
+      listening=false;
+      var said='';
+      if(res && res.matches && res.matches.length) said=res.matches[0];
+      finishListen(said);
+    }).catch(function(e){
+      listening=false;
+      finishListen('');
+    });
+  }).catch(function(){
+    alert('Autorisation micro refusée — active le micro dans les paramètres.');
+  });
+}
+function stopListen(){
+  try{ SR.stop(); }catch(e){}
+}
+function renderRecState(){
+  var b=$('micbtn');
+  if(b){ b.className='micbtn'+(listening?' rec':''); b.textContent=listening?'⏹':'🎤'; }
+  var st=$('micstatus');
+  if(st) st.textContent=listening?'🔴 جارٍ الاستماع... تكلّم الآن ثم اضغط للإيقاف':'';
+}
+function finishListen(said){
+  if(!curRec) return;
+  var rec=curRec; curRec=null;
+  listening=false;
+  renderRecState();
+  var res=compareSpeech(rec.target, said||'');
+  var words=norm(rec.target).split(' ').filter(Boolean);
+  var whtml=words.map(function(w,i){
+    var m=res.marks[i]||'miss';
+    return '<span class="w '+m+'">'+w+'</span>';
+  }).join(' ');
+  var cls=res.score>=90?'good':res.score>=55?'mid':'low';
+  var fbAr= res.score>=90?'ممتاز! نطقك شبه مثالي 🏆':
+            res.score>=70?'جيد جداً — انتبه للكلمات الحمراء والبرتقالية 💪':
+            res.score>=55?'جيد — أعد الاستماع للنموذج ثم كرر 🎯':
+            'تحتاج تدريباً — استمع للنموذج عدة مرات ثم أعد المحاولة 📖';
+  var fbFr= res.score>=90?'Excellent ! Ta prononciation est presque parfaite.':
+            res.score>=70?'Très bien — attention aux mots en rouge et orange.':
+            res.score>=55?'Bien — réécoute le modèle et répète.':
+            'Encore un effort — écoute le modèle plusieurs fois.';
+  if(!said){ fbAr='لم أسمع شيئاً — تأكد من الميكروفون وحاول مرة أخرى في مكان هادئ.'; fbFr='Je n\'ai rien entendu — réessaie dans un endroit calme.'; cls='low'; }
+  $('resultbox').innerHTML=
+   '<div class="scorering" style="color:'+(res.score>=90?'var(--green)':res.score>=55?'var(--gold)':'var(--red)')+'">'+res.score+'%</div>'+
+   '<div class="fr-line" style="font-size:1.1rem;line-height:2">'+whtml+'</div>'+
+   (said?'<div class="heard">🎤 '+esc(said)+'</div>':'<div class="heard">…</div>')+
+   '<div class="fb2 '+cls+'" dir="rtl">'+fbAr+'<div dir="ltr" style="color:var(--text2);font-size:.82rem;margin-top:4px">'+fbFr+'</div></div>';
+  if(said) speak(fbAr,'ar');
+}
+
+/* ---------- views ---------- */
+function viewHome(){
+  var h='<div class="card" style="font-size:.9rem;line-height:1.8">🎤 <b>مدرّب النطق الفرنسي</b><br><span style="color:var(--text2)">استمع للجملة النموذجية، كررها بصوتك، واحصل على علامة وتصحيح فوري — مجاناً وبدون إنترنت للتدريب.</span></div>';
+  CATS.forEach(function(c){
+    h+='<div class="lesson" onclick="nav(viewCat,[\''+c.id+'\'],\''+c.emoji+' '+c.fr+'\')"><div class="lt">'+c.emoji+' '+c.fr+' — '+c.ar+'</div><div class="ls">'+c.items.length+' phrases</div></div>';
+  });
+  h+='<div class="lesson" style="border-color:var(--gold)" onclick="nav(viewFree,[],\'✏️ Mode libre\')"><div class="lt">✏️ وضع حر — اكتب أي جملة فرنسية</div><div class="ls">تدرب على أي نص تريده</div></div>';
+  h+='<div class="lesson" onclick="nav(viewStats,[],\'📊 Statistiques\')"><div class="lt">📊 إحصائياتي</div><div class="ls">تقدمك في التدريب</div></div>';
+  show(h);
+}
+function catById(id){ return CATS.filter(function(c){return c.id===id})[0]; }
+function viewCat(id){
+  var c=catById(id);
+  var h='<div class="card" style="font-size:.85rem;color:var(--text2)">اختر جملة للتدريب عليها:</div>';
+  c.items.forEach(function(it,i){
+    h+='<div class="lesson" onclick="nav(viewTrain,[\''+id+'\','+i+'],\'🎯 Entraînement\')"><div class="lt" dir="ltr" style="text-align:left">'+esc(it[0])+'</div><div class="ls" dir="rtl">'+esc(it[1])+'</div></div>';
+  });
+  show(h);
+}
+function viewTrain(catId, idx){
+  var c=catById(catId), it=c.items[idx];
+  var total=c.items.length;
+  var h='<div class="card">'+
+   '<div class="stat"><span>'+(idx+1)+' / '+total+'</span><span>'+c.emoji+' '+c.fr+'</span></div>'+
+   '<div class="fr-line">'+esc(it[0])+' <button class="spkbtn" onclick="speak(this.dataset.t,\'fr\')" data-t="'+esc(it[0])+'">🔊</button></div>'+
+   '<div class="ar-line">'+esc(it[1])+'</div>'+
+   '<button class="micbtn" id="micbtn" onclick="micTap()">🎤</button>'+
+   '<div class="hintnote" id="micstatus">اضغط الميكروفون وكرر الجملة بصوت واضح</div>'+
+   '<div id="resultbox"></div>'+
+   '</div>'+
+   '<div style="display:flex;gap:8px">'+
+   (idx>0?'<button class="bigbtn" style="background:var(--card);color:var(--text);border:1px solid var(--line)" onclick="nav(viewTrain,[\''+catId+'\','+(idx-1)+'],\'🎯 Entraînement\')">→ السابقة</button>':'')+
+   (idx<total-1?'<button class="bigbtn" onclick="nav(viewTrain,[\''+catId+'\','+(idx+1)+'],\'🎯 Entraînement\')">التالية ←</button>':'')+
+   '</div>';
+  show(h);
+  window.__curTarget=it[0];
+}
+window.micTap=function(){
+  if(listening){ stopListen(); return; }
+  if(!window.__curTarget) return;
+  $('resultbox').innerHTML='';
+  startListen(window.__curTarget, 0);
+  // save stat after finish — hooked in finishListen via curRec
+};
+function viewFree(){
+  var h='<div class="card">'+
+   '<div style="font-weight:700;margin-bottom:8px">✏️ اكتب جملة فرنسية للتدرب عليها:</div>'+
+   '<textarea id="freetext" dir="ltr" placeholder="Ex: Je voudrais apprendre le français"></textarea>'+
+   '<button class="bigbtn" onclick="startFree()">🎯 ابدأ التدريب</button>'+
+   '</div>';
+  show(h);
+}
+window.startFree=function(){
+  var t=$('freetext').value.trim();
+  if(!t) return;
+  CATS.push({id:'free'+Date.now(),emoji:'✏️',fr:'Mode libre',ar:'',items:[[t,'']]});
+  var id=CATS[CATS.length-1].id;
+  nav(viewTrain,[id,0],'🎯 Mode libre');
+};
+function viewStats(){
+  var st={}; try{ st=JSON.parse(localStorage.getItem('parle_stats')||'{}'); }catch(e){}
+  var keys=Object.keys(st);
+  var h='<div class="card">';
+  if(!keys.length){ h+='لا توجد نتائج بعد — ابدأ التدريب!'; }
+  else{
+    var tot=0,cnt=0;
+    keys.forEach(function(k){ tot+=st[k]; cnt++; });
+    h+='<div style="font-size:1.2rem;font-weight:800;text-align:center;margin-bottom:8px">'+Math.round(tot/cnt)+'% متوسط النطق</div>';
+    keys.slice(-10).reverse().forEach(function(k){
+      h+='<div style="font-size:.82rem;padding:5px 0;border-bottom:1px solid var(--line)" dir="ltr">'+esc(k)+' <b style="color:'+(st[k]>=70?'var(--green)':'var(--orange)')+'">'+st[k]+'%</b></div>';
+    });
+  }
+  h+='</div>';
+  show(h);
+}
+// hook scoring into finishListen
+var _finish=finishListen;
+finishListen=function(said){
+  if(curRec){
+    var r=compareSpeech(curRec.target, said||'');
+    try{
+      var st=JSON.parse(localStorage.getItem('parle_stats')||'{}');
+      st[curRec.target]=r.score;
+      localStorage.setItem('parle_stats', JSON.stringify(st));
+    }catch(e){}
+  }
+  _finish(said);
+};
+viewHome();
+</script>
+</body>
+</html>
