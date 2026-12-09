@@ -955,7 +955,7 @@ window.setGlobalLang=function(lg){
     }
   }
   nav(viewChat,[],'💬 Chat');
-  if(chatLog.length) speak(chatLog[0].text,'fr');
+  if(chatLog.length) speak(chatLog[0].text, chatState.langChoice||'fr');
 };
 window.startLessonChat=function(lid){
   chatState.lessonFilter=lid;
@@ -1023,7 +1023,8 @@ window.chatMicTap=function(){
     var cm=$('chatmic'); if(cm){ cm.classList.add('rec'); cm.textContent='⏹'; }
     var cs=$('chatstatus'); if(cs) cs.textContent=T('🔴 أستمع... تكلم الآن','🔴 J\'écoute... parle','🔴 Listening... speak');
     try{ SR.removeAllListeners(); }catch(e){}
-    SR.start({language:'fr-FR', maxResults:3, partialResults:false, popup:false, prompt:''}).then(function(res){
+    var srLang=(chatState.langChoice?trLang(chatState.langChoice).sr:'fr-FR');
+    SR.start({language:srLang, maxResults:3, partialResults:false, popup:false, prompt:''}).then(function(res){
       chatListening=false;
       var cm2=$('chatmic'); if(cm2){ cm2.classList.remove('rec'); cm2.textContent='🎤'; }
       var cs2=$('chatstatus'); if(cs2) cs2.textContent='';
@@ -1034,7 +1035,7 @@ window.chatMicTap=function(){
         var reply=chatReply(said);
         chatLog.push({who:'bot',text:reply});
         var cl=$('chatlog'); if(cl){ cl.innerHTML=renderChatLog(); cl.scrollIntoView(false); }
-        speak(reply,'fr');
+        speak(reply, chatState.langChoice||'fr');
       } else {
         var cs3=$('chatstatus'); if(cs3) cs3.textContent=T('لم أسمع شيئاً — حاول مجدداً','Je n\'ai rien entendu — réessaie','I heard nothing — try again');
       }
