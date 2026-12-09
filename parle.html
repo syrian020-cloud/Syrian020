@@ -650,6 +650,7 @@ function viewTrain(target, langId){
 }
 window.micTap=function(srLang){
   if(listening){ stopListen(); return; }
+  if(window.EdgeTTS && EdgeTTS.stop) try{EdgeTTS.stop()}catch(e){}
   if(!window.__curTarget) return;
   var rb=$('resultbox'); if(rb) rb.innerHTML='';
   startListen(window.__curTarget, srLang||window.__curSrLang||'fr-FR');
@@ -861,6 +862,8 @@ function renderChatLog(){
 var chatListening=false;
 window.chatMicTap=function(){
   if(chatListening){ try{getSR().stop()}catch(e){}; return; }
+  stopLoop();
+  if(window.EdgeTTS && EdgeTTS.stop) try{EdgeTTS.stop()}catch(e){}
   SR=getSR();
   if(!SR){ alert(T('التعرف الصوتي غير متوفر هنا — جرّب على الهاتف.','Test sur le téléphone.','Test on your phone.')); return; }
   SR.requestPermissions().then(function(){
@@ -874,7 +877,7 @@ window.chatMicTap=function(){
       var cs2=$('chatstatus'); if(cs2) cs2.textContent='';
       var said='';
       if(res && res.matches && res.matches.length) said=res.matches[0];
-      if(said){
+      if(said && norm(said).length>=2){
         chatLog.push({who:'me',text:said});
         var reply=chatReply(said);
         chatLog.push({who:'bot',text:reply});
