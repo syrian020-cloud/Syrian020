@@ -452,7 +452,13 @@ window.addLessonUI=function(preFolder, editFid, editLid){
   d.folders.forEach(function(f){
     opts+='<option value="'+f.id+'"'+(preFolder===f.id||editFid===f.id?' selected':'')+'>'+esc(f.name)+'</option>';
   });
-  var inner='<div style="font-weight:800;margin-bottom:10px" dir="'+(LANG==='ar'?'rtl':'ltr')+'">📝 '+(editLid?T('تعديل الدرس:','Modifier la leçon :','Edit lesson:'):T('نص الدرس:','Texte de la leçon :','Lesson text:'))+'</div>'+
+  var curName='';
+  if(editFid && editLid){
+    var ef2=findFolder(d,editFid);
+    if(ef2) ef2.lessons.forEach(function(l){ if(l.id===editLid){ curName=l.name||''; } });
+  }
+  var inner='<div style="font-weight:800;margin-bottom:10px" dir="'+(LANG==='ar'?'rtl':'ltr')+'">📝 '+(editLid?T('تعديل الدرس:','Modifier la leçon :','Edit lesson:'):T('درس جديد:','Nouvelle leçon :','New lesson:'))+'</div>'+
+   '<input class="txtinp" id="newlname" dir="auto" value="'+esc(curName)+'" placeholder="'+T('اسم الدرس (مثال: في المطبخ)','Nom de la leçon','Lesson name')+'" style="margin-bottom:10px">'+
    '<textarea id="newltext" dir="auto" placeholder="Ex: Je vérifie la machine. Où est la gare ?">'+esc(curText)+'</textarea>'+
    '<div style="margin:10px 0 4px;font-size:.85rem;color:var(--text2)" dir="'+(LANG==='ar'?'rtl':'ltr')+'">'+T('لغة التدريب:','Langue :','Language:')+'</div>'+
    '<select id="newllang" class="txtinp" style="padding:10px">'+langOptions(curLang)+'</select>'+
@@ -471,8 +477,10 @@ window.saveLesson=function(editFid, editLid){
     var ef=findFolder(d,editFid);
     if(ef) ef.lessons=ef.lessons.filter(function(l){return l.id!==editLid});
   }
+  var nm=($('newlname').value||'').trim();
+  if(!nm) nm=t.split(/\s+/).slice(0,4).join(' ');
   d.folders.forEach(function(f){
-    if(f.id===fid) f.lessons.push({id:editLid||('l'+Date.now()), text:t, lang:lg});
+    if(f.id===fid) f.lessons.push({id:editLid||('l'+Date.now()), name:nm, text:t, lang:lg});
   });
   saveData(d);
   closeSheet();
@@ -584,22 +592,35 @@ function viewFolder(fid){
   f.lessons.forEach(function(l){
     var lg=trLang(l.lang||'fr');
     var phrases=splitPhrases(l.text);
-    h+='<div class="card" style="padding:13px"><div class="rowflex" style="margin-bottom:8px"><div style="flex:1;font-size:.8rem;color:var(--text2)">'+lg.flag+' '+lg.name+' — '+phrases.length+' '+T('عبارة','phrases','phrases')+'</div><button class="dotsbtn" onclick="lessonMenu(\''+fid+'\',\''+l.id+'\',event)">⋮</button></div>';
-    phrases.forEach(function(phRaw){
-      var det=detectFlag(phRaw);
-      var ph=det? det.rest : phRaw;
-      var plg=det? trLang(det.lang) : lg;
-      if(!ph) return;
-      h+='<div class="phrase"><div class="rowflex">'+
-       '<button class="flagbtn" onclick="flagLoop(this,this.dataset.t,this.dataset.l)" data-t="'+esc(ph)+'" data-l="'+plg.id+'">'+plg.flag+'</button>'+
-       '<div class="fr-line" style="flex:1;font-size:1rem" dir="auto">'+clickableWords(ph,plg.id)+'</div>'+
-       '<button class="minimic" onclick="trainPhrase(this.dataset.t,this.dataset.sl)" data-t="'+esc(ph)+'" data-sl="'+plg.sr+'">🎤</button>'+
-       '</div>'+progHtml(ph)+'</div>';
-    });
-    h+='</div>';
+    h+='<div class="lesson" onclick="nav(viewLesson,[\''+fid+'\',\''+l.id+'\'],\'📖 \'+this.dataset.nm)" data-nm="'+esc(l.name||'')+'"><div class="rowflex"><div style="flex:1"><div class="lt">📖 '+esc(l.name||phrases[0]||'')+'</div><div class="ls">'+lg.flag+' '+phrases.length+' '+T('عبارة','phrases','phrases')+'</div></div><button class="dotsbtn" onclick="lessonMenu(\''+fid+'\',\''+l.id+'\',event)">⋮</button></div></div>';
   });
   show(h);
   ensureFab(fid);
+}
+function viewLesson(fid,lid){
+  removeFab();
+  var d=loadData();
+  var f=findFolder(d,fid);
+  if(!f){ goBack(); return; }
+  var l=null;
+  f.lessons.forEach(function(x){ if(x.id===lid) l=x; });
+  if(!l){ goBack(); return; }
+  var lg=trLang(l.lang||'fr');
+  var phrases=splitPhrases(l.text);
+  var h='<div class="card" style="padding:13px"><div class="rowflex" style="margin-bottom:8px"><div style="flex:1;font-size:.8rem;color:var(--text2)">'+lg.flag+' '+lg.name+' — '+phrases.length+' '+T('عبارة','phrases','phrases')+'</div><button class="dotsbtn" onclick="lessonMenu(\''+fid+'\',\''+lid+'\',event)">⋮</button></div>';
+  phrases.forEach(function(phRaw){
+    var det=detectFlag(phRaw);
+    var ph=det? det.rest : phRaw;
+    var plg=det? trLang(det.lang) : lg;
+    if(!ph) return;
+    h+='<div class="phrase"><div class="rowflex">'+
+     '<button class="flagbtn" onclick="flagLoop(this,this.dataset.t,this.dataset.l)" data-t="'+esc(ph)+'" data-l="'+plg.id+'">'+plg.flag+'</button>'+
+     '<div class="fr-line" style="flex:1;font-size:1rem" dir="auto">'+clickableWords(ph,plg.id)+'</div>'+
+     '<button class="minimic" onclick="trainPhrase(this.dataset.t,this.dataset.sl)" data-t="'+esc(ph)+'" data-sl="'+plg.sr+'">🎤</button>'+
+     '</div>'+progHtml(ph)+'</div>';
+  });
+  h+='</div>';
+  show(h);
 }
 window.trainPhrase=function(text, srLang){
   nav(viewTrain,[text,(srLang||'fr-FR').split('-')[0]],'🎯 '+T('التدريب','Entraînement','Training'));
