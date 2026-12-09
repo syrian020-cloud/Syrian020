@@ -591,10 +591,25 @@ window.copyExport=function(){
   closeSheet();
 };
 window.shareExport=function(){
-  var json=JSON.stringify(loadData());
+  var json=JSON.stringify(loadData(), null, 1);
+  var fname='parle-backup-'+new Date().toISOString().slice(0,10)+'.json';
   try{
-    if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Share){
-      Capacitor.Plugins.Share.share({title:'Parle backup', text:json, dialogTitle:T('شارك النسخة الاحتياطية','Partager','Share')});
+    var FS=Capacitor.Plugins.Filesystem, SH=Capacitor.Plugins.Share;
+    if(FS && SH){
+      FS.writeFile({
+        path:fname,
+        data:btoa(unescape(encodeURIComponent(json))),
+        directory:'CACHE'
+      }).then(function(res){
+        SH.share({
+          title:'Parle backup',
+          text:T('نسخة احتياطية من دروس Parle','Sauvegarde Parle','Parle backup'),
+          url:res.uri,
+          dialogTitle:T('شارك ملف النسخة الاحتياطية','Partager la sauvegarde','Share backup file')
+        }).catch(function(){});
+      }).catch(function(){
+        SH.share({title:'Parle backup', text:json}).catch(function(){});
+      });
       return;
     }
   }catch(e){}
