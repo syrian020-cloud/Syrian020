@@ -724,6 +724,19 @@ function lessonPhrases(onlyLid){
   return out;
 }
 var chatState={awaiting:null, lessonFilter:null};
+function chatReplySimple(text){
+  var n=norm(text);
+  for(var i=0;i<CHAT_RULES.length;i++){
+    var keys=CHAT_RULES[i][0];
+    for(var k=0;k<keys.length;k++){
+      if(n.indexOf(norm(keys[k]))>=0){
+        var replies=CHAT_RULES[i][1];
+        return replies[Math.floor(Math.random()*replies.length)];
+      }
+    }
+  }
+  return null;
+}
 function chatReply(text){
   var n=norm(text);
   var phrases=lessonPhrases(chatState.lessonFilter);
@@ -733,6 +746,7 @@ function chatReply(text){
     var target=chatState.awaiting;
     chatState.awaiting=null;
     var res=compareSpeech(target.text, text);
+    var isQuestion=/\?\s*$/.test(target.text);
     if(res.score>=70){
       var more=phrases[Math.floor(Math.random()*phrases.length)];
       if(more && more.text!==target.text){
@@ -740,6 +754,15 @@ function chatReply(text){
         return 'Bravo, excellente prononciation ! Maintenant, répétez : ' + more.text;
       }
       return 'Bravo ! Excellente prononciation ! Vous parlez très bien.';
+    } else if(isQuestion){
+      /* the phrase was a question — user answered naturally instead of repeating: accept the answer */
+      var nextp=phrases[Math.floor(Math.random()*phrases.length)];
+      var natural=chatReplySimple(text);
+      if(nextp && nextp.text!==target.text){
+        chatState.awaiting=nextp;
+        return (natural||'Très bonne réponse !') + ' Maintenant, répétez : ' + nextp.text;
+      }
+      return natural||'Très bonne réponse ! Vous parlez bien.';
     } else {
       chatState.awaiting=target;
       return 'Presque ! Écoutez et répétez encore : ' + target.text;
