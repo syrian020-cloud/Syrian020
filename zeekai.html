@@ -126,15 +126,51 @@ var EDGE_LANG_NAMES={"fr":"French","ar":"Arabic","en":"English","af":"Afrikaans"
 
 var EDGE_DEFAULT_VOICES={fr:'fr-FR-DeniseNeural',ar:'ar-SY-AmanyNeural',en:'en-US-JennyNeural',de:'de-DE-KatjaNeural',es:'es-ES-ElviraNeural',it:'it-IT-ElsaNeural',ru:'ru-RU-SvetlanaNeural',tr:'tr-TR-EmelNeural',pt:'pt-BR-FranciscaNeural',nl:'nl-NL-ColetteNeural',zh:'zh-CN-XiaoxiaoNeural',ja:'ja-JP-NanamiNeural',ko:'ko-KR-SunHiNeural'};
 var EDGE_VOICE_SAMPLE={fr:'Bonjour, comment allez-vous ?',ar:'مرحباً، كيف حالك؟',en:'Hello, how are you?',de:'Hallo, wie geht es dir?',es:'Hola, ¿cómo estás?',it:'Ciao, come stai?',ru:'Привет, как дела?',tr:'Merhaba, nasılsın?',pt:'Olá, como estás?',nl:'Hallo, hoe gaat het?',zh:'你好',ja:'こんにちは',ko:'안녕하세요'};
+var LANG_INFO={
+fr:{locale:'fr-FR',flag:'🇫🇷',name:'الفرنسية',enName:'French',aliases:['fr','french','francais','français','فرنسي','فرنسية','فرنسا']},
+ar:{locale:'ar-SY',flag:'🇸🇾',name:'السورية',enName:'Syrian Arabic',aliases:['ar','sy','arabic','syrian','عربي','عربية','سوري','سورية']},
+en:{locale:'en-US',flag:'🇺🇸',name:'الإنجليزية',enName:'English',aliases:['en','english','انجليزي','إنجليزي','انجليزية','إنجليزية']},
+de:{locale:'de-DE',flag:'🇩🇪',name:'الألمانية',enName:'German',aliases:['de','german','deutsch','الماني','ألماني','المانية','ألمانية','الماني']},
+es:{locale:'es-ES',flag:'🇪🇸',name:'الإسبانية',enName:'Spanish',aliases:['es','spanish','espanol','español','اسباني','إسباني','اسبانية','إسبانية']},
+tr:{locale:'tr-TR',flag:'🇹🇷',name:'التركية',enName:'Turkish',aliases:['tr','turkish','turkce','türkçe','تركي','تركية']},
+it:{locale:'it-IT',flag:'🇮🇹',name:'الإيطالية',enName:'Italian',aliases:['it','italian','italiano','ايطالي','إيطالي','ايطالية','إيطالية']},
+ru:{locale:'ru-RU',flag:'🇷🇺',name:'الروسية',enName:'Russian',aliases:['ru','russian','روسي','روسية']},
+pt:{locale:'pt-PT',flag:'🇵🇹',name:'البرتغالية',enName:'Portuguese',aliases:['pt','portuguese','portugues','português','برتغالي','برتغالية']},
+nl:{locale:'nl-NL',flag:'🇳🇱',name:'الهولندية',enName:'Dutch',aliases:['nl','dutch','nederlands','هولندي','هولندية']},
+zh:{locale:'zh-CN',flag:'🇨🇳',name:'الصينية',enName:'Chinese',aliases:['zh','chinese','صيني','صينية']},
+ja:{locale:'ja-JP',flag:'🇯🇵',name:'اليابانية',enName:'Japanese',aliases:['ja','japanese','ياباني','يابانية']},
+ko:{locale:'ko-KR',flag:'🇰🇷',name:'الكورية',enName:'Korean',aliases:['ko','korean','كوري','كورية']}
+};
+var LANG_ORDER=Object.keys(LANG_INFO);
+function normLangKeyText(x){return String(x||'').toLowerCase().trim().replace(/[\s_.-]+/g,'').replace(/^ال/,'')}
+function canonLangKey(x){
+ var raw=String(x||'').trim().toLowerCase(),n=normLangKeyText(x);if(LANG_INFO[raw])return raw;
+ for(var i=0;i<LANG_ORDER.length;i++){var k=LANG_ORDER[i];if(k===n)return k;if((LANG_INFO[k].aliases||[]).some(function(a){return normLangKeyText(a)===n}))return k}
+ return /^[a-z]{2}$/.test(raw)?raw:'';
+}
+function langMeta(l){return LANG_INFO[l]||{locale:l||'fr-FR',flag:'🌐',name:l||'language',enName:l||'language',aliases:[l]}}
+function langFlag(l){return langMeta(l).flag}
+function langDisplayName(l){return langMeta(l).name||l}
+function itemLangs(item){
+ var keys=Object.keys(item||{}).filter(function(k){return item[k]&&typeof item[k]==='string'&&!/^(_|customImage|imgSeed|image|title|id|created)/.test(k)});
+ keys=keys.map(canonLangKey).filter(Boolean);
+ return keys.filter(function(k,i){return keys.indexOf(k)===i});
+}
+function requestedLangs(text){
+ var low=String(text||'').toLowerCase(),found=[];
+ LANG_ORDER.forEach(function(k){var best=-1;(LANG_INFO[k].aliases||[]).forEach(function(a){a=String(a).toLowerCase();if(a.length<3)return;var ix=low.indexOf(a);if(ix>=0&&(best<0||ix<best))best=ix});if(best>=0)found.push([best,k])});
+ found=found.sort(function(a,b){return a[0]-b[0]}).map(function(x){return x[1]}).filter(function(x,i,a){return a.indexOf(x)===i});
+ return found.length?found:['fr','ar','en'];
+}
 var speechRun=0,edgeAudio=null,wordTimer=null,loopOn=false,loopToken=0,phraseLoopToken=0,activePhraseLoop=null,generatedDraft=null;
 var UI_I18N={
 'أصوات Edge':{fr:'Voix Edge',en:'Edge voices'},'الرئيسية':{fr:'Accueil',en:'Home'},'لغة الواجهة':{fr:'Langue de l’interface',en:'Interface language'},'✨ إنشاء درس AI':{fr:'✨ Créer une leçon AI',en:'✨ Create AI lesson'},'📁 مجلد جديد':{fr:'📁 Nouveau dossier',en:'📁 New folder'},'💾 تصدير نسخة':{fr:'💾 Exporter',en:'💾 Export backup'},'📥 استيراد نسخة':{fr:'📥 Importer',en:'📥 Import backup'},
 'راجع بذكاء مع zeek AI':{fr:'Révisez intelligemment avec zeek AI',en:'Review smarter with zeek AI'},'ولّد دروس فرنسية بالذكاء الصناعي، أو الصق نصًا ثلاثيًا، ثم راجعه بالنطق المتكرر والكلمات التفاعلية.':{fr:'Générez des leçons de français avec l’IA, ou collez un texte trilingue, puis révisez avec la lecture en boucle et des mots interactifs.',en:'Generate French lessons with AI, or paste trilingual text, then review with looped speech and interactive words.'},'مجلدات ودروس هذا القسم.':{fr:'Dossiers et leçons de cette section.',en:'Folders and lessons in this section.'},'🏠 الرئيسية':{fr:'🏠 Accueil',en:'🏠 Home'},'↩ رجوع':{fr:'↩ Retour',en:'↩ Back'},'حذف':{fr:'Supprimer',en:'Delete'},
 'لا يوجد محتوى هنا بعد.':{fr:'Aucun contenu ici pour le moment.',en:'No content here yet.'},'اضغط':{fr:'Appuyez sur',en:'Tap'},'واكتب مثلًا:':{fr:'puis écrivez par exemple :',en:'then write for example:'},'أريد عشر أفعال فرنسية مستخدمة في المطبخ':{fr:'Je veux dix verbes français utilisés dans la cuisine',en:'I want ten French verbs used in the kitchen'},
-'اضغط أي كلمة للنطق، ومرتين للبحث في Google Clipart':{fr:'Touchez un mot pour le prononcer, deux fois pour chercher dans Google Clipart',en:'Tap any word to pronounce it, double-tap to search Google Clipart'},'الدرس':{fr:'Leçon',en:'Lesson'},'اسم الدرس':{fr:'Nom de la leçon',en:'Lesson name'},'مثال: أفعال المطبخ الفرنسية':{fr:'Exemple : verbes français de la cuisine',en:'Example: French kitchen verbs'},'اكتب طلب الذكاء الصناعي أو الصق النص الثلاثي هنا':{fr:'Écrivez votre demande IA ou collez le texte trilingue ici',en:'Write your AI request or paste trilingual text here'},
-'✨ بحث/توليد بالذكاء الصناعي':{fr:'✨ Rechercher/générer avec l’IA',en:'✨ Search/generate with AI'},'📥 تحويل النص الثلاثي':{fr:'📥 Convertir le texte trilingue',en:'📥 Convert trilingual text'},'📝 إدراج نموذج':{fr:'📝 Insérer un modèle',en:'📝 Insert template'},'💾 حفظ الدرس':{fr:'💾 Enregistrer la leçon',en:'💾 Save lesson'},'بعد التوليد أو التحويل ستظهر البطاقات هنا. يمكنك إعادة التوليد قبل الحفظ.':{fr:'Après la génération ou conversion, les cartes apparaîtront ici. Vous pouvez régénérer avant d’enregistrer.',en:'After generation or conversion the cards will appear here. You can regenerate before saving.'},'معاينة الدرس':{fr:'Aperçu de la leçon',en:'Lesson preview'},'… والمزيد بعد الحفظ':{fr:'… plus après l’enregistrement',en:'… more after saving'},
+'اضغط أي كلمة للنطق، ومرتين للبحث في Google Clipart':{fr:'Touchez un mot pour le prononcer, deux fois pour chercher dans Google Clipart',en:'Tap any word to pronounce it, double-tap to search Google Clipart'},'الدرس':{fr:'Leçon',en:'Lesson'},'اسم الدرس':{fr:'Nom de la leçon',en:'Lesson name'},'مثال: أفعال المطبخ الفرنسية':{fr:'Exemple : verbes français de la cuisine',en:'Example: French kitchen verbs'},'اكتب طلب الذكاء الصناعي أو الصق نصًا بأي لغات هنا':{fr:'Écrivez votre demande IA ou collez le texte trilingue ici',en:'Write your AI request or paste trilingual text here'},
+'✨ بحث/توليد بالذكاء الصناعي':{fr:'✨ Rechercher/générer avec l’IA',en:'✨ Search/generate with AI'},'📥 تحويل النص اللغوي':{fr:'📥 Convertir le texte trilingue',en:'📥 Convert trilingual text'},'📝 إدراج نموذج':{fr:'📝 Insérer un modèle',en:'📝 Insert template'},'💾 حفظ الدرس':{fr:'💾 Enregistrer la leçon',en:'💾 Save lesson'},'بعد التوليد أو التحويل ستظهر البطاقات هنا. يمكنك إعادة التوليد قبل الحفظ.':{fr:'Après la génération ou conversion, les cartes apparaîtront ici. Vous pouvez régénérer avant d’enregistrer.',en:'After generation or conversion the cards will appear here. You can regenerate before saving.'},'معاينة الدرس':{fr:'Aperçu de la leçon',en:'Lesson preview'},'… والمزيد بعد الحفظ':{fr:'… plus après l’enregistrement',en:'… more after saving'},
 'اسم المجلد الجديد':{fr:'Nom du nouveau dossier',en:'New folder name'},'تم إنشاء المجلد':{fr:'Dossier créé',en:'Folder created'},'حذف هذا المجلد وكل ما بداخله؟':{fr:'Supprimer ce dossier et tout son contenu ?',en:'Delete this folder and everything inside it?'},'حذف هذا الدرس؟':{fr:'Supprimer cette leçon ?',en:'Delete this lesson?'},'تم حذف المجلد':{fr:'Dossier supprimé',en:'Folder deleted'},'تم حذف الدرس':{fr:'Leçon supprimée',en:'Lesson deleted'},
-'لم أجد نصًا ثلاثيًا واضحًا. استعمل الأعلام أو صيغة: فرنسي | سوري | إنجليزي':{fr:'Je n’ai pas trouvé de texte trilingue clair. Utilisez les drapeaux ou le format : français | syrien | anglais',en:'I could not find clear trilingual text. Use flags or format: French | Syrian | English'},'اكتب طلبك أولًا':{fr:'Écrivez d’abord votre demande',en:'Write your request first'},'✨ zeek AI يولّد الدرس الآن…':{fr:'✨ zeek AI génère la leçon…',en:'✨ zeek AI is generating the lesson…'},'تعذر توليد الدرس الآن. تحقق من الإنترنت أو جرب طلبًا أقصر.':{fr:'Impossible de générer la leçon maintenant. Vérifiez Internet ou essayez une demande plus courte.',en:'Could not generate the lesson now. Check the internet or try a shorter request.'},'تم حفظ الدرس':{fr:'Leçon enregistrée',en:'Lesson saved'},
+'لم أجد نصًا لغويًا واضحًا. استعمل الأعلام أو تسميات مثل de: وen: أو سطر لغات مثل de | en':{fr:'Je n’ai pas trouvé de texte trilingue clair. Utilisez les drapeaux ou le format : français | syrien | anglais',en:'I could not find clear trilingual text. Use flags or format: French | Syrian | English'},'اكتب طلبك أولًا':{fr:'Écrivez d’abord votre demande',en:'Write your request first'},'✨ zeek AI يولّد الدرس الآن…':{fr:'✨ zeek AI génère la leçon…',en:'✨ zeek AI is generating the lesson…'},'تعذر توليد الدرس الآن. تحقق من الإنترنت أو جرب طلبًا أقصر.':{fr:'Impossible de générer la leçon maintenant. Vérifiez Internet ou essayez une demande plus courte.',en:'Could not generate the lesson now. Check the internet or try a shorter request.'},'تم حفظ الدرس':{fr:'Leçon enregistrée',en:'Lesson saved'},
 'هل تريد الخروج من zeek AI؟':{fr:'Quitter zeek AI ?',en:'Exit zeek AI?'},'🎙 أصوات Edge':{fr:'🎙 Voix Edge',en:'🎙 Edge voices'},'اختر صوتًا لكل لغة. الأصوات الأساسية للدرس هي الفرنسية والسورية والإنجليزية، والباقي لغات إضافية.':{fr:'Choisissez une voix pour chaque langue. Les voix principales sont français, syrien et anglais ; les autres sont supplémentaires.',en:'Choose a voice for each language. The main lesson voices are French, Syrian Arabic, and English; the rest are additional languages.'},'صوت الجهاز':{fr:'Voix de l’appareil',en:'Device voice'},'تجربة':{fr:'Tester',en:'Test'},'تم حفظ الصوت':{fr:'Voix enregistrée',en:'Voice saved'},'صوت':{fr:'voix',en:'voices'},
 'اكتب الطلب أو الصق النص':{fr:'Écrivez la demande ou collez le texte',en:'Write the request or paste text'},'تم حفظ النسخة الاحتياطية':{fr:'Sauvegarde enregistrée',en:'Backup saved'},'شارك أو احفظ ملف النسخة':{fr:'Partagez ou enregistrez le fichier de sauvegarde',en:'Share or save the backup file'},'تم استيراد النسخة ودمجها دون حذف الحالي':{fr:'Sauvegarde importée et fusionnée sans supprimer le contenu actuel',en:'Backup imported and merged without deleting current content'},'ملف النسخة غير صالح':{fr:'Fichier de sauvegarde invalide',en:'Invalid backup file'},'مجلد':{fr:'dossier',en:'folder'},'درس مباشر':{fr:'leçon directe',en:'direct lesson'},'درس إجمالًا':{fr:'leçons au total',en:'lessons total'},'بطاقة':{fr:'carte',en:'card'},'بطاقات':{fr:'cartes',en:'cards'},'بطاقات الدرس':{fr:'Cartes de la leçon',en:'Lesson cards'},'درس نص ثلاثي':{fr:'Leçon trilingue',en:'Trilingual text lesson'},'درس مولد':{fr:'Leçon générée',en:'Generated lesson'},'درس zeek AI':{fr:'Leçon zeek AI',en:'zeek AI lesson'},'تعديل':{fr:'Modifier',en:'Edit'},'وضع صورة':{fr:'Ajouter une image',en:'Add image'},'تم حفظ الصورة':{fr:'Image enregistrée',en:'Image saved'},'اسم المجلد':{fr:'Nom du dossier',en:'Folder name'},'تم تعديل المجلد':{fr:'Dossier modifié',en:'Folder updated'},'تعديل الدرس':{fr:'Modifier la leçon',en:'Edit lesson'},'تم تعديل الدرس':{fr:'Leçon modifiée',en:'Lesson updated'},'صور AI':{fr:'Images AI',en:'AI images'},'تم تفعيل الصور':{fr:'Images activées',en:'Images enabled'},'تم إيقاف الصور':{fr:'Images désactivées',en:'Images disabled'},'صورة البطاقة':{fr:'Image de la carte',en:'Card image'},'صورة أخرى':{fr:'Autre image',en:'Another image'},'انتظر تحميل الصورة':{fr:'Attendez le chargement de l’image',en:'Wait for the image to load'},'لا توجد صورة مناسبة':{fr:'Aucune image adaptée',en:'No suitable image'},'لغات LOOP':{fr:'Langues LOOP',en:'LOOP languages'},'اختر اللغات التي سينطقها LOOP':{fr:'Choisissez les langues que LOOP prononcera',en:'Choose the languages LOOP will pronounce'},'الفرنسية':{fr:'Français',en:'French'},'السورية':{fr:'Syrien',en:'Syrian Arabic'},'الإنجليزية':{fr:'Anglais',en:'English'},'تم حفظ لغات LOOP':{fr:'Langues LOOP enregistrées',en:'LOOP languages saved'},'بحث Clipart':{fr:'Recherche Clipart',en:'Clipart search'},'اكتب الكلمة الدقيقة':{fr:'Écrivez le mot exact',en:'Write the exact word'},'اكتب كلمة أو عبارة بأي لغة':{fr:'Écrivez un mot ou une phrase dans n’importe quelle langue',en:'Write a word or phrase in any language'},'من المعرض':{fr:'Depuis la galerie',en:'From gallery'},'اضغط مطولًا على الصورة لتثبيتها':{fr:'Appuyez longuement sur l’image pour la fixer',en:'Long-press the image to pin it'},'تم تثبيت الصورة':{fr:'Image fixée',en:'Image pinned'},'لا توجد نتائج':{fr:'Aucun résultat',en:'No results'},'بحث':{fr:'Rechercher',en:'Search'}
 };
@@ -171,7 +207,7 @@ function lessonCard(x){var n=(x.sections||[]).reduce(function(a,s){return a+(s.i
 function closeCardMenus(){document.querySelectorAll('.dotsmenu.show').forEach(function(x){x.classList.remove('show')});document.querySelectorAll('.card.menuopen').forEach(function(x){x.classList.remove('menuopen')})}
 function toggleCardMenu(btn){var m=document.getElementById('menu_'+btn.dataset.dots),was=m&&m.classList.contains('show');closeCardMenus();if(m&&!was){m.classList.add('show');var c=btn.closest('.card');if(c)c.classList.add('menuopen')}}
 function renameFolder(id){var f=folderById(id);if(!f)return;var name=prompt(tt('اسم المجلد'),f.name);if(!name||!name.trim())return;f.name=name.trim();save();render();toast(tt('تم تعديل المجلد'))}
-function lessonToText(lesson){return (lesson.sections||[]).map(function(sec){return (sec.items||[]).map(function(it){return '🇫🇷 '+(it.fr||'')+'\n🇸🇾 '+(it.ar||'')+'\n🇺🇸 '+(it.en||'')}).join('\n\n')}).join('\n\n')}
+function lessonToText(lesson){return (lesson.sections||[]).map(function(sec){return (sec.items||[]).map(function(it){return itemLangs(it).map(function(l){return langFlag(l)+' '+(it[l]||'')}).join('\n')}).join('\n\n')}).join('\n\n')}
 function editLesson(id){var lesson=currentLessons().find(function(x){return x.id===id});if(!lesson)return;view={type:'editor',folderId:view.folderId,editingLessonId:id,prefillText:lessonToText(lesson)};generatedDraft=JSON.parse(JSON.stringify(lesson));render()}
 function chooseCardImage(type,id){window._zeekImageTarget={type:type,id:id};document.getElementById('cardImageFile').click()}
 function targetCardObject(t){if(!t)return null;if(t.type==='folder')return folderById(t.id);return currentLessons().find(function(x){return x.id===t.id})||null}
@@ -197,8 +233,7 @@ function renderFolder(){
  document.querySelectorAll('[data-imagelesson]').forEach(function(el){el.onclick=function(e){e.stopPropagation();closeCardMenus();chooseCardImage('lesson',el.dataset.imagelesson)}});
 }
 function languageLine(lang,text){
- var flag={fr:'🇫🇷',ar:'🇸🇾',en:'🇺🇸'}[lang]||'🌐';
- return '<div class="phrase"><span class="flag">'+flag+'</span><div class="ptext '+lang+'">'+wordSpans(text,lang)+'</div><button class="say loopsay" data-loopsay="'+esc(text)+'" data-lang="'+lang+'">🔁</button></div>'
+ return '<div class="phrase"><span class="flag">'+langFlag(lang)+'</span><div class="ptext '+lang+'">'+wordSpans(text,lang)+'</div><button class="say loopsay" data-loopsay="'+esc(text)+'" data-lang="'+lang+'">🔁</button></div>'
 }
 function cleanWord(w){return String(w||'').replace(/[\u{1F300}-\u{1FAFF}\u{1F1E6}-\u{1F1FF}]/gu,'').replace(/^[\s«»"“”'’‘()[\]{}.,;:!?؟،、…]+|[\s«»"“”'’‘()[\]{}.,;:!?؟،、…]+$/g,'')}
 function wordSpans(text,lang){return String(text||'').split(/\s+/).filter(Boolean).map(function(tok){var w=cleanWord(tok);return '<span class="w" data-lang="'+lang+'" data-word="'+esc(w)+'">'+esc(tok)+'</span>'}).join(' ')}
@@ -212,7 +247,7 @@ function searchKeywordFromText(text){
  var stop=clipartStopwords(),words=text.split(/\s+/).filter(function(w){return w.length>2&&!stop[w]});
  return words[0]||text.split(/\s+/).filter(Boolean).pop()||'';
 }
-function clipartKeyword(item){return searchKeywordFromText(item.en||item.fr||item.ar)||'object'}
+function clipartKeyword(item){var ls=itemLangs(item);return searchKeywordFromText(item.en||item.fr||item.ar||(ls.length?item[ls[0]]:''))||'object'}
 function clipartQuery(item){return clipartKeyword(item)+' clipart'}
 var clipartCache={};
 async function fetchClipartSearch(q){
@@ -335,7 +370,7 @@ function startAiImages(){
 function lessonItemHtml(item,i){
  window._zeekImageItems=window._zeekImageItems||[];var aiix=window._zeekImageItems.push(item)-1;
  var img=aiImagesEnabled()?'<img class="aiimg" data-aiix="'+aiix+'" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="">':'';
- return '<div class="item" data-item="'+i+'">'+img+'<div class="lines">'+['fr','ar','en'].filter(function(l){return item[l]}).map(function(l){return languageLine(l,item[l])}).join('')+'</div></div>'
+ return '<div class="item" data-item="'+i+'">'+img+'<div class="lines">'+itemLangs(item).map(function(l){return languageLine(l,item[l])}).join('')+'</div></div>'
 }
 function renderLesson(){
  var f=view.folderId?folderById(view.folderId):null,arr=f?f.lessons||[]:state.lessons||[],lesson=arr.find(function(x){return x.id===view.lessonId});
@@ -346,7 +381,7 @@ function renderLesson(){
  html+=(lesson.sections||[]).map(function(sec){return '<div class="section"><div class="sectitle">'+esc(sec.title||'الدرس')+'</div>'+(sec.items||[]).map(function(it){return lessonItemHtml(it,flatIx++)}).join('')+'</div>'}).join('')+'</div>';
  document.getElementById('app').innerHTML=html;
  document.getElementById('backBtn').onclick=goBack;
- document.getElementById('loopLangBtn').onclick=openLoopLanguageSettings;
+ document.getElementById('loopLangBtn').onclick=function(){openLoopLanguageSettings(lesson)};
  var imgb=document.getElementById('imgBtn');if(imgb){if(aiImagesEnabled())imgb.classList.add('on');imgb.onclick=function(){localStorage.setItem('zeekai_ai_images',aiImagesEnabled()?'0':'1');toast(tt(aiImagesEnabled()?'تم تفعيل الصور':'تم إيقاف الصور'));render()}}
  document.getElementById('loopBtn').onclick=function(){toggleLessonLoop(lesson)};
  bindSpeech(document.getElementById('app'));startAiImages();
@@ -356,13 +391,13 @@ function renderEditor(){
  loopOn=false;loopToken++;
  var html='<div class="editor"><div class="lessonhead"><button class="ghost" id="backBtn">↩ رجوع</button><h2>'+(view.editingLessonId?tt('تعديل الدرس'):'✨ إنشاء درس AI')+'</h2></div>';
  html+='<label class="label">اسم الدرس</label><input class="field" id="lessonTitle" placeholder="مثال: أفعال المطبخ الفرنسية">';
- html+='<label class="label">اكتب طلب الذكاء الصناعي أو الصق النص الثلاثي هنا</label><textarea class="field" id="lessonInput" placeholder="اكتب بالعربية: أريد عشر أفعال فرنسية مستخدمة في المطبخ مع عبارات يومية...\nأو الصق نصًا مثل:\n🇫🇷 Je coupe les légumes.\n🇸🇾 بقطّع الخضرة.\n🇺🇸 I cut the vegetables."></textarea>';
- html+='<div class="two"><button class="primary" id="aiBtn">✨ بحث/توليد بالذكاء الصناعي</button><button class="ghost" id="parseBtn">📥 تحويل النص الثلاثي</button></div><div class="two"><button class="ghost" id="tplBtn">📝 إدراج نموذج</button><button class="save primary" id="saveBtn" disabled>💾 حفظ الدرس</button></div><div class="status" id="genStatus"></div><div class="hint">بعد التوليد أو التحويل ستظهر البطاقات هنا. يمكنك إعادة التوليد قبل الحفظ.</div><div id="draftPreview"></div></div>';
+ html+='<label class="label">اكتب طلب الذكاء الصناعي أو الصق نصًا بأي لغات هنا</label><textarea class="field" id="lessonInput" placeholder="اكتب بالعربية: أريد عشر أفعال فرنسية مستخدمة في المطبخ مع عبارات يومية...\nأو الصق نصًا مثل:\n🇫🇷 Je coupe les légumes.\n🇸🇾 بقطّع الخضرة.\n🇺🇸 I cut the vegetables."></textarea>';
+ html+='<div class="two"><button class="primary" id="aiBtn">✨ بحث/توليد بالذكاء الصناعي</button><button class="ghost" id="parseBtn">📥 تحويل النص اللغوي</button></div><div class="two"><button class="ghost" id="tplBtn">📝 إدراج نموذج</button><button class="save primary" id="saveBtn" disabled>💾 حفظ الدرس</button></div><div class="status" id="genStatus"></div><div class="hint">بعد التوليد أو التحويل ستظهر البطاقات هنا. يمكنك إعادة التوليد قبل الحفظ.</div><div id="draftPreview"></div></div>';
  document.getElementById('app').innerHTML=html;
  if(view.editingLessonId&&generatedDraft){document.getElementById('lessonTitle').value=generatedDraft.title||'';document.getElementById('lessonInput').value=view.prefillText||lessonToText(generatedDraft);document.getElementById('saveBtn').disabled=false;renderDraft()}
  document.getElementById('backBtn').onclick=goBack;
  document.getElementById('tplBtn').onclick=function(){var ta=document.getElementById('lessonInput');ta.value='🇫🇷 Je coupe les légumes.\n🇸🇾 بقطّع الخضرة.\n🇺🇸 I cut the vegetables.\n\n🇫🇷 Je fais bouillir de l’eau.\n🇸🇾 بغلّي المي.\n🇺🇸 I boil some water.';ta.focus()};
- document.getElementById('parseBtn').onclick=function(){var txt=document.getElementById('lessonInput').value,d=parseTrilingualInput(txt);if(!itemCount(d)){setStatus(tt('لم أجد نصًا ثلاثيًا واضحًا. استعمل الأعلام أو صيغة: فرنسي | سوري | إنجليزي'));return}generatedDraft=d;setStatus(cardsStatus('converted',itemCount(d)));renderDraft();document.getElementById('saveBtn').disabled=false};
+ document.getElementById('parseBtn').onclick=function(){var txt=document.getElementById('lessonInput').value,d=parseTrilingualInput(txt);if(!itemCount(d)){setStatus(tt('لم أجد نصًا لغويًا واضحًا. استعمل الأعلام أو تسميات مثل de: وen: أو سطر لغات مثل de | en'));return}generatedDraft=d;setStatus(cardsStatus('converted',itemCount(d)));renderDraft();document.getElementById('saveBtn').disabled=false};
  document.getElementById('aiBtn').onclick=generateDraft;
  document.getElementById('saveBtn').onclick=saveDraft;
 }
@@ -390,13 +425,22 @@ async function generateDraft(){
 function extractJsonText(x){x=String(x||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();var a=x.indexOf('{'),b=x.lastIndexOf('}');return a>=0&&b>a?x.slice(a,b+1):x}
 function normalizeLesson(j,fallbackTitle){
  var sections=[];
- function cleanItem(x){var it={fr:String(x.fr||x.french||'').trim(),ar:String(x.ar||x.syrian||x.arabic||'').trim(),en:String(x.en||x.english||'').trim()};return it.fr||it.ar||it.en?it:null}
+ function cleanItem(x){
+  var it={};Object.keys(x||{}).forEach(function(k){
+   var ck=canonLangKey(k)||({french:'fr',syrian:'ar',arabic:'ar',english:'en',german:'de',spanish:'es',turkish:'tr',italian:'it',russian:'ru',portuguese:'pt',dutch:'nl',chinese:'zh',japanese:'ja',korean:'ko'}[String(k).toLowerCase()]||'');
+   if(ck&&typeof x[k]==='string'&&x[k].trim())it[ck]=x[k].trim();
+  });
+  return Object.keys(it).length?it:null;
+ }
  (j.sections||[]).forEach(function(sec){var items=(sec.items||[]).map(cleanItem).filter(Boolean).slice(0,25);if(items.length)sections.push({title:String(sec.title||'الدرس').trim()||'الدرس',items:items})});
  if(!sections.length&&Array.isArray(j.items)){var items=j.items.map(cleanItem).filter(Boolean).slice(0,60);if(items.length)sections=[{title:'الدرس',items:items}]}
  return {title:String(j.title||fallbackTitle||'درس zeek AI').trim()||'درس zeek AI',sections:sections}
 }
 async function generateLessonWithAI(request){
- var system='You create French learning lessons for Syrian Arabic speakers. Return ONLY valid JSON with no markdown: {"title":"short Arabic title","sections":[{"title":"section title","items":[{"fr":"natural French sentence","ar":"Syrian Arabic translation","en":"English translation"}]}]}. Use Syrian dialect, not Modern Standard Arabic. French must be natural and useful in daily life. Follow the exact number and topic requested by the user. Prefer grouped sections when teaching verbs or vocabulary, with common example phrases.';
+ var langs=requestedLangs(request),exampleItem={};
+ langs.forEach(function(l){exampleItem[l]='natural sentence or translation in '+langMeta(l).enName});
+ var shape=JSON.stringify({title:'short Arabic title',sections:[{title:'section title',items:[exampleItem]}]});
+ var system='You create practical language-learning lessons. Detect the languages requested by the user. Return ONLY valid JSON with no markdown in this shape: '+shape+'. Use exactly these lowercase language keys: '+langs.join(', ')+'. Do not add French, Syrian Arabic, or English unless the user asked for them. Make the first requested language natural and useful in daily life, and make the other requested languages accurate translations. Follow the exact number and topic requested by the user. Prefer grouped sections when teaching verbs or vocabulary, with common example phrases.';
  var payload={model:'openai',jsonMode:true,temperature:0.35,messages:[{role:'system',content:system},{role:'user',content:request}]},data=null;
  var plug=zeePlugin&&zeePlugin();
  if(plug&&typeof plug.postJson==='function'){
@@ -413,24 +457,42 @@ async function generateLessonWithAI(request){
 }
 function stripLinePrefix(x){return String(x||'').trim().replace(/^\s*(?:[-*•]|\d+[.)\\-])\s*/,'').trim()}
 function parseTrilingualInput(txt){
- var lines=String(txt||'').replace(/\r/g,'').split('\n').map(stripLinePrefix).filter(Boolean),items=[],cur={};
- function push(){if(cur.fr||cur.ar||cur.en)items.push(cur);cur={}}
+ var lines=String(txt||'').replace(/\r/g,'').split('\n').map(stripLinePrefix).filter(Boolean),items=[],cur={},pipeLangs=null;
+ function push(){if(Object.keys(cur).length)items.push(cur);cur={}}
+ function labeled(line){
+  var m=line.match(/^\s*([A-Za-z]{2,12}|[\u0600-\u06FF]{2,20})\s*[:：-]\s*(.+)$/);
+  if(m){var ck=canonLangKey(m[1]);if(ck)return {lang:ck,text:m[2].trim()}}
+  var flagMap={'🇫🇷':'fr','🇸🇾':'ar','🇺🇸':'en','🇬🇧':'en','🇩🇪':'de','🇪🇸':'es','🇹🇷':'tr','🇮🇹':'it','🇷🇺':'ru','🇵🇹':'pt','🇳🇱':'nl','🇨🇳':'zh','🇯🇵':'ja','🇰🇷':'ko'};
+  for(var f in flagMap)if(line.indexOf(f)===0)return {lang:flagMap[f],text:line.slice(f.length).trim()};
+  return null;
+ }
+ function langListFromParts(parts){var arr=parts.map(function(x){return canonLangKey(x)});return arr.length>=2&&arr.every(Boolean)?arr:null}
  lines.forEach(function(line){
-  if(line.indexOf('|')>=0){var p=line.split('|').map(function(x){return x.trim()});if(p.length>=2&&p[0])items.push({fr:p[0],ar:p[1]||'',en:p[2]||''});return}
-  var lang='';
-  if(/^\s*🇫🇷/u.test(line)||/^\s*(?:fr|french)\s*[:：-]/i.test(line))lang='fr';
-  else if(/^\s*🇸🇾/u.test(line)||/^\s*(?:ar|sy|سوري|عربي)\s*[:：-]/i.test(line))lang='ar';
-  else if(/^\s*🇺🇸/u.test(line)||/^\s*(?:en|english)\s*[:：-]/i.test(line))lang='en';
-  if(lang){line=line.replace(/^\s*[\u{1F1E6}-\u{1F1FF}]{2}\s*/u,'').replace(/^\s*(?:fr|french|ar|sy|en|english|سوري|عربي)\s*[:：-]\s*/i,'').trim();if(lang==='fr'&&(cur.fr||cur.ar||cur.en))push();cur[lang]=line;if(cur.fr&&cur.ar&&cur.en)push();return}
-  if(!cur.fr)cur.fr=line;else if(!cur.ar)cur.ar=line;else if(!cur.en){cur.en=line;push()}
+  if(line.indexOf('|')>=0){
+   var p=line.split('|').map(function(x){return x.trim()}),langs=langListFromParts(p);
+   if(langs){pipeLangs=langs;push();return}
+   if(pipeLangs&&p.length>=2){var row={};pipeLangs.forEach(function(l,ix){if(p[ix])row[l]=p[ix]});if(Object.keys(row).length)items.push(row);return}
+   if(p.length>=2&&p[0])items.push({fr:p[0],ar:p[1]||'',en:p[2]||''});return;
+  }
+  var lab=labeled(line);
+  if(lab){
+   if(cur[lab.lang])push();
+   cur[lab.lang]=lab.text;
+   return;
+  }
+  var keys=itemLangs(cur);
+  if(!cur.fr&&!keys.length)cur.fr=line;
+  else if(cur.fr&&!cur.ar&&Object.keys(cur).length===1)cur.ar=line;
+  else if(cur.fr&&cur.ar&&!cur.en){cur.en=line;push()}
+  else if(keys.length){push();cur.fr=line}
  });
  push();
- return {title:'درس نص ثلاثي',sections:items.length?[{title:'بطاقات الدرس',items:items}]:[]}
+ return {title:'درس نص لغوي',sections:items.length?[{title:'بطاقات الدرس',items:items}]:[]}
 }
 function zeePlugin(){return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.EdgeTTS}
 function zeeFileUrl(path){return window.Capacitor&&window.Capacitor.convertFileSrc?window.Capacitor.convertFileSrc('file://'+path):'file://'+path}
 function zeeVoiceLang(lang){lang=(lang||'fr-FR').toLowerCase();return lang.indexOf('fil')===0?'tl':lang.slice(0,2)}
-function langLocale(l){return {fr:'fr-FR',ar:'ar-SY',en:'en-US'}[l]||l||'fr-FR'}
+function langLocale(l){return langMeta(l).locale||l||'fr-FR'}
 function voiceKey(lang){return 'zeekai_edge_voice_'+lang}
 function storedVoice(lang){var short=zeeVoiceLang(langLocale(lang)),opts=EDGE_VOICE_OPTIONS[short]||[],saved=localStorage.getItem(voiceKey(short)),pref=saved||EDGE_DEFAULT_VOICES[short];if(pref==='device')return 'device';return opts.some(function(x){return x[0]===pref})?pref:((opts[0]||[])[0]||'device')}
 function deviceSpeak(text,lang){
@@ -470,11 +532,19 @@ async function togglePhraseLoop(btn){
  while(activePhraseLoop===btn&&token===phraseLoopToken){await speakAudio(text,lang,null).catch(function(){});if(token!==phraseLoopToken)break;await new Promise(function(r){setTimeout(r,300)})}
  if(activePhraseLoop===btn){activePhraseLoop=null;btn.classList.remove('on')}
 }
-function loopLangs(){try{var x=JSON.parse(localStorage.getItem('zeekai_loop_langs')||'null');if(Array.isArray(x)&&x.length)return ['fr','ar','en'].filter(function(l){return x.indexOf(l)>=0})}catch(e){}return ['fr','ar','en']}
+function lessonLangs(lesson){
+ var out=[];(lesson&&lesson.sections||[]).forEach(function(sec){(sec.items||[]).forEach(function(it){itemLangs(it).forEach(function(l){if(out.indexOf(l)<0)out.push(l)})})});
+ return out.length?out:['fr','ar','en'];
+}
+function loopLangs(lesson){
+ var avail=lessonLangs(lesson);
+ try{var x=JSON.parse(localStorage.getItem('zeekai_loop_langs')||'null');if(Array.isArray(x)&&x.length){var valid=avail.filter(function(l){return x.indexOf(l)>=0});if(valid.length)return valid}}catch(e){}
+ return avail;
+}
 function saveLoopLangs(x){localStorage.setItem('zeekai_loop_langs',JSON.stringify(x))}
-function openLoopLanguageSettings(){
- var cur=loopLangs(),rows=[['fr','🇫🇷','الفرنسية'],['ar','🇸🇾','السورية'],['en','🇺🇸','الإنجليزية']];
- openSheet('<header><h3>🌐 '+tt('لغات LOOP')+'</h3><button class="iconbtn" id="closeSheet">✕</button></header><p class="hint">'+tt('اختر اللغات التي سينطقها LOOP')+'</p>'+rows.map(function(x){return '<label class="looplangrow"><input type="checkbox" data-looplang="'+x[0]+'" '+(cur.indexOf(x[0])>=0?'checked':'')+'> <span>'+x[1]+' '+tt(x[2])+'</span></label>'}).join(''));
+function openLoopLanguageSettings(lesson){
+ var cur=loopLangs(lesson),rows=lessonLangs(lesson);
+ openSheet('<header><h3>🌐 '+tt('لغات LOOP')+'</h3><button class="iconbtn" id="closeSheet">✕</button></header><p class="hint">'+tt('اختر اللغات التي سينطقها LOOP')+'</p>'+rows.map(function(l){return '<label class="looplangrow"><input type="checkbox" data-looplang="'+l+'" '+(cur.indexOf(l)>=0?'checked':'')+'> <span>'+langFlag(l)+' '+esc(langDisplayName(l))+'</span></label>'}).join(''));
  document.getElementById('closeSheet').onclick=closeSheet;
  document.querySelectorAll('[data-looplang]').forEach(function(box){box.onchange=function(){var chosen=Array.from(document.querySelectorAll('[data-looplang]:checked')).map(function(x){return x.dataset.looplang});if(!chosen.length){box.checked=true;chosen=[box.dataset.looplang]}saveLoopLangs(chosen);toast(tt('تم حفظ لغات LOOP'))}});
 }
@@ -490,7 +560,7 @@ async function toggleLessonLoop(lesson){
     for(var ii=0;ii<items.length;ii++){
      if(!loopOn||token!==loopToken)return;
      var item=items[ii],el=document.querySelector('[data-item="'+ii+'"]');if(el)el.classList.add('playing');
-     var speakLangs=loopLangs();
+     var speakLangs=loopLangs(lesson);
      for(var li=0;li<speakLangs.length;li++){
       var lang=speakLangs[li];
       if(item[lang]&&loopOn&&token===loopToken)await speakAudio(item[lang],lang,null).catch(function(){});
