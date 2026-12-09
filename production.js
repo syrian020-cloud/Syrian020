@@ -4,6 +4,9 @@ const T3=(ar,fr,en)=>LANG==='ar'?ar:LANG==='fr'?fr:en;
 
 window.viewProdMenu=function(){
   let html='';
+  html+=`<div class="lesson" style="border-color:var(--gold)" onclick="nav(viewJqMenu,[],'🎮')">
+   <div class="lt">🎮 ${T3('قسم الألعاب — 100 سؤال عن الآلات الصناعية','Jeux — 100 questions machines industrielles','Games — 100 industrial machine questions')}</div>
+   <div class="ls">${T3('RAVOUX • RHINO • RECYCLICC • ECOLPAP • PALETTICC • كهرباء • هواء • حساسات • GRAFCET • سلامة','10 thèmes + examen complet 100 questions','10 topics + full 100-question exam')}</div></div>`;
   html+=`<div class="lesson" onclick="nav(viewRecyclicc,[],'♻️')">
    <div class="lt">♻️ ${T3('آلة RECYCLICC SIMPLEX — الدرس الكامل','RECYCLICC SIMPLEX — leçon complète','RECYCLICC SIMPLEX — complete lesson')}</div>
    <div class="ls">${T3('62 سؤالاً وجواباً في 12 قسماً + المفردات بالصور — مع النطق','62 questions/réponses en 12 sections + vocabulaire illustré — audio','62 Q&A in 12 sections + illustrated vocabulary — audio')}</div></div>`;

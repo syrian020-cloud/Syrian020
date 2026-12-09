@@ -1218,7 +1218,7 @@ const QP3 = [
 ];
 let quiz = null;
 window.startPropQuiz = function(bank){
-  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20, rev5:REV5, exam3:EXAM3, cm:CM4, pc:PC4, fn:FN5, fx:FX5, appr:APPR6, sc3:SC3, comp:COMP4, eq:EQ6, qp:QP3, augdim:AUGDIM4, ad5:AD5, ad8:AD8, ad10:AD10, adqcm:ADQCM5, geo5:GEO5, geo8:GEO8, geo10:GEO10, recy:(window.RECYQ||[]), recyx:(window.RECYX||[]), ravq1:(window.RAVQ1||[]), ravq2:(window.RAVQ2||[]), ravq3:(window.RAVQ3||[]), ravq4:(window.RAVQ4||[]), ravq5:(window.RAVQ5||[]), ravq6:(window.RAVQ6||[])};
+  const banks = {coef:QUIZ_COEF, exam1:EXAM1, exam2:EXAM2, bank20:BANK20, rev5:REV5, exam3:EXAM3, cm:CM4, pc:PC4, fn:FN5, fx:FX5, appr:APPR6, sc3:SC3, comp:COMP4, eq:EQ6, qp:QP3, augdim:AUGDIM4, ad5:AD5, ad8:AD8, ad10:AD10, adqcm:ADQCM5, geo5:GEO5, geo8:GEO8, geo10:GEO10, recy:(window.RECYQ||[]), recyx:(window.RECYX||[]), ravq1:(window.RAVQ1||[]), ravq2:(window.RAVQ2||[]), ravq3:(window.RAVQ3||[]), ravq4:(window.RAVQ4||[]), ravq5:(window.RAVQ5||[]), ravq6:(window.RAVQ6||[]), jq1:(window.JQ1||[]), jq2:(window.JQ2||[]), jq3:(window.JQ3||[]), jq4:(window.JQ4||[]), jq5:(window.JQ5||[]), jq6:(window.JQ6||[]), jq7:(window.JQ7||[]), jq8:(window.JQ8||[]), jq9:(window.JQ9||[]), jq10:(window.JQ10||[]), jqall:(window.JQALL||[])};
   const qs = bank && banks[bank] ? [...banks[bank]] : [...QUIZ_TABLES, ...[...QUIZ].sort(()=>Math.random()-0.5)];
   quiz = {qs, idx:0, score:0, answered:false, fb:'', fbCls:'', results:[]}; window.__pq = quiz;
   renderQuizQ();
