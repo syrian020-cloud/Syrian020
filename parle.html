@@ -416,6 +416,15 @@ function progHtml(target){
   var col=sc>=90?'#22c55e':sc>=55?'#fbbf24':sc>0?'#ef4444':'rgba(255,255,255,.15)';
   return '<div class="prog"><div style="width:'+sc+'%;background:'+col+'"></div></div>';
 }
+
+/* flag emoji -> language id */
+var FLAGMAP={'🇫🇷':'fr','🇬🇧':'en','🇺🇸':'en','🇩🇪':'de','🇪🇸':'es','🇮🇹':'it','🇹🇷':'tr','🇸🇦':'ar','🇸🇾':'ar','🇩🇿':'ar','🇲🇦':'ar','🇪🇬':'ar','🇱🇧':'ar','🇹🇳':'ar','🇮🇶':'ar','🇯🇴':'ar','🇵🇸':'ar','🇦🇪':'ar'};
+function detectFlag(text){
+  for(var flag in FLAGMAP){
+    if(text.indexOf(flag)===0) return {lang:FLAGMAP[flag], rest:text.slice(flag.length).trim()};
+  }
+  return null;
+}
 /* split lesson text into phrases */
 function splitPhrases(text){
   var parts=text.split(/(?<=[.!؟?…\n])\s+/);
@@ -468,11 +477,15 @@ function viewFolder(fid){
     var lg=trLang(l.lang||'fr');
     var phrases=splitPhrases(l.text);
     h+='<div class="card" style="padding:13px"><div class="rowflex" style="margin-bottom:8px"><div style="flex:1;font-size:.8rem;color:var(--text2)">'+lg.flag+' '+lg.name+' — '+phrases.length+' '+T('عبارة','phrases','phrases')+'</div><button class="dotsbtn" onclick="lessonMenu(\''+fid+'\',\''+l.id+'\',event)">⋮</button></div>';
-    phrases.forEach(function(ph){
+    phrases.forEach(function(phRaw){
+      var det=detectFlag(phRaw);
+      var ph=det? det.rest : phRaw;
+      var plg=det? trLang(det.lang) : lg;
+      if(!ph) return;
       h+='<div class="phrase"><div class="rowflex">'+
-       '<button class="flagbtn" onclick="flagLoop(this,this.dataset.t,this.dataset.l)" data-t="'+esc(ph)+'" data-l="'+lg.id+'">'+lg.flag+'</button>'+
+       '<button class="flagbtn" onclick="flagLoop(this,this.dataset.t,this.dataset.l)" data-t="'+esc(ph)+'" data-l="'+plg.id+'">'+plg.flag+'</button>'+
        '<div class="fr-line" style="flex:1;font-size:1rem" dir="auto">'+esc(ph)+'</div>'+
-       '<button class="minimic" onclick="trainPhrase(this.dataset.t,this.dataset.sl)" data-t="'+esc(ph)+'" data-sl="'+lg.sr+'">🎤</button>'+
+       '<button class="minimic" onclick="trainPhrase(this.dataset.t,this.dataset.sl)" data-t="'+esc(ph)+'" data-sl="'+plg.sr+'">🎤</button>'+
        '</div>'+progHtml(ph)+'</div>';
     });
     h+='</div>';
