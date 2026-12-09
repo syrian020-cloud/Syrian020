@@ -11,7 +11,7 @@ window.viewProdMenu=function(){
    <div class="lt">🎯 ${T3('اختبار RECYCLICC — سؤال وجواب','Quiz RECYCLICC — questions/réponses','RECYCLICC quiz — Q&A')}</div>
    <div class="ls">12 ${T3('سؤالاً عن الأجزاء والتشغيل والسلامة','questions sur les parties, la conduite et la sécurité','questions on parts, operation and safety')}</div></div>`;
   html+=`<div class="lesson" onclick="nav(viewRavMenu,[],'💊 RAVOUX')">
-   <div class="lt">💊 ${T3('الآلة الثانية RAVOUX — PILULIER','Deuxième machine RAVOUX — PILULIER','Second machine RAVOUX — PILULIER')}</div>
+   <div class="lt">💊 ${T3('آلة RAVOUX — PILULIER','RAVOUX — PILULIER','RAVOUX — PILULIER')}</div>
    <div class="ls">${T3('درسان كاملان + قاموس مصوّر 52 مفردة + اختباران','2 leçons complètes + dictionnaire illustré 52 mots + 2 quiz','2 full lessons + illustrated dictionary 52 words + 2 quizzes')}</div></div>`;
   html+=`<div class="lesson" onclick="nav(startPropQuiz,['recyx'],'🎓')">
    <div class="lt">🎓 ${T3('اختبار الامتحان — RECYCLICC','Examen — RECYCLICC','Exam — RECYCLICC')}</div>
