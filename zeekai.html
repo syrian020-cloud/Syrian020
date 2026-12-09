@@ -26,12 +26,15 @@ button{border:0;cursor:pointer}.app{max-width:980px;margin:auto;padding:14px 14p
 .card{overflow:visible}.card.menuopen{z-index:25}.cardimg{width:100%;height:72px;object-fit:cover;border-radius:13px;margin-bottom:8px;border:1px solid var(--line);display:block}.dots{position:absolute;top:7px;inset-inline-end:7px;width:29px;height:29px;border-radius:10px;background:#07101dc9;border:1px solid var(--line);z-index:3;font-size:18px;line-height:1}.dotsmenu{position:absolute;top:38px;inset-inline-end:7px;min-width:112px;display:none;flex-direction:column;gap:4px;padding:6px;border-radius:14px;background:#101a2df5;border:1px solid var(--line);box-shadow:0 12px 34px #000b;z-index:8}.dotsmenu.show{display:flex}.dotsmenu button{text-align:start;border-radius:9px;padding:7px 8px;background:transparent;font-size:12px}.dotsmenu button:hover{background:#ffffff12}
 .fabwrap{position:fixed;left:18px;bottom:22px;z-index:35;display:none}.fab{width:62px;height:62px;border-radius:23px;display:grid;place-items:center;font-size:31px;font-weight:900;background:linear-gradient(135deg,#0ea5e9,#8b5cf6);box-shadow:0 13px 34px #2563eb66;border:1px solid #ffffff30}.fabmenu{display:none;flex-direction:column;gap:8px;margin-bottom:10px}.fabmenu.show{display:flex}.fabmenu button{text-align:right;border-radius:16px;padding:11px 13px;background:#17263fe8;border:1px solid var(--line);box-shadow:0 9px 25px #0007}.loopsay{background:#a78bfa16;border-color:#a78bfa2e}.loopsay.on{background:#34d39933;border-color:#34d39988}
 .hero{margin:4px 0 8px;padding:12px 14px;border-radius:20px}.hero h1{font-size:20px;margin-bottom:4px}.hero p{font-size:13px;line-height:1.45}.hero:before{width:150px;height:150px}
+.gamecols{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gamebtn{width:100%;margin:4px 0;padding:11px;border-radius:14px;background:#ffffff0d;border:1px solid var(--line);line-height:1.5}.gamebtn.sel{border-color:var(--brand);background:#67e8f91c}.gamebtn.good{border-color:#34d399;background:#34d39925}.gamebtn.bad{border-color:#fb7185;background:#fb718520}.gamechoice{display:block;width:100%;margin:8px 0;padding:12px;border-radius:15px;background:#ffffff0d;border:1px solid var(--line);text-align:start;line-height:1.6}.gamechoice.good{border-color:#34d399;background:#34d39925}.gamechoice.bad{border-color:#fb7185;background:#fb718520}.gameinput{margin:10px 0}.gamescore{color:var(--gold);font-weight:900;margin:8px 0}.gamemenu{display:grid;gap:9px}.gamemenu button{padding:14px;border-radius:17px;background:linear-gradient(135deg,#ffffff10,#ffffff07);border:1px solid var(--line);text-align:start;font-weight:800}.blankword{display:inline-block;min-width:64px;border-bottom:2px solid var(--brand);color:var(--brand)}
 </style>
 </head>
 <body>
 <div class="app">
  <div class="top">
   <div class="logo"><span class="zlogo">z</span><span>zeek AI</span></div>
+  <div class="sp"></div>
+  <button class="iconbtn" id="gameBtn" title="الألعاب">🎮</button>
   <div class="sp"></div>
   <button class="iconbtn" id="langBtn" title="لغة الواجهة">🇸🇾</button>
   <button class="iconbtn" id="voiceBtn" title="أصوات Edge">🎙</button>
@@ -172,7 +175,7 @@ var UI_I18N={
 'اسم المجلد الجديد':{fr:'Nom du nouveau dossier',en:'New folder name'},'تم إنشاء المجلد':{fr:'Dossier créé',en:'Folder created'},'حذف هذا المجلد وكل ما بداخله؟':{fr:'Supprimer ce dossier et tout son contenu ?',en:'Delete this folder and everything inside it?'},'حذف هذا الدرس؟':{fr:'Supprimer cette leçon ?',en:'Delete this lesson?'},'تم حذف المجلد':{fr:'Dossier supprimé',en:'Folder deleted'},'تم حذف الدرس':{fr:'Leçon supprimée',en:'Lesson deleted'},
 'لم أجد نصًا لغويًا واضحًا. استعمل الأعلام أو تسميات مثل de: وen: أو سطر لغات مثل de | en':{fr:'Je n’ai pas trouvé de texte trilingue clair. Utilisez les drapeaux ou le format : français | syrien | anglais',en:'I could not find clear trilingual text. Use flags or format: French | Syrian | English'},'اكتب طلبك أولًا':{fr:'Écrivez d’abord votre demande',en:'Write your request first'},'✨ zeek AI يولّد الدرس الآن…':{fr:'✨ zeek AI génère la leçon…',en:'✨ zeek AI is generating the lesson…'},'تعذر توليد الدرس الآن. تحقق من الإنترنت أو جرب طلبًا أقصر.':{fr:'Impossible de générer la leçon maintenant. Vérifiez Internet ou essayez une demande plus courte.',en:'Could not generate the lesson now. Check the internet or try a shorter request.'},'تم حفظ الدرس':{fr:'Leçon enregistrée',en:'Lesson saved'},
 'هل تريد الخروج من zeek AI؟':{fr:'Quitter zeek AI ?',en:'Exit zeek AI?'},'🎙 أصوات Edge':{fr:'🎙 Voix Edge',en:'🎙 Edge voices'},'اختر صوتًا لكل لغة. الأصوات الأساسية للدرس هي الفرنسية والسورية والإنجليزية، والباقي لغات إضافية.':{fr:'Choisissez une voix pour chaque langue. Les voix principales sont français, syrien et anglais ; les autres sont supplémentaires.',en:'Choose a voice for each language. The main lesson voices are French, Syrian Arabic, and English; the rest are additional languages.'},'صوت الجهاز':{fr:'Voix de l’appareil',en:'Device voice'},'تجربة':{fr:'Tester',en:'Test'},'تم حفظ الصوت':{fr:'Voix enregistrée',en:'Voice saved'},'صوت':{fr:'voix',en:'voices'},
-'اكتب الطلب أو الصق النص':{fr:'Écrivez la demande ou collez le texte',en:'Write the request or paste text'},'تم حفظ النسخة الاحتياطية':{fr:'Sauvegarde enregistrée',en:'Backup saved'},'شارك أو احفظ ملف النسخة':{fr:'Partagez ou enregistrez le fichier de sauvegarde',en:'Share or save the backup file'},'تم استيراد النسخة ودمجها دون حذف الحالي':{fr:'Sauvegarde importée et fusionnée sans supprimer le contenu actuel',en:'Backup imported and merged without deleting current content'},'ملف النسخة غير صالح':{fr:'Fichier de sauvegarde invalide',en:'Invalid backup file'},'مجلد':{fr:'dossier',en:'folder'},'درس مباشر':{fr:'leçon directe',en:'direct lesson'},'درس إجمالًا':{fr:'leçons au total',en:'lessons total'},'بطاقة':{fr:'carte',en:'card'},'بطاقات':{fr:'cartes',en:'cards'},'بطاقات الدرس':{fr:'Cartes de la leçon',en:'Lesson cards'},'درس نص ثلاثي':{fr:'Leçon trilingue',en:'Trilingual text lesson'},'درس مولد':{fr:'Leçon générée',en:'Generated lesson'},'درس zeek AI':{fr:'Leçon zeek AI',en:'zeek AI lesson'},'تعديل':{fr:'Modifier',en:'Edit'},'وضع صورة':{fr:'Ajouter une image',en:'Add image'},'تم حفظ الصورة':{fr:'Image enregistrée',en:'Image saved'},'اسم المجلد':{fr:'Nom du dossier',en:'Folder name'},'تم تعديل المجلد':{fr:'Dossier modifié',en:'Folder updated'},'تعديل الدرس':{fr:'Modifier la leçon',en:'Edit lesson'},'تم تعديل الدرس':{fr:'Leçon modifiée',en:'Lesson updated'},'صور AI':{fr:'Images AI',en:'AI images'},'تم تفعيل الصور':{fr:'Images activées',en:'Images enabled'},'تم إيقاف الصور':{fr:'Images désactivées',en:'Images disabled'},'صورة البطاقة':{fr:'Image de la carte',en:'Card image'},'صورة أخرى':{fr:'Autre image',en:'Another image'},'انتظر تحميل الصورة':{fr:'Attendez le chargement de l’image',en:'Wait for the image to load'},'لا توجد صورة مناسبة':{fr:'Aucune image adaptée',en:'No suitable image'},'لغات LOOP':{fr:'Langues LOOP',en:'LOOP languages'},'اختر اللغات التي سينطقها LOOP':{fr:'Choisissez les langues que LOOP prononcera',en:'Choose the languages LOOP will pronounce'},'الفرنسية':{fr:'Français',en:'French'},'السورية':{fr:'Syrien',en:'Syrian Arabic'},'الإنجليزية':{fr:'Anglais',en:'English'},'تم حفظ لغات LOOP':{fr:'Langues LOOP enregistrées',en:'LOOP languages saved'},'بحث Clipart':{fr:'Recherche Clipart',en:'Clipart search'},'اكتب الكلمة الدقيقة':{fr:'Écrivez le mot exact',en:'Write the exact word'},'اكتب كلمة أو عبارة بأي لغة':{fr:'Écrivez un mot ou une phrase dans n’importe quelle langue',en:'Write a word or phrase in any language'},'من المعرض':{fr:'Depuis la galerie',en:'From gallery'},'اضغط مطولًا على الصورة لتثبيتها':{fr:'Appuyez longuement sur l’image pour la fixer',en:'Long-press the image to pin it'},'تم تثبيت الصورة':{fr:'Image fixée',en:'Image pinned'},'لا توجد نتائج':{fr:'Aucun résultat',en:'No results'},'بحث':{fr:'Rechercher',en:'Search'}
+'اكتب الطلب أو الصق النص':{fr:'Écrivez la demande ou collez le texte',en:'Write the request or paste text'},'تم حفظ النسخة الاحتياطية':{fr:'Sauvegarde enregistrée',en:'Backup saved'},'شارك أو احفظ ملف النسخة':{fr:'Partagez ou enregistrez le fichier de sauvegarde',en:'Share or save the backup file'},'تم استيراد النسخة ودمجها دون حذف الحالي':{fr:'Sauvegarde importée et fusionnée sans supprimer le contenu actuel',en:'Backup imported and merged without deleting current content'},'ملف النسخة غير صالح':{fr:'Fichier de sauvegarde invalide',en:'Invalid backup file'},'مجلد':{fr:'dossier',en:'folder'},'درس مباشر':{fr:'leçon directe',en:'direct lesson'},'درس إجمالًا':{fr:'leçons au total',en:'lessons total'},'بطاقة':{fr:'carte',en:'card'},'بطاقات':{fr:'cartes',en:'cards'},'بطاقات الدرس':{fr:'Cartes de la leçon',en:'Lesson cards'},'درس نص ثلاثي':{fr:'Leçon trilingue',en:'Trilingual text lesson'},'درس مولد':{fr:'Leçon générée',en:'Generated lesson'},'درس zeek AI':{fr:'Leçon zeek AI',en:'zeek AI lesson'},'تعديل':{fr:'Modifier',en:'Edit'},'وضع صورة':{fr:'Ajouter une image',en:'Add image'},'تم حفظ الصورة':{fr:'Image enregistrée',en:'Image saved'},'اسم المجلد':{fr:'Nom du dossier',en:'Folder name'},'تم تعديل المجلد':{fr:'Dossier modifié',en:'Folder updated'},'تعديل الدرس':{fr:'Modifier la leçon',en:'Edit lesson'},'تم تعديل الدرس':{fr:'Leçon modifiée',en:'Lesson updated'},'صور AI':{fr:'Images AI',en:'AI images'},'تم تفعيل الصور':{fr:'Images activées',en:'Images enabled'},'تم إيقاف الصور':{fr:'Images désactivées',en:'Images disabled'},'صورة البطاقة':{fr:'Image de la carte',en:'Card image'},'صورة أخرى':{fr:'Autre image',en:'Another image'},'انتظر تحميل الصورة':{fr:'Attendez le chargement de l’image',en:'Wait for the image to load'},'لا توجد صورة مناسبة':{fr:'Aucune image adaptée',en:'No suitable image'},'لغات LOOP':{fr:'Langues LOOP',en:'LOOP languages'},'اختر اللغات التي سينطقها LOOP':{fr:'Choisissez les langues que LOOP prononcera',en:'Choose the languages LOOP will pronounce'},'الفرنسية':{fr:'Français',en:'French'},'السورية':{fr:'Syrien',en:'Syrian Arabic'},'الإنجليزية':{fr:'Anglais',en:'English'},'تم حفظ لغات LOOP':{fr:'Langues LOOP enregistrées',en:'LOOP languages saved'},'بحث Clipart':{fr:'Recherche Clipart',en:'Clipart search'},'اكتب الكلمة الدقيقة':{fr:'Écrivez le mot exact',en:'Write the exact word'},'اكتب كلمة أو عبارة بأي لغة':{fr:'Écrivez un mot ou une phrase dans n’importe quelle langue',en:'Write a word or phrase in any language'},'من المعرض':{fr:'Depuis la galerie',en:'From gallery'},'اضغط مطولًا على الصورة لتثبيتها':{fr:'Appuyez longuement sur l’image pour la fixer',en:'Long-press the image to pin it'},'تم تثبيت الصورة':{fr:'Image fixée',en:'Image pinned'},'لا توجد نتائج':{fr:'Aucun résultat',en:'No results'},'بحث':{fr:'Rechercher',en:'Search'},'الألعاب':{fr:'Jeux',en:'Games'},'اختر لعبة':{fr:'Choisissez un jeu',en:'Choose a game'},'لعبة الوصل':{fr:'Jeu de correspondance',en:'Matching game'},'لعبة الاستماع':{fr:'Jeu d’écoute',en:'Listening game'},'لعبة الكتابة':{fr:'Jeu d’écriture',en:'Writing game'},'إنقاذ الكلمات والعبارات':{fr:'Sauver les mots et phrases',en:'Rescue words and phrases'},'لا توجد بطاقات كافية للألعاب':{fr:'Pas assez de cartes pour les jeux',en:'Not enough cards for games'},'النقاط':{fr:'Score',en:'Score'},'صحيح':{fr:'Correct',en:'Correct'},'خطأ':{fr:'Incorrect',en:'Wrong'},'اكتب العبارة':{fr:'Écrivez la phrase',en:'Write the phrase'},'تحقق':{fr:'Vérifier',en:'Check'},'استمع':{fr:'Écouter',en:'Listen'},'التالي':{fr:'Suivant',en:'Next'},'أنقذت العبارة':{fr:'Phrase sauvée',en:'Phrase rescued'},'العبارة الصحيحة':{fr:'La phrase correcte',en:'Correct phrase'},'العبارة المطلوبة':{fr:'Phrase demandée',en:'Target phrase'},'العودة للألعاب':{fr:'Retour aux jeux',en:'Back to games'},'انهاء اللعبة':{fr:'Terminer le jeu',en:'Finish game'}
 };
 function uiLang(){var x=localStorage.getItem('zeekai_ui_lang');return x==='fr'||x==='en'?x:'ar'}
 function tt(x){var l=uiLang();return l==='ar'?x:((UI_I18N[x]&&UI_I18N[x][l])||x)}
@@ -607,6 +610,90 @@ async function toggleLessonLoop(lesson){
   }
  }finally{if(btn)btn.classList.remove('on');loopOn=false}
 }
+function shuffleArr(x){x=x.slice();for(var i=x.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=x[i];x[i]=x[j];x[j]=t}return x}
+function sampleArr(x,n){return shuffleArr(x).slice(0,n)}
+function collectGameLessons(){
+ var out=[];function walkFolder(f){(f.lessons||[]).forEach(function(x){out.push(x)});(f.folders||[]).forEach(walkFolder)}
+ (state.lessons||[]).forEach(function(x){out.push(x)});(state.folders||[]).forEach(walkFolder);return out;
+}
+function gameCards(){
+ var out=[],seen={};collectGameLessons().forEach(function(lesson){(lesson.sections||[]).forEach(function(sec){(sec.items||[]).forEach(function(it){var ls=itemLangs(it);if(!ls.length)return;var target=it[ls[0]],meaning=ls[1]?it[ls[1]]:'',key=target+'|'+meaning,p={target:target,lang:ls[0],meaning:meaning,meaningLang:ls[1]||'',key:key};if(p.target&&!seen[p.key]){seen[p.key]=1;out.push(p)}})})});
+ return out;
+}
+function gamePairs(){return gameCards().filter(function(x){return x.target&&x.meaning})}
+function gameShell(title,body){
+ openSheet('<header><h3>🎮 '+esc(title)+'</h3><button class="iconbtn" id="closeSheet">✕</button></header>'+body);
+ document.getElementById('closeSheet').onclick=closeSheet;
+}
+function openGamesMenu(){
+ gameShell(tt('الألعاب'),'<p class="hint">'+tt('اختر لعبة')+'</p><div class="gamemenu"><button data-game="match">🔗 '+tt('لعبة الوصل')+'</button><button data-game="listen">🎧 '+tt('لعبة الاستماع')+'</button><button data-game="write">⌨️ '+tt('لعبة الكتابة')+'</button><button data-game="rescue">🛟 '+tt('إنقاذ الكلمات والعبارات')+'</button></div>');
+ document.querySelectorAll('[data-game]').forEach(function(b){b.onclick=function(){if(b.dataset.game==='match')startMatchGame();if(b.dataset.game==='listen')startListeningGame();if(b.dataset.game==='write')startWritingGame();if(b.dataset.game==='rescue')startRescueGame()}});
+}
+function notEnoughGames(){gameShell(tt('الألعاب'),'<div class="empty">'+tt('لا توجد بطاقات كافية للألعاب')+'</div><div class="actions"><button class="ghost" id="gamesBack">'+tt('العودة للألعاب')+'</button></div>');document.getElementById('gamesBack').onclick=openGamesMenu}
+function gameFinish(title,score,total){
+ gameShell(title,'<div class="empty">🏁 '+tt('النقاط')+': <b>'+score+' / '+total+'</b></div><div class="actions"><button class="primary" id="gamesBack">'+tt('العودة للألعاب')+'</button></div>');
+ document.getElementById('gamesBack').onclick=openGamesMenu;
+}
+function startMatchGame(){
+ var pairs=sampleArr(gamePairs(),4);if(pairs.length<2){notEnoughGames();return}
+ var left=shuffleArr(pairs.map(function(x,i){return {x:x,i:i}})),right=shuffleArr(pairs.map(function(x,i){return {x:x,i:i}}));
+ window._match={l:null,r:null,hits:0,total:pairs.length};
+ gameShell(tt('لعبة الوصل'),'<div class="gamescore">'+tt('النقاط')+': <span id="matchScore">0</span> / '+pairs.length+'</div><div class="gamecols"><div>'+left.map(function(o){return '<button class="gamebtn" data-ml="'+o.i+'">'+esc(o.x.target)+'</button>'}).join('')+'</div><div>'+right.map(function(o){return '<button class="gamebtn" data-mr="'+o.i+'">'+esc(o.x.meaning)+'</button>'}).join('')+'</div></div>');
+ function check(){
+  var st=window._match;if(st.l==null||st.r==null)return;
+  var lb=document.querySelector('[data-ml="'+st.l+'"]'),rb=document.querySelector('[data-mr="'+st.r+'"]');
+  if(st.l===st.r){st.hits++;if(lb)lb.classList.add('good');if(rb)rb.classList.add('good');if(lb)lb.disabled=true;if(rb)rb.disabled=true;var sc=document.getElementById('matchScore');if(sc)sc.textContent=st.hits;if(st.hits>=st.total)setTimeout(function(){gameFinish(tt('لعبة الوصل'),st.hits,st.total)},650)}
+  else{if(lb)lb.classList.add('bad');if(rb)rb.classList.add('bad');setTimeout(function(){if(lb)lb.classList.remove('bad','sel');if(rb)rb.classList.remove('bad','sel')},420)}
+  st.l=null;st.r=null;
+ }
+ document.querySelectorAll('[data-ml]').forEach(function(b){b.onclick=function(){if(b.disabled)return;document.querySelectorAll('[data-ml]').forEach(function(x){x.classList.remove('sel')});b.classList.add('sel');window._match.l=+b.dataset.ml;check()}});
+ document.querySelectorAll('[data-mr]').forEach(function(b){b.onclick=function(){if(b.disabled)return;document.querySelectorAll('[data-mr]').forEach(function(x){x.classList.remove('sel')});b.classList.add('sel');window._match.r=+b.dataset.mr;check()}});
+}
+function startListeningGame(){
+ var arr=gamePairs();if(arr.length<4){notEnoughGames();return}
+ window._listen={round:0,score:0,total:Math.min(5,arr.length),used:sampleArr(arr,Math.min(5,arr.length))};nextListeningQuestion(arr);
+}
+function nextListeningQuestion(arr){
+ var st=window._listen,q=st.used[st.round],wrong=sampleArr(arr.filter(function(x){return x.meaning!==q.meaning}),3),opts=shuffleArr([q].concat(wrong));
+ gameShell(tt('لعبة الاستماع'),'<div class="gamescore">'+tt('النقاط')+': '+st.score+' / '+st.total+' · '+(st.round+1)+'/'+st.total+'</div><div class="actions"><button class="primary" id="hearBtn">🔊 '+tt('استمع')+'</button></div>'+opts.map(function(x){return '<button class="gamechoice" data-ans="'+esc(x.meaning)+'">'+esc(x.meaning)+'</button>'}).join(''));
+ document.getElementById('hearBtn').onclick=function(){speakOnce(q.target,null,q.lang)};
+ setTimeout(function(){speakOnce(q.target,null,q.lang)},250);
+ document.querySelectorAll('[data-ans]').forEach(function(b){b.onclick=function(){var ok=b.dataset.ans===q.meaning;if(ok)st.score++;b.classList.add(ok?'good':'bad');document.querySelectorAll('[data-ans]').forEach(function(x){if(x.dataset.ans===q.meaning)x.classList.add('good');x.disabled=true});setTimeout(function(){st.round++;if(st.round>=st.total)gameFinish(tt('لعبة الاستماع'),st.score,st.total);else nextListeningQuestion(arr)},800)}});
+}
+function normAnswer(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.,;:!?؟،«»"“”'’‘()[\]{}…_-]/g,'').replace(/\s+/g,' ').trim()}
+function startWritingGame(){
+ var arr=gamePairs();if(arr.length<2){notEnoughGames();return}
+ window._write={round:0,score:0,total:Math.min(5,arr.length),used:sampleArr(arr,Math.min(5,arr.length))};nextWritingQuestion();
+}
+function nextWritingQuestion(){
+ var st=window._write,q=st.used[st.round];
+ gameShell(tt('لعبة الكتابة'),'<div class="gamescore">'+tt('النقاط')+': '+st.score+' / '+st.total+' · '+(st.round+1)+'/'+st.total+'</div><p class="hint">'+esc(q.meaning)+'</p><input class="field gameinput" id="writeAnswer" placeholder="'+esc(tt('اكتب العبارة'))+'"><div class="actions"><button class="primary" id="checkWrite">✓ '+tt('تحقق')+'</button></div><div class="hint" id="writeResult"></div>');
+ var input=document.getElementById('writeAnswer');input.focus();
+ function check(){
+  var ok=normAnswer(input.value)===normAnswer(q.target),res=document.getElementById('writeResult');
+  if(ok)st.score++;
+  if(res)res.innerHTML=(ok?'✅ '+esc(tt('صحيح')):'❌ '+esc(tt('العبارة الصحيحة'))+': <b>'+esc(q.target)+'</b>');
+  speakOnce(q.target,null,q.lang);
+  setTimeout(function(){st.round++;if(st.round>=st.total)gameFinish(tt('لعبة الكتابة'),st.score,st.total);else nextWritingQuestion()},1300);
+ }
+ document.getElementById('checkWrite').onclick=check;input.onkeydown=function(e){if(e.key==='Enter')check()};
+}
+function rescuePool(){
+ return gameCards().map(function(x){var words=String(x.target||'').split(/\s+/).filter(Boolean);return {x:x,words:words}}).filter(function(o){return o.words.length>=2});
+}
+function startRescueGame(){
+ var arr=rescuePool();if(arr.length<2){notEnoughGames();return}
+ window._rescue={round:0,score:0,total:Math.min(5,arr.length),used:sampleArr(arr,Math.min(5,arr.length)),pool:arr};nextRescueQuestion();
+}
+function nextRescueQuestion(){
+ var st=window._rescue,o=st.used[st.round],wi=0,best='';
+ o.words.forEach(function(w,ix){var cw=cleanWord(w);if(cw.length>best.length){best=cw;wi=ix}});
+ var answer=cleanWord(o.words[wi])||o.words[wi],wrong=[];
+ shuffleArr(st.pool.filter(function(x){return x!==o})).forEach(function(x){x.words.forEach(function(w){var cw=cleanWord(w);if(cw.length>2&&cw.toLowerCase()!==answer.toLowerCase()&&wrong.indexOf(cw)<0&&wrong.length<3)wrong.push(cw)})});
+ var opts=shuffleArr([answer].concat(wrong).slice(0,4)),shown=o.words.map(function(w,ix){return ix===wi?'<span class="blankword">؟</span>':esc(w)}).join(' ');
+ gameShell(tt('إنقاذ الكلمات والعبارات'),'<div class="gamescore">'+tt('النقاط')+': '+st.score+' / '+st.total+' · '+(st.round+1)+'/'+st.total+'</div>'+(o.x.meaning?'<p class="hint">'+esc(o.x.meaning)+'</p>':'')+'<div class="preview">'+shown+'</div>'+opts.map(function(w){return '<button class="gamechoice" data-rescue="'+esc(w)+'">'+esc(w)+'</button>'}).join(''));
+ document.querySelectorAll('[data-rescue]').forEach(function(b){b.onclick=function(){var ok=b.dataset.rescue===answer;if(ok)st.score++;b.classList.add(ok?'good':'bad');document.querySelectorAll('[data-rescue]').forEach(function(x){if(x.dataset.rescue===answer)x.classList.add('good');x.disabled=true});if(ok)speakOnce(o.x.target,null,o.x.lang);setTimeout(function(){st.round++;if(st.round>=st.total)gameFinish(tt('إنقاذ الكلمات والعبارات'),st.score,st.total);else nextRescueQuestion()},900)}});
+}
 function openSheet(html){document.getElementById('sheet').innerHTML=html;document.getElementById('sheetBg').classList.add('show');localizeInterface()}
 function closeSheet(){var bg=document.getElementById('sheetBg'),was=!!(bg&&bg.classList.contains('show'));if(bg)bg.classList.remove('show');return was}
 function openVoiceSettings(){
@@ -650,6 +737,7 @@ document.getElementById('backupFile').onchange=function(){var f=this.files&&this
 document.getElementById('cardImageFile').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var input=this,r=new FileReader();r.onload=function(){var img=new Image();img.onload=function(){try{var scale=Math.min(1,480/Math.max(img.width,img.height)),w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);saveCardImage(c.toDataURL('image/jpeg',.78))}catch(e){saveCardImage(String(r.result||''))}};img.src=String(r.result||'')};input.value='';r.readAsDataURL(f)};
 document.getElementById('itemImageFile').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var input=this,r=new FileReader();r.onload=function(){var img=new Image();img.onload=function(){try{var scale=Math.min(1,640/Math.max(img.width,img.height)),w=Math.max(1,Math.round(img.width*scale)),h=Math.max(1,Math.round(img.height*scale)),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);saveItemImage(c.toDataURL('image/jpeg',.82))}catch(e){saveItemImage(String(r.result||''))}};img.src=String(r.result||'')};input.value='';r.readAsDataURL(f)};
 document.getElementById('langBtn').onclick=function(){var order=['ar','fr','en'],i=order.indexOf(uiLang());localStorage.setItem('zeekai_ui_lang',order[(i+1)%order.length]);render()};
+document.getElementById('gameBtn').onclick=openGamesMenu;
 document.getElementById('voiceBtn').onclick=openVoiceSettings;
 document.getElementById('homeBtn').onclick=function(){view={type:'folder',folderId:null};render()};
 document.getElementById('sheetBg').onclick=function(e){if(e.target.id==='sheetBg')closeSheet()};
