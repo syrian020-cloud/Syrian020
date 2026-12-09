@@ -408,7 +408,9 @@ function openSheet(inner){
 window.fabTap=function(){
   var inner='<div style="font-weight:800;margin-bottom:12px" dir="'+(LANG==='ar'?'rtl':'ltr')+'">'+T('ماذا تريد أن تضيف؟','Que veux-tu ajouter ?','What do you want to add?')+'</div>'+
    '<button class="sheetbtn" onclick="addFolderUI()">📁 '+T('مجلد جديد','Nouveau dossier','New folder')+'</button>'+
-   '<button class="sheetbtn" onclick="addLessonUI()">📝 '+T('درس جديد — نصوص للتدريب','Nouvelle leçon — textes','New lesson — training texts')+'</button>';
+   '<button class="sheetbtn" onclick="addLessonUI()">📝 '+T('درس جديد — نصوص للتدريب','Nouvelle leçon — textes','New lesson — training texts')+'</button>'+
+   '<button class="sheetbtn" onclick="exportUI()">📤 '+T('تصدير نسخة احتياطية','Exporter une sauvegarde','Export backup')+'</button>'+
+   '<button class="sheetbtn" onclick="importUI()">📥 '+T('استيراد نسخة احتياطية','Importer une sauvegarde','Import backup')+'</button>';
   openSheet(inner);
 };
 window.addFolderUI=function(editId){
@@ -568,6 +570,68 @@ function splitPhrases(text){
     return p.trim().replace(/^[#*\-\u2022\d]+[.)\]:\s]+/, '').replace(/^\d+\s*[.)\-]?\s+/, '').trim();
   }).filter(function(p){ return p && p.replace(/[^\p{L}]/gu,'').length>=2; });
 }
+
+
+/* ---------- export / import ---------- */
+window.exportUI=function(){
+  var d=loadData();
+  var json=JSON.stringify(d);
+  var inner='<div style="font-weight:800;margin-bottom:8px" dir="'+(LANG==='ar'?'rtl':'ltr')+'">📤 '+T('نسخة احتياطية من كل مجلداتك ودروسك:','Sauvegarde de tes dossiers et leçons :','Backup of your folders and lessons:')+'</div>'+
+   '<div style="font-size:.8rem;color:var(--text2);margin-bottom:8px" dir="'+(LANG==='ar'?'rtl':'ltr')+'">'+T('انسخ هذا النص واحفظه في ملاحظاتك أو أرسله لنفسك — ولاستعادته استخدم الاستيراد.','Copie ce texte et garde-le — utilise Importer pour le restaurer.','Copy this text and keep it — use Import to restore it.')+'</div>'+
+   '<textarea id="exporttext" dir="ltr" style="min-height:130px;font-size:.7rem" readonly>'+json.replace(/</g,'&lt;')+'</textarea>'+
+   '<button class="bigbtn" onclick="shareExport()">📤 '+T('مشاركة النسخة الاحتياطية','Partager la sauvegarde','Share backup')+'</button>'+
+   '<button class="sheetbtn" onclick="copyExport()">📋 '+T('نسخ الكل','Tout copier','Copy all')+'</button>';
+  openSheet(inner);
+};
+window.copyExport=function(){
+  var t=$('exporttext');
+  t.focus(); t.select();
+  try{ document.execCommand('copy'); }catch(e){}
+  try{ if(navigator.clipboard) navigator.clipboard.writeText(t.value); }catch(e){}
+  closeSheet();
+};
+window.shareExport=function(){
+  var json=JSON.stringify(loadData());
+  try{
+    if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Share){
+      Capacitor.Plugins.Share.share({title:'Parle backup', text:json, dialogTitle:T('شارك النسخة الاحتياطية','Partager','Share')});
+      return;
+    }
+  }catch(e){}
+  if(navigator.share){
+    navigator.share({title:'Parle backup', text:json}).catch(function(){});
+    return;
+  }
+  copyExport();
+};
+window.importUI=function(){
+  var inner='<div style="font-weight:800;margin-bottom:8px" dir="'+(LANG==='ar'?'rtl':'ltr')+'">📥 '+T('الصق نص النسخة الاحتياطية هنا:','Colle le texte de sauvegarde ici :','Paste the backup text here:')+'</div>'+
+   '<textarea id="importtext" dir="ltr" style="min-height:130px;font-size:.7rem" placeholder="{&quot;folders&quot;:[...]}"></textarea>'+
+   '<button class="sheetbtn" onclick="doImport(false)">📥 '+T('استيراد — إضافة لما عندي','Importer — ajouter','Import — add to mine')+'</button>'+
+   '<button class="sheetbtn" style="color:var(--red)" onclick="doImport(true)">⚠️ '+T('استيراد — استبدال كل شيء','Importer — tout remplacer','Import — replace everything')+'</button>'+
+   '<button class="sheetbtn" onclick="closeSheet()">'+T('إلغاء','Annuler','Cancel')+'</button>';
+  openSheet(inner);
+};
+window.doImport=function(replace){
+  var txt=$('importtext').value.trim();
+  if(!txt) return;
+  try{
+    var nd=JSON.parse(txt);
+    if(!nd.folders || !nd.folders.length) throw new Error('empty');
+    var d=replace?{folders:[]}:loadData();
+    nd.folders.forEach(function(f){
+      /* avoid id collisions */
+      f.id='f'+Date.now()+Math.floor(Math.random()*999);
+      (f.lessons||[]).forEach(function(l){ l.id='l'+Date.now()+Math.floor(Math.random()*999); });
+      d.folders.push(f);
+    });
+    saveData(d);
+    closeSheet();
+    refreshCurrent();
+  }catch(e){
+    alert(T('النص غير صالح — تأكد من نسخ النسخة الاحتياطية كاملة.','Texte invalide.','Invalid backup text.'));
+  }
+};
 
 /* ---------- views ---------- */
 function ensureFab(folderId){
