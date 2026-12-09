@@ -234,69 +234,6 @@ function cycleLoopPair() {
   try { localStorage.setItem('games-looppair', LOOP_PAIR); } catch(e){}
   paintLoopPairBtn();
 
-/* ---------- small card images (free, via Openverse) — toggleable ---------- */
-function cardImagesOn() {
-  try { return localStorage.getItem('games-card-images') === '1'; } catch(e){ return false; }
-}
-function setCardImages(on) {
-  try { localStorage.setItem('games-card-images', on ? '1' : '0'); } catch(e){}
-}
-const _imgCache = {};
-try { Object.assign(_imgCache, JSON.parse(localStorage.getItem('games-img-cache') || '{}')); } catch(e){}
-function saveImgCache() {
-  try {
-    const keys = Object.keys(_imgCache);
-    if (keys.length > 400) delete _imgCache[keys[0]];
-    localStorage.setItem('games-img-cache', JSON.stringify(_imgCache));
-  } catch(e){}
-}
-function fetchCardImage(query, cb) {
-  const key = query.toLowerCase().trim();
-  if (key in _imgCache) { cb(_imgCache[key]); return; }
-  fetch('https://api.openverse.org/v1/images/?q=' + encodeURIComponent(key) + '&page_size=1')
-    .then(r => r.json())
-    .then(d => {
-      const u = d && d.results && d.results[0] ? (d.results[0].thumbnail || d.results[0].url) : '';
-      _imgCache[key] = u || null;
-      saveImgCache();
-      cb(_imgCache[key]);
-    })
-    .catch(() => { _imgCache[key] = null; cb(null); });
-}
-function decorateCardImages(rootEl) {
-  if (!cardImagesOn()) return;
-  const rows = (rootEl || document.body).querySelectorAll('.row');
-  rows.forEach(row => {
-    if (row.querySelector('.card-img-thumb') || row.dataset.imgtried) return;
-    const frEl = row.querySelector('.fr-text');
-    if (!frEl) return;
-    const txt = frEl.textContent.trim();
-    if (!txt || txt.length > 60) return;
-    row.dataset.imgtried = '1';
-    const words = txt.replace(/^(le|la|les|un|une|des|l'|je|tu|il|elle|nous|vous|ils|elles)\s+/i, '').split(/\s+/);
-    const q = words.slice(0, 3).join(' ');
-    fetchCardImage(q, url => {
-      if (!url || !row.isConnected) return;
-      if (row.querySelector('.card-img-thumb')) return;
-      const im = document.createElement('img');
-      im.className = 'card-img-thumb';
-      im.src = url;
-      im.loading = 'lazy';
-      im.style.cssText = 'width:46px;height:46px;object-fit:cover;border-radius:8px;margin-inline-end:8px;flex:none;border:1px solid #444';
-      im.onerror = () => im.remove();
-      const grow = row.querySelector('.grow');
-      if (grow) row.insertBefore(im, grow); else row.insertBefore(im, row.firstChild);
-    });
-  });
-}
-new MutationObserver(muts => {
-  if (!cardImagesOn()) return;
-  let need = false;
-  muts.forEach(m => { if (m.addedNodes.length) need = true; });
-  if (need) { clearTimeout(window._imgDecoT); window._imgDecoT = setTimeout(() => decorateCardImages(document.body), 350); }
-}).observe(document.body, { childList: true, subtree: true });
-document.addEventListener('DOMContentLoaded', () => { if (cardImagesOn()) decorateCardImages(document.body); });
-
 }
 function toggleLoop(btn, txt, texts) {
   if (!txt && !texts) return;
@@ -390,6 +327,69 @@ new MutationObserver(muts => {
     });
   }));
 }).observe(document.body, { childList: true, subtree: true });
+
+/* ---------- small card images (free, via Openverse) — toggleable ---------- */
+function cardImagesOn() {
+  try { return localStorage.getItem('games-card-images') === '1'; } catch(e){ return false; }
+}
+function setCardImages(on) {
+  try { localStorage.setItem('games-card-images', on ? '1' : '0'); } catch(e){}
+}
+const _imgCache = {};
+try { Object.assign(_imgCache, JSON.parse(localStorage.getItem('games-img-cache') || '{}')); } catch(e){}
+function saveImgCache() {
+  try {
+    const keys = Object.keys(_imgCache);
+    if (keys.length > 400) delete _imgCache[keys[0]];
+    localStorage.setItem('games-img-cache', JSON.stringify(_imgCache));
+  } catch(e){}
+}
+function fetchCardImage(query, cb) {
+  const key = query.toLowerCase().trim();
+  if (key in _imgCache) { cb(_imgCache[key]); return; }
+  fetch('https://api.openverse.org/v1/images/?q=' + encodeURIComponent(key) + '&page_size=1')
+    .then(r => r.json())
+    .then(d => {
+      const u = d && d.results && d.results[0] ? (d.results[0].thumbnail || d.results[0].url) : '';
+      _imgCache[key] = u || null;
+      saveImgCache();
+      cb(_imgCache[key]);
+    })
+    .catch(() => { _imgCache[key] = null; cb(null); });
+}
+function decorateCardImages(rootEl) {
+  if (!cardImagesOn()) return;
+  const rows = (rootEl || document.body).querySelectorAll('.row');
+  rows.forEach(row => {
+    if (row.querySelector('.card-img-thumb') || row.dataset.imgtried) return;
+    const frEl = row.querySelector('.fr-text');
+    if (!frEl) return;
+    const txt = frEl.textContent.trim();
+    if (!txt || txt.length > 60) return;
+    row.dataset.imgtried = '1';
+    const words = txt.replace(/^(le|la|les|un|une|des|l'|je|tu|il|elle|nous|vous|ils|elles)\s+/i, '').split(/\s+/);
+    const q = words.slice(0, 3).join(' ');
+    fetchCardImage(q, url => {
+      if (!url || !row.isConnected) return;
+      if (row.querySelector('.card-img-thumb')) return;
+      const im = document.createElement('img');
+      im.className = 'card-img-thumb';
+      im.src = url;
+      im.loading = 'lazy';
+      im.style.cssText = 'width:46px;height:46px;object-fit:cover;border-radius:8px;margin-inline-end:8px;flex:none;border:1px solid #444';
+      im.onerror = () => im.remove();
+      const grow = row.querySelector('.grow');
+      if (grow) row.insertBefore(im, grow); else row.insertBefore(im, row.firstChild);
+    });
+  });
+}
+new MutationObserver(muts => {
+  if (!cardImagesOn()) return;
+  let need = false;
+  muts.forEach(m => { if (m.addedNodes.length) need = true; });
+  if (need) { clearTimeout(window._imgDecoT); window._imgDecoT = setTimeout(() => decorateCardImages(document.body), 350); }
+}).observe(document.body, { childList: true, subtree: true });
+document.addEventListener('DOMContentLoaded', () => { if (cardImagesOn()) decorateCardImages(document.body); });
 
 /* Native Capacitor TextToSpeech in the APK (speechSynthesis is unreliable in Android WebView),
    Web Speech API fallback in the browser. */
