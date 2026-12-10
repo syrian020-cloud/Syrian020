@@ -994,11 +994,20 @@ window.trainWordTap=function(el){
  var line=allLines(lesson).filter(function(x){return x.id===trainCtx.lineId})[0];if(!line)return;
  var voice=voiceForLine(lesson,line,trainCtx.lang);
  var run=++playback.run;playback.loopKey='trainspell|'+w;
- function once(){
+ /* first: spell letters aloud one by one, then loop the whole word */
+ var lettersClean=letters.filter(function(ch){return /[\p{L}\p{N}]/u.test(ch)});
+ var li=0;
+ function spellNext(){
   if(run!==playback.run||playback.loopKey!=='trainspell|'+w)return;
-  speakText(w,trainCtx.lang,voice,run).catch(function(){}).then(function(){setTimeout(once,260)});
+  if(li>=lettersClean.length){setTimeout(wordLoop,350);return}
+  var ch=lettersClean[li++];
+  speakText(ch,trainCtx.lang,voice,run).catch(function(){}).then(function(){setTimeout(spellNext,120)});
  }
- once();
+ function wordLoop(){
+  if(run!==playback.run||playback.loopKey!=='trainspell|'+w)return;
+  speakText(w,trainCtx.lang,voice,run).catch(function(){}).then(function(){setTimeout(wordLoop,300)});
+ }
+ if(lettersClean.length)spellNext();else wordLoop();
 };
 
 window.loopLine=function(lineId,lang,btn){
