@@ -896,7 +896,7 @@ function vidRenderStage(){
   st.innerHTML='<video id="vidplayer" controls playsinline style="width:100%;border-radius:12px;margin:10px 0;background:#000;max-height:32vh"></video>'+
    '<button class="bigbtn" style="background:linear-gradient(135deg,#22d3ee,#818cf8)" onclick="vidTranscribe()">🤖 '+T('تفريغ بالذكاء الاصطناعي','Transcription IA','AI transcription')+'</button>'+
    '<div style="margin:4px 0">🤖 '+vidModelPicker()+'</div>'+
-   '<div id="vidprog" style="font-size:.82rem;color:var(--text2);margin:6px 0">'+(vidSubs.length?'✅ '+vidSubs.length+' '+T('سطراً','lignes','lines')+' <button onclick="editAllSubs()" style="background:none;border:none;color:#fbbf24;cursor:pointer;font-size:.95rem;padding:2px 6px">✏️ '+T('تعديل الكل','Tout modifier','Edit all')+'</button>':'')+'</div>'+
+   '<div id="vidprog" style="font-size:.82rem;color:var(--text2);margin:6px 0">'+(vidSubs.length?'✅ '+vidSubs.length+' '+T('سطراً','lignes','lines')+' <button onclick="editAllSubs()" style="background:none;border:none;color:#fbbf24;cursor:pointer;font-size:.95rem;padding:2px 6px">✏️ '+T('تعديل الكل','Tout modifier','Edit all')+'</button> <button onclick="trAllSubs()" style="background:none;border:none;color:#7dd3fc;cursor:pointer;font-size:.95rem;padding:2px 6px">⇄ '+T('ترجم الكل','Tout traduire','Translate all')+'</button>':'')+'</div>'+
    '<div id="vidsubs"></div>';
   var v=$('vidplayer');
   v.src=vidObj.url;
@@ -958,7 +958,7 @@ window.vidTranscribe=function(){
             });
           }
           if(!vidSubs.length && out && out.text) vidSubs.push({start:0,end:0,text:out.text});
-          prog.innerHTML='✅ '+vidSubs.length+' '+T('سطراً','lignes','lines')+' <button onclick="editAllSubs()" style="background:none;border:none;color:#fbbf24;cursor:pointer;font-size:.95rem;padding:2px 6px">✏️ '+T('تعديل الكل','Tout modifier','Edit all')+'</button>';
+          prog.innerHTML='✅ '+vidSubs.length+' '+T('سطراً','lignes','lines')+' <button onclick="editAllSubs()" style="background:none;border:none;color:#fbbf24;cursor:pointer;font-size:.95rem;padding:2px 6px">✏️ '+T('تعديل الكل','Tout modifier','Edit all')+'</button> <button onclick="trAllSubs()" style="background:none;border:none;color:#7dd3fc;cursor:pointer;font-size:.95rem;padding:2px 6px">⇄ '+T('ترجم الكل','Tout traduire','Translate all')+'</button>';
           renderVidSubs();
           vidAddSaveBtn();
         }).catch(function(e){
@@ -1036,7 +1036,7 @@ window.vidPasteOk=function(){
   vidSubs=out;
   renderVidSubs();
   var prog=$('vidprog');
-  if(prog) prog.innerHTML='✅ '+vidSubs.length+' '+T('سطراً','lignes','lines')+' <button onclick="editAllSubs()" style="background:none;border:none;color:#fbbf24;cursor:pointer;font-size:.95rem;padding:2px 6px">✏️ '+T('تعديل الكل','Tout modifier','Edit all')+'</button>';
+  if(prog) prog.innerHTML='✅ '+vidSubs.length+' '+T('سطراً','lignes','lines')+' <button onclick="editAllSubs()" style="background:none;border:none;color:#fbbf24;cursor:pointer;font-size:.95rem;padding:2px 6px">✏️ '+T('تعديل الكل','Tout modifier','Edit all')+'</button> <button onclick="trAllSubs()" style="background:none;border:none;color:#7dd3fc;cursor:pointer;font-size:.95rem;padding:2px 6px">⇄ '+T('ترجم الكل','Tout traduire','Translate all')+'</button>';
   vidAddSaveBtn();
 };
 function vidModelPicker(){
@@ -1248,7 +1248,7 @@ window.editAllOk=function(){
   vidSubs=out;
   renderVidSubs();
   var prog=$('vidprog');
-  if(prog) prog.innerHTML='✅ '+vidSubs.length+' '+T('سطراً','lignes','lines')+' <button onclick="editAllSubs()" style="background:none;border:none;color:#fbbf24;cursor:pointer;font-size:.95rem;padding:2px 6px">✏️ '+T('تعديل الكل','Tout modifier','Edit all')+'</button>';
+  if(prog) prog.innerHTML='✅ '+vidSubs.length+' '+T('سطراً','lignes','lines')+' <button onclick="editAllSubs()" style="background:none;border:none;color:#fbbf24;cursor:pointer;font-size:.95rem;padding:2px 6px">✏️ '+T('تعديل الكل','Tout modifier','Edit all')+'</button> <button onclick="trAllSubs()" style="background:none;border:none;color:#7dd3fc;cursor:pointer;font-size:.95rem;padding:2px 6px">⇄ '+T('ترجم الكل','Tout traduire','Translate all')+'</button>';
 };
 window.editSub=function(i){
   var sg=vidSubs[i];
@@ -1279,6 +1279,33 @@ window.delSub=function(i){
   closeSheet();
   renderVidSubs();
 };
+window.trAllSubs=function(){
+  var pend=[];
+  vidSubs.forEach(function(sg,i){ if(!sg.tr) pend.push(i); });
+  if(!pend.length){
+    /* everything translated already — ask-less toggle: clear all translations */
+    vidSubs.forEach(function(sg){ sg.tr=''; });
+    renderVidSubs();
+    return;
+  }
+  var prog=$('vidprog');
+  var done=0;
+  pend.forEach(function(i){
+    vidSubs[i].tr='…';
+  });
+  renderVidSubs();
+  pend.forEach(function(i){
+    tr8n(vidSubs[i].text, function(t){
+      vidSubs[i].tr=trFlag()+' '+(t||'—');
+      done++;
+      if(prog) prog.innerHTML='⇄ '+done+'/'+pend.length+'…';
+      renderVidSubs();
+      if(done===pend.length && prog){
+        prog.innerHTML='✅ '+vidSubs.length+' '+T('سطراً','lignes','lines')+' <button onclick="editAllSubs()" style="background:none;border:none;color:#fbbf24;cursor:pointer;font-size:.95rem;padding:2px 6px">✏️ '+T('تعديل الكل','Tout modifier','Edit all')+'</button> <button onclick="trAllSubs()" style="background:none;border:none;color:#7dd3fc;cursor:pointer;font-size:.95rem;padding:2px 6px">⇄ '+T('ترجم الكل','Tout traduire','Translate all')+'</button>';
+      }
+    });
+  });
+};
 window.trSub=function(i){
   var sg=vidSubs[i];
   if(!sg) return;
@@ -1286,7 +1313,7 @@ window.trSub=function(i){
   sg.tr='…';
   renderVidSubs();
   tr8n(sg.text, function(t){
-    sg.tr=t||'—';
+    sg.tr=trFlag()+' '+(t||'—');
     renderVidSubs();
   });
 };
