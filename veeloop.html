@@ -849,6 +849,32 @@ function seqItems(lesson){
  });
  return items;
 }
+function vidIdb(){
+ return new Promise(function(res,rej){
+  var rq=indexedDB.open('veeloop_media',1);
+  rq.onupgradeneeded=function(){rq.result.createObjectStore('vids')};
+  rq.onsuccess=function(){res(rq.result)};
+  rq.onerror=function(){rej(rq.error)};
+ });
+}
+function vidPut(id,blob){
+ return vidIdb().then(function(db){return new Promise(function(res,rej){
+  var tx=db.transaction('vids','readwrite');tx.objectStore('vids').put(blob,id);
+  tx.oncomplete=function(){res()};tx.onerror=function(){rej(tx.error)};
+ })});
+}
+function vidGet(id){
+ return vidIdb().then(function(db){return new Promise(function(res,rej){
+  var rq=db.transaction('vids','readonly').objectStore('vids').get(id);
+  rq.onsuccess=function(){res(rq.result)};rq.onerror=function(){rej(rq.error)};
+ })});
+}
+function vidDel(id){
+ return vidIdb().then(function(db){return new Promise(function(res){
+  var tx=db.transaction('vids','readwrite');tx.objectStore('vids').delete(id);
+  tx.oncomplete=function(){res()};tx.onerror=function(){res()};
+ })});
+}
 window.pickVideo=function(id){
  var l=lessonById(id);if(!l)return;
  var inp=document.createElement('input');inp.type='file';inp.accept='video/*,audio/*';
@@ -856,27 +882,23 @@ window.pickVideo=function(id){
  inp.click();
 };
 window.attachVideo=function(l,file){
- var ext=(file.name.match(/\.[a-z0-9]+$/i)||['.mp4'])[0];
- var path='veeloop_vid_'+l.id+ext;
  activeStatus('عم ينحفظ الفيديو…');
- blobToBase64(file).then(function(b64){
-  var cap=window.Capacitor,FS=cap&&cap.Plugins&&cap.Plugins.Filesystem;
-  if(!FS){toast('بيشتغل بس داخل APK');return}
-  FS.writeFile({path:path,data:b64,directory:'DATA'}).then(function(){
-   l.vpath=path;l.vmime=file.type||'video/mp4';
-   if(!save())return;
-   closeSheet();render();activeStatus('');toast('انحفظ الفيديو مع المحادثة');
-  }).catch(function(e){activeStatus('');toast('ما انحفظ الفيديو')});
- });
+ vidPut(String(l.id),file).then(function(){
+  l.vpath='idb';l.vmime=file.type||'video/mp4';
+  if(!save())return;
+  closeSheet();render();activeStatus('');toast('انحفظ الفيديو مع المحادثة');
+ }).catch(function(e){activeStatus('');toast('ما انحفظ الفيديو')});
 };
 function loadLessonVideo(l){
  var v=$('lessonVid');if(!v||!l||!l.vpath)return;
- try{
-  var FS=Capacitor.Plugins.Filesystem;
-  FS.getUri({path:l.vpath,directory:'DATA'}).then(function(res){
-   v.src=Capacitor.convertFileSrc(res.uri);
-  }).catch(function(){});
- }catch(e){}
+ v.onerror=function(){toast('الفيديو ما اشتغل — الصيغة غير مدعومة، جرّب فيديو mp4 عادي')};
+ vidGet(String(l.id)).then(function(blob){
+  if(!blob){toast('ملف الفيديو ضاع، أرفقه من جديد');return}
+  if(v.dataset.oldurl)try{URL.revokeObjectURL(v.dataset.oldurl)}catch(e){}
+  var url=URL.createObjectURL(blob);
+  v.dataset.oldurl=url;
+  v.src=url;
+ }).catch(function(){});
 }
 function vidMuted(){return localStorage.getItem('veeloop_vidmute')!=='0'}
 window.toggleVidMute=function(){
@@ -1124,9 +1146,9 @@ function lessonMenu(id){
  $('#voicesL').onclick=function(){charsSheet(id)};
  $('#vidL').onclick=function(){$('#vidInput').click()};
  $('#vidInput').onchange=function(){var file=this.files&&this.files[0];if(file)attachVideo(l,file)};
- var dv=$('#delVidL');if(dv)dv.onclick=function(){delete l.vpath;delete l.vmime;if(!save())return;closeSheet();render();toast('انحذف الفيديو')};
+ var dv=$('#delVidL');if(dv)dv.onclick=function(){delete l.vpath;delete l.vmime;vidDel(String(l.id));if(!save())return;closeSheet();render();toast('انحذف الفيديو')};
  var ct=$('#clrT');if(ct)ct.onclick=function(){allLines(l).forEach(function(x){delete x.t});if(!save())return;closeSheet();render();toast('انمسح التوقيت')};
- $('#delL').onclick=function(){confirmSheet('حذف المحادثة؟','إذا حذفتها ما بترجع إلا إذا عندك نسخة احتياطية.','نعم، احذف',function(){db.lessons=db.lessons.filter(function(x){return x.id!==id});if(!save())return;state.view=state.folderId?'folder':'home';render();toast('انحذفت المحادثة')})};
+ $('#delL').onclick=function(){confirmSheet('حذف المحادثة؟','إذا حذفتها ما بترجع إلا إذا عندك نسخة احتياطية.','نعم، احذف',function(){vidDel(String(id));db.lessons=db.lessons.filter(function(x){return x.id!==id});if(!save())return;state.view=state.folderId?'folder':'home';render();toast('انحذفت المحادثة')})};
 }
 function folderSheet(f){
  openSheet('<h3>'+(f?'تعديل المجلد':'مجلد جديد')+'</h3><p>مثلاً: المطعم، المشاوير، الصحة، الشغل.</p><input class="field" id="fname" placeholder="اسم المجلد" value="'+esc(f?f.name:'')+'"><input class="field" id="ficon" maxlength="4" placeholder="أيقونة، مثلاً 🍽️" value="'+esc(f?f.icon:'')+'"><div class="row"><button class="btn" id="cancel">إلغاء</button><button class="btn main" id="saveF">'+(f?'حفظ':'إضافة')+'</button></div>');
