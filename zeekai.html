@@ -27,7 +27,7 @@ button{border:0;cursor:pointer}.app{max-width:980px;margin:auto;padding:14px 14p
 .fabwrap{position:fixed;left:18px;bottom:22px;z-index:35;display:none}.fab{width:62px;height:62px;border-radius:23px;display:grid;place-items:center;font-size:31px;font-weight:900;background:linear-gradient(135deg,#0ea5e9,#8b5cf6);box-shadow:0 13px 34px #2563eb66;border:1px solid #ffffff30}.fabmenu{display:none;flex-direction:column;gap:8px;margin-bottom:10px}.fabmenu.show{display:flex}.fabmenu button{text-align:right;border-radius:16px;padding:11px 13px;background:#17263fe8;border:1px solid var(--line);box-shadow:0 9px 25px #0007}.loopsay{background:#a78bfa16;border-color:#a78bfa2e}.loopsay.on{background:#34d39933;border-color:#34d39988}
 .hero{margin:4px 0 8px;padding:12px 14px;border-radius:20px}.hero h1{font-size:20px;margin-bottom:4px}.hero p{font-size:13px;line-height:1.45}.hero:before{width:150px;height:150px}
 .gamecols{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gamebtn{width:100%;margin:4px 0;padding:11px;border-radius:14px;background:#ffffff0d;border:1px solid var(--line);line-height:1.5}.gamebtn.sel{border-color:var(--brand);background:#67e8f91c}.gamebtn.good{border-color:#34d399;background:#34d39925}.gamebtn.bad{border-color:#fb7185;background:#fb718520}.gamechoice{display:block;width:100%;margin:8px 0;padding:12px;border-radius:15px;background:#ffffff0d;border:1px solid var(--line);text-align:start;line-height:1.6}.gamechoice.good{border-color:#34d399;background:#34d39925}.gamechoice.bad{border-color:#fb7185;background:#fb718520}.gameinput{margin:10px 0}.gamescore{color:var(--gold);font-weight:900;margin:8px 0}.gamemenu{display:grid;gap:9px}.gamemenu button{padding:14px;border-radius:17px;background:linear-gradient(135deg,#ffffff10,#ffffff07);border:1px solid var(--line);text-align:start;font-weight:800}.blankword{display:inline-block;min-width:64px;border-bottom:2px solid var(--brand);color:var(--brand)}
-.trainbox{display:grid;gap:12px}.trainphrase{font-size:22px;line-height:1.8;padding:16px;border-radius:18px;background:#ffffff0b;border:1px solid var(--line);overflow-wrap:anywhere}.bigmic{width:100%;padding:15px;border-radius:18px;font-size:18px}.bigmic.listening{background:linear-gradient(135deg,#e11d48,#f97316);animation:pulse 1s infinite}.spelldisplay{min-height:42px;padding:9px 12px;border-radius:15px;background:#07101d99;border:1px solid var(--line);font-size:25px;letter-spacing:5px;text-align:center;color:var(--gold);direction:ltr}.spelldisplay .cur{color:#fff;background:#fbbf2445;border-radius:7px;padding:0 3px}.w.spelling{background:#fbbf2455;color:#fef3c7;box-shadow:0 0 0 2px #fbbf2438}.trainresult{min-height:54px;padding:13px;border-radius:16px;background:#ffffff08;border:1px dashed #ffffff25;line-height:1.8}.scorebar{height:10px;border-radius:99px;background:#ffffff12;overflow:hidden;margin:9px 0}.scorebar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#fb7185,#fbbf24,#34d399)}
+.trainbox{display:grid;gap:12px}.trainphrase{font-size:22px;line-height:1.8;padding:16px;border-radius:18px;background:#ffffff0b;border:1px solid var(--line);overflow-wrap:anywhere}.bigmic{width:100%;padding:15px;border-radius:18px;font-size:18px}.bigmic.listening{background:linear-gradient(135deg,#e11d48,#f97316);animation:pulse 1s infinite}.spelldisplay{min-height:42px;padding:9px 12px;border-radius:15px;background:#07101d99;border:1px solid var(--line);font-size:25px;letter-spacing:5px;text-align:center;color:var(--gold);direction:ltr}.spelldisplay .cur{color:#fff;background:#fbbf2445;border-radius:7px;padding:0 3px}.w.spelling{background:#fbbf2455;color:#fef3c7;box-shadow:0 0 0 2px #fbbf2438}.w.goodspeak{background:#34d39940;color:#bbf7d0;box-shadow:0 0 0 2px #34d3992e}.w.badspeak{background:#fb718545;color:#fecdd3;box-shadow:0 0 0 2px #fb718538}.trainresult{min-height:54px;padding:13px;border-radius:16px;background:#ffffff08;border:1px dashed #ffffff25;line-height:1.8}.scorebar{height:10px;border-radius:99px;background:#ffffff12;overflow:hidden;margin:9px 0}.scorebar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#fb7185,#fbbf24,#34d399)}
 </style>
 </head>
 <body>
@@ -602,9 +602,37 @@ function levenshteinDistance(a,b){
  }
  return prev[b.length]||0;
 }
+function wordSimilarity(a,b){
+ a=String(a||'');b=String(b||'');if(!a||!b)return 0;if(a===b)return 1;
+ var d=levenshteinDistance(a,b);return Math.max(0,1-d/Math.max(a.length,b.length,1));
+}
+function pronunciationWordScores(target,heard){
+ var a=normalizeSpeechText(target).split(' ').filter(Boolean),b=normalizeSpeechText(heard).split(' ').filter(Boolean),n=a.length,m=b.length,dp=[],i,j;
+ if(!n)return [];
+ for(i=0;i<=n;i++){dp[i]=[];for(j=0;j<=m;j++)dp[i][j]=0}
+ for(i=0;i<=n;i++)dp[i][0]=i;for(j=0;j<=m;j++)dp[0][j]=j;
+ function subCost(x,y){var sim=wordSimilarity(x,y);return sim>=.45?1-sim:1.15}
+ for(i=1;i<=n;i++)for(j=1;j<=m;j++)dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+subCost(a[i-1],b[j-1]));
+ var scores=a.map(function(){return 0});i=n;j=m;
+ while(i>0||j>0){
+  if(i>0&&j>0){
+   var c=subCost(a[i-1],b[j-1]);
+   if(Math.abs(dp[i][j]-(dp[i-1][j-1]+c))<.001){scores[i-1]=wordSimilarity(a[i-1],b[j-1]);i--;j--;continue}
+  }
+  if(i>0&&Math.abs(dp[i][j]-(dp[i-1][j]+1))<.001){i--;continue}
+  if(j>0){j--;continue}
+  break;
+ }
+ return scores.map(function(score,ix){return {word:a[ix],score:score,ok:score>=.6}});
+}
 function pronunciationScore(target,heard){
- var a=normalizeSpeechText(target),b=normalizeSpeechText(heard),d=levenshteinDistance(a,b),base=Math.max(a.length,b.length,1),err=Math.min(100,Math.round(d*100/base));
- return {error:err,accuracy:100-err,targetText:a,heardText:b};
+ var a=normalizeSpeechText(target),b=normalizeSpeechText(heard),rows=pronunciationWordScores(target,heard),avg=rows.length?rows.reduce(function(x,r){return x+r.score},0)/rows.length:0,err=Math.min(100,Math.round((1-avg)*100));
+ return {error:err,accuracy:100-err,targetText:a,heardText:b,wordScores:rows};
+}
+function markPronunciationWords(target,heard){
+ var rows=pronunciationWordScores(target,heard),els=Array.from(document.querySelectorAll('.trainphrase .w'));
+ els.forEach(function(el,ix){el.classList.remove('goodspeak','badspeak');if(!rows[ix])return;el.classList.add(rows[ix].ok?'goodspeak':'badspeak')});
+ return rows;
 }
 function recognizeSpeechText(lang){
  var plug=zeePlugin&&zeePlugin();
@@ -680,7 +708,7 @@ async function runTrainingAttempt(btn,text,lang){
   var heard=await recognizeSpeechText(lang||'fr');
   if(!heard||!String(heard).trim()){if(out)out.textContent=tt('لم أسمع نصًا واضحًا')}
   else{
-   var score=pronunciationScore(text,heard);
+   var score=pronunciationScore(text,heard);markPronunciationWords(text,heard);
    if(out)out.innerHTML='<div><b>'+tt('الخطأ')+': '+score.error+'%</b> · <b>'+tt('الدقة')+': '+score.accuracy+'%</b></div><div class="scorebar"><span style="width:'+score.accuracy+'%"></span></div><div class="heard">'+tt('سمعت')+': '+esc(heard)+'</div>';
   }
  }catch(e){if(out)out.textContent=tt('التعرف الصوتي غير متوفر على هذا الجهاز')}
