@@ -1005,6 +1005,7 @@ function renderVidSubs(){
     h+='<div class="subline" data-i="'+i+'" style="display:flex;align-items:center;gap:6px;padding:7px 8px;margin-bottom:6px;background:var(--glass);border-radius:10px;border:1px solid transparent;cursor:pointer;max-width:100%;overflow:hidden" onclick="vidSeek('+sg.start+')">'+
      '<button class="flagbtn" onclick="event.stopPropagation();flagLoop(this,this.dataset.t,\'fr\')" data-t="'+esc(sg.text)+'">🇫🇷</button>'+
      '<span style="flex:1;font-size:.92rem;line-height:1.5;min-width:0;word-wrap:break-word;overflow-wrap:anywhere">'+esc(sg.text)+(sg.tr?'<br><span dir="auto" style="color:#7dd3fc;font-size:.85rem">'+esc(sg.tr)+'</span>':'')+'</span>'+
+     '<button onclick="event.stopPropagation();editSub('+i+')" style="background:none;border:none;color:#fbbf24;cursor:pointer;font-size:.8rem;padding:2px">✏️</button>'+
      '<button onclick="event.stopPropagation();trSub('+i+')" style="background:none;border:none;color:#7dd3fc;cursor:pointer;font-size:.8rem;padding:2px">⇄</button>'+
      '<span style="font-size:.7rem;color:var(--text2)">'+fmtTime(sg.start)+'</span></div>';
   });
@@ -1091,6 +1092,35 @@ window.vidDoSave=function(fid){
       fr.readAsDataURL(vidObj.file);
     }catch(e){ finish(); }
   } else finish();
+};
+window.editSub=function(i){
+  var sg=vidSubs[i];
+  if(!sg) return;
+  var h='<div style="font-weight:800;margin-bottom:10px" dir="'+(LANG==='ar'?'rtl':'ltr')+'">✏️ '+T('تعديل السطر','Modifier la ligne','Edit line')+'</div>';
+  h+='<textarea id="edtxt" class="inp" rows="3" style="width:100%;margin-bottom:8px">'+esc(sg.text)+'</textarea>';
+  h+='<div style="display:flex;gap:8px;margin-bottom:8px">'+
+   '<input id="edstart" class="inp" type="number" step="0.1" value="'+sg.start+'" style="flex:1" placeholder="'+T('البداية ثانية','Début s','Start s')+'">'+
+   '<input id="edend" class="inp" type="number" step="0.1" value="'+sg.end+'" style="flex:1" placeholder="'+T('النهاية ثانية','Fin s','End s')+'"></div>';
+  h+='<button class="sheetbtn" onclick="editSubOk('+i+')">✅ '+T('حفظ التعديل','Enregistrer','Save')+'</button>';
+  h+='<button class="sheetbtn" style="color:#ef4444" onclick="delSub('+i+')">🗑 '+T('حذف السطر','Supprimer','Delete line')+'</button>';
+  openSheet(h);
+};
+window.editSubOk=function(i){
+  var sg=vidSubs[i];
+  if(!sg) return;
+  var t=($('edtxt')&&$('edtxt').value||'').trim();
+  var st=parseFloat($('edstart')&&$('edstart').value);
+  var en=parseFloat($('edend')&&$('edend').value);
+  if(t) sg.text=t;
+  if(!isNaN(st)) sg.start=st;
+  if(!isNaN(en)) sg.end=en;
+  closeSheet();
+  renderVidSubs();
+};
+window.delSub=function(i){
+  vidSubs.splice(i,1);
+  closeSheet();
+  renderVidSubs();
 };
 window.trSub=function(i){
   var sg=vidSubs[i];
