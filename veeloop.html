@@ -903,7 +903,7 @@ window.trainLine=function(lineId,lang){
   '<h3>🎤 '+(ar?'تدريب النطق':uiLang()==='fr'?'Entraînement':'Pronunciation training')+'</h3>'+
   '<div id="trainTarget" dir="'+(lang==='ar'?'rtl':'ltr')+'" style="font-size:1.1rem;font-weight:700;line-height:2;margin:8px 0">'+trainWordsHtml(line[lang],null)+'</div>'+
   '<div class="spellbox" id="spellbox" style="display:none" dir="ltr"></div>'+
-  '<div class="row" style="margin:8px 0"><button class="btn" onclick="trainHear()">🔊 '+(ar?'استمع للنموذج':uiLang()==='fr'?'Écouter':'Listen')+'</button></div>'+
+  '<div class="row" style="margin:8px 0"><button class="btn" id="trainhearbtn" onclick="trainHear()">🔊 '+(ar?'استمع للنموذج':uiLang()==='fr'?'Écouter':'Listen')+'</button></div>'+
   '<button class="trainmic" id="trainmic" onclick="trainRec()">🎤</button>'+
   '<div id="trainstatus" style="text-align:center;font-size:.8rem;color:var(--muted);min-height:18px">'+(ar?'اضغط الميكروفون وانطق العبارة بوضوح':uiLang()==='fr'?'Appuie sur le micro et prononce clairement':'Tap the mic and say the phrase clearly')+'</div>'+
   '<div id="trainresult"></div>'
@@ -918,11 +918,18 @@ function trainWordsHtml(text,marks){
 }
 window.trainHear=function(){
  if(!trainCtx)return;
+ var key='trainhear|'+trainCtx.lineId+'|'+trainCtx.lang;
+ if(playback.loopKey===key){stopAll();var bb=document.getElementById('trainhearbtn');if(bb)bb.classList.remove('on');return}
  var lesson=lessonById(state.lessonId);if(!lesson)return;
  var line=allLines(lesson).filter(function(x){return x.id===trainCtx.lineId})[0];if(!line)return;
- stopAll();var run=++playback.run;
+ stopAll();var run=++playback.run;playback.loopKey=key;
+ var bb=document.getElementById('trainhearbtn');if(bb)bb.classList.add('on');
  var voice=voiceForLine(lesson,line,trainCtx.lang);
- speakText(trainCtx.text,trainCtx.lang,voice,run).catch(function(){});
+ function once(){
+  if(run!==playback.run||playback.loopKey!==key)return;
+  speakText(trainCtx.text,trainCtx.lang,voice,run).catch(function(){}).then(function(){setTimeout(once,300)});
+ }
+ once();
 };
 var trainListening=false;
 window.trainRec=function(){
@@ -1430,7 +1437,7 @@ function bindCards(){
  $$('[data-note-line]').forEach(function(el){el.onclick=function(e){e.stopPropagation();stopAll();openNote(el.dataset.noteLine)}});
 }
 function openSheet(html){sheet.innerHTML=html;localizeStatic(sheet);sheetback.classList.add('show');sheet.classList.add('show')}
-function closeSheet(){sheetback.classList.remove('show');sheet.classList.remove('show');sheet.innerHTML=''}
+function closeSheet(){if(typeof stopAll==='function')stopAll();sheetback.classList.remove('show');sheet.classList.remove('show');sheet.innerHTML=''}
 sheetback.onclick=closeSheet;
 function confirmSheet(title,body,yes,cb){
  openSheet('<h3>'+esc(title)+'</h3><p>'+esc(body)+'</p><div class="row"><button class="btn" id="cancelX">إلغاء</button><button class="btn bad" id="okX">'+esc(yes)+'</button></div>');
