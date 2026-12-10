@@ -1238,7 +1238,7 @@ function fmtTime2(t){
 }
 function trFlag(){
   var l=trTarget();
-  return l==='ar'?'🇸🇾':l==='en'?'🇺🇸':l==='de'?'🇩🇪':l==='es'?'🇪🇸':l==='it'?'🇮🇹':l==='tr'?'🇹🇷':'🏳';
+  return l==='ar'?'🇸🇾':l==='en'?'🇺🇸':l==='fr'?'🇫🇷':l==='de'?'🇩🇪':l==='es'?'🇪🇸':l==='it'?'🇮🇹':l==='tr'?'🇹🇷':'🏳';
 }
 function parseT(str){
   var m=str.match(/^(\d+):(\d+(?:\.\d+)?)/);
@@ -1377,7 +1377,7 @@ window.setTrTarget=function(l){
 };
 function trLangPicker(){
   var cur=trTarget();
-  var opts=[['ar','🇸🇾 العربية'],['en','🇬🇧 English'],['de','🇩🇪 Deutsch'],['es','🇪🇸 Español'],['it','🇮🇹 Italiano'],['tr','🇹🇷 Türkçe']];
+  var opts=[['ar','🇸🇾 العربية'],['en','🇬🇧 English'],['fr','🇫🇷 Français'],['de','🇩🇪 Deutsch'],['es','🇪🇸 Español'],['it','🇮🇹 Italiano'],['tr','🇹🇷 Türkçe']];
   var h='<select onchange="setTrTarget(this.value)" style="background:var(--glass);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:3px 6px;font-size:.8rem">';
   opts.forEach(function(o){
     h+='<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>';
