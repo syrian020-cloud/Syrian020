@@ -106,7 +106,9 @@ var TRLANGS=[
  {id:'es',flag:'🇪🇸',name:'Español',sr:'es-ES'},
  {id:'it',flag:'🇮🇹',name:'Italiano',sr:'it-IT'},
  {id:'tr',flag:'🇹🇷',name:'Türkçe',sr:'tr-TR'},
- {id:'ar',flag:'🇸🇦',name:'العربية',sr:'ar-SA'}
+ {id:'ar',flag:'🇸🇦',name:'العربية',sr:'ar-SA'},
+ {id:'ru',flag:'🇷🇺',name:'',sr:'ru-RU'},
+ {id:'pt',flag:'🇵🇹',name:'Português',sr:'pt-PT'}
 ];
 function trLang(id){ var r=TRLANGS[0]; TRLANGS.forEach(function(l){ if(l.id===id) r=l; }); return r; }
 
@@ -974,7 +976,7 @@ window.setVidModel=function(m){
 };
 function vidSrcPicker(){
   var cur=localStorage.getItem('parle_srclang')||'french';
-  var opts=[['french','🇫🇷 Français'],['arabic','🇸🇾 العربية'],['english','🇺🇸 English'],['german','🇩🇪 Deutsch'],['spanish','🇪🇸 Español'],['italian','🇮🇹 Italiano'],['turkish','🇹🇷 Türkçe']];
+  var opts=[['french','🇫🇷 Français'],['arabic','🇸🇾 العربية'],['english','🇺🇸 English'],['german','🇩🇪 Deutsch'],['spanish','🇪🇸 Español'],['italian','🇮🇹 Italiano'],['turkish','🇹🇷 Türkçe'],['russian','🇷🇺 '],['portuguese','🇵🇹 Português']];
   var h='<select class="inp" style="width:auto;display:inline-block;padding:4px 8px" onchange="localStorage.setItem(\'parle_srclang\',this.value)">';
   opts.forEach(function(o){ h+='<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>'; });
   return h+'</select>';
@@ -994,8 +996,8 @@ window.parseSubsText=function(raw){
       return;
     }
     if(!cur) cur={start:0, end:2, text:'', tr:''};
-    var fm=ln.match(/^([🇫🇷🇸🇾🇺🇸🇬🇧🇩🇪🇪🇸🇮🇹🇹🇷])/u);
-    var clean=ln.replace(/^[🇫🇷🇸🇾🇺🇸🇬🇧🇩🇪🇪🇸🇮🇹🇹🇷\u200d\ufe0f]+\s*/u,'');
+    var fm=ln.match(/^([🇫🇷🇸🇾🇺🇸🇬🇧🇩🇪🇪🇸🇮🇹🇹🇷🇷🇺🇵🇹])/u);
+    var clean=ln.replace(/^[🇫🇷🇸🇾🇺🇸🇬🇧🇩🇪🇪🇸🇮🇹🇹🇷🇷🇺🇵🇹\u200d\ufe0f]+\s*/u,'');
     if(!cur.text){
       /* main line: whatever its flag/language, it is the segment's own */
       if(fm) cur.flag=fm[1];
@@ -1086,7 +1088,7 @@ function vidDecodeAudio(file, cb){
   fr.readAsArrayBuffer(file);
 }
 function srOf(lang){
-  var m={fr:'fr-FR',ar:'ar-SA',en:'en-US',de:'de-DE',es:'es-ES',it:'it-IT',tr:'tr-TR'};
+  var m={fr:'fr-FR',ar:'ar-SA',en:'en-US',de:'de-DE',es:'es-ES',it:'it-IT',tr:'tr-TR',ru:'ru-RU',pt:'pt-PT'};
   return m[lang]||'fr-FR';
 }
 function trLangOf(flag){
@@ -1096,6 +1098,8 @@ function trLangOf(flag){
   if(flag==='🇪🇸') return 'es';
   if(flag==='🇮🇹') return 'it';
   if(flag==='🇹🇷') return 'tr';
+  if(flag==='🇷🇺') return 'ru';
+  if(flag==='🇵🇹') return 'pt';
   return 'fr';
 }
 function renderVidSubs(){
@@ -1117,7 +1121,7 @@ function renderVidSubs(){
         var fm=tl.match(/^(\S+)/u);
         var flag=fm?fm[1]:'';
         var lang=trLangOf(flag);
-        var clean=tl.replace(/^[🇫🇷🇸🇾🇺🇸🇬🇧🇩🇪🇪🇸🇮🇹🇹🇷\u200d\ufe0f]+\s*/u,'');
+        var clean=tl.replace(/^[🇫🇷🇸🇾🇺🇸🇬🇧🇩🇪🇪🇸🇮🇹🇹🇷🇷🇺🇵🇹\u200d\ufe0f]+\s*/u,'');
         rows+='<div style="display:flex;align-items:flex-start;gap:6px;margin-top:3px">'+
          '<button class="flagbtn" onclick="event.stopPropagation();flagLoop(this,this.dataset.t,this.dataset.l)" data-t="'+esc(clean)+'" data-l="'+lang+'">'+flag+'</button>'+
          '<span dir="auto" style="flex:1;color:#7dd3fc;font-size:.85rem;line-height:1.5;min-width:0;word-wrap:break-word;overflow-wrap:anywhere">'+esc(clean)+'</span></div>';
@@ -1187,7 +1191,7 @@ window.vidDoSave=function(fid){
   var f=findFolder(d,fid);
   if(!f){ closeSheet(); return; }
   var text=vidSubs.map(function(sg){
-    var fr=sg.text.replace(/^[🇫🇷🇸🇾🇺🇸🇬🇧🇩🇪🇪🇸🇮🇹🇹🇷\u200d\ufe0f]+\s*/u,'');
+    var fr=sg.text.replace(/^[🇫🇷🇸🇾🇺🇸🇬🇧🇩🇪🇪🇸🇮🇹🇹🇷🇷🇺🇵🇹\u200d\ufe0f]+\s*/u,'');
     var ln='🇫🇷 '+fr;
     if(sg.tr) ln+='\n'+sg.tr;
     return ln;
@@ -1238,7 +1242,7 @@ function fmtTime2(t){
 }
 function trFlag(){
   var l=trTarget();
-  return l==='ar'?'🇸🇾':l==='en'?'🇺🇸':l==='fr'?'🇫🇷':l==='de'?'🇩🇪':l==='es'?'🇪🇸':l==='it'?'🇮🇹':l==='tr'?'🇹🇷':'🏳';
+  return l==='ar'?'🇸🇾':l==='en'?'🇺🇸':l==='fr'?'🇫🇷':l==='de'?'🇩🇪':l==='es'?'🇪🇸':l==='it'?'🇮🇹':l==='tr'?'🇹🇷':l==='ru'?'🇷🇺':l==='pt'?'🇵🇹':'🏳';
 }
 function parseT(str){
   var m=str.match(/^(\d+):(\d+(?:\.\d+)?)/);
@@ -1377,7 +1381,7 @@ window.setTrTarget=function(l){
 };
 function trLangPicker(){
   var cur=trTarget();
-  var opts=[['ar','🇸🇾 العربية'],['en','🇬🇧 English'],['fr','🇫🇷 Français'],['de','🇩🇪 Deutsch'],['es','🇪🇸 Español'],['it','🇮🇹 Italiano'],['tr','🇹🇷 Türkçe']];
+  var opts=[['ar','🇸🇾 العربية'],['en','🇬🇧 English'],['fr','🇫🇷 Français'],['de','🇩🇪 Deutsch'],['es','🇪🇸 Español'],['it','🇮🇹 Italiano'],['tr','🇹🇷 Türkçe'],['ru','🇷🇺 '],['pt','🇵🇹 Português']];
   var h='<select onchange="setTrTarget(this.value)" style="background:var(--glass);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:3px 6px;font-size:.8rem">';
   opts.forEach(function(o){
     h+='<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>';
@@ -1414,7 +1418,7 @@ function tr8nMyMem(text, cb){
 }
 function liveSrcPicker(){
   var cur=localStorage.getItem('parle_livelang')||'fr-FR';
-  var opts=[['fr-FR','🇫🇷 Français'],['ar-SA','🇸🇾 العربية'],['en-US','🇺🇸 English'],['de-DE','🇩🇪 Deutsch'],['es-ES','🇪🇸 Español'],['it-IT','🇮🇹 Italiano'],['tr-TR','🇹🇷 Türkçe']];
+  var opts=[['fr-FR','🇫🇷 Français'],['ar-SA','🇸🇾 العربية'],['en-US','🇺🇸 English'],['de-DE','🇩🇪 Deutsch'],['es-ES','🇪🇸 Español'],['it-IT','🇮🇹 Italiano'],['tr-TR','🇹🇷 Türkçe'],['ru-RU','🇷🇺 '],['pt-PT','🇵🇹 Português']];
   var h='<select class="inp" style="width:auto;display:inline-block;padding:4px 8px;font-weight:800" onchange="localStorage.setItem(\'parle_livelang\',this.value)">';
   opts.forEach(function(o){ h+='<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>'; });
   return h+'</select>';
