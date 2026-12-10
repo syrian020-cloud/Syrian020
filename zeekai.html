@@ -665,7 +665,7 @@ function openPronunciationTraining(text,lang){
  stopWordLoop();stopPhraseLoop();stopGameSpeechLoop();stopSpeech();
  openSheet('<header><h3>🎤 '+tt('تدريب النطق')+'</h3><button class="iconbtn" id="closeSheet">✕</button></header><div class="trainbox"><div><div class="label">'+tt('النص المطلوب')+'</div><div class="trainphrase">'+wordSpans(text,lang)+'</div></div><div class="spelldisplay" id="spellDisplay"></div><div class="actions"><button class="ghost" id="trainListen">🔊 '+tt('استمع للعبارة')+'</button><button class="ghost" id="trainLoop">🔁 LOOP</button></div><button class="primary bigmic" id="trainMic">🎤 '+tt('ابدأ التسجيل')+'</button><div class="trainresult" id="trainResult">'+tt('انطق العبارة بعد بدء التسجيل')+'</div></div>');
  bindSpeech(document.getElementById('sheet'));
- document.querySelectorAll('.trainphrase .w').forEach(function(w){w.ondblclick=function(e){e.stopPropagation();clearTimeout(wordTimer);spellWordTraining(w)}});
+ document.querySelectorAll('.trainphrase .w').forEach(function(w){w.onclick=function(e){e.stopPropagation();var now=Date.now();if(w._lastTap&&now-w._lastTap<430){clearTimeout(w._tapTimer);w._lastTap=0;spellWordTraining(w)}else{w._lastTap=now;clearTimeout(w._tapTimer);w._tapTimer=setTimeout(function(){w._lastTap=0;toggleWordLoop(w)},430)}};w.ondblclick=function(e){e.stopPropagation();clearTimeout(w._tapTimer);w._lastTap=0;spellWordTraining(w)}});
  document.getElementById('closeSheet').onclick=closeSheet;
  document.getElementById('trainListen').onclick=function(){speakOnce(text,null,lang)};
  var loopBtn=document.getElementById('trainLoop');loopBtn.dataset.loopsay=text;loopBtn.dataset.lang=lang;loopBtn.onclick=function(){togglePhraseLoop(loopBtn)};
