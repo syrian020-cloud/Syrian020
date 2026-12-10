@@ -682,7 +682,10 @@ function ensureChars(lesson){
   var lines=[];lesson.scenes.forEach(function(s){s.lines.forEach(function(l){if(norm(l.speaker)===norm(name))lines.push(l)})});
   var c=findChar(lesson,name);
   if(!c)lines.forEach(function(l){if(!c&&l.speakerId)c=lesson.characters.filter(function(x){return x.id===l.speakerId})[0]});
-  if(!c){c=defaultChar(name,lesson.characters.length);lesson.characters.push(c)}
+  if(!c){
+   if(lesson.characters.length)c=lesson.characters[idx%lesson.characters.length];
+   else{c=defaultChar(name,lesson.characters.length);lesson.characters.push(c)}
+  }
   lines.forEach(function(l){if(!l.speakerId||!lesson.characters.filter(function(x){return x.id===l.speakerId})[0])l.speakerId=c.id});
  });
  if(!lesson.characters.length)lesson.characters.push(defaultChar('راوي',0));
