@@ -997,7 +997,7 @@ window.stampLine=function(lineId){
 var dubState={lastLine:null};
 var dubSeq={idx:0,busy:false,lastCt:0};
 function vidDubSync(v){
- if(!v||v.paused||playback.full||!v.muted)return;
+ if(!v||v.paused||playback.full)return;
  var lesson=lessonById(state.lessonId);if(!lesson)return;
  var lines=allLines(lesson).filter(function(l){return lineLangs(l).length});
  var ct=v.currentTime;
@@ -1005,6 +1005,13 @@ function vidDubSync(v){
  if(stamped.length){
   dubState.spoken=dubState.spoken||{};
   dubState.queue=dubState.queue||[];
+  if(!v.muted){
+   var cur=null;
+   stamped.forEach(function(line){if(ct>=line.t&&(!cur||line.t>cur.t))cur=line});
+   if(cur){var cl=lineLangs(cur)[0];if(cur[cl])highlight(cur.id,cl)}
+   dubState.queue=[];
+   return;
+  }
   stamped.forEach(function(line){
    if(ct>=line.t&&!dubState.spoken[line.id]&&dubState.queue.indexOf(line)<0){
     dubState.queue.push(line);
@@ -1016,19 +1023,29 @@ function vidDubSync(v){
    var lang=lineLangs(line)[0];
    dubState.spoken[line.id]=true;
    if(line[lang]){
-    dubState.busy=true;
-    var voice=voiceForLine(lesson,line,lang);
     highlight(line.id,lang);
-    speakText(line[lang],lang,voice).catch(function(){}).then(function(){
-     dubState.busy=false;
-     if(!v.paused&&v.muted)vidDubSync(v);
-    });
+    if(v.muted){
+     dubState.busy=true;
+     var voice=voiceForLine(lesson,line,lang);
+     speakText(line[lang],lang,voice).catch(function(){}).then(function(){
+      dubState.busy=false;
+      if(!v.paused)vidDubSync(v);
+     });
+    }
    }
   }
   return;
  }
  if(ct<dubSeq.lastCt-1.5)dubSeq.idx=0;
  dubSeq.lastCt=ct;
+ if(!v.muted){
+  if(v.duration&&lines.length){
+   var pi=Math.min(lines.length-1,Math.floor(ct/v.duration*lines.length));
+   var pl=lines[pi];
+   if(pl){var plang=lineLangs(pl)[0];if(pl[plang])highlight(pl.id,plang)}
+  }
+  return;
+ }
  if(dubSeq.busy)return;
  var line=lines[dubSeq.idx];
  if(!line)return;
@@ -1042,7 +1059,7 @@ function vidDubSync(v){
  speakText(line[lang],lang,voice).catch(function(){}).then(function(){
   dubSeq.busy=false;
   dubSeq.idx++;
-  if(!v.paused&&v.muted)vidDubSync(v);
+  if(!v.paused)vidDubSync(v);
  });
 }
 function playConversation(loop){
