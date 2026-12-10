@@ -79,7 +79,13 @@
       'fr-FR-YvetteNeural', 'fr-FR-YvesNeural',
       'fr-CA-SylvieNeural', 'fr-CA-JeanNeural', 'fr-CA-AntoineNeural', 'fr-CA-ThierryNeural',
       'fr-BE-CharlineNeural', 'fr-BE-GerardNeural',
-      'fr-CH-ArianeNeural', 'fr-CH-FabriceNeural'
+      'fr-CH-ArianeNeural', 'fr-CH-FabriceNeural',
+      'en-US-AndrewMultilingualNeural', 'en-US-AvaMultilingualNeural',
+      'en-US-BrianMultilingualNeural', 'en-US-EmmaMultilingualNeural',
+      'en-AU-WilliamMultilingualNeural', 'it-IT-GiuseppeMultilingualNeural',
+      'ko-KR-HyunsuMultilingualNeural', 'pt-BR-ThalitaMultilingualNeural',
+      'de-DE-FlorianMultilingualNeural', 'de-DE-SeraphinaMultilingualNeural',
+      'es-ES-ArabellaMultilingualNeural', 'es-ES-IsabellaMultilingualNeural'
     ],
     ar: [
       'ar-SY-AmanyNeural', 'ar-SY-LaithNeural',

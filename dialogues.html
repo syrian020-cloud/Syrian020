@@ -273,10 +273,25 @@ function defaultChar(name,i){
 }
 function flagOfVoice(v){var m=/^[a-z]{2,3}-([A-Z]{2})/.exec(v||'');if(!m)return'';var c=m[1];return String.fromCodePoint(0x1F1E6+c.charCodeAt(0)-65)+String.fromCodePoint(0x1F1E6+c.charCodeAt(1)-65)}
 function vlabel(v){var n=String(v||'').replace(/MultilingualNeural$/,'').replace(/Neural$/,'').split('-').pop();return n+' '+flagOfVoice(v)}
+function ageOfVoice(v){
+ /* timbre approximatif: younger/brighter vs older/deeper French voices */
+ var young=['EloiseNeural','CoralieNeural','SylvieNeural','ArianeNeural','DeniseNeural'];
+ var older=['MauriceNeural','AlainNeural','ClaudeNeural','YvesNeural','GerardNeural','FabriceNeural'];
+ var n=String(v||'');
+ for(var i=0;i<young.length;i++) if(n.indexOf(young[i])>=0) return ' 👧';
+ for(var j=0;j<older.length;j++) if(n.indexOf(older[j])>=0) return ' 👴';
+ return '';
+}
 function voiceOptions(lang,cur){
  var arr=(window.EdgeTTS&&EdgeTTS.voices?EdgeTTS.voices(edgeLang(lang)):[])||[];
  if(arr.indexOf(cur)<0&&cur)arr=[cur].concat(arr);
- return arr.map(function(v){return '<option value="'+esc(v)+'" '+(v===cur?'selected':'')+'>'+esc(vlabel(v))+'</option>'}).join('');
+ var out='', sepDone=false;
+ arr.forEach(function(v){
+   var foreign=lang==='fr' && v.indexOf('fr-')!==0 && v.indexOf('fr')!==0;
+   if(foreign && !sepDone){ out+='<option disabled>── 🌍 '+(window.LANG==='ar'?'أصوات عالمية تتقن الفرنسية':'Voix mondiales parlant français')+' ──</option>'; sepDone=true; }
+   out+='<option value="'+esc(v)+'" '+(v===cur?'selected':'')+'>'+esc(vlabel(v)+ageOfVoice(v))+'</option>';
+ });
+ return out;
 }
 var SEED_RAW = `### 🍽️ Dialogue au restaurant – حوار في المطعم
 
