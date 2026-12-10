@@ -107,7 +107,7 @@ var TRLANGS=[
  {id:'it',flag:'🇮🇹',name:'Italiano',sr:'it-IT'},
  {id:'tr',flag:'🇹🇷',name:'Türkçe',sr:'tr-TR'},
  {id:'ar',flag:'🇸🇦',name:'العربية',sr:'ar-SA'},
- {id:'ru',flag:'🇷🇺',name:'',sr:'ru-RU'},
+ {id:'ru',flag:'🇷🇺',name:'Русский',sr:'ru-RU'},
  {id:'pt',flag:'🇵🇹',name:'Português',sr:'pt-PT'}
 ];
 function trLang(id){ var r=TRLANGS[0]; TRLANGS.forEach(function(l){ if(l.id===id) r=l; }); return r; }
@@ -976,7 +976,7 @@ window.setVidModel=function(m){
 };
 function vidSrcPicker(){
   var cur=localStorage.getItem('parle_srclang')||'french';
-  var opts=[['french','🇫🇷 Français'],['arabic','🇸🇾 العربية'],['english','🇺🇸 English'],['german','🇩🇪 Deutsch'],['spanish','🇪🇸 Español'],['italian','🇮🇹 Italiano'],['turkish','🇹🇷 Türkçe'],['russian','🇷🇺'],['portuguese','🇵🇹 Português']];
+  var opts=[['french','🇫🇷 Français'],['arabic','🇸🇾 العربية'],['english','🇺🇸 English'],['german','🇩🇪 Deutsch'],['spanish','🇪🇸 Español'],['italian','🇮🇹 Italiano'],['turkish','🇹🇷 Türkçe'],['russian','🇷🇺 Русский'],['portuguese','🇵🇹 Português']];
   var h='<select class="inp" style="width:auto;display:inline-block;padding:4px 8px" onchange="localStorage.setItem(\'parle_srclang\',this.value)">';
   opts.forEach(function(o){ h+='<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>'; });
   return h+'</select>';
@@ -1381,7 +1381,7 @@ window.setTrTarget=function(l){
 };
 function trLangPicker(){
   var cur=trTarget();
-  var opts=[['ar','🇸🇾 العربية'],['en','🇬🇧 English'],['fr','🇫🇷 Français'],['de','🇩🇪 Deutsch'],['es','🇪🇸 Español'],['it','🇮🇹 Italiano'],['tr','🇹🇷 Türkçe'],['ru','🇷🇺'],['pt','🇵🇹 Português']];
+  var opts=[['ar','🇸🇾 العربية'],['en','🇬🇧 English'],['fr','🇫🇷 Français'],['de','🇩🇪 Deutsch'],['es','🇪🇸 Español'],['it','🇮🇹 Italiano'],['tr','🇹🇷 Türkçe'],['ru','🇷🇺 Русский'],['pt','🇵🇹 Português']];
   var h='<select onchange="setTrTarget(this.value)" style="background:var(--glass);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:3px 6px;font-size:.8rem">';
   opts.forEach(function(o){
     h+='<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>';
@@ -1418,7 +1418,7 @@ function tr8nMyMem(text, cb){
 }
 function liveSrcPicker(){
   var cur=localStorage.getItem('parle_livelang')||'fr-FR';
-  var opts=[['fr-FR','🇫🇷 Français'],['ar-SA','🇸🇾 العربية'],['en-US','🇺🇸 English'],['de-DE','🇩🇪 Deutsch'],['es-ES','🇪🇸 Español'],['it-IT','🇮🇹 Italiano'],['tr-TR','🇹🇷 Türkçe'],['ru-RU','🇷🇺'],['pt-PT','🇵🇹 Português']];
+  var opts=[['fr-FR','🇫🇷 Français'],['ar-SA','🇸🇾 العربية'],['en-US','🇺🇸 English'],['de-DE','🇩🇪 Deutsch'],['es-ES','🇪🇸 Español'],['it-IT','🇮🇹 Italiano'],['tr-TR','🇹🇷 Türkçe'],['ru-RU','🇷🇺 Русский'],['pt-PT','🇵🇹 Português']];
   var h='<select class="inp" style="width:auto;display:inline-block;padding:4px 8px;font-weight:800" onchange="localStorage.setItem(\'parle_livelang\',this.value)">';
   opts.forEach(function(o){ h+='<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>'; });
   return h+'</select>';
