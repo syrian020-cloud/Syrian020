@@ -895,7 +895,7 @@ window.exportMp3=async function(){
     }
    }
    var queue=items.map(function(_,i){return i});
-   await Promise.all([worker(queue.slice()),worker(queue.slice()),worker(queue.slice()),worker(queue.slice())]);
+   await Promise.all([worker(queue),worker(queue),worker(queue),worker(queue)]);
    parts=parts.filter(function(b){return b&&b.size>0});
    var blob=new Blob(parts,{type:'audio/mpeg'}),url=URL.createObjectURL(blob);
    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([blob],fname+'.mp3',{type:'audio/mpeg'})]})){
