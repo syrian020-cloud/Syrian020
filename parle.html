@@ -885,6 +885,33 @@ function viewVideo(){
    '<button class="bigbtn" style="background:linear-gradient(135deg,#34d399,#22d3ee);margin-bottom:8px" onclick="vidPasteUI()">📋 '+T('لصق نص جاهز متزامن','Coller un texte synchronisé','Paste synced text')+'</button>'+
    '<div id="vidstage"></div>';
   show(h);
+  /* restore video+subs if user returns here (e.g. back from line training) */
+  if(vidObj.url){
+    setTimeout(function(){ vidRenderStage(); },0);
+  }
+}
+function vidRenderStage(){
+  var st=$('vidstage');
+  if(!st || !vidObj.url) return;
+  st.innerHTML='<video id="vidplayer" controls playsinline style="width:100%;border-radius:12px;margin:10px 0;background:#000;max-height:32vh"></video>'+
+   '<button class="bigbtn" style="background:linear-gradient(135deg,#22d3ee,#818cf8)" onclick="vidTranscribe()">🤖 '+T('تفريغ بالذكاء الاصطناعي','Transcription IA','AI transcription')+'</button>'+
+   '<div style="margin:4px 0">🤖 '+vidModelPicker()+'</div>'+
+   '<div id="vidprog" style="font-size:.82rem;color:var(--text2);margin:6px 0">'+(vidSubs.length?'✅ '+vidSubs.length+' '+T('سطراً','lignes','lines')+' <button onclick="editAllSubs()" style="background:none;border:none;color:#fbbf24;cursor:pointer;font-size:.95rem;padding:2px 6px">✏️ '+T('تعديل الكل','Tout modifier','Edit all')+'</button>':'')+'</div>'+
+   '<div id="vidsubs"></div>';
+  var v=$('vidplayer');
+  v.src=vidObj.url;
+  v.ontimeupdate=function(){ vidSync(v.currentTime); };
+  v.onplay=function(){ stopLoop(); if(window.EdgeTTS&&EdgeTTS.stop) try{EdgeTTS.stop()}catch(e){} };
+  renderVidSubs();
+  if(vidSubs.length){
+    var bb=document.createElement('button');
+    bb.id='vidSaveBtn';
+    bb.className='bigbtn';
+    bb.style.background='linear-gradient(135deg,#34d399,#22d3ee)';
+    bb.textContent='💾 '+T('حفظ كدرس في مجلد','Sauvegarder comme leçon','Save as lesson');
+    bb.onclick=vidSaveUI;
+    st.appendChild(bb);
+  }
 }
 window.vidPicked=function(inp){
   var f=inp.files && inp.files[0];
