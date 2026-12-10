@@ -927,7 +927,7 @@ window.vidTranscribe=function(){
             });
           }
           if(!vidSubs.length && out && out.text) vidSubs.push({start:0,end:0,text:out.text});
-          prog.textContent='✅ '+vidSubs.length+' '+T('سطراً','lignes','lines');
+          prog.innerHTML='✅ '+vidSubs.length+' '+T('سطراً','lignes','lines')+' <button onclick="editAllSubs()" style="background:none;border:none;color:#fbbf24;cursor:pointer;font-size:.95rem;padding:2px 6px">✏️ '+T('تعديل الكل','Tout modifier','Edit all')+'</button>';
           renderVidSubs();
           var sv=$('vidstage');
           if(sv && !$('vidSaveBtn')){
@@ -1092,6 +1092,37 @@ window.vidDoSave=function(fid){
       fr.readAsDataURL(vidObj.file);
     }catch(e){ finish(); }
   } else finish();
+};
+window.editAllSubs=function(){
+  if(!vidSubs.length) return;
+  var all=vidSubs.map(function(sg){ return sg.text; }).join('\n');
+  var h='<div style="font-weight:800;margin-bottom:10px" dir="'+(LANG==='ar'?'rtl':'ltr')+'">✏️ '+T('تعديل النص كاملاً — كل سطر في سطر','Modifier tout le texte','Edit full text')+'</div>';
+  h+='<textarea id="edall" class="inp" rows="12" style="width:100%;margin-bottom:8px;font-size:.9rem">'+esc(all)+'</textarea>';
+  h+='<button class="sheetbtn" onclick="editAllOk()">✅ '+T('حفظ الكل مع توقيت محفوظ','Enregistrer tout','Save all')+'</button>';
+  openSheet(h);
+};
+window.editAllOk=function(){
+  var raw=($('edall')&&$('edall').value)||'';
+  var lines=raw.split('\n').map(function(x){ return x.trim(); }).filter(Boolean);
+  if(!lines.length){ closeSheet(); return; }
+  /* if line count unchanged keep original timings one-to-one */
+  if(lines.length===vidSubs.length){
+    lines.forEach(function(t,i){ vidSubs[i].text=t; });
+  } else {
+    /* redistribute: keep total span, slice proportionally */
+    var t0=vidSubs[0]?vidSubs[0].start:0;
+    var t1=vidSubs.length?vidSubs[vidSubs.length-1].end:0;
+    if(!(t1>t0)){ t0=0; t1=lines.length*2; }
+    var span=t1-t0, step=span/lines.length;
+    var old=vidSubs.slice();
+    vidSubs=lines.map(function(t,i){
+      return {start:+(t0+i*step).toFixed(2), end:+(t0+(i+1)*step).toFixed(2), text:t};
+    });
+  }
+  closeSheet();
+  renderVidSubs();
+  var prog=$('vidprog');
+  if(prog) prog.innerHTML='✅ '+vidSubs.length+' '+T('سطراً','lignes','lines')+' <button onclick="editAllSubs()" style="background:none;border:none;color:#fbbf24;cursor:pointer;font-size:.95rem;padding:2px 6px">✏️ '+T('تعديل الكل','Tout modifier','Edit all')+'</button>';
 };
 window.editSub=function(i){
   var sg=vidSubs[i];
