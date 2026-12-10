@@ -27,7 +27,7 @@ button{border:0;cursor:pointer}.app{max-width:980px;margin:auto;padding:14px 14p
 .fabwrap{position:fixed;left:18px;bottom:22px;z-index:35;display:none}.fab{width:62px;height:62px;border-radius:23px;display:grid;place-items:center;font-size:31px;font-weight:900;background:linear-gradient(135deg,#0ea5e9,#8b5cf6);box-shadow:0 13px 34px #2563eb66;border:1px solid #ffffff30}.fabmenu{display:none;flex-direction:column;gap:8px;margin-bottom:10px}.fabmenu.show{display:flex}.fabmenu button{text-align:right;border-radius:16px;padding:11px 13px;background:#17263fe8;border:1px solid var(--line);box-shadow:0 9px 25px #0007}.loopsay{background:#a78bfa16;border-color:#a78bfa2e}.loopsay.on{background:#34d39933;border-color:#34d39988}
 .hero{margin:4px 0 8px;padding:12px 14px;border-radius:20px}.hero h1{font-size:20px;margin-bottom:4px}.hero p{font-size:13px;line-height:1.45}.hero:before{width:150px;height:150px}
 .gamecols{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gamebtn{width:100%;margin:4px 0;padding:11px;border-radius:14px;background:#ffffff0d;border:1px solid var(--line);line-height:1.5}.gamebtn.sel{border-color:var(--brand);background:#67e8f91c}.gamebtn.good{border-color:#34d399;background:#34d39925}.gamebtn.bad{border-color:#fb7185;background:#fb718520}.gamechoice{display:block;width:100%;margin:8px 0;padding:12px;border-radius:15px;background:#ffffff0d;border:1px solid var(--line);text-align:start;line-height:1.6}.gamechoice.good{border-color:#34d399;background:#34d39925}.gamechoice.bad{border-color:#fb7185;background:#fb718520}.gameinput{margin:10px 0}.gamescore{color:var(--gold);font-weight:900;margin:8px 0}.gamemenu{display:grid;gap:9px}.gamemenu button{padding:14px;border-radius:17px;background:linear-gradient(135deg,#ffffff10,#ffffff07);border:1px solid var(--line);text-align:start;font-weight:800}.blankword{display:inline-block;min-width:64px;border-bottom:2px solid var(--brand);color:var(--brand)}
-.trainbox{display:grid;gap:12px}.trainphrase{font-size:22px;line-height:1.8;padding:16px;border-radius:18px;background:#ffffff0b;border:1px solid var(--line);overflow-wrap:anywhere}.bigmic{width:100%;padding:15px;border-radius:18px;font-size:18px}.bigmic.listening{background:linear-gradient(135deg,#e11d48,#f97316);animation:pulse 1s infinite}.trainresult{min-height:54px;padding:13px;border-radius:16px;background:#ffffff08;border:1px dashed #ffffff25;line-height:1.8}.scorebar{height:10px;border-radius:99px;background:#ffffff12;overflow:hidden;margin:9px 0}.scorebar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#fb7185,#fbbf24,#34d399)}
+.trainbox{display:grid;gap:12px}.trainphrase{font-size:22px;line-height:1.8;padding:16px;border-radius:18px;background:#ffffff0b;border:1px solid var(--line);overflow-wrap:anywhere}.bigmic{width:100%;padding:15px;border-radius:18px;font-size:18px}.bigmic.listening{background:linear-gradient(135deg,#e11d48,#f97316);animation:pulse 1s infinite}.spelldisplay{min-height:42px;padding:9px 12px;border-radius:15px;background:#07101d99;border:1px solid var(--line);font-size:25px;letter-spacing:5px;text-align:center;color:var(--gold);direction:ltr}.spelldisplay .cur{color:#fff;background:#fbbf2445;border-radius:7px;padding:0 3px}.w.spelling{background:#fbbf2455;color:#fef3c7;box-shadow:0 0 0 2px #fbbf2438}.trainresult{min-height:54px;padding:13px;border-radius:16px;background:#ffffff08;border:1px dashed #ffffff25;line-height:1.8}.scorebar{height:10px;border-radius:99px;background:#ffffff12;overflow:hidden;margin:9px 0}.scorebar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#fb7185,#fbbf24,#34d399)}
 </style>
 </head>
 <body>
@@ -166,7 +166,7 @@ function requestedLangs(text){
  found=found.sort(function(a,b){return a[0]-b[0]}).map(function(x){return x[1]}).filter(function(x,i,a){return a.indexOf(x)===i});
  return found.length?found:['fr','ar','en'];
 }
-var speechRun=0,edgeAudio=null,wordTimer=null,loopOn=false,loopToken=0,phraseLoopToken=0,activePhraseLoop=null,generatedDraft=null,gameSpeechLoopToken=0,wordLoopToken=0,activeWordLoop=null;
+var speechRun=0,edgeAudio=null,wordTimer=null,loopOn=false,loopToken=0,phraseLoopToken=0,activePhraseLoop=null,generatedDraft=null,gameSpeechLoopToken=0,wordLoopToken=0,activeWordLoop=null,spellToken=0;
 var UI_I18N={
 'أصوات Edge':{fr:'Voix Edge',en:'Edge voices'},'الرئيسية':{fr:'Accueil',en:'Home'},'لغة الواجهة':{fr:'Langue de l’interface',en:'Interface language'},'✨ إنشاء درس AI':{fr:'✨ Créer une leçon AI',en:'✨ Create AI lesson'},'📁 مجلد جديد':{fr:'📁 Nouveau dossier',en:'📁 New folder'},'💾 تصدير نسخة':{fr:'💾 Exporter',en:'💾 Export backup'},'📥 استيراد نسخة':{fr:'📥 Importer',en:'📥 Import backup'},
 'راجع بذكاء مع zeek AI':{fr:'Révisez intelligemment avec zeek AI',en:'Review smarter with zeek AI'},'ولّد دروس فرنسية بالذكاء الصناعي، أو الصق نصًا ثلاثيًا، ثم راجعه بالنطق المتكرر والكلمات التفاعلية.':{fr:'Générez des leçons de français avec l’IA, ou collez un texte trilingue, puis révisez avec la lecture en boucle et des mots interactifs.',en:'Generate French lessons with AI, or paste trilingual text, then review with looped speech and interactive words.'},'مجلدات ودروس هذا القسم.':{fr:'Dossiers et leçons de cette section.',en:'Folders and lessons in this section.'},'🏠 الرئيسية':{fr:'🏠 Accueil',en:'🏠 Home'},'↩ رجوع':{fr:'↩ Retour',en:'↩ Back'},'حذف':{fr:'Supprimer',en:'Delete'},
@@ -629,7 +629,7 @@ function showPronunciationResult(target,heard,score){
 var speechTestOn=false;
 async function startPronunciationTest(btn){
  if(speechTestOn)return;
- stopWordLoop();stopPhraseLoop();stopGameSpeechLoop();stopSpeech();
+ stopWordLoop();stopPhraseLoop();stopGameSpeechLoop();stopSpelling();stopSpeech();
  speechTestOn=true;var oldIcon=btn.textContent;btn.classList.add('listening');btn.textContent='…';toast(tt('استمع إليك الآن…'));
  try{
   var heard=await recognizeSpeechText(btn.dataset.lang||'fr');
@@ -638,10 +638,34 @@ async function startPronunciationTest(btn){
  }catch(e){toast(tt('التعرف الصوتي غير متوفر على هذا الجهاز'))}
  finally{speechTestOn=false;btn.classList.remove('listening');btn.textContent=oldIcon}
 }
+function stopSpelling(){
+ spellToken++;document.querySelectorAll('.w.spelling').forEach(function(x){x.classList.remove('spelling')});
+}
+async function spellWordTraining(w){
+ var raw=w.dataset.word||w.textContent||'',lang=w.dataset.lang||'fr',letters=Array.from(String(raw).replace(/[^\p{L}\p{N}]/gu,''));
+ if(!letters.length)return;
+ stopWordLoop();stopPhraseLoop();stopGameSpeechLoop();stopSpelling();stopSpeech();
+ var token=++spellToken,display=document.getElementById('spellDisplay'),done='';
+ w.classList.add('spelling');
+ for(var i=0;i<letters.length;i++){
+  if(token!==spellToken)break;
+  var shown=letters.map(function(ch,ix){return ix<i?esc(ch):ix===i?'<span class="cur">'+esc(ch)+'</span>':''}).join(' ');
+  if(display)display.innerHTML=shown;
+  await speakAudio(letters[i],lang,null).catch(function(){});
+  if(token!==spellToken)break;
+  await new Promise(function(r){setTimeout(r,120)});
+ }
+ if(token===spellToken){
+  if(display)display.textContent=letters.join(' ');
+  await speakAudio(raw,lang,null).catch(function(){});
+ }
+ w.classList.remove('spelling');
+}
 function openPronunciationTraining(text,lang){
  stopWordLoop();stopPhraseLoop();stopGameSpeechLoop();stopSpeech();
- openSheet('<header><h3>🎤 '+tt('تدريب النطق')+'</h3><button class="iconbtn" id="closeSheet">✕</button></header><div class="trainbox"><div><div class="label">'+tt('النص المطلوب')+'</div><div class="trainphrase">'+wordSpans(text,lang)+'</div></div><div class="actions"><button class="ghost" id="trainListen">🔊 '+tt('استمع للعبارة')+'</button><button class="ghost" id="trainLoop">🔁 LOOP</button></div><button class="primary bigmic" id="trainMic">🎤 '+tt('ابدأ التسجيل')+'</button><div class="trainresult" id="trainResult">'+tt('انطق العبارة بعد بدء التسجيل')+'</div></div>');
+ openSheet('<header><h3>🎤 '+tt('تدريب النطق')+'</h3><button class="iconbtn" id="closeSheet">✕</button></header><div class="trainbox"><div><div class="label">'+tt('النص المطلوب')+'</div><div class="trainphrase">'+wordSpans(text,lang)+'</div></div><div class="spelldisplay" id="spellDisplay"></div><div class="actions"><button class="ghost" id="trainListen">🔊 '+tt('استمع للعبارة')+'</button><button class="ghost" id="trainLoop">🔁 LOOP</button></div><button class="primary bigmic" id="trainMic">🎤 '+tt('ابدأ التسجيل')+'</button><div class="trainresult" id="trainResult">'+tt('انطق العبارة بعد بدء التسجيل')+'</div></div>');
  bindSpeech(document.getElementById('sheet'));
+ document.querySelectorAll('.trainphrase .w').forEach(function(w){w.ondblclick=function(e){e.stopPropagation();clearTimeout(wordTimer);spellWordTraining(w)}});
  document.getElementById('closeSheet').onclick=closeSheet;
  document.getElementById('trainListen').onclick=function(){speakOnce(text,null,lang)};
  var loopBtn=document.getElementById('trainLoop');loopBtn.dataset.loopsay=text;loopBtn.dataset.lang=lang;loopBtn.onclick=function(){togglePhraseLoop(loopBtn)};
@@ -649,7 +673,7 @@ function openPronunciationTraining(text,lang){
 }
 async function runTrainingAttempt(btn,text,lang){
  if(speechTestOn)return;
- stopWordLoop();stopPhraseLoop();stopGameSpeechLoop();stopSpeech();
+ stopWordLoop();stopPhraseLoop();stopGameSpeechLoop();stopSpelling();stopSpeech();
  var out=document.getElementById('trainResult');speechTestOn=true;btn.classList.add('listening');btn.textContent='🎙 '+tt('استمع إليك الآن…');if(out)out.innerHTML=tt('استمع إليك الآن…');
  try{
   var heard=await recognizeSpeechText(lang||'fr');
@@ -802,7 +826,7 @@ function nextRescueQuestion(){
  document.querySelectorAll('[data-rescue]').forEach(function(b){b.onclick=function(){var ok=b.dataset.rescue===answer;if(ok)st.score++;b.classList.add(ok?'good':'bad');document.querySelectorAll('[data-rescue]').forEach(function(x){if(x.dataset.rescue===answer)x.classList.add('good');x.disabled=true});if(ok)speakOnce(o.x.target,null,o.x.lang);setTimeout(function(){st.round++;if(st.round>=st.total)gameFinish(tt('إنقاذ الكلمات والعبارات'),st.score,st.total);else nextRescueQuestion()},900)}});
 }
 function openSheet(html){document.getElementById('sheet').innerHTML=html;document.getElementById('sheetBg').classList.add('show');localizeInterface()}
-function closeSheet(){stopGameSpeechLoop();stopWordLoop();var bg=document.getElementById('sheetBg'),was=!!(bg&&bg.classList.contains('show'));if(bg)bg.classList.remove('show');return was}
+function closeSheet(){stopGameSpeechLoop();stopWordLoop();stopSpelling();var bg=document.getElementById('sheetBg'),was=!!(bg&&bg.classList.contains('show'));if(bg)bg.classList.remove('show');return was}
 function openVoiceSettings(){
  function group(lang,i){var voices=EDGE_VOICE_OPTIONS[lang]||[],cur=storedVoice(lang),opts=voices.concat([['device','صوت الجهاز']]);return '<details class="voicegroup" '+(i<3?'open':'')+'><summary><b>'+esc(EDGE_LANG_NAMES[lang]||lang)+'</b> <span class="meta">'+voices.length+' صوت</span></summary><select class="field" data-voicesel="'+lang+'">'+opts.map(function(x){return '<option value="'+x[0]+'" '+(cur===x[0]?'selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select><button class="ghost" data-testvoice="'+lang+'">تجربة</button></details>'}
  var langs=Object.keys(EDGE_VOICE_OPTIONS);
