@@ -883,12 +883,20 @@ window.exportMp3=async function(){
    var r=await p.exportConversation({itemsJson:JSON.stringify(items),name:fname});
    if(!(await shareNativeMp3(r.path,lesson.name)))toast('انحفظ الملف: '+r.path);
   }else{
-   var parts=[];
-   for(var i=0;i<items.length;i++){
-    activeStatus('عم جهز MP3 '+(i+1)+'/'+items.length);
-    var a=await EdgeTTS.audio(items[i].text,edgeLang(items[i].lang),items[i].voice);
-    var b=await (await fetch(a.url)).blob();parts.push(b);
+   var parts=new Array(items.length), done=0;
+   async function worker(queue){
+    while(queue.length){
+     var idx=queue.shift();
+     try{
+      var a=await EdgeTTS.audio(items[idx].text,edgeLang(items[idx].lang),items[idx].voice);
+      parts[idx]=await (await fetch(a.url)).blob();
+     }catch(e){ parts[idx]=new Blob([]); }
+     done++;activeStatus('عم جهز MP3 '+done+'/'+items.length);
+    }
    }
+   var queue=items.map(function(_,i){return i});
+   await Promise.all([worker(queue.slice()),worker(queue.slice()),worker(queue.slice()),worker(queue.slice())]);
+   parts=parts.filter(function(b){return b&&b.size>0});
    var blob=new Blob(parts,{type:'audio/mpeg'}),url=URL.createObjectURL(blob);
    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([blob],fname+'.mp3',{type:'audio/mpeg'})]})){
     await navigator.share({files:[new File([blob],fname+'.mp3',{type:'audio/mpeg'})],title:lesson.name});
