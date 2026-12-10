@@ -1085,14 +1085,40 @@ function vidDecodeAudio(file, cb){
   fr.onerror=function(){ cb('read error'); };
   fr.readAsArrayBuffer(file);
 }
+function trLangOf(flag){
+  if(flag==='🇸🇾') return 'ar';
+  if(flag==='🇺🇸'||flag==='🇬🇧') return 'en';
+  if(flag==='🇩🇪') return 'de';
+  if(flag==='🇪🇸') return 'es';
+  if(flag==='🇮🇹') return 'it';
+  if(flag==='🇹🇷') return 'tr';
+  return 'fr';
+}
 function renderVidSubs(){
   var box=$('vidsubs');
   if(!box) return;
   var h='';
   vidSubs.forEach(function(sg,i){
-    h+='<div class="subline" data-i="'+i+'" style="display:flex;align-items:center;gap:6px;padding:7px 8px;margin-bottom:6px;background:var(--glass);border-radius:10px;border:1px solid transparent;cursor:pointer;max-width:100%;overflow:hidden" onclick="vidSeek('+sg.start+')">'+
-     '<button class="flagbtn" onclick="event.stopPropagation();flagLoop(this,this.dataset.t,\'fr\')" data-t="'+esc(sg.text)+'">🇫🇷</button>'+
-     '<span style="flex:1;font-size:.92rem;line-height:1.5;min-width:0;word-wrap:break-word;overflow-wrap:anywhere">'+esc(sg.text)+(sg.tr?'<br><span dir="auto" style="color:#7dd3fc;font-size:.85rem">'+esc(sg.tr).replace(/\n/g,'<br>')+'</span>':'')+'</span>'+
+    var rows='';
+    /* French row: flag beside its own line */
+    rows+='<div style="display:flex;align-items:flex-start;gap:6px">'+
+     '<button class="flagbtn" onclick="event.stopPropagation();flagLoop(this,this.dataset.t,this.dataset.l)" data-t="'+esc(sg.text)+'" data-l="fr">🇫🇷</button>'+
+     '<span style="flex:1;font-size:.92rem;line-height:1.5;min-width:0;word-wrap:break-word;overflow-wrap:anywhere">'+esc(sg.text)+'</span></div>';
+    /* translation rows: each flag loops its own language */
+    if(sg.tr){
+      sg.tr.split('\n').forEach(function(tl){
+        if(!tl.trim()) return;
+        var fm=tl.match(/^(\S+)/u);
+        var flag=fm?fm[1]:'';
+        var lang=trLangOf(flag);
+        var clean=tl.replace(/^[🇫🇷🇸🇾🇺🇸🇬🇧🇩🇪🇪🇸🇮🇹🇹🇷\u200d\ufe0f]+\s*/u,'');
+        rows+='<div style="display:flex;align-items:flex-start;gap:6px;margin-top:3px">'+
+         '<button class="flagbtn" onclick="event.stopPropagation();flagLoop(this,this.dataset.t,this.dataset.l)" data-t="'+esc(clean)+'" data-l="'+lang+'">'+flag+'</button>'+
+         '<span dir="auto" style="flex:1;color:#7dd3fc;font-size:.85rem;line-height:1.5;min-width:0;word-wrap:break-word;overflow-wrap:anywhere">'+esc(clean)+'</span></div>';
+      });
+    }
+    h+='<div class="subline" data-i="'+i+'" style="display:flex;align-items:flex-start;gap:6px;padding:7px 8px;margin-bottom:6px;background:var(--glass);border-radius:10px;border:1px solid transparent;cursor:pointer;max-width:100%;overflow:hidden" onclick="vidSeek('+sg.start+')">'+
+     '<div style="flex:1;min-width:0">'+rows+'</div>'+
      '<button onclick="event.stopPropagation();trainPhrase(this.dataset.t,\'fr-FR\')" data-t="'+esc(sg.text)+'" style="background:none;border:none;color:#4ade80;cursor:pointer;font-size:.9rem;padding:2px">🎤</button>'+
      '<button onclick="event.stopPropagation();editSub('+i+')" style="background:none;border:none;color:#fbbf24;cursor:pointer;font-size:.8rem;padding:2px">✏️</button>'+
      '<button onclick="event.stopPropagation();trSub('+i+')" style="background:none;border:none;color:#7dd3fc;cursor:pointer;font-size:.8rem;padding:2px">⇄</button>'+
