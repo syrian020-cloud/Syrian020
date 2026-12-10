@@ -658,6 +658,7 @@ async function spellWordTraining(w){
  if(token===spellToken){
   if(display)display.textContent=letters.join(' ');
   await speakAudio(raw,lang,null).catch(function(){});
+  if(token===spellToken)toggleWordLoop(w);
  }
  w.classList.remove('spelling');
 }
@@ -665,7 +666,7 @@ function openPronunciationTraining(text,lang){
  stopWordLoop();stopPhraseLoop();stopGameSpeechLoop();stopSpeech();
  openSheet('<header><h3>🎤 '+tt('تدريب النطق')+'</h3><button class="iconbtn" id="closeSheet">✕</button></header><div class="trainbox"><div><div class="label">'+tt('النص المطلوب')+'</div><div class="trainphrase">'+wordSpans(text,lang)+'</div></div><div class="spelldisplay" id="spellDisplay"></div><div class="actions"><button class="ghost" id="trainListen">🔊 '+tt('استمع للعبارة')+'</button><button class="ghost" id="trainLoop">🔁 LOOP</button></div><button class="primary bigmic" id="trainMic">🎤 '+tt('ابدأ التسجيل')+'</button><div class="trainresult" id="trainResult">'+tt('انطق العبارة بعد بدء التسجيل')+'</div></div>');
  bindSpeech(document.getElementById('sheet'));
- document.querySelectorAll('.trainphrase .w').forEach(function(w){w.onclick=function(e){e.stopPropagation();spellWordTraining(w)};w.ondblclick=function(e){e.stopPropagation();spellWordTraining(w)}});
+ document.querySelectorAll('.trainphrase .w').forEach(function(w){w.onclick=function(e){e.stopPropagation();if(activeWordLoop===w){stopWordLoop();stopSpelling();stopSpeech();return}spellWordTraining(w)};w.ondblclick=function(e){e.stopPropagation();if(activeWordLoop===w){stopWordLoop();stopSpelling();stopSpeech();return}spellWordTraining(w)}});
  document.getElementById('closeSheet').onclick=closeSheet;
  document.getElementById('trainListen').onclick=function(){speakOnce(text,null,lang)};
  var loopBtn=document.getElementById('trainLoop');loopBtn.dataset.loopsay=text;loopBtn.dataset.lang=lang;loopBtn.onclick=function(){togglePhraseLoop(loopBtn)};
