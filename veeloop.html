@@ -849,6 +849,12 @@ function seqItems(lesson){
  });
  return items;
 }
+window.pickVideo=function(id){
+ var l=lessonById(id);if(!l)return;
+ var inp=document.createElement('input');inp.type='file';inp.accept='video/*,audio/*';
+ inp.onchange=function(){var f=inp.files&&inp.files[0];if(f)attachVideo(l,f)};
+ inp.click();
+};
 window.attachVideo=function(l,file){
  var ext=(file.name.match(/\.[a-z0-9]+$/i)||['.mp4'])[0];
  var path='veeloop_vid_'+l.id+ext;
@@ -1057,7 +1063,7 @@ function renderLesson(){
  fab.classList.add('hide');playerbar.classList.add('show');
  var chars=(l.characters||[]).map(function(c){return charDisplayName(l,c)}).join('، '),mode=playMode(),usedSpeakers={};
  allLines(l).forEach(function(line){if(line.speakerId)usedSpeakers[line.speakerId]=1});var singleSpeaker=Object.keys(usedSpeakers).length<=1;
- var html='<div class="back"><button class="iconbtn" data-nav="folder">‹</button><div class="title"><h2>'+esc(l.name)+'</h2><p>'+countLines(l)+' '+T('lines')+' · '+esc(chars)+'</p></div><button class="iconbtn" data-menu-lesson="'+l.id+'">⋮</button></div>'+
+ var html='<div class="back"><button class="iconbtn" data-nav="folder">‹</button><div class="title"><h2>'+esc(l.name)+'</h2><p>'+countLines(l)+' '+T('lines')+' · '+esc(chars)+'</p></div><button class="iconbtn" onclick="pickVideo(\''+l.id+'\')" title="إرفاق فيديو/صوت">🎬</button><button class="iconbtn" data-menu-lesson="'+l.id+'">⋮</button></div>'+
  (l.vpath?'<div style="margin:8px 0"><video id="lessonVid" controls playsinline style="width:100%;border-radius:16px;background:#000;max-height:30vh"></video><div style="display:flex;gap:7px;align-items:center;margin-top:6px"><button class="pill" id="vidMuteBtn" onclick="toggleVidMute()">'+(vidMuted()?'🔇':'🔊')+'</button><span id="vidMuteLbl" class="small" style="flex:1">'+(vidMuted()?(uiLang()==='ar'?'صوت الفيديو مكتم — الدبلجة بأصوات الشخصيات':uiLang()==='fr'?'Vidéo muette — doublage par les voix':'Video muted — Edge voices dub'):(uiLang()==='ar'?'صوت الفيديو الأصلي شغال':uiLang()==='fr'?'Son original activé':'Original audio on'))+'</span><button class="pill" id="stampBtn" onclick="toggleStamp()">⏱ '+(uiLang()==='ar'?'توقيت':uiLang()==='fr'?'Synchro':'Stamp')+'</button></div></div>':'')+
  '<div class="toolbar"><span class="pill on">🎭 '+T('chars')+': '+l.characters.length+'</span><span class="pill">🔊 <select id="playMode">'+playModeOptions(l).map(function(o){return '<option value="'+o[0]+'">'+esc(o[1])+'</option>'}).join('')+'</select></span><button class="pill" data-edit-chars="'+l.id+'">'+T('voices')+'</button></div>';
  l.scenes.forEach(function(sc){
