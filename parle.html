@@ -960,16 +960,7 @@ window.vidTranscribe=function(){
           if(!vidSubs.length && out && out.text) vidSubs.push({start:0,end:0,text:out.text});
           prog.innerHTML='✅ '+vidSubs.length+' '+T('سطراً','lignes','lines')+' <button onclick="editAllSubs()" style="background:none;border:none;color:#fbbf24;cursor:pointer;font-size:.95rem;padding:2px 6px">✏️ '+T('تعديل الكل','Tout modifier','Edit all')+'</button>';
           renderVidSubs();
-          var sv=$('vidstage');
-          if(sv && !$('vidSaveBtn')){
-            var bb=document.createElement('button');
-            bb.id='vidSaveBtn';
-            bb.className='bigbtn';
-            bb.style.background='linear-gradient(135deg,#34d399,#22d3ee)';
-            bb.textContent='💾 '+T('حفظ كدرس في مجلد','Sauvegarder comme leçon','Save as lesson');
-            bb.onclick=vidSaveUI;
-            sv.appendChild(bb);
-          }
+          vidAddSaveBtn();
         }).catch(function(e){
           prog.textContent='❌ '+(e&&e.message?e.message:'transcription error');
         });
@@ -1024,13 +1015,29 @@ window.vidPasteUI=function(){
   h+='<button class="sheetbtn" onclick="vidPasteOk()">✅ '+T('استيراد','Importer','Import')+'</button>';
   openSheet(h);
 };
+window.vidAddSaveBtn=function(){
+  var sv=$('vidstage');
+  if(sv && !$('vidSaveBtn')){
+    var bb=document.createElement('button');
+    bb.id='vidSaveBtn';
+    bb.className='bigbtn';
+    bb.style.background='linear-gradient(135deg,#34d399,#22d3ee)';
+    bb.textContent='💾 '+T('حفظ كدرس في مجلد','Sauvegarder comme leçon','Save as lesson');
+    bb.onclick=vidSaveUI;
+    sv.appendChild(bb);
+  }
+};
 window.vidPasteOk=function(){
   var raw=($('pastetxt')&&$('pastetxt').value)||'';
   var out=parseSubsText(raw);
   closeSheet();
   if(!out.length){ alert(T('لم يُقرأ أي مقطع — تأكد من الصيغة','Aucun segment lu','No segments parsed')); return; }
+  if(!vidObj.url){ alert(T('اختر الفيديو أولاً ثم ألصق النص','Choisis la vidéo d\'abord','Pick the video first')); return; }
   vidSubs=out;
   renderVidSubs();
+  var prog=$('vidprog');
+  if(prog) prog.innerHTML='✅ '+vidSubs.length+' '+T('سطراً','lignes','lines')+' <button onclick="editAllSubs()" style="background:none;border:none;color:#fbbf24;cursor:pointer;font-size:.95rem;padding:2px 6px">✏️ '+T('تعديل الكل','Tout modifier','Edit all')+'</button>';
+  vidAddSaveBtn();
 };
 function vidModelPicker(){
   var cur=vidModel();
