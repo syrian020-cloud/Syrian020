@@ -994,10 +994,14 @@ window.parseSubsText=function(raw){
       return;
     }
     if(!cur) cur={start:0, end:2, text:'', tr:''};
-    var isFr=/^🇫🇷/u.test(ln);
+    var fm=ln.match(/^([🇫🇷🇸🇾🇺🇸🇬🇧🇩🇪🇪🇸🇮🇹🇹🇷])/u);
     var isOther=/^[🇸🇾🇺🇸🇬🇧🇩🇪🇪🇸🇮🇹🇹🇷]/u.test(ln);
     var clean=ln.replace(/^[🇫🇷🇸🇾🇺🇸🇬🇧🇩🇪🇪🇸🇮🇹🇹🇷\u200d\ufe0f]+\s*/u,'');
-    if(isFr || (!isOther && !cur.text)){
+    if(!cur.text && (!isOther || /^🇫🇷/u.test(ln))){
+      /* main line: whatever its flag, it is the segment's own language */
+      if(fm) cur.flag=fm[1];
+      cur.text+=(cur.text?' ':'')+clean;
+    } else if(!cur.text){
       cur.text+=(cur.text?' ':'')+clean;
     } else {
       cur.tr+=(cur.tr?'\n':'')+ln;
@@ -1084,6 +1088,10 @@ function vidDecodeAudio(file, cb){
   fr.onerror=function(){ cb('read error'); };
   fr.readAsArrayBuffer(file);
 }
+function srOf(lang){
+  var m={fr:'fr-FR',ar:'ar-SA',en:'en-US',de:'de-DE',es:'es-ES',it:'it-IT',tr:'tr-TR'};
+  return m[lang]||'fr-FR';
+}
 function trLangOf(flag){
   if(flag==='🇸🇾') return 'ar';
   if(flag==='🇺🇸'||flag==='🇬🇧') return 'en';
@@ -1100,9 +1108,11 @@ function renderVidSubs(){
   vidSubs.forEach(function(sg,i){
     var rows='';
     /* French row: flag beside its own line */
+    var mainFlag=sg.flag||'🇫🇷';
+    var mainLang=trLangOf(mainFlag);
     rows+='<div style="display:flex;align-items:flex-start;gap:6px">'+
-     '<button class="flagbtn" onclick="event.stopPropagation();flagLoop(this,this.dataset.t,this.dataset.l)" data-t="'+esc(sg.text)+'" data-l="fr">🇫🇷</button>'+
-     '<span style="flex:1;font-size:.92rem;line-height:1.5;min-width:0;word-wrap:break-word;overflow-wrap:anywhere">'+esc(sg.text)+'</span></div>';
+     '<button class="flagbtn" onclick="event.stopPropagation();flagLoop(this,this.dataset.t,this.dataset.l)" data-t="'+esc(sg.text)+'" data-l="'+mainLang+'">'+mainFlag+'</button>'+
+     '<span dir="auto" style="flex:1;font-size:.92rem;line-height:1.5;min-width:0;word-wrap:break-word;overflow-wrap:anywhere">'+esc(sg.text)+'</span></div>';
     /* translation rows: each flag loops its own language */
     if(sg.tr){
       sg.tr.split('\n').forEach(function(tl){
@@ -1118,7 +1128,7 @@ function renderVidSubs(){
     }
     h+='<div class="subline" data-i="'+i+'" style="display:flex;align-items:flex-start;gap:6px;padding:7px 8px;margin-bottom:6px;background:var(--glass);border-radius:10px;border:1px solid transparent;cursor:pointer;max-width:100%;overflow:hidden" onclick="vidSeek('+sg.start+')">'+
      '<div style="flex:1;min-width:0">'+rows+'</div>'+
-     '<button onclick="event.stopPropagation();trainPhrase(this.dataset.t,\'fr-FR\')" data-t="'+esc(sg.text)+'" style="background:none;border:none;color:#4ade80;cursor:pointer;font-size:.9rem;padding:2px">🎤</button>'+
+     '<button onclick="event.stopPropagation();trainPhrase(this.dataset.t,this.dataset.sl)" data-t="'+esc(sg.text)+'" data-sl="'+srOf(mainLang)+'" style="background:none;border:none;color:#4ade80;cursor:pointer;font-size:.9rem;padding:2px">🎤</button>'+
      '<button onclick="event.stopPropagation();editSub('+i+')" style="background:none;border:none;color:#fbbf24;cursor:pointer;font-size:.8rem;padding:2px">✏️</button>'+
      '<button onclick="event.stopPropagation();trSub('+i+')" style="background:none;border:none;color:#7dd3fc;cursor:pointer;font-size:.8rem;padding:2px">⇄</button>'+
      '<span style="font-size:.7rem;color:var(--text2)">'+fmtTime(sg.start)+'</span></div>';
@@ -1140,7 +1150,7 @@ window.openLessonStudio=function(lid){
     FS.getUri({path:lsn.vpath, directory:'DATA'}).then(function(res){
       vidObj.url=Capacitor.convertFileSrc(res.uri);
       vidObj.file=null;
-      vidSubs=(lsn.vsubs||[]).map(function(sg){ return {start:sg.start, end:sg.end, text:sg.text, tr:sg.tr||''}; });
+      vidSubs=(lsn.vsubs||[]).map(function(sg){ return {start:sg.start, end:sg.end, text:sg.text, tr:sg.tr||'', flag:sg.flag||''}; });
       var st=$('vidstage');
       st.innerHTML='<video id="vidplayer" controls playsinline style="width:100%;border-radius:12px;margin:10px 0;background:#000;max-height:32vh"></video>'+
        '<div id="vidprog" style="font-size:.82rem;color:var(--text2);margin:6px 0">📁 '+esc(lsn.name)+'</div>'+
@@ -1186,7 +1196,7 @@ window.vidDoSave=function(fid){
     return ln;
   }).join('\n');
   var lid='l'+Date.now();
-  var lesson={id:lid, name:name, text:text, lang:'fr', vsubs:vidSubs.map(function(sg){ return {start:sg.start, end:sg.end, text:sg.text, tr:sg.tr||''}; })};
+  var lesson={id:lid, name:name, text:text, lang:'fr', vsubs:vidSubs.map(function(sg){ return {start:sg.start, end:sg.end, text:sg.text, tr:sg.tr||'', flag:sg.flag||''}; })};
   f.lessons.push(lesson);
   function finish(){
     saveData(d);
