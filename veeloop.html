@@ -1189,6 +1189,25 @@ function renderLesson(){
     applyVidMute(v,vidMuted());
     v.ontimeupdate=function(){vidDubSync(v)};
     v.onplay=function(){if(v.currentTime<1){dubSeq.idx=0;dubSeq.busy=false}};
+    v.onpause=function(){
+     if(playback.full)return;
+     if(window.EdgeTTS)EdgeTTS.stop();
+     dubSeq.busy=false;dubState.lastLine=null;
+    };
+    v.onseeked=function(){
+     if(playback.full)return;
+     if(window.EdgeTTS)EdgeTTS.stop();
+     dubSeq.busy=false;dubState.lastLine=null;
+     var lesson=lessonById(state.lessonId);
+     if(lesson){
+      var lines=allLines(lesson).filter(function(l){return lineLangs(l).length});
+      var stamped=lines.some(function(l){return l.t!=null});
+      if(!stamped&&v.duration&&lines.length){
+       dubSeq.idx=Math.min(lines.length-1,Math.floor(v.currentTime/v.duration*lines.length));
+      }
+     }
+     if(!v.paused)vidDubSync(v);
+    };
     function measureVid(){
      var w=document.getElementById('vidWrap');
      if(w){
