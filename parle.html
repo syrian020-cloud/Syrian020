@@ -1127,38 +1127,38 @@ function parseT(str){
 window.editAllOk=function(){
   var raw=($('edall')&&$('edall').value)||'';
   if(!raw.trim()){ closeSheet(); return; }
-  /* split into blocks separated by blank lines */
-  var blocks=raw.split(/\n\s*\n/).map(function(b){ return b.trim(); }).filter(Boolean);
+  var lines=raw.split('\n').map(function(x){ return x.trim(); }).filter(Boolean);
   var out=[];
-  blocks.forEach(function(blk,bi){
-    var lines=blk.split('\n').map(function(x){ return x.trim(); }).filter(Boolean);
-    var st=null, en=null, fr='', tr='';
-    lines.forEach(function(ln){
-      var tm=ln.match(/^(\d{1,2}:\d{2})\s*(?:–|-|→|to)\s*(\d{1,2}:\d{2}|النهاية)/);
-      if(tm && st===null){
-        st=parseT(tm[1]);
-        en=parseT(tm[2])||(st+2);
-        return;
-      }
-      var stripFlag=ln.replace(/^[🇫🇷🇸🇾🇺🇸🇬🇧🇩🇪🇪🇸🇮🇹🇹🇷\u200d\ufe0f]+\s*/u,'');
-      if(/^🇫🇷/.test(ln) || (!fr && st!==null && !/^[🇸🇾🇺🇸🇬🇧🇩🇪🇪🇸🇮🇹🇹🇷]/u.test(ln))){
-        fr+=(fr?' ':'')+stripFlag;
-      } else if(!fr){
-        fr=stripFlag;
-      } else {
-        tr+=(tr?'\n':'')+ln;
-      }
-    });
-    if(!fr) return;
-    var prev=vidSubs[bi];
-    out.push({
-      start:(st!==null?st:(prev?prev.start:0)),
-      end:(en!==null?en:(prev?prev.end:0)),
-      text:fr,
-      tr:tr||(prev?prev.tr:'')
-    });
+  var cur=null;
+  function pushCur(){ if(cur && cur.text) out.push(cur); cur=null; }
+  lines.forEach(function(ln){
+    var tm=ln.match(/^(\d{1,2}):(\d{2})\s*(?:–|-|→|to)\s*(?:(\d{1,2}):(\d{2})|النهاية)/);
+    if(tm){
+      pushCur();
+      var st=parseInt(tm[1])*60+parseInt(tm[2]);
+      var en=tm[3]!==undefined ? parseInt(tm[3])*60+parseInt(tm[4]) : st+2;
+      cur={start:st, end:en, text:'', tr:''};
+      return;
+    }
+    if(!cur){
+      /* text before any time line: start an untimed segment */
+      cur={start:0, end:2, text:'', tr:''};
+    }
+    var isFr=/^🇫🇷/u.test(ln);
+    var isOther=/^[🇸🇾🇺🇸🇬🇧🇩🇪🇪🇸🇮🇹🇹🇷]/u.test(ln);
+    var clean=ln.replace(/^[🇫🇷🇸🇾🇺🇸🇬🇧🇩🇪🇪🇸🇮🇹🇹🇷\u200d\ufe0f]+\s*/u,'');
+    if(isFr || (!isOther && !cur.text)){
+      cur.text+=(cur.text?' ':'')+clean;
+    } else {
+      cur.tr+=(cur.tr?'\n':'')+ln;
+    }
   });
+  pushCur();
   if(!out.length){ closeSheet(); return; }
+  /* fill missing timings from neighbours */
+  for(var i=0;i<out.length;i++){
+    if(out[i].end<=out[i].start) out[i].end=out[i].start+2;
+  }
   out.sort(function(a,b){ return a.start-b.start; });
   vidSubs=out;
   closeSheet();
