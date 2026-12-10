@@ -1031,7 +1031,12 @@ function playConversation(loop){
  stopAll();var run=++playback.run;playback.full=true;playback.loop=loop;
  if(loop)$('#loopAll').classList.add('on');$('#stopAll').classList.add('on');
  var vid=$('#lessonVid');
- if(vid)vid.play().catch(function(){});
+ if(vid){
+  applyVidMute(vid,true);
+  var mb=$('#vidMuteBtn');if(mb)mb.textContent='🔇';
+  var ml=$('#vidMuteLbl');if(ml)ml.textContent=(uiLang()==='ar'?'صوت الفيديو مكتم — الدبلجة بأصوات الشخصيات':uiLang()==='fr'?'Vidéo muette — doublage par les voix':'Video muted — Edge voices dub');
+  vid.play().catch(function(){});
+ }
  async function round(){
   for(var i=0;i<items.length;i++){
    if(run!==playback.run)return;
