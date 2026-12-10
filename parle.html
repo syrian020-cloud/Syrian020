@@ -1423,6 +1423,13 @@ function liveSrcPicker(){
   opts.forEach(function(o){ h+='<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>'; });
   return h+'</select>';
 }
+function liveSrcLang(){
+  return (localStorage.getItem('parle_livelang')||'fr-FR').split('-')[0];
+}
+function liveSrcFlag(){
+  var l=liveSrcLang();
+  return l==='fr'?'🇫🇷':l==='ar'?'🇸🇾':l==='en'?'🇺🇸':l==='de'?'🇩🇪':l==='es'?'🇪🇸':l==='it'?'🇮🇹':l==='tr'?'🇹🇷':l==='ru'?'🇷🇺':l==='pt'?'🇵🇹':'🏳';
+}
 function renderLive(){
   var fr=$('livefr');
   if(!fr) return;
@@ -1431,7 +1438,7 @@ function renderLive(){
     var sub=sg.ar
       ?'<div dir="rtl" style="margin-top:4px;padding-top:4px;border-top:1px solid var(--line);color:#7dd3fc;font-size:.9rem">'+esc(sg.ar)+'</div>'
       :'<div style="margin-top:4px;padding-top:4px;border-top:1px solid var(--line)"><button onclick="trSeg('+idx+')" style="background:none;border:none;color:#7dd3fc;font-size:.82rem;cursor:pointer;padding:0">⇄ '+('ترجم')+'</button></div>';
-    hf+='<div style="margin-bottom:8px;padding:8px 10px;background:var(--glass);border-radius:10px">'+esc(sg.fr)+sub+'</div>';
+    hf+='<div style="margin-bottom:8px;padding:8px 10px;background:var(--glass);border-radius:10px"><div style="display:flex;align-items:flex-start;gap:6px"><button class="flagbtn" onclick="flagLoop(this,this.dataset.t,this.dataset.l)" data-t="'+esc(sg.fr)+'" data-l="'+liveSrcLang()+'">'+liveSrcFlag()+'</button><span dir="auto" style="flex:1;min-width:0">'+esc(sg.fr)+'</span></div>'+sub+'</div>';
   });
   if(liveCur) hf+='<div style="padding:8px 10px;border:1px dashed var(--line);border-radius:10px;color:var(--text2)">'+esc(liveCur)+'</div>';
   fr.innerHTML=hf||'<div style="color:var(--text2);text-align:center;padding:20px">…</div>';
