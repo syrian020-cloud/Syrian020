@@ -995,13 +995,10 @@ window.parseSubsText=function(raw){
     }
     if(!cur) cur={start:0, end:2, text:'', tr:''};
     var fm=ln.match(/^([🇫🇷🇸🇾🇺🇸🇬🇧🇩🇪🇪🇸🇮🇹🇹🇷])/u);
-    var isOther=/^[🇸🇾🇺🇸🇬🇧🇩🇪🇪🇸🇮🇹🇹🇷]/u.test(ln);
     var clean=ln.replace(/^[🇫🇷🇸🇾🇺🇸🇬🇧🇩🇪🇪🇸🇮🇹🇹🇷\u200d\ufe0f]+\s*/u,'');
-    if(!cur.text && (!isOther || /^🇫🇷/u.test(ln))){
-      /* main line: whatever its flag, it is the segment's own language */
+    if(!cur.text){
+      /* main line: whatever its flag/language, it is the segment's own */
       if(fm) cur.flag=fm[1];
-      cur.text+=(cur.text?' ':'')+clean;
-    } else if(!cur.text){
       cur.text+=(cur.text?' ':'')+clean;
     } else {
       cur.tr+=(cur.tr?'\n':'')+ln;
