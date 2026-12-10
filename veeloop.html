@@ -1016,6 +1016,8 @@ function vidDubSync(v){
  var lang=lineLangs(line)[0];
  if(!line[lang]){dubSeq.idx++;vidDubSync(v);return}
  dubSeq.busy=true;
+ dubSeq.times=dubSeq.times||{};
+ dubSeq.times[dubSeq.idx]=ct;
  var voice=voiceForLine(lesson,line,lang);
  highlight(line.id,lang);
  speakText(line[lang],lang,voice).catch(function(){}).then(function(){
@@ -1188,7 +1190,7 @@ function renderLesson(){
    if(v){
     applyVidMute(v,vidMuted());
     v.ontimeupdate=function(){vidDubSync(v)};
-    v.onplay=function(){if(v.currentTime<1){dubSeq.idx=0;dubSeq.busy=false}};
+    v.onplay=function(){if(v.currentTime<1){dubSeq.idx=0;dubSeq.busy=false;dubSeq.times={}}};
     v.onpause=function(){
      if(playback.full)return;
      if(window.EdgeTTS)EdgeTTS.stop();
@@ -1203,7 +1205,14 @@ function renderLesson(){
       var lines=allLines(lesson).filter(function(l){return lineLangs(l).length});
       var stamped=lines.some(function(l){return l.t!=null});
       if(!stamped&&v.duration&&lines.length){
-       dubSeq.idx=Math.min(lines.length-1,Math.floor(v.currentTime/v.duration*lines.length));
+       var ct2=v.currentTime,bestIdx=-1;
+       if(dubSeq.times){
+        Object.keys(dubSeq.times).forEach(function(k){
+         if(dubSeq.times[k]<=ct2+0.5&&+k>bestIdx)bestIdx=+k;
+        });
+       }
+       if(bestIdx>=0)dubSeq.idx=bestIdx;
+       else dubSeq.idx=Math.min(lines.length-1,Math.floor(ct2/v.duration*lines.length));
       }
      }
      if(!v.paused)vidDubSync(v);
