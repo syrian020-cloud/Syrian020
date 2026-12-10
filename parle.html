@@ -1412,6 +1412,13 @@ function tr8nMyMem(text, cb){
      cb(t);
    }).catch(function(){ cb(''); });
 }
+function liveSrcPicker(){
+  var cur=localStorage.getItem('parle_livelang')||'fr-FR';
+  var opts=[['fr-FR','🇫🇷 Français'],['ar-SA','🇸🇾 العربية'],['en-US','🇺🇸 English'],['de-DE','🇩🇪 Deutsch'],['es-ES','🇪🇸 Español'],['it-IT','🇮🇹 Italiano'],['tr-TR','🇹🇷 Türkçe']];
+  var h='<select class="inp" style="width:auto;display:inline-block;padding:4px 8px;font-weight:800" onchange="localStorage.setItem(\'parle_livelang\',this.value)">';
+  opts.forEach(function(o){ h+='<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>'; });
+  return h+'</select>';
+}
 function renderLive(){
   var fr=$('livefr');
   if(!fr) return;
@@ -1435,7 +1442,7 @@ function liveLoop(){
   var wd=setTimeout(function(){
     if(liveActive){ try{ SR.stop(); }catch(e){} }
   }, 5000);
-  SR.start({language:'fr-FR', maxResults:1, partialResults:false, popup:false, prompt:''}).then(function(res){
+  SR.start({language:(localStorage.getItem('parle_livelang')||'fr-FR'), maxResults:1, partialResults:false, popup:false, prompt:''}).then(function(res){
     clearTimeout(wd);
     if(!liveActive) return;
     var finalTxt='';
@@ -1477,7 +1484,7 @@ function viewLive(){
   mc.innerHTML=
    '<div class="card" style="font-size:.85rem;color:var(--text2)" dir="'+(LANG==='ar'?'rtl':'ltr')+'">📝 '+T('استماع مباشر — يستمع للفرنسية باستمرار ويكتبها فوق ويترجمها للعربية تحت. اضغط الميكروفون للبدء ولا يتوقف حتى تضغطه مجدداً.','Écoute directe — transcription française en haut, traduction arabe en bas.','Live listening — French transcript on top, Arabic translation below.')+'</div>'+
    '<div style="text-align:center;margin:10px 0"><button id="livemic" class="micbtn" style="width:74px;height:74px;font-size:1.9rem" onclick="liveToggle()">🎤</button><div id="livestatus" class="micst"></div></div>'+
-   '<div style="font-weight:800;margin-bottom:4px">🇫🇷 Français <span style="color:#7dd3fc">⇄</span> '+trLangPicker()+'</div>'+
+   '<div style="font-weight:800;margin-bottom:4px">'+liveSrcPicker()+' <span style="color:#7dd3fc">⇄</span> '+trLangPicker()+'</div>'+
    '<div id="livefr" style="overflow-y:auto;font-size:.95rem;line-height:1.6;height:56vh"></div>';
   renderLive();
 }
