@@ -693,7 +693,7 @@ function viewFolder(fid){
   f.lessons.forEach(function(l){
     var lg=trLang(l.lang||'fr');
     var phrases=splitPhrases(l.text);
-    h+='<div class="ficon" onclick="nav(viewLesson,[\''+fid+'\',\''+l.id+'\'],\'📖 \'+this.dataset.nm)" data-nm="'+esc(l.name||'')+'"><button class="dotsbtn" onclick="lessonMenu(\''+fid+'\',\''+l.id+'\',event)">⋮</button><span class="fem">📖</span><div class="fnm">'+esc(l.name||phrases[0]||'')+'</div><div class="fct">'+lg.flag+' '+phrases.length+' '+T('عبارة','phrases','phrases')+'</div></div>';
+    h+='<div class="ficon" onclick="'+(l.vpath?('openLessonStudio(\''+l.id+'\')'):('nav(viewLesson,[\''+fid+'\',\''+l.id+'\'],\'📖 \'+this.dataset.nm)'))+'" data-nm="'+esc(l.name||'')+'"><button class="dotsbtn" onclick="lessonMenu(\''+fid+'\',\''+l.id+'\',event)">⋮</button><span class="fem">📖</span><div class="fnm">'+esc(l.name||phrases[0]||'')+'</div><div class="fct">'+lg.flag+' '+phrases.length+' '+T('عبارة','phrases','phrases')+'</div></div>';
   });
   h+='</div>';
   show(h);
@@ -707,7 +707,6 @@ function viewLesson(fid,lid){
   var l=null;
   f.lessons.forEach(function(x){ if(x.id===lid) l=x; });
   if(!l){ goBack(); return; }
-  if(l.vpath){ openLessonStudio(lid); return; }
   var lg=trLang(l.lang||'fr');
   var phrases=splitPhrases(l.text);
   var h=''+(l.vpath?'<button class="bigbtn" style="background:linear-gradient(135deg,#f59e0b,#ef4444);margin-bottom:12px" onclick="openLessonStudio(\''+lid+'\')">🎬 '+T('فتح في الاستوديو مع الفيديو','Ouvrir au studio avec la vidéo','Open in studio with video')+'</button>':'')+
