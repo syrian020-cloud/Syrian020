@@ -4,7 +4,10 @@ import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -43,7 +46,9 @@ import okio.ByteString;
  * (the same endpoint edge-tts uses) and writes the MP3 to the app cache.
  * Requires internet. JS side plays the returned file path.
  */
-@CapacitorPlugin(name = "EdgeTTS")
+@CapacitorPlugin(name = "EdgeTTS", permissions = {
+        @Permission(alias = "microphone", strings = {android.Manifest.permission.RECORD_AUDIO})
+})
 public class EdgeTtsPlugin extends Plugin {
 
     private static final String TOKEN = "6A5AA1D4EAFF4E9FB37E23D68491D6F4";
@@ -692,6 +697,105 @@ public class EdgeTtsPlugin extends Plugin {
             throw e;
         } finally {
             try { socket.close(1000, "done"); } catch (Exception ignored) {}
+        }
+    }
+
+
+    private android.speech.SpeechRecognizer speechRecognizer;
+    private PluginCall pendingRecognitionCall;
+
+    @PluginMethod
+    public void recognizeSpeech(PluginCall call) {
+        String lang = call.getString("lang", "fr-FR");
+        if (getPermissionState("microphone") != PermissionState.GRANTED) {
+            requestPermissionForAlias("microphone", call, "microphonePermissionCallback");
+            return;
+        }
+        startSpeechRecognition(call, lang);
+    }
+
+    @PermissionCallback
+    private void microphonePermissionCallback(PluginCall call) {
+        if (getPermissionState("microphone") == PermissionState.GRANTED) {
+            startSpeechRecognition(call, call.getString("lang", "fr-FR"));
+        } else {
+            call.reject("microphone permission denied");
+        }
+    }
+
+    private void startSpeechRecognition(PluginCall call, String lang) {
+        getActivity().runOnUiThread(() -> {
+            finishSpeechRecognition(null, null);
+            if (!android.speech.SpeechRecognizer.isRecognitionAvailable(getContext())) {
+                call.reject("speech recognition unavailable");
+                return;
+            }
+            pendingRecognitionCall = call;
+            speechRecognizer = android.speech.SpeechRecognizer.createSpeechRecognizer(getContext());
+            android.content.Intent intent = new android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                    android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, lang);
+            intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang);
+            intent.putExtra(android.speech.RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, lang);
+            intent.putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
+            intent.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            intent.putExtra(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 800L);
+            intent.putExtra(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1100L);
+            intent.putExtra(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1100L);
+            speechRecognizer.setRecognitionListener(new android.speech.RecognitionListener() {
+                @Override public void onReadyForSpeech(android.os.Bundle params) {}
+                @Override public void onBeginningOfSpeech() {}
+                @Override public void onRmsChanged(float rmsdB) {}
+                @Override public void onBufferReceived(byte[] buffer) {}
+                @Override public void onEndOfSpeech() {}
+                @Override public void onError(int error) {
+                    if (error == android.speech.SpeechRecognizer.ERROR_NO_MATCH
+                            || error == android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
+                        finishSpeechRecognition("", null);
+                    } else {
+                        finishSpeechRecognition(null, "speech error " + error);
+                    }
+                }
+                @Override public void onResults(android.os.Bundle results) {
+                    java.util.ArrayList<String> matches = results.getStringArrayList(android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
+                    finishSpeechRecognition(matches != null && !matches.isEmpty() ? matches.get(0) : "", null);
+                }
+                @Override public void onPartialResults(android.os.Bundle partialResults) {}
+                @Override public void onEvent(int eventType, android.os.Bundle params) {}
+            });
+            try {
+                speechRecognizer.startListening(intent);
+            } catch (Exception e) {
+                finishSpeechRecognition(null, "speech start failed: " + e.getMessage());
+            }
+        });
+    }
+
+    @PluginMethod
+    public void cancelSpeechRecognition(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            finishSpeechRecognition(null, "cancelled");
+            call.resolve();
+        });
+    }
+
+    private void finishSpeechRecognition(String text, String error) {
+        PluginCall pc = pendingRecognitionCall;
+        pendingRecognitionCall = null;
+        if (speechRecognizer != null) {
+            try { speechRecognizer.stopListening(); } catch (Exception ignored) {}
+            try { speechRecognizer.destroy(); } catch (Exception ignored) {}
+            speechRecognizer = null;
+        }
+        if (pc != null) {
+            if (error != null) {
+                pc.reject(error);
+            } else {
+                JSObject out = new JSObject();
+                out.put("text", text == null ? "" : text);
+                pc.resolve(out);
+            }
         }
     }
 
