@@ -880,7 +880,10 @@ function viewVideo(){
   var h='<div class="card" style="font-size:.85rem;color:var(--text2)" dir="'+(LANG==='ar'?'rtl':'ltr')+'">🎬 '+T('ارفع فيديو أو صوتاً — يفرّغه الذكاء الاصطناعي سطوراً متزامنة مع التشغيل، وبجانب كل سطر نطق loop. أول مرة يحتاج إنترنت لتحميل النموذج (~40MB) ثم يعمل دائماً.','Importe une vidéo — transcription IA synchronisée.','Upload video/audio — AI transcription synced line by line.')+'</div>'+
    '<input type="file" id="vidfile" accept="video/*,audio/*" style="display:none" onchange="vidPicked(this)">'+
    '<button class="bigbtn" onclick="document.getElementById(\'vidfile\').click()">📂 '+T('اختيار فيديو / صوت','Choisir vidéo / audio','Pick video / audio')+'</button>'+
-   '<div style="margin:6px 0">⇄ '+trLangPicker()+'</div><div id="vidstage"></div>';
+   '<div style="margin:6px 0">⇄ '+trLangPicker()+'</div>'+
+   '<div style="margin:6px 0">🗣 '+vidSrcPicker()+'</div>'+
+   '<button class="bigbtn" style="background:linear-gradient(135deg,#34d399,#22d3ee);margin-bottom:8px" onclick="vidPasteUI()">📋 '+T('لصق نص جاهز متزامن','Coller un texte synchronisé','Paste synced text')+'</button>'+
+   '<div id="vidstage"></div>';
   show(h);
 }
 window.vidPicked=function(inp){
@@ -912,7 +915,7 @@ window.vidTranscribe=function(){
       if(err2){ prog.textContent='❌ '+err2; return; }
       prog.textContent=T('⏳ التفريغ جارٍ — قد يأخذ دقائق حسب طول المقطع...','⏳ Transcription en cours...','⏳ Transcribing...');
       try{
-        pipe(pcm, {chunk_length_s:30, stride_length_s:5, return_timestamps:true}).then(function(out){
+        pipe(pcm, {chunk_length_s:30, stride_length_s:5, return_timestamps:true, language:(localStorage.getItem('parle_srclang')||'french'), task:'transcribe'}).then(function(out){
           vidSubs=[];
           if(out && out.chunks){
             out.chunks.forEach(function(c){
@@ -951,6 +954,56 @@ function vidModel(){ try{ return localStorage.getItem('parle_wmodel')||'Xenova/w
 window.setVidModel=function(m){
   try{ localStorage.setItem('parle_wmodel', m); }catch(e){}
   whisperPipe=null;
+};
+function vidSrcPicker(){
+  var cur=localStorage.getItem('parle_srclang')||'french';
+  var opts=[['french','🇫🇷 Français'],['arabic','🇸🇾 العربية'],['english','🇺🇸 English'],['german','🇩🇪 Deutsch'],['spanish','🇪🇸 Español'],['italian','🇮🇹 Italiano'],['turkish','🇹🇷 Türkçe']];
+  var h='<select class="inp" style="width:auto;display:inline-block;padding:4px 8px" onchange="localStorage.setItem(\'parle_srclang\',this.value)">';
+  opts.forEach(function(o){ h+='<option value="'+o[0]+'"'+(o[0]===cur?' selected':'')+'>'+o[1]+'</option>'; });
+  return h+'</select>';
+}
+window.parseSubsText=function(raw){
+  var lines=raw.split('\n').map(function(x){ return x.trim(); }).filter(Boolean);
+  var out=[];
+  var cur=null;
+  function pushCur(){ if(cur && cur.text) out.push(cur); cur=null; }
+  lines.forEach(function(ln){
+    var tm=ln.match(/^(\d{1,2}):(\d{2})\s*(?:–|-|→|to)\s*(?:(\d{1,2}):(\d{2})|النهاية)/);
+    if(tm){
+      pushCur();
+      var st=parseInt(tm[1])*60+parseInt(tm[2]);
+      var en=tm[3]!==undefined ? parseInt(tm[3])*60+parseInt(tm[4]) : st+2;
+      cur={start:st, end:en, text:'', tr:''};
+      return;
+    }
+    if(!cur) cur={start:0, end:2, text:'', tr:''};
+    var isFr=/^🇫🇷/u.test(ln);
+    var isOther=/^[🇸🇾🇺🇸🇬🇧🇩🇪🇪🇸🇮🇹🇹🇷]/u.test(ln);
+    var clean=ln.replace(/^[🇫🇷🇸🇾🇺🇸🇬🇧🇩🇪🇪🇸🇮🇹🇹🇷\u200d\ufe0f]+\s*/u,'');
+    if(isFr || (!isOther && !cur.text)){
+      cur.text+=(cur.text?' ':'')+clean;
+    } else {
+      cur.tr+=(cur.tr?'\n':'')+ln;
+    }
+  });
+  pushCur();
+  out.forEach(function(sg){ if(sg.end<=sg.start) sg.end=sg.start+2; });
+  out.sort(function(a,b){ return a.start-b.start; });
+  return out;
+};
+window.vidPasteUI=function(){
+  var h='<div style="font-weight:800;margin-bottom:10px" dir="'+(LANG==='ar'?'rtl':'ltr')+'">📋 '+T('الصق النص المتزامن — كل مقطع: توقيت ثم 🇫🇷 نص ثم ترجمات','Colle le texte synchronisé','Paste synced text')+'</div>';
+  h+='<textarea id="pastetxt" class="inp" rows="10" style="width:100%;margin-bottom:8px;font-size:.85rem;direction:ltr;text-align:left" placeholder="00:00 – 00:02\n🇫🇷 Bonjour...\n🇸🇾 مرحباً...\n🇺🇸 Hello..."></textarea>';
+  h+='<button class="sheetbtn" onclick="vidPasteOk()">✅ '+T('استيراد','Importer','Import')+'</button>';
+  openSheet(h);
+};
+window.vidPasteOk=function(){
+  var raw=($('pastetxt')&&$('pastetxt').value)||'';
+  var out=parseSubsText(raw);
+  closeSheet();
+  if(!out.length){ alert(T('لم يُقرأ أي مقطع — تأكد من الصيغة','Aucun segment lu','No segments parsed')); return; }
+  vidSubs=out;
+  renderVidSubs();
 };
 function vidModelPicker(){
   var cur=vidModel();
@@ -1129,41 +1182,10 @@ function parseT(str){
 window.editAllOk=function(){
   var raw=($('edall')&&$('edall').value)||'';
   if(!raw.trim()){ closeSheet(); return; }
-  var lines=raw.split('\n').map(function(x){ return x.trim(); }).filter(Boolean);
-  var out=[];
-  var cur=null;
-  function pushCur(){ if(cur && cur.text) out.push(cur); cur=null; }
-  lines.forEach(function(ln){
-    var tm=ln.match(/^(\d{1,2}):(\d{2})\s*(?:–|-|→|to)\s*(?:(\d{1,2}):(\d{2})|النهاية)/);
-    if(tm){
-      pushCur();
-      var st=parseInt(tm[1])*60+parseInt(tm[2]);
-      var en=tm[3]!==undefined ? parseInt(tm[3])*60+parseInt(tm[4]) : st+2;
-      cur={start:st, end:en, text:'', tr:''};
-      return;
-    }
-    if(!cur){
-      /* text before any time line: start an untimed segment */
-      cur={start:0, end:2, text:'', tr:''};
-    }
-    var isFr=/^🇫🇷/u.test(ln);
-    var isOther=/^[🇸🇾🇺🇸🇬🇧🇩🇪🇪🇸🇮🇹🇹🇷]/u.test(ln);
-    var clean=ln.replace(/^[🇫🇷🇸🇾🇺🇸🇬🇧🇩🇪🇪🇸🇮🇹🇹🇷\u200d\ufe0f]+\s*/u,'');
-    if(isFr || (!isOther && !cur.text)){
-      cur.text+=(cur.text?' ':'')+clean;
-    } else {
-      cur.tr+=(cur.tr?'\n':'')+ln;
-    }
-  });
-  pushCur();
-  if(!out.length){ closeSheet(); return; }
-  /* fill missing timings from neighbours */
-  for(var i=0;i<out.length;i++){
-    if(out[i].end<=out[i].start) out[i].end=out[i].start+2;
-  }
-  out.sort(function(a,b){ return a.start-b.start; });
-  vidSubs=out;
+  var out=parseSubsText(raw);
   closeSheet();
+  if(!out.length) return;
+  vidSubs=out;
   renderVidSubs();
   var prog=$('vidprog');
   if(prog) prog.innerHTML='✅ '+vidSubs.length+' '+T('سطراً','lignes','lines')+' <button onclick="editAllSubs()" style="background:none;border:none;color:#fbbf24;cursor:pointer;font-size:.95rem;padding:2px 6px">✏️ '+T('تعديل الكل','Tout modifier','Edit all')+'</button>';
