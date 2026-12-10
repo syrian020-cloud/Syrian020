@@ -758,7 +758,7 @@ function wordSpans(text,lineId,lang){
 }
 function stopAll(){
  playback.run++;playback.loopKey=null;playback.full=false;playback.loop=false;
- var v=$('lessonVid');if(v&&!v.paused)v.pause();
+ var v=$('#lessonVid');if(v&&!v.paused)v.pause();
  if(window.EdgeTTS)EdgeTTS.stop();
  $$('.loop.on,.w.on,.langrow.active,.turn.active').forEach(function(x){x.classList.remove('on');x.classList.remove('active')});
  $('#loopAll').classList.remove('on');$('#stopAll').classList.remove('on');activeStatus('');
@@ -890,7 +890,7 @@ window.attachVideo=function(l,file){
  }).catch(function(e){activeStatus('');toast('ما انحفظ الفيديو')});
 };
 function loadLessonVideo(l){
- var v=$('lessonVid');if(!v||!l||!l.vpath)return;
+ var v=$('#lessonVid');if(!v||!l||!l.vpath)return;
  v.onerror=function(){toast('الفيديو ما اشتغل — الصيغة غير مدعومة، جرّب فيديو mp4 عادي')};
  vidGet(String(l.id)).then(function(blob){
   if(!blob){toast('ملف الفيديو ضاع، أرفقه من جديد');return}
@@ -902,7 +902,7 @@ function loadLessonVideo(l){
 }
 function vidMuted(){return localStorage.getItem('veeloop_vidmute')!=='0'}
 window.toggleVidMute=function(){
- var v=$('lessonVid');if(!v)return;
+ var v=$('#lessonVid');if(!v)return;
  var m=!v.muted;v.muted=m;
  localStorage.setItem('veeloop_vidmute',m?'1':'0');
  var b=$('vidMuteBtn');if(b)b.textContent=m?'🔇':'🔊';
@@ -912,12 +912,12 @@ var stampMode=false;
 window.toggleStamp=function(){
  stampMode=!stampMode;
  var b=$('stampBtn');if(b)b.classList.toggle('on',stampMode);
- var v=$('lessonVid');
+ var v=$('#lessonVid');
  if(stampMode){toast(uiLang()==='ar'?'وضع التوقيت: شغّل الفيديو واضغط كل سطر وقته':uiLang()==='fr'?'Mode synchro : lis la vidéo et touche chaque ligne à son moment':'Stamp mode: play video, tap each line at its moment');if(v&&v.paused)v.play().catch(function(){})}
 };
 window.stampLine=function(lineId){
  if(!stampMode)return false;
- var v=$('lessonVid');if(!v)return false;
+ var v=$('#lessonVid');if(!v)return false;
  var lesson=lessonById(state.lessonId);if(!lesson)return false;
  var line=allLines(lesson).filter(function(x){return x.id===lineId})[0];if(!line)return false;
  line.t=Math.max(0,v.currentTime-0.3);
@@ -954,7 +954,7 @@ function playConversation(loop){
  var items=seqItems(lesson);if(!items.length){toast(T('noPhrases'));return}
  stopAll();var run=++playback.run;playback.full=true;playback.loop=loop;
  if(loop)$('#loopAll').classList.add('on');$('#stopAll').classList.add('on');
- var vid=$('lessonVid');
+ var vid=$('#lessonVid');
  if(vid)vid.play().catch(function(){});
  async function round(){
   for(var i=0;i<items.length;i++){
@@ -1103,7 +1103,7 @@ function renderLesson(){
  if(l.vpath){
   loadLessonVideo(l);
   setTimeout(function(){
-   var v=$('lessonVid');
+   var v=$('#lessonVid');
    if(v){
     v.muted=vidMuted();
     v.ontimeupdate=function(){vidDubSync(v)};
