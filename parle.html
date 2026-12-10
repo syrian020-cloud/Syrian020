@@ -1004,7 +1004,7 @@ function renderVidSubs(){
   vidSubs.forEach(function(sg,i){
     h+='<div class="subline" data-i="'+i+'" style="display:flex;align-items:center;gap:6px;padding:7px 8px;margin-bottom:6px;background:var(--glass);border-radius:10px;border:1px solid transparent;cursor:pointer;max-width:100%;overflow:hidden" onclick="vidSeek('+sg.start+')">'+
      '<button class="flagbtn" onclick="event.stopPropagation();flagLoop(this,this.dataset.t,\'fr\')" data-t="'+esc(sg.text)+'">🇫🇷</button>'+
-     '<span style="flex:1;font-size:.92rem;line-height:1.5;min-width:0;word-wrap:break-word;overflow-wrap:anywhere">'+esc(sg.text)+(sg.tr?'<br><span dir="auto" style="color:#7dd3fc;font-size:.85rem">'+esc(sg.tr)+'</span>':'')+'</span>'+
+     '<span style="flex:1;font-size:.92rem;line-height:1.5;min-width:0;word-wrap:break-word;overflow-wrap:anywhere">'+esc(sg.text)+(sg.tr?'<br><span dir="auto" style="color:#7dd3fc;font-size:.85rem">'+esc(sg.tr).replace(/\n/g,'<br>')+'</span>':'')+'</span>'+
      '<button onclick="event.stopPropagation();editSub('+i+')" style="background:none;border:none;color:#fbbf24;cursor:pointer;font-size:.8rem;padding:2px">✏️</button>'+
      '<button onclick="event.stopPropagation();trSub('+i+')" style="background:none;border:none;color:#7dd3fc;cursor:pointer;font-size:.8rem;padding:2px">⇄</button>'+
      '<span style="font-size:.7rem;color:var(--text2)">'+fmtTime(sg.start)+'</span></div>';
@@ -1026,7 +1026,7 @@ window.openLessonStudio=function(lid){
     FS.getUri({path:lsn.vpath, directory:'DATA'}).then(function(res){
       vidObj.url=Capacitor.convertFileSrc(res.uri);
       vidObj.file=null;
-      vidSubs=(lsn.vsubs||[]).map(function(sg){ return {start:sg.start, end:sg.end, text:sg.text}; });
+      vidSubs=(lsn.vsubs||[]).map(function(sg){ return {start:sg.start, end:sg.end, text:sg.text, tr:sg.tr||''}; });
       var st=$('vidstage');
       st.innerHTML='<video id="vidplayer" controls playsinline style="width:100%;border-radius:12px;margin:10px 0;background:#000;max-height:32vh"></video>'+
        '<div id="vidprog" style="font-size:.82rem;color:var(--text2);margin:6px 0">📁 '+esc(lsn.name)+'</div>'+
@@ -1065,9 +1065,14 @@ window.vidDoSave=function(fid){
   }
   var f=findFolder(d,fid);
   if(!f){ closeSheet(); return; }
-  var text=vidSubs.map(function(sg){ return sg.text; }).join('\n');
+  var text=vidSubs.map(function(sg){
+    var fr=sg.text.replace(/^[🇫🇷🇸🇾🇺🇸🇬🇧🇩🇪🇪🇸🇮🇹🇹🇷\u200d\ufe0f]+\s*/u,'');
+    var ln='🇫🇷 '+fr;
+    if(sg.tr) ln+='\n'+sg.tr;
+    return ln;
+  }).join('\n');
   var lid='l'+Date.now();
-  var lesson={id:lid, name:name, text:text, lang:'fr', vsubs:vidSubs.map(function(sg){ return {start:sg.start, end:sg.end, text:sg.text}; })};
+  var lesson={id:lid, name:name, text:text, lang:'fr', vsubs:vidSubs.map(function(sg){ return {start:sg.start, end:sg.end, text:sg.text, tr:sg.tr||''}; })};
   f.lessons.push(lesson);
   function finish(){
     saveData(d);
@@ -1141,7 +1146,7 @@ window.editAllOk=function(){
       } else if(!fr){
         fr=stripFlag;
       } else {
-        tr+=(tr?' ':'')+stripFlag;
+        tr+=(tr?'\n':'')+ln;
       }
     });
     if(!fr) return;
