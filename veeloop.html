@@ -1003,22 +1003,28 @@ function vidDubSync(v){
  var ct=v.currentTime;
  var stamped=lines.filter(function(l){return l.t!=null});
  if(stamped.length){
-  var best=null;
+  dubState.spoken=dubState.spoken||{};
+  dubState.queue=dubState.queue||[];
   stamped.forEach(function(line){
-   if(ct>=line.t&&ct<line.t+6){
-    if(!best||line.t>best.t)best=line;
+   if(ct>=line.t&&!dubState.spoken[line.id]&&dubState.queue.indexOf(line)<0){
+    dubState.queue.push(line);
    }
   });
-  if(best&&dubState.lastLine!==best.id){
-   dubState.lastLine=best.id;
-   var lang=lineLangs(best)[0];
-   if(best[lang]){
-    var voice=voiceForLine(lesson,best,lang);
-    highlight(best.id,lang);
-    speakText(best[lang],lang,voice).catch(function(){});
+  dubState.queue.sort(function(a,b){return a.t-b.t});
+  if(!dubState.busy&&dubState.queue.length){
+   var line=dubState.queue.shift();
+   var lang=lineLangs(line)[0];
+   dubState.spoken[line.id]=true;
+   if(line[lang]){
+    dubState.busy=true;
+    var voice=voiceForLine(lesson,line,lang);
+    highlight(line.id,lang);
+    speakText(line[lang],lang,voice).catch(function(){}).then(function(){
+     dubState.busy=false;
+     if(!v.paused&&v.muted)vidDubSync(v);
+    });
    }
   }
-  if(!best)dubState.lastLine=null;
   return;
  }
  if(ct<dubSeq.lastCt-1.5)dubSeq.idx=0;
@@ -1203,19 +1209,22 @@ function renderLesson(){
    if(v){
     applyVidMute(v,vidMuted());
     v.ontimeupdate=function(){vidDubSync(v)};
-    v.onplay=function(){if(v.currentTime<1){dubSeq.idx=0;dubSeq.busy=false;dubSeq.times={}}};
+    v.onplay=function(){if(v.currentTime<1){dubSeq.idx=0;dubSeq.busy=false;dubSeq.times={};dubState.spoken={};dubState.queue=[];dubState.busy=false}};
     v.onpause=function(){
      if(playback.full)return;
      if(window.EdgeTTS)EdgeTTS.stop();
      dubSeq.busy=false;dubState.lastLine=null;
+     dubState.busy=false;
     };
     v.onseeked=function(){
      if(playback.full)return;
      if(window.EdgeTTS)EdgeTTS.stop();
      dubSeq.busy=false;dubState.lastLine=null;
+     dubState.busy=false;dubState.queue=[];
      var lesson=lessonById(state.lessonId);
      if(lesson){
       var lines=allLines(lesson).filter(function(l){return lineLangs(l).length});
+      if(dubState.spoken)lines.forEach(function(l){if(l.t!=null&&l.t>=v.currentTime)delete dubState.spoken[l.id]});
       var stamped=lines.some(function(l){return l.t!=null});
       if(!stamped&&v.duration&&lines.length){
        var ct2=v.currentTime,bestIdx=-1;
