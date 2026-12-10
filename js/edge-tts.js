@@ -73,15 +73,13 @@
   var VOICE_OPTIONS = {
     fr: [
       'fr-FR-DeniseNeural', 'fr-FR-EloiseNeural', 'fr-FR-HenriNeural',
-      'fr-FR-VivienneMultilingualNeural', 'fr-FR-RemyMultilingualNeural',
+      'fr-FR-VivienneMultilingualNeural', 'fr-FR-RemyMultilingualNeural', 'fr-FR-LucienMultilingualNeural',
+      'fr-FR-BrigitteNeural', 'fr-FR-CelesteNeural', 'fr-FR-CoralieNeural', 'fr-FR-JacquelineNeural',
+      'fr-FR-AlainNeural', 'fr-FR-ClaudeNeural', 'fr-FR-JeromeNeural', 'fr-FR-MauriceNeural',
       'fr-FR-YvetteNeural', 'fr-FR-YvesNeural',
       'fr-CA-SylvieNeural', 'fr-CA-JeanNeural', 'fr-CA-AntoineNeural', 'fr-CA-ThierryNeural',
       'fr-BE-CharlineNeural', 'fr-BE-GerardNeural',
-      'fr-CH-ArianeNeural', 'fr-CH-FabriceNeural',
-      'en-US-AndrewMultilingualNeural', 'en-US-AvaMultilingualNeural',
-      'en-US-BrianMultilingualNeural', 'en-US-EmmaMultilingualNeural',
-      'en-AU-WilliamMultilingualNeural', 'it-IT-GiuseppeMultilingualNeural',
-      'ko-KR-HyunsuMultilingualNeural', 'pt-BR-ThalitaMultilingualNeural'
+      'fr-CH-ArianeNeural', 'fr-CH-FabriceNeural'
     ],
     ar: [
       'ar-SY-AmanyNeural', 'ar-SY-LaithNeural',
