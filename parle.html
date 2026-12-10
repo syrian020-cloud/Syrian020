@@ -1095,30 +1095,43 @@ window.vidDoSave=function(fid){
 };
 window.editAllSubs=function(){
   if(!vidSubs.length) return;
-  var all=vidSubs.map(function(sg){ return sg.text; }).join('\n');
-  var h='<div style="font-weight:800;margin-bottom:10px" dir="'+(LANG==='ar'?'rtl':'ltr')+'">✏️ '+T('تعديل النص كاملاً — كل سطر في سطر','Modifier tout le texte','Edit full text')+'</div>';
-  h+='<textarea id="edall" class="inp" rows="12" style="width:100%;margin-bottom:8px;font-size:.9rem">'+esc(all)+'</textarea>';
-  h+='<button class="sheetbtn" onclick="editAllOk()">✅ '+T('حفظ الكل مع توقيت محفوظ','Enregistrer tout','Save all')+'</button>';
+  var all=vidSubs.map(function(sg){ return fmtTime(sg.start)+' → '+fmtTime(sg.end)+' | '+sg.text; }).join('\n');
+  var h='<div style="font-weight:800;margin-bottom:10px" dir="'+(LANG==='ar'?'rtl':'ltr')+'">✏️ '+T('تعديل النص — كل سطر: توقيت | النص','Modifier — chaque ligne : temps | texte','Edit — each line: time | text')+'</div>';
+  h+='<textarea id="edall" class="inp" rows="12" style="width:100%;margin-bottom:8px;font-size:.85rem;direction:ltr;text-align:left">'+esc(all)+'</textarea>';
+  h+='<button class="sheetbtn" onclick="editAllOk()">✅ '+T('حفظ الكل','Enregistrer tout','Save all')+'</button>';
   openSheet(h);
 };
+function parseT(str){
+  var m=str.match(/^(\d+):(\d+(?:\.\d+)?)/);
+  if(!m) return null;
+  return parseInt(m[1])*60+parseFloat(m[2]);
+}
 window.editAllOk=function(){
   var raw=($('edall')&&$('edall').value)||'';
   var lines=raw.split('\n').map(function(x){ return x.trim(); }).filter(Boolean);
   if(!lines.length){ closeSheet(); return; }
-  /* if line count unchanged keep original timings one-to-one */
-  if(lines.length===vidSubs.length){
-    lines.forEach(function(t,i){ vidSubs[i].text=t; });
-  } else {
-    /* redistribute: keep total span, slice proportionally */
-    var t0=vidSubs[0]?vidSubs[0].start:0;
-    var t1=vidSubs.length?vidSubs[vidSubs.length-1].end:0;
-    if(!(t1>t0)){ t0=0; t1=lines.length*2; }
-    var span=t1-t0, step=span/lines.length;
-    var old=vidSubs.slice();
-    vidSubs=lines.map(function(t,i){
-      return {start:+(t0+i*step).toFixed(2), end:+(t0+(i+1)*step).toFixed(2), text:t};
+  var out=[];
+  lines.forEach(function(ln,i){
+    var st=null, en=null, txt=ln;
+    /* parse "m:ss → m:ss | text" format */
+    var mm=ln.match(/^([^|]+)\|\s*(.*)$/);
+    if(mm){
+      txt=mm[2].trim();
+      var tm=mm[1].match(/(\d+:\d+(?:\.\d+)?)\s*(?:→|\-|\–|to)\s*(\d+:\d+(?:\.\d+)?)/);
+      if(tm){ st=parseT(tm[1]); en=parseT(tm[2]); }
+    }
+    if(!txt) return;
+    var prev=vidSubs[i];
+    out.push({
+      start:(st!==null?st:(prev?prev.start:0)),
+      end:(en!==null?en:(prev?prev.end:0)),
+      text:txt
     });
-  }
+  });
+  if(!out.length){ closeSheet(); return; }
+  /* keep chronological order */
+  out.sort(function(a,b){ return a.start-b.start; });
+  vidSubs=out;
   closeSheet();
   renderVidSubs();
   var prog=$('vidprog');
