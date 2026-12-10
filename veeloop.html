@@ -901,13 +901,18 @@ function loadLessonVideo(l){
  }).catch(function(){});
 }
 function vidMuted(){return localStorage.getItem('veeloop_vidmute')==='1'}
+function applyVidMute(v,m){
+ v.muted=m;
+ try{v.volume=m?0:1}catch(e){}
+}
 window.toggleVidMute=function(){
  var v=$('#lessonVid');if(!v)return;
- var m=!v.muted;v.muted=m;
+ var m=!v.muted;
+ applyVidMute(v,m);
  if(!m&&window.EdgeTTS)EdgeTTS.stop();
  localStorage.setItem('veeloop_vidmute',m?'1':'0');
- var b=$('vidMuteBtn');if(b)b.textContent=m?'🔇':'🔊';
- var st=$('vidMuteLbl');if(st)st.textContent=m?(uiLang()==='ar'?'صوت الفيديو مكتم — الدبلجة بأصوات الشخصيات':uiLang()==='fr'?'Vidéo muette — doublage par les voix':'Video muted — Edge voices dub'):(uiLang()==='ar'?'صوت الفيديو الأصلي شغال':uiLang()==='fr'?'Son original activé':'Original audio on');
+ var b=$('#vidMuteBtn');if(b)b.textContent=m?'🔇':'🔊';
+ var st=$('#vidMuteLbl');if(st)st.textContent=m?(uiLang()==='ar'?'صوت الفيديو مكتم — الدبلجة بأصوات الشخصيات':uiLang()==='fr'?'Vidéo muette — doublage par les voix':'Video muted — Edge voices dub'):(uiLang()==='ar'?'صوت الفيديو الأصلي شغال':uiLang()==='fr'?'Son original activé':'Original audio on');
 };
 var stampMode=false;
 window.toggleStamp=function(){
@@ -929,25 +934,47 @@ window.stampLine=function(lineId){
  return true;
 };
 var dubState={lastLine:null};
+var dubSeq={idx:0,busy:false,lastCt:0};
 function vidDubSync(v){
- if(!v||v.paused||playback.full)return;
+ if(!v||v.paused||playback.full||!v.muted)return;
  var lesson=lessonById(state.lessonId);if(!lesson)return;
- var ct=v.currentTime,best=null;
- allLines(lesson).forEach(function(line){
-  if(line.t!=null&&lineLangs(line).length&&ct>=line.t&&ct<line.t+6){
-   if(!best||line.t>best.t)best=line;
+ var lines=allLines(lesson).filter(function(l){return lineLangs(l).length});
+ var ct=v.currentTime;
+ var stamped=lines.filter(function(l){return l.t!=null});
+ if(stamped.length){
+  var best=null;
+  stamped.forEach(function(line){
+   if(ct>=line.t&&ct<line.t+6){
+    if(!best||line.t>best.t)best=line;
+   }
+  });
+  if(best&&dubState.lastLine!==best.id){
+   dubState.lastLine=best.id;
+   var lang=lineLangs(best)[0];
+   if(best[lang]){
+    var voice=voiceForLine(lesson,best,lang);
+    highlight(best.id,lang);
+    speakText(best[lang],lang,voice).catch(function(){});
+   }
   }
- });
- if(best&&dubState.lastLine!==best.id){
-  dubState.lastLine=best.id;
-  var lang=lineLangs(best)[0];
-  if(best[lang]){
-   var voice=voiceForLine(lesson,best,lang);
-   highlight(best.id,lang);
-   speakText(best[lang],lang,voice).catch(function(){});
-  }
+  if(!best)dubState.lastLine=null;
+  return;
  }
- if(!best)dubState.lastLine=null;
+ if(ct<dubSeq.lastCt-1.5)dubSeq.idx=0;
+ dubSeq.lastCt=ct;
+ if(dubSeq.busy)return;
+ var line=lines[dubSeq.idx];
+ if(!line)return;
+ var lang=lineLangs(line)[0];
+ if(!line[lang]){dubSeq.idx++;vidDubSync(v);return}
+ dubSeq.busy=true;
+ var voice=voiceForLine(lesson,line,lang);
+ highlight(line.id,lang);
+ speakText(line[lang],lang,voice).catch(function(){}).then(function(){
+  dubSeq.busy=false;
+  dubSeq.idx++;
+  if(!v.paused&&v.muted)vidDubSync(v);
+ });
 }
 function playConversation(loop){
  if(playback.full&&playback.loop===loop){stopAll();return}
@@ -1106,8 +1133,9 @@ function renderLesson(){
   setTimeout(function(){
    var v=$('#lessonVid');
    if(v){
-    v.muted=vidMuted();
+    applyVidMute(v,vidMuted());
     v.ontimeupdate=function(){vidDubSync(v)};
+    v.onplay=function(){if(v.currentTime<1){dubSeq.idx=0;dubSeq.busy=false}};
    }
   },300);
  }
