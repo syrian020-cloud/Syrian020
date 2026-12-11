@@ -1013,7 +1013,9 @@ function renderQuizHome(v){
  if(quiz){h+=renderQuizBody();v.innerHTML=h;return}
  h+='<div class="card"><b>🎧 '+T('استمع واختر الكلمة','Écoute et choisis','Listen and pick the word')+'</b><p class="small">'+T('تسمع كلمة وتختارها من أزواج متشابهة','Tu entends un mot d\'une paire','Hear a word, pick it from the pair')+'</p><button class="btn main" onclick="startQuiz(\'pairs\')">▶ '+T('ابدأ','Go','Start')+'</button></div>';
  h+='<div class="card"><b>🔤 '+T('حدد رمز IPA','Trouve le symbole','Identify the IPA symbol')+'</b><p class="small">'+T('تسمع كلمة وتختار الصوت الذي فيها','Identifie le son entendu','Pick the sound in the word')+'</p><button class="btn main" onclick="startQuiz(\'ipa\')">▶ '+T('ابدأ','Go','Start')+'</button></div>';
- h+='<div class="card"><b>👂 '+T('تمييز الصوتين','Distingue les sons','Discriminate two sounds')+'</b><p class="small">'+T('هل الكلمتان متماثلتان أم مختلفتان؟','Pareil ou différent ?','Same or different?')+'</p><button class="btn main" onclick="startQuiz(\'disc\')">▶ '+T('ابدأ','Go','Start')+'</button></div>';
+ h+='<div class="card"><b>🧬 '+T('اختر IPA للكلمة','Choisis IPA du mot','Pick the word IPA')+'</b><p class="small">'+T('استمع لكلمة حقيقية من القاموس واختر تفريغها الصوتي','Écoute un mot du dictionnaire','Hear a dictionary word, pick its IPA')+'</p><button class="btn main" onclick="startQuiz(\'wipa\')">▶ '+T('ابدأ','Go','Start')+'</button></div>';
+ h+='<div class="card"><b>🧩 '+T('رتّب المقاطع','Range les syllabes','Order the syllables')+'</b><p class="small">'+T('كلمات حقيقية مقسمة لمقاطع — رتّبها بالترتيب الصحيح','Mots découpés en syllabes','Real words split — arrange them')+'</p><button class="btn main" onclick="startQuiz(\'sylord\')">▶ '+T('ابدأ','Go','Start')+'</button></div>';
+  h+='<div class="card"><b>👂 '+T('تمييز الصوتين','Distingue les sons','Discriminate two sounds')+'</b><p class="small">'+T('هل الكلمتان متماثلتان أم مختلفتان؟','Pareil ou différent ?','Same or different?')+'</p><button class="btn main" onclick="startQuiz(\'disc\')">▶ '+T('ابدأ','Go','Start')+'</button></div>';
  v.innerHTML=h;
 }
 function startQuiz(type){
@@ -1036,6 +1038,44 @@ function makeQuestion(type){
   var opts=[p.ipa];others.slice(0,3).forEach(function(x){opts.push(x.ipa)});
   return{kind:'ipa',hear:p.words[0],opts:shuffle(opts).map(function(x){return '/'+x+'/'}),answer:'/'+p.ipa+'/'};
  }
+ if(type==='wipa'){
+  var data=(window.VOCAB_DATA||[]).filter(function(x){return (x.pos||'')!=='phrase'&&(x.fr||'').indexOf(' ')<0&&(x.fr||'').length>2});
+  var wd=data[Math.floor(Math.random()*data.length)];
+  var correct='/'+frIPA(wd.fr).ipa+'/';
+  function mutate(ipa){
+   var vowels=['a','e','i','o','u','y','ɛ','ə'];
+   var out=ipa.split('');
+   for(var k=0;k<out.length;k++){
+    if(vowels.indexOf(out[k])>=0&&Math.random()<0.5){
+     var nv=vowels[Math.floor(Math.random()*vowels.length)];
+     if(nv!==out[k]){out[k]=nv;break}
+    }
+   }
+   return '/'+out.join('')+'/';
+  }
+  var base=frIPA(wd.fr).ipa;
+  var opts=[correct];
+  var tries=0;
+  while(opts.length<4&&tries<30){
+   tries++;
+   var m=mutate(base);
+   if(opts.indexOf(m)<0&&m!==correct)opts.push(m);
+  }
+  return{kind:'wipa',hear:wd.fr,opts:shuffle(opts),answer:correct};
+ }
+ if(type==='sylord'){
+  var data2=(window.VOCAB_DATA||[]).filter(function(x){return (x.pos||'')!=='phrase'&&(x.fr||'').indexOf(' ')<0});
+  var pick=null,pr=null,tries2=0;
+  while(!pick&&tries2<100){
+   tries2++;
+   var cand=data2[Math.floor(Math.random()*data2.length)];
+   var prc=frIPA(cand.fr);
+   if(prc.syllables.length>=2&&prc.syllables.length<=3){pick=cand;pr=prc}
+  }
+  if(!pick)return makeQuestion('wipa');
+  var sh=shuffle(pr.syllables.slice());if(sh.join('|')===pr.syllables.join('|'))sh.reverse();
+  return{kind:'sylord',word:pick.fr,hear:pick.fr,syls:pr.syllables,shuffled:sh,picked:[]};
+ }
  /* discrimination */
  var pr2=PAIRS[Math.floor(Math.random()*PAIRS.length)];
  var same=Math.random()<0.5;
@@ -1053,6 +1093,20 @@ function renderQuizBody(){
  var h='<div class="card"><div class="small">'+T('سؤال','Question','Question')+' '+(quiz.idx+1)+' / '+quiz.total+'</div><div class="bar" style="margin:5px 0"><i style="width:'+(quiz.idx/quiz.total*100)+'%"></i></div>';
  if(q.kind==='disc'){
   h+='<p><b>'+T('استمع للكلمتين — هل هما متماثلتان؟','Pareilles ou différentes ?','Same or different?')+'</b></p><div class="row"><button class="btn" onclick="speakQuiz(0)">🔊 1</button><button class="btn" onclick="speakQuiz(1)">🔊 2</button></div><div class="row" style="margin-top:8px"><button class="qopt" style="flex:1;text-align:center" onclick="answerQuiz(\'same\',this)">= '+T('متماثلتان','Pareilles','Same')+'</button><button class="qopt" style="flex:1;text-align:center" onclick="answerQuiz(\'diff\',this)">≠ '+T('مختلفتان','Différentes','Different')+'</button></div>';
+  }else if(q.kind==='wipa'){
+  h+='<p><b>'+T('استمع للكلمة واختر نطقها الصحيح بـ IPA','Choisis IPA correct','Pick the correct IPA')+'</b></p><button class="btn" style="width:100%" onclick="speakQuiz(0)">🔊 '+esc(q.hear)+'</button><div style="margin-top:8px" dir="ltr">';
+  q.opts.forEach(function(o){
+   h+='<button class="qopt" style="width:100%;margin-top:5px;font-size:1.1rem" onclick="answerQuiz(\''+o.replace(/'/g,'')+'\',this)">'+esc(o)+'</button>';
+  });
+  h+='</div>';
+ }else if(q.kind==='sylord'){
+  h+='<p><b>'+T('رتّب المقاطع الصوتية لكلمة','Range les syllabes de','Arrange the syllables of')+' « '+esc(q.word)+' »</b></p>';
+  h+='<div id="sylpicked" dir="ltr" style="min-height:44px;border:2px dashed #8b5cf688;border-radius:10px;padding:6px;display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-bottom:8px"></div>';
+  h+='<div dir="ltr" style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">';
+  q.shuffled.forEach(function(sy,si){
+   h+='<button class="btn" style="font-size:1.15rem;font-weight:800" id="sylbtn'+si+'" onclick="pickSyl('+si+')">'+esc(sy)+'</button>';
+  });
+  h+='</div><div class="row" style="margin-top:8px;justify-content:center"><button class="btn" onclick="speakQuiz(0)">🔊</button><button class="btn" onclick="resetSyl()">↩</button></div>';
  }else{
   h+='<p><b>'+(q.kind==='ipa'?T('ما الرمز الصوتي للكلمة التي تسمعها؟','Quel symbole entends-tu ?','Which symbol do you hear?'):T('أي كلمة سمعت؟','Quel mot entends-tu ?','Which word did you hear?'))+'</b></p><button class="btn" style="width:100%" onclick="speakQuiz(0)">🔊 '+T('استمع','Écouter','Listen')+'</button><div style="margin-top:8px">';
   q.opts.forEach(function(o){
@@ -1085,6 +1139,33 @@ window.answerQuiz=function(ans,btn){
  var feed=document.getElementById('qfeed');
  if(feed)feed.innerHTML='<b style="color:'+(right?'#86efac':'#fca5a5')+'">'+(right?'✓ '+T('صحيح','Correct','Correct'):'✗ '+T('الصحيح','La réponse','Answer')+': '+esc(q.answer))+'</b>';
  setTimeout(function(){quiz.idx++;renderPhon()},1300);
+};
+
+
+window.pickSyl=function(si){
+ var q=quiz.qs[quiz.idx];if(!q||q.kind!=='sylord'||q.answered)return;
+ var btn=document.getElementById('sylbtn'+si);
+ if(!btn||btn.disabled)return;
+ btn.disabled=true;btn.style.opacity='.3';
+ q.picked.push(q.shuffled[si]);
+ speakText(q.shuffled[si],'fr');
+ var zone=document.getElementById('sylpicked');
+ if(zone)zone.innerHTML=q.picked.map(function(x){return '<span style="background:#8b5cf633;border:1px solid #8b5cf6;border-radius:8px;padding:5px 10px;font-weight:800">'+esc(x)+'</span>'}).join('');
+ if(q.picked.length===q.syls.length){
+  q.answered=true;
+  var right=q.picked.join('|')===q.syls.join('|');
+  if(right)quiz.right++;
+  var feed=document.getElementById('qfeed');
+  if(feed)feed.innerHTML='<b style="color:'+(right?'#86efac':'#fca5a5')+'">'+(right?'✓ '+T('صحيح','Correct','Correct'):'✗ '+esc(q.syls.join(' - ')))+'</b>';
+  setTimeout(function(){quiz.idx++;renderPhon()},1400);
+ }
+};
+window.resetSyl=function(){
+ var q=quiz.qs[quiz.idx];if(!q||q.answered)return;
+ q.picked=[];
+ var zone=document.getElementById('sylpicked');
+ if(zone)zone.innerHTML='';
+ for(var k=0;k<q.shuffled.length;k++){var b=document.getElementById('sylbtn'+k);if(b){b.disabled=false;b.style.opacity='1'}}
 };
 
 /* ================== LAB ================== */
@@ -1279,6 +1360,181 @@ function renderProg(){
 }
 
 
+
+/* ================== FRENCH PRONUNCIATION ENGINE ==================
+   Rule-based grapheme-to-IPA approximation (standard French).
+   Handles nasal vowels, silent letters, common digraphs. */
+function frIPA(word){
+ var w=(word||'').toLowerCase().trim();
+ if(!w)return{ipa:'',syllables:[],arabic:''};
+ // process per word (split multi-word)
+ var parts=w.split(/\s+/).map(function(pw){return frIPAword(pw)});
+ var ipa=parts.map(function(p){return p.ipa}).join(' ');
+ var syllables=[];
+ parts.forEach(function(p){syllables=syllables.concat(p.syllables)});
+ return{ipa:ipa,syllables:syllables,arabic:parts.map(function(p){return p.arabic}).join(' ')};
+}
+function frIPAword(w){
+ // strip punctuation
+ w=w.replace(/[.,!?;:'’«»"()]/g,'');
+ w=w.replace(/œu/g,'€');
+ if(!w)return{ipa:'',syllables:[],arabic:''};
+ var ipa='';
+ var i=0;
+ var L=w.length;
+ function at(pos){return pos<L?w[pos]:''}
+ function rest(){return w.slice(i)}
+ function isVowelCh(c){return 'aeiouyàâäéèêëîïôöùûüæœ'.indexOf(c)>=0}
+ while(i<L){
+  var c=w[i];
+  var c2=w.slice(i,i+2),c3=w.slice(i,i+3),c4=w.slice(i,i+4);
+  // nasal vowels (only when followed by non-vowel or end)
+  var nasal=true;
+  if(/^(an|am|en|em)/.test(rest())){
+   var nxt=at(i+2);
+   if(nxt&&isVowelCh(nxt)){nasal=false}
+   else if(c2==='en'&&w.slice(i)==='ent'&&i+3===L){nasal=true}
+   if(nasal){ipa+='ɑ̃';i+=2;continue}
+  }
+  if(/^(on|om)/.test(rest())){
+   var nx2=at(i+2);
+   if(!(nx2&&isVowelCh(nx2))){ipa+='ɔ̃';i+=2;continue}
+  }
+  if(/^(in|im|ain|aim|ein|eim|yn|ym)/.test(rest())){
+   var mm=rest().match(/^(ain|aim|ein|eim|in|im|yn|ym)/);
+   var ml=mm[1].length;
+   var nx3=at(i+ml);
+   if(!(nx3&&isVowelCh(nx3))){ipa+='ɛ̃';i+=ml;continue}
+  }
+  if(/^un/.test(rest())){
+   var nx4=at(i+2);
+   if(!(nx4&&isVowelCh(nx4))){ipa+='œ̃';i+=2;continue}
+  }
+  // digraphs & special
+  if(c3==='eau'){ipa+='o';i+=3;continue}
+  if(c2==='au'){ipa+='o';i+=2;continue}
+  if(c2==='ou'){ipa+='u';i+=2;continue}
+  if(c2==='eu'){ipa+=(i+2===L||'ztrx'.indexOf(at(i+2))>=0)?'ø':'œ';i+=2;continue}
+  if(/^ai(?!n|m)/.test(rest())){ipa+='ɛ';i+=2;continue}
+  if(c3==='oin'){ipa+='wɛ̃';i+=3;continue}
+  if(c2==='oi'){ipa+='wa';i+=2;continue}
+  if(c2==='ch'){ipa+='ʃ';i+=2;continue}
+  if(c2==='gn'){ipa+='ɲ';i+=2;continue}
+  if(c2==='ph'){ipa+='f';i+=2;continue}
+  if(c2==='qu'){ipa+='k';i+=2;continue}
+  if(c4==='tion'&&i+4===L){ipa+='sjɔ̃';i+=4;continue}
+  if(c3==='ien'){ipa+='jɛ̃';i+=3;continue}
+  if(c2==='il'&&i+2===L&&/[aeiouyéèêàâîïôùû]/.test(at(i-1)||'')){ipa+='j';i+=2;continue}
+  if(c3==='ill'&&/[aeiouyéèêàâîïôùû]/.test(at(i-1)||'')){ipa+='j';i+=3;continue}
+  if(c==='c'){
+   if(/[eéièêyîï]/.test(at(i+1))){ipa+='s'}else{ipa+='k'}
+   i++;continue;
+  }
+  if(c==='s'&&isVowelCh(at(i-1)||'')&&isVowelCh(at(i+1))){ipa+='z';i++;continue}
+  if(c==='€'||c==='œ'){ipa+='œ';i++;continue}
+  if(c==='æ'){ipa+='e';i++;continue}
+  if(c==='ç'){ipa+='s';i++;continue}
+  if(c==='g'){
+   if(/[eéièêyîï]/.test(at(i+1))){ipa+='ʒ'}else{ipa+='g'}
+   i++;continue;
+  }
+  if(c==='j'){ipa+='ʒ';i++;continue}
+  if(c==='r'){ipa+='ʁ';i++;continue}
+  // double consonant simplification
+  if(at(i+1)===c&&'bcdfgklmnprstvz'.indexOf(c)>=0){ipa+=c;i+=2;continue}
+  // vowels
+  if(c==='é'){ipa+='e';i++;continue}
+  if(c==='è'||c==='ê'||c==='ë'){ipa+='ɛ';i++;continue}
+  if(c==='à'||c==='â'){ipa+='ɑ';i++;continue}
+  if(c==='î'||c==='ï'){ipa+='i';i++;continue}
+  if(c==='ô'){ipa+='o';i++;continue}
+  if(c==='ù'||c==='û'||c==='ü'){ipa+='y';i++;continue}
+  if(c==='a'){ipa+='a';i++;continue}
+  if(c==='i'||c==='y'){
+   if(isVowelCh(at(i+1))){ipa+='j'}else{ipa+='i'}
+   i++;continue;
+  }
+  if(c==='o'){
+   // open o before pronounced final consonant
+   ipa+='o';i++;continue;
+  }
+  if(c==='u'){ipa+='y';i++;continue}
+  if(c==='e'){
+   if(i+1===L){i++;continue} // final e muet silent
+   ipa+='ə';i++;continue;
+  }
+  // consonants
+  if('bcdfgklmnpqstvwxz'.indexOf(c)>=0){
+   // silent final consonants
+   if(i+1===L){
+    if('dghpstxz'.indexOf(c)>=0){i++;continue}
+    if(c==='c'||c==='r'||c==='f'||c==='l'){ipa+=c;i++;continue} // CaReFuL
+   }
+   if(c==='x'){ipa+='ks'}else if(c==='h'){}else{ipa+=c}
+   i++;continue;
+  }
+  if(c==='h'){i++;continue}
+  ipa+=c;i++;
+ }
+ // cleanup: drop final schwa
+ ipa=ipa.replace(/ə$/,'');
+ // syllabify: split before consonant+vowel boundaries, vowels are nuclei
+ var vowels='aeiouyɛɑɔəøœ̃';
+ function isV(ph){return 'aeiouyɛɑɔəøœ'.indexOf(ph)>=0||ph==='̃'}
+ var syl=[];
+ var cur='';
+ var chars=ipa.split('');
+ for(var k=0;k<chars.length;k++){
+  var ch=chars[k];
+  var prev=chars[k-1]||'';
+  if(isVowelIPA(ch)&&cur&&!isVowelIPA(prev)){
+   // consonant before vowel starts new syllable if cur already has vowel
+   if(hasVowel(cur)&&!isVowelIPA(ch)){}
+  }
+  cur+=ch;
+ }
+ // simpler syllabify: use regex on vowel groups
+ var tokens=ipa.match(/[kgszʃʒɲʁlmnptdbfvjwaəeiouyɛɑɔøœ]|̃/g)||[];
+ syl=[];
+ cur='';
+ for(var t=0;t<tokens.length;t++){
+  var tk=tokens[t];
+  var pv=tokens[t-1]||'';
+  var nx=tokens[t+1]||'';
+  if(isVowelIPA(tk)){
+   if(!isVowelIPA(pv)&&hasVowel(cur)&&cur.length>0){
+    // move trailing consonant(s) to new syllable: onset maximal — keep simple: consonant goes to new syllable
+    syl.push(cur);cur='';
+   }
+   cur+=tk;
+  }else{
+   if(!isVowelIPA(pv)&&hasVowel(cur)){
+    syl.push(cur);cur='';
+   }
+   cur+=tk;
+  }
+ }
+ if(cur)syl.push(cur);
+ if(!syl.length&&ipa)syl=[ipa];
+ return{ipa:ipa,syllables:syl,arabic:ipaToArabic(ipa)};
+}
+function isVowelIPA(ch){return 'aeiouyɛɑɔəøœ'.indexOf(ch)>=0}
+function hasVowel(str){return str.split('').some(isVowelIPA)}
+function ipaToArabic(ipa){
+ var map={'ʒ':'ج','ʃ':'ش','ʁ':'غ','ɲ':'ني','ŋ':'نغ','j':'ي','w':'و','k':'ك','g':'غ','s':'س','z':'ز','t':'ت','d':'د','p':'ب','b':'ب','f':'ف','v':'ڤ','l':'ل','m':'م','n':'ن','a':'ا','e':'ي','i':'ي','o':'و','u':'و','y':'يو','ɛ':'يه','ɑ':'ا','ɔ':'و','ə':'ه','ø':'ؤ','œ':'ؤ','ɑ̃':'ون','ɔ̃':'ون','ɛ̃':'ان','œ̃':'ان'};
+ // multi-char first
+ var out=ipa;
+ out=out.replace(/ɑ̃/g,'XX1XX').replace(/ɔ̃/g,'XX2XX').replace(/ɛ̃/g,'XX3XX').replace(/œ̃/g,'XX4XX');
+ var res='';
+ for(var k=0;k<out.length;k++){
+  var ch=out[k];
+  if(ch===' ')res+=' ';
+  else res+=(map[ch]||ch);
+ }
+ res=res.replace(/XX1XX/g,'ون').replace(/XX2XX/g,'ون').replace(/XX3XX/g,'ان').replace(/XX4XX/g,'ان');
+ return res;
+}
+
 /* ================== WORDS SECTION (wordpro import) ================== */
 function jsq(x){return "'"+String(x).replace(/\\/g,"\\\\").replace(/'/g,"\\'")+"'"}
 
@@ -1368,6 +1624,22 @@ function openWord(i){
  (w.fr||'').split('').forEach(function(ch){h+='<span class="wletter">'+esc(ch)+'</span>'});
  h+='</div>';
  h+='<div style="text-align:center;margin:4px 0"><div style="color:#86efac;font-weight:700">'+esc(w.ar||'')+' <button class="iconbtn" style="font-size:.85rem" onclick="loopSpeak(\'war'+i+'\','+jsq(w.ar||'')+',\'ar\',this)">🔁</button></div><div class="small" style="color:#93c5fd">'+esc(w.en||'')+' <button class="iconbtn" style="font-size:.85rem" onclick="loopSpeak(\'wen'+i+'\','+jsq(w.en||'')+',\'en\',this)">🔁</button></div></div>';
+  // pronunciation card: IPA + colored syllables + arabic approximation
+ var pr=frIPA(w.fr);
+ if(pr.ipa){
+  var SYLC=['#8b5cf6','#0ea5e9','#f59e0b','#10b981','#ef4444','#ec4899'];
+  var sylH='';
+  pr.syllables.forEach(function(sy,si){
+   sylH+='<button class="btn" style="background:'+SYLC[si%SYLC.length]+'33;border-color:'+SYLC[si%SYLC.length]+';color:'+SYLC[si%SYLC.length]+';font-weight:800;font-size:1.05rem;padding:5px 10px" onclick="loopSpeak(\'wsyl'+i+'_'+si+'\','+jsq(sy)+',\'fr\',this)">'+esc(sy)+'</button>';
+  });
+  h+='<div class="card" style="margin-top:6px;text-align:center;direction:ltr">';
+  h+='<div style="font-size:1.3rem;font-weight:800;color:#7dd3fc">/'+esc(pr.ipa)+'/</div>';
+  h+='<div class="small" style="margin:2px 0">'+T('المقاطع','Syllabes','Syllables')+': '+pr.syllables.length+' — '+T('اضغط مقطعاً لسماعه loop','touchez une syllabe','tap a syllable to loop')+'</div>';
+  h+='<div class="row" style="justify-content:center;gap:5px;flex-wrap:wrap;margin:4px 0">'+sylH+'</div>';
+  h+='<div style="color:#fbbf24;font-weight:700">'+esc(pr.arabic)+'</div>';
+  h+='<div class="small" style="opacity:.7">'+T('الكتابة العربية تقريبية وليست بديلاً عن IPA','l\'arabe est approximatif','Arabic spelling is approximate')+'</div>';
+  h+='</div>';
+ }
  h+='<div class="row" style="justify-content:center;gap:6px">';
  h+='<button class="btn" onclick="wSpellAloud('+i+',this)">🔤 '+T('تهجئة','Épeler','Spell')+'</button>';
  h+='<button class="btn" onclick="loopSpeak(\'ww'+i+'\','+jsq(w.fr)+',\'fr\',this)">🔁 loop</button>';
