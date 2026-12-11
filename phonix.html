@@ -98,9 +98,11 @@ select.field{width:auto;background:#101828;color:#eaf1ff}
 .wrow .wfr{flex:1;font-weight:700;direction:ltr;text-align:left;unicode-bidi:isolate}
 .wrow .war{color:#94a3b8;font-size:.78rem}
 .wrow .lv{font-size:.6rem;border:1px solid #8b5cf655;border-radius:5px;padding:1px 4px;color:#a78bfa}
+.wtap{cursor:pointer;border-bottom:1px dashed #8b5cf666;padding:0 1px}
+.wtap:active{color:#c4b5fd}
 .wtypechip{font-size:.68rem;border:1px solid #8b5cf655;border-radius:20px;padding:4px 10px;color:#c4b5fd;background:none;cursor:pointer}
 .wtypechip.on{background:#8b5cf6;color:#fff}
-.bigspell{direction:ltr;unicode-bidi:isolate;font-size:1.5rem;font-weight:900;color:#c4b5fd;letter-spacing:2px;text-align:center;margin:6px 0}
+.bigspell{direction:ltr;unicode-bidi:isolate;font-size:2.3rem;font-weight:900;color:#c4b5fd;letter-spacing:2px;text-align:center;margin:6px 0}
 .wletter{display:inline-block;padding:2px 3px}
 </style>
 </head>
@@ -1365,7 +1367,7 @@ function openWord(i){
  h+='<div class="bigspell">';
  (w.fr||'').split('').forEach(function(ch){h+='<span class="wletter">'+esc(ch)+'</span>'});
  h+='</div>';
- h+='<div style="text-align:center;margin:4px 0"><div style="color:#86efac;font-weight:700">'+esc(w.ar||'')+'</div><div class="small" style="color:#93c5fd">'+esc(w.en||'')+'</div></div>';
+ h+='<div style="text-align:center;margin:4px 0"><div style="color:#86efac;font-weight:700">'+esc(w.ar||'')+' <button class="iconbtn" style="font-size:.85rem" onclick="loopSpeak(\'war'+i+'\','+jsq(w.ar||'')+',\'ar\',this)">🔁</button></div><div class="small" style="color:#93c5fd">'+esc(w.en||'')+' <button class="iconbtn" style="font-size:.85rem" onclick="loopSpeak(\'wen'+i+'\','+jsq(w.en||'')+',\'en\',this)">🔁</button></div></div>';
  h+='<div class="row" style="justify-content:center;gap:6px">';
  h+='<button class="btn" onclick="wSpellAloud('+i+',this)">🔤 '+T('تهجئة','Épeler','Spell')+'</button>';
  h+='<button class="btn" onclick="loopSpeak(\'ww'+i+'\','+jsq(w.fr)+',\'fr\',this)">🔁 loop</button>';
@@ -1376,10 +1378,31 @@ function openWord(i){
  h+='<div class="row"><button class="btn" onclick="EdgeTTS.play('+jsq(w.fr)+',\'fr\')">🎧 '+T('استمع','Écouter','Listen')+'</button><input id="wdic" class="in" style="flex:1" autocapitalize="off" autocomplete="off"></div>';
  h+='<div class="row" style="margin-top:5px"><button class="btn" onclick="wCheckDictee(this,'+jsq(w.fr)+')">✅ '+T('تحقق','Vérifier','Check')+'</button><span id="wdicres" class="small"></span></div></div>';
  exs.forEach(function(e,n){
-  h+='<div class="card" style="margin-top:6px;padding:8px"><div style="font-weight:600;direction:ltr;text-align:left;unicode-bidi:isolate">'+esc(e.fr||'')+'</div><div class="small" style="color:#86efac">'+esc(e.ar||'')+'</div><div class="small" style="color:#93c5fd">'+esc(e.en||'')+'</div>';
-  h+='<div class="row" style="margin-top:4px"><button class="btn" style="font-size:.7rem;padding:4px 8px" onclick="loopSpeak(\'wex'+i+'_'+n+'\','+jsq(e.fr||'')+',\'fr\',this)">🔁</button></div></div>';
+  var frSpans=(e.fr||'').split(/(\s+)/).map(function(tok){
+   if(!tok.trim())return esc(tok);
+   return '<span class="wtap" data-w="'+esc(tok.replace(/[.,!?;:\u00ab\u00bb«»"\u2019']/g,''))+'" onclick="wTapWord(this,event)">'+esc(tok)+'</span>';
+  }).join('');
+  h+='<div class="card" style="margin-top:6px;padding:8px"><div style="font-weight:600;direction:ltr;text-align:left;unicode-bidi:isolate">'+frSpans+'</div><div class="small" style="color:#86efac">'+esc(e.ar||'')+' <button class="iconbtn" style="font-size:.75rem" onclick="loopSpeak(\'wexar'+i+'_'+n+'\','+jsq(e.ar||'')+',\'ar\',this)">🔁</button></div><div class="small" style="color:#93c5fd">'+esc(e.en||'')+' <button class="iconbtn" style="font-size:.75rem" onclick="loopSpeak(\'wexen'+i+'_'+n+'\','+jsq(e.en||'')+',\'en\',this)">🔁</button></div>';
+  h+='<div class="row" style="margin-top:4px"><button class="btn" style="font-size:.7rem;padding:4px 8px" onclick="loopSpeak(\'wex'+i+'_'+n+'\','+jsq(e.fr||'')+',\'fr\',this)">🔁 '+T('الجملة','Phrase','Sentence')+'</button></div></div>';
  });
  openSheet(h);
+}
+
+window._wtapTimer=null;
+function wTapWord(el,ev){
+ var w=(el.dataset.w||'').trim();
+ if(!w)return;
+ if(window._wtapTimer&&window._wtapTimer.w===w&&(Date.now()-window._wtapTimer.t)<350){
+  clearTimeout(window._wtapTimer.h);
+  window._wtapTimer=null;
+  stopAll();
+  window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent(w+' clipart'),'_blank');
+  return;
+ }
+ window._wtapTimer={w:w,t:Date.now(),h:setTimeout(function(){
+  window._wtapTimer=null;
+  loopSpeak('wtap_'+w,w,'fr',el);
+ },360)};
 }
 window._wspellT=null;
 function wSpellAloud(i,btn){
