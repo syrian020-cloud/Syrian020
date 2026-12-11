@@ -160,6 +160,33 @@ var PHON=[
  {ipa:'ɲ',cat:'co',fr:'le son /ɲ/ (gn)',ar:'صوت ني المتحدة (gn)',art:'في champignon و Espagne. مثل ني في «صينية» السورية لكن أشد: وسط اللسان يلتصق بالحنك الصلب.',mouth:'وسط اللسان على الحنك الصلب — أنفية',words:['champignon','Espagne','agneau','montagne','vigne'],sentence:'Un agneau monte la montagne en Espagne.'},
  {ipa:'ŋ',cat:'co',fr:'le son /ŋ/ (ing)',ar:'صوت نغ الأنفية الخلفية',art:'نادر، في الكلمات الأجنبية: parking و camping. مؤخرة اللسان كالكاف لكن بلا انفجار، والهواء أنفي.',mouth:'مؤخرة اللسان على الحنك الرخو — أنفية — للكلمات الدخيلة',words:['parking','camping','smoking','meeting'],sentence:'Le parking du camping est grand.'}
 ];
+var ACCENTS=[
+ {ch:'é',up:'É',name:'accent aigu',ipa:'e',host:'e',sound:'é',art:'صوت /e/ مغلق — الفم أقل انفتاحاً مثل «إي» قصيرة. يأتي فقط على حرف e.',words:[['été','صيف','Summer'],['école','مدرسة','School'],['café','قهوة','Coffee'],['bébé','طفل','Baby']],changes:true},
+ {ch:'è',up:'È',name:'accent grave',ipa:'ɛ',host:'e',sound:'è',art:'صوت /ɛ/ مفتوح — الفم أكثر انفتاحاً مثل التاء المكسورة المفتوحة.',words:[['père','أب','Father'],['mère','أم','Mother'],['très','جداً','Very'],['frère','أخ','Brother']],changes:true},
+ {ch:'ê',up:'Ê',name:'accent circonflexe',ipa:'ɛ',host:'e',sound:'ê',art:'مثل è في النطق الحديث /ɛ/. يظهر غالباً مكان s قديمة سقطت: forêt كانت forest.',words:[['tête','رأس','Head'],['fête','حفلة','Party'],['forêt','غابة','Forest'],['bête','حيوان','Animal']],changes:true},
+ {ch:'ë',up:'Ë',name:'tréma',ipa:'ɛ',host:'e',sound:'ë',art:'يجعل الحرف يُنطق منفصلاً عما قبله — Noël تُنطق نو-إل وليس نوال.',words:[['Noël','عيد الميلاد','Christmas'],['canoë','زورق','Canoe'],['aiguë','حاد (مؤنث)','Sharp']],changes:true},
+ {ch:'à',up:'À',name:'accent grave',ipa:'a',host:'a',sound:'à',art:'لا يغيّر النطق — بل يميّز المعنى: à حرف جر مقابل a فعل avoir.',words:[['à','إلى/في','To/in'],['là','هناك','There'],['déjà','سابقاً','Already'],['voilà','ها هو','Here is']],changes:false},
+ {ch:'â',up:'Â',name:'accent circonflexe',ipa:'ɑ',host:'a',sound:'â',art:'ألف أطول قليلاً وأعمق — في pâte و château. الفرق يضعف في فرنسا الحديثة.',words:[['âge','عمر','Age'],['pâte','عجينة','Dough'],['château','قلعة','Castle'],['pâtes','معكرونة','Pasta']],changes:true},
+ {ch:'î',up:'Î',name:'accent circonflexe',ipa:'i',host:'i',sound:'î',art:'نفس صوت i عادة — علامة تاريخية في الغالب.',words:[['île','جزيرة','Island'],['dîner','عشاء','Dinner'],['maître','معلم','Master'],['connaître','يعرف','To know']],changes:false},
+ {ch:'ô',up:'Ô',name:'accent circonflexe',ipa:'o',host:'o',sound:'ô',art:'صوت /o/ مغلق واضح — hôtel و drôle.',words:[['hôtel','فندق','Hotel'],['drôle','مضحك','Funny'],['bientôt','قريباً','Soon'],['côte','ساحل','Coast']],changes:true},
+ {ch:'ù',up:'Ù',name:'accent grave',ipa:'y',host:'u',sound:'ù',art:'لا يغيّر النطق — يوجد في كلمة où فقط لتمييزها عن ou (أو).',words:[['où','أين','Where']],changes:false},
+ {ch:'û',up:'Û',name:'accent circonflexe',ipa:'y',host:'u',sound:'û',art:'نفس صوت u — يميّز sûr (متأكد) عن sur (على) و dû عن du.',words:[['sûr','متأكد','Sure'],['dû','مستحق','Due'],['mûr','ناضج','Ripe']],changes:false},
+ {ch:'ç',up:'Ç',name:'cédille',ipa:'s',host:'c',sound:'ç',art:'الأهم! يجعل C تُنطق /s/ قبل a,o,u: garçon=غارسون. بدونها كانت ستُنطق /k/. القاعدة: ça=/sa/ garçon=/so/ reçu=/sy/ مقابل café=/ka/ code=/ko/ culture=/ky/.',words:[['garçon','ولد','Boy'],['français','فرنسي','French'],['leçon','درس','Lesson'],['reçu','استلم','Received'],['ça','هذا','That']],changes:true}
+];
+var ACC_PAIRS=[
+ [['ou','أو','or'],['où','أين','where']],
+ [['a','لديه (avoir)','has'],['à','إلى/في','to/in']],
+ [['la','أداة التعريف','the'],['là','هناك','there']],
+ [['sur','على','on'],['sûr','متأكد','sure']],
+ [['du','من الـ','of the'],['dû','مستحق','due']],
+ [['des','بعض','some'],['dès','منذ','since']]
+];
+var ACC_SPELL=[
+ ['café','قهوة'],['père','أب'],['fête','حفلة'],['école','مدرسة'],['hôtel','فندق'],['garçon','ولد'],['forêt','غابة'],['mère','أم'],['Noël','عيد الميلاد'],['déjà','سابقاً'],['île','جزيرة'],['très','جداً'],['élève','تلميذ'],['crème','كريمة'],['même','نفس'],['bientôt','قريباً'],['français','فرنسي'],['leçon','درس'],['tête','رأس'],['reçu','استلم'],['bâtiment','مبنى'],['tempête','عاصفة'],['déjeuner','فطور'],['coûte','يكلف'],['fenêtre','نافذة'],['bibliothèque','مكتبة'],['diplôme','شهادة'],['problème','مشكلة'],['réponse','إجابة'],['où','أين']
+];
+var ACC_COMPLETE=[
+ ['caf_','café'],['p_re','père'],['f_te','fête'],['_cole','école'],['gar_on','garçon'],['m_re','mère'],['for_t','forêt'],['march_','marché'],['apr_s','après'],['b_bé','bébé'],['cr_me','crème'],['r_ve','rêve'],['prot_ger','protéger'],['d_j_','déjà'],['h_tel','hôtel'],['No_l','Noël']
+];
 var RULES=[
  {tfr:'La liaison',tar:'الربط',ex:'عندما تنتهي كلمة بحرف ساكن صامت وتبدأ التالية بحرف علة، يُنطق الحرف ويربط بالكلمة التالية: les‿amis تُنطق [lezami]. أنواع: إلزامي (les‿amis)، مسموح، وممنوع (بعد et).',exs:[['les amis','ليزامي — الزاي تربط'],['vous avez','فوزافي — الزاي تربط'],['un ami','أونامي — النون تربط']]},
  {tfr:'L’enchaînement',tar:'التسلسل',ex:'الحرف الساكن المنطوق في نهاية كلمة يتصل طبيعياً بالحركة التالية: il arrive تُنطق كأنها واحدة. عكس الليايزون: هنا الحرف منطوق أصلاً.',exs:[['il aime','تسلسل اللام مع إيه'],['avec elle','تسلسل الكاف']]},
@@ -627,6 +654,7 @@ function renderPhon(){
  if(phonState.view==='errors'){renderErrors(v);return}
  if(phonState.view==='organs'){renderOrgans(v);return}
  if(phonState.view==='quiz'){renderQuizHome(v);return}
+ if(phonState.view==='accents'){renderAccents(v);return}
  var scores=getScores();
  var h='<div class="card" style="text-align:center;padding:14px"><div style="font-size:1.4rem">🔊</div><b>'+T('صوتيات اللغة الفرنسية','Phonétique française','French phonetics')+'</b><div class="small" style="margin-top:3px">'+T('خريطة IPA كاملة — اضغط أي صوت لتتقنه','Carte IPA complète','Complete interactive IPA chart')+'</div></div>';
  ['vo','vn','sv','co'].forEach(function(cat){
@@ -643,6 +671,7 @@ function renderPhon(){
  h+='<div class="foldrow" onclick="phonState.view=\'pairs\';renderPhon()"><span class="ic">⚖️</span><span class="nm">'+T('الأزواج المتشابهة','Paires minimales','Minimal pairs')+'</span><span class="small">'+PAIRS.length+'</span></div>';
  h+='<div class="foldrow" onclick="phonState.view=\'errors\';renderPhon()"><span class="ic">⚠️</span><span class="nm">'+T('الأخطاء الشائعة','Erreurs fréquentes','Common errors')+'</span><span class="small">'+ERRORS.length+'</span></div>';
  h+='<div class="foldrow" onclick="phonState.view=\'organs\';renderPhon()"><span class="ic">👄</span><span class="nm">'+T('أعضاء النطق','Organes de la parole','Speech organs')+'</span><span class="small">'+ORGANS.length+'</span></div>';
+ h+='<div class="foldrow" onclick="phonState.view=\'accents\';renderPhon()"><span class="ic">✍️</span><span class="nm">'+T('العلامات الفرنسية','Les accents','French accents')+'</span><span class="small">'+ACCENTS.length+'</span></div>';
  h+='<div class="foldrow" onclick="phonState.view=\'quiz\';renderPhon()"><span class="ic">🎯</span><span class="nm">'+T('الاختبارات','Quiz','Quizzes')+'</span></div>';
  v.innerHTML=h;
 }
@@ -699,6 +728,164 @@ function renderOrgans(v){
  });
  v.innerHTML=h;
 }
+/* ================== ACCENTS SECTION ================== */
+var accState={idx:null,view:'home'};
+function renderAccents(v){
+ if(accState.idx!=null){renderAccentDetail(v,accState.idx);return}
+ if(accState.view==='ex'){renderAccEx(v);return}
+ var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="phonBack()">‹</button><h3 style="flex:1;margin:4px 0">✍️ Les accents</h3></div>';
+ h+='<p class="small">'+T('علامات تُكتب فوق الحروف — بعضها يغيّر النطق وبعضها يميّز المعنى. اضغط الحرف لسماعه loop','Signes qui changent le son ou le sens','Marks that change sound or meaning — tap a letter to loop it')+'</p>';
+ h+='<div class="ipagrid">';
+ ACCENTS.forEach(function(a,i){
+  h+='<div class="ipacell" onclick="openAccent('+i+')"><div class="sym" style="font-size:1.5rem">'+a.ch+'</div><div class="ex">'+esc(a.name)+'</div></div>';
+ });
+ h+='</div>';
+ h+='<div class="card" style="margin-top:10px"><b>⚖️ '+T('كلمات تتغير معانيها بالعلامة','Mots qui changent de sens','Same letters, different meaning')+'</b>';
+ ACC_PAIRS.forEach(function(pr,i){
+  h+='<div class="pairrow"><span class="pw" onclick="loopLine(\'ap'+i+'a\',this.dataset.t,\'fr\',null)" data-t="'+esc(pr[0][0])+'">'+esc(pr[0][0])+'<div class="small">'+esc(uiLang()==='ar'?pr[0][1]:pr[0][2])+'</div></span><span class="vs">≠</span><span class="pw" onclick="loopLine(\'ap'+i+'b\',this.dataset.t,\'fr\',null)" data-t="'+esc(pr[1][0])+'">'+esc(pr[1][0])+'<div class="small">'+esc(uiLang()==='ar'?pr[1][1]:pr[1][2])+'</div></span></div>';
+ });
+ h+='</div>';
+ h+='<div class="row"><button class="btn main" onclick="accState.view=\'ex\';renderAccentsTab()">🎯 '+T('تمارين العلامات','Exercices','Accent exercises')+'</button></div>';
+ v.innerHTML=h;
+}
+window.openAccent=function(i){accState.idx=i;renderAccentsTab()};
+window.accBack=function(){accState.idx=null;accState.view='home';renderAccentsTab()};
+function renderAccentsTab(){
+ phonState.view='accents';
+ renderPhon();
+}
+window.renderAccentsTab=renderAccentsTab;
+function renderAccentDetail(v,i){
+ var a=ACCENTS[i];if(!a){accState.idx=null;renderAccents(v);return}
+ var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="accBack()">‹</button><h3 style="flex:1;margin:4px 0">'+esc(a.name)+'</h3></div>';
+ h+='<div class="card" style="text-align:center"><div style="font-size:3.2rem;font-weight:900;color:#7dd3fc">'+a.up+' '+a.ch+'</div>'+
+ '<div class="small" style="margin:4px 0">'+esc(a.name)+' — /'+a.ipa+'/</div>'+
+ '<div class="small" style="color:'+(a.changes?'#fca5a5':'#86efac')+'">'+(a.changes?T('⚡ يغيّر النطق','⚡ Change le son','⚡ Changes the sound'):T('ℹ لا يغيّر النطق — يميّز المعنى','ℹ Même son — autre sens','ℹ Same sound — different meaning'))+'</div>'+
+ '<div class="row" style="margin-top:8px"><button class="btn pink" onclick="loopLine(\'acc'+i+'\',this.dataset.t,\'fr\',this)" data-t="'+esc(a.ch)+'">🔁 '+T('نطق الحرف loop','La lettre en boucle','Loop the letter')+'</button></div></div>';
+ h+='<div class="card"><div class="arti">'+esc(a.art)+'</div></div>';
+ h+='<div class="card"><b>🔤 '+T('أمثلة','Exemples','Examples')+'</b>';
+ a.words.forEach(function(w){
+  h+='<div class="foldrow" style="padding:8px"><span class="nm">'+wordSpans(w[0],'aw','fr')+'</span><span class="small">'+esc(uiLang()==='ar'?w[1]:w[2])+'</span><button class="iconbtn" onclick="loopLine(\'aw'+i+w[0]+'\',this.dataset.t,\'fr\',this)" data-t="'+esc(w[0])+'">🔁</button></div>';
+ });
+ h+='</div>';
+ h+='<div class="row"><button class="btn pink" onclick="openTrain(this.dataset.t,\'fr\')" data-t="'+esc(a.words.map(function(w){return w[0]}).join(' '))+'">🎤 '+T('تدرّب على الكلمات','Entraîne-toi','Train these words')+'</button></div>';
+ v.innerHTML=h;
+}
+/* ---------- accent exercises ---------- */
+var accQuiz=null;
+function renderAccEx(v){
+ var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="accBack()">‹</button><h3 style="flex:1;margin:4px 0">🎯 '+T('تمارين العلامات','Exercices','Exercises')+'</h3></div>';
+ if(accQuiz){h+=renderAccQ();v.innerHTML=h;return}
+ h+='<div class="card"><b>✏️ '+T('أكمل الحرف الناقص','Complète la lettre','Complete the missing letter')+'</b><p class="small">caf_ ← é أم è أم ê؟</p><button class="btn main" onclick="startAccQuiz(\'complete\')">▶</button></div>';
+ h+='<div class="card"><b>📖 '+T('اختر الإملاء الصحيح','Bonne orthographe','Pick the correct spelling')+'</b><p class="small">ecole أم école أم ècole؟</p><button class="btn main" onclick="startAccQuiz(\'spell\')">▶</button></div>';
+ h+='<div class="card"><b>⚖️ '+T('اختر المعنى الصحيح','Bon sens','Pick the correct meaning')+'</b><p class="small">ou أم où؟</p><button class="btn main" onclick="startAccQuiz(\'meaning\')">▶</button></div>';
+ h+='<div class="card"><b>🎧 '+T('الإملاء الصوتي','Dictée','Dictation')+'</b><p class="small">'+T('استمع للكلمة واكتبها بالعلامات الصحيحة — لا قبول للأخطاء!','Écoute et écris — strict !','Listen and type — no mistakes accepted!')+'</p><button class="btn main" onclick="startAccQuiz(\'dictee\')">▶</button></div>';
+ v.innerHTML=h;
+}
+window.startAccQuiz=function(type){
+ accQuiz={type:type,idx:0,total:8,right:0,qs:[]};
+ for(var i=0;i<accQuiz.total;i++)accQuiz.qs.push(makeAccQ(type));
+ renderAccentsTab();
+};
+function makeAccQ(type){
+ if(type==='complete'){
+  var c=ACC_COMPLETE[Math.floor(Math.random()*ACC_COMPLETE.length)];
+  var word=c[1];
+  /* the missing letter is the accented one */
+  var acc=word.match(/[éèêëàâîôùûç]/);
+  var correct=acc?acc[0]:'é';
+  var pool='éèêë'.split('');
+  if(correct==='ç')pool='cçs'.split('');
+  else if('àâ'.indexOf(correct)>=0)pool='aàâ'.split('');
+  else if('ùû'.indexOf(correct)>=0)pool='uùû'.split('');
+  else if('îï'.indexOf(correct)>=0)pool='iîï'.split('');
+  else if('ôö'.indexOf(correct)>=0)pool='oôö'.split('');
+  if(pool.indexOf(correct)<0)pool.push(correct);
+  return{kind:'complete',disp:c[0],opts:shuffle(pool.slice()),answer:correct,word:word};
+ }
+ if(type==='spell'){
+  var sp=ACC_SPELL[Math.floor(Math.random()*ACC_SPELL.length)];
+  var correct2=sp[0];
+  /* generate wrong variants by stripping/swapping accents */
+  var strip=correct2.replace(/[éèêë]/g,'e').replace(/[àâ]/g,'a').replace(/[î]/g,'i').replace(/[ô]/g,'o').replace(/[ùû]/g,'u').replace(/ç/g,'c');
+  var swap1=correct2.replace(/é/,'è').replace(/ê/,'é').replace(/è/,'é');
+  if(swap1===correct2)swap1=correct2.replace(/ô/,'ò').replace(/ç/,'c').replace(/î/,'i').replace(/à/,'á');
+  var opts2=[correct2,strip];
+  if(swap1!==correct2&&opts2.indexOf(swap1)<0)opts2.push(swap1);
+  return{kind:'spell',opts:shuffle(opts2.slice()),answer:correct2,meaning:sp[1]};
+ }
+ if(type==='meaning'){
+  var pr=ACC_PAIRS[Math.floor(Math.random()*ACC_PAIRS.length)];
+  var which=Math.random()<0.5?0:1;
+  var other=which===0?1:0;
+  return{kind:'meaning',word:pr[which][0],opts:shuffle([uiLang()==='ar'?pr[which][1]:pr[which][2],uiLang()==='ar'?pr[other][1]:pr[other][2]]),answer:uiLang()==='ar'?pr[which][1]:pr[which][2],fr:pr[which][0]};
+ }
+ /* dictee */
+ var dsp=ACC_SPELL[Math.floor(Math.random()*ACC_SPELL.length)];
+ return{kind:'dictee',word:dsp[0],meaning:dsp[1]};
+}
+function renderAccQ(){
+ var q=accQuiz.qs[accQuiz.idx];
+ if(!q){
+  var pct=Math.round(accQuiz.right/accQuiz.total*100);
+  saveScore('accquiz:'+accQuiz.type,pct);
+  return '<div class="card" style="text-align:center;padding:20px"><div style="font-size:2.2rem">'+(pct>=80?'🏆':pct>=50?'💪':'📖')+'</div><div class="scorering" style="--pct:'+pct+';--ringcol:'+(pct>=80?'#22c55e':pct>=50?'#fbbf24':'#ef4444')+'">'+pct+'%</div><div class="small">'+accQuiz.right+' / '+accQuiz.total+'</div><button class="btn main" onclick="accQuiz=null;renderAccentsTab()">✓</button></div>';
+ }
+ var h='<div class="card"><div class="small">'+(accQuiz.idx+1)+' / '+accQuiz.total+'</div><div class="bar" style="margin:5px 0"><i style="width:'+(accQuiz.idx/accQuiz.total*100)+'%"></i></div>';
+ if(q.kind==='complete'){
+  h+='<div style="text-align:center;font-size:1.7rem;font-weight:900;margin:8px 0" dir="ltr">'+esc(q.disp)+'</div><div class="small" style="text-align:center">'+T('أكمل بالحرف الصحيح','Complète','Complete')+'</div><div class="row" style="margin-top:8px">';
+  q.opts.forEach(function(o){
+   h+='<button class="qopt" style="flex:1;text-align:center;font-size:1.3rem" onclick="ansAcc(\''+o+'\',this)">'+esc(o)+'</button>';
+  });
+  h+='</div>';
+ }else if(q.kind==='spell'){
+  h+='<div class="small" style="margin:4px 0">'+T('اختر الإملاء الصحيح لكلمة','Orthographe correcte de','Correct spelling of')+' «'+esc(q.meaning)+'»:</div>';
+  q.opts.forEach(function(o){
+   h+='<button class="qopt" onclick="ansAcc(\''+esc(o).replace(/'/g,'')+'\',this)" dir="ltr" style="text-align:center">'+esc(o)+'</button>';
+  });
+ }else if(q.kind==='meaning'){
+  h+='<div style="text-align:center;font-size:1.6rem;font-weight:900;margin:8px 0" dir="ltr">'+esc(q.word)+'</div><div class="row"><button class="btn" onclick="speakText(\''+esc(q.word)+'\',\'fr\')">🔊</button></div><div class="small" style="text-align:center;margin:4px 0">'+T('ما معناها؟','Sens ?','Meaning?')+'</div>';
+  q.opts.forEach(function(o){
+   h+='<button class="qopt" onclick="ansAcc(this.dataset.a,this)" data-a="'+esc(o)+'">'+esc(o)+'</button>';
+  });
+ }else{
+  /* dictee */
+  h+='<div class="small" style="margin:4px 0">🎧 '+T('استمع واكتب الكلمة بعلاماتها — «'+esc(q.meaning)+'»','Écoute et écris','Listen and type')+'</div><button class="btn" style="width:100%" onclick="speakText(this.dataset.w,\'fr\')" data-w="'+esc(q.word)+'">🔊 '+T('استمع','Écouter','Listen')+'</button>'+
+  '<input class="field" id="dicteeIn" dir="ltr" style="text-align:center;font-size:1.3rem;margin-top:8px" autocomplete="off" autocapitalize="off" placeholder="…">'+
+  '<div class="row"><button class="btn main" onclick="ansDictee()">✓ '+T('تحقق','Vérifier','Check')+'</button></div>';
+ }
+ h+='<div id="aqfeed" style="min-height:22px;text-align:center;margin-top:6px"></div></div>';
+ return h;
+}
+window.ansAcc=function(ans,btn){
+ var q=accQuiz.qs[accQuiz.idx];if(!q||q.answered)return;
+ q.answered=true;
+ var right=ans===q.answer;
+ if(right)accQuiz.right++;
+ btn.classList.add(right?'right':'wrong');
+ var feed=document.getElementById('aqfeed');
+ var extra=q.kind==='complete'||q.kind==='spell'?' — '+esc(q.word||q.answer):'';
+ if(feed)feed.innerHTML='<b style="color:'+(right?'#86efac':'#fca5a5')+'">'+(right?'✓':'✗ '+T('الصحيح','Réponse','Answer')+': '+esc(q.answer))+extra+'</b>';
+ setTimeout(function(){accQuiz.idx++;renderAccentsTab()},1400);
+};
+window.ansDictee=function(){
+ var q=accQuiz.qs[accQuiz.idx];if(!q||q.answered)return;
+ var inp=document.getElementById('dicteeIn');
+ var val=(inp?inp.value:'').trim().toLowerCase();
+ var target=q.word.toLowerCase();
+ /* strict: exact match including accents — no mistakes accepted */
+ var right=val===target;
+ /* tolerant fallback display: compare without accents for feedback */
+ var noAcc=function(x){return x.normalize('NFD').replace(/[̀-ͯ]/g,'')};
+ q.answered=true;
+ if(right)accQuiz.right++;
+ var feed=document.getElementById('aqfeed');
+ var missingAccents=noAcc(val)===noAcc(target)&&val!==target;
+ if(feed)feed.innerHTML='<b style="color:'+(right?'#86efac':'#fca5a5')+'">'+(right?'✓ '+T('مثالي!','Parfait !','Perfect!'):'✗ '+esc(q.word))+(missingAccents?'<br><span style="color:#fde68a;font-size:.8rem">'+T('قريب! لكن العلامات ناقصة أو خاطئة — انتبه لها','Presque — accents manquants','Close — wrong/missing accents')+'</span>':'')+'</b>';
+ if(inp)inp.disabled=true;
+ setTimeout(function(){accQuiz.idx++;renderAccentsTab()},right?1200:2400);
+};
+
 /* ================== QUIZZES ================== */
 var quiz=null;
 function renderQuizHome(v){
