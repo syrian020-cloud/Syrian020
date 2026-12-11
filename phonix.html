@@ -1544,6 +1544,99 @@ function ipaToArabic(ipa){
 
 
 /* ===== everyday institution phrases (AI-written, trilingual) ===== */
+
+var CAF_GROUPS=[
+ {t:['التسجيل الأول وفتح الحساب','Inscription et compte','Registration and account'],phrases:[
+  ['Je voudrais créer un compte CAF.','أريد إنشاء حساب في CAF.','I would like to create a CAF account.'],
+  ['Comment faire ma première inscription ?','كيف أسجّل لأول مرة؟','How do I register for the first time?'],
+  ['Je n\'ai pas encore de numéro d\'allocataire.','ليس لدي رقم مستفيد بعد.','I do not have a beneficiary number yet.'],
+  ['Voici mon numéro de sécurité sociale.','هذا رقم ضماني الاجتماعي.','Here is my social security number.'],
+  ['Je n\'arrive pas à activer mon compte en ligne.','لا أستطيع تفعيل حسابي على الإنترنت.','I cannot activate my online account.'],
+  ['J\'ai oublié mon mot de passe.','نسيت كلمة المرور.','I forgot my password.'],
+  ['Le code d\'activation n\'est pas arrivé par courrier.','رمز التفعيل لم يصل بالبريد.','The activation code did not arrive by mail.'],
+  ['Pouvez-vous m\'aider à créer mon espace personnel ?','هل يمكنكم مساعدتي في إنشاء حسابي الشخصي؟','Can you help me create my personal account?']
+ ]},
+ {t:['الوثائق المطلوبة','Documents demandés','Required documents'],phrases:[
+  ['Quels documents faut-il fournir ?','ما هي الوثائق المطلوبة؟','Which documents must be provided?'],
+  ['Voici mon titre de séjour et mon passeport.','هذه إقامتي وجواز سفري.','Here is my residence permit and my passport.'],
+  ['Faut-il une traduction certifiée ?','هل أحتاج ترجمة مصدّقة؟','Is a certified translation required?'],
+  ['Voici un justificatif de domicile.','هذا إثبات سكن.','Here is proof of address.'],
+  ['Je vous apporte mon relevé d\'identité bancaire.','أحضرت لكم كشف هويتي البنكية RIB.','I am bringing my bank account details (RIB).'],
+  ['Voici les actes de naissance de mes enfants.','هذه عقود ولادة أطفالي.','Here are my children\'s birth certificates.'],
+  ['Je n\'ai pas encore reçu mon avis d\'imposition.','لم يصلني بعد إشعار الضرائب.','I have not received my tax notice yet.'],
+  ['Puis-je envoyer les documents par l\'application ?','هل أستطيع إرسال الوثائق عبر التطبيق؟','Can I send the documents through the app?']
+ ]},
+ {t:['مساعدة السكن APL / ALS','Aide au logement','Housing benefit'],phrases:[
+  ['Je voudrais déposer une demande d\'aide au logement.','أريد تقديم طلب مساعدة السكن.','I would like to apply for housing benefit.'],
+  ['Voici mon bail de location signé.','هذا عقد إيجاري موقّع.','Here is my signed rental lease.'],
+  ['Mon loyer est de six cents euros par mois.','إيجاري 600 يورو شهرياً.','My rent is six hundred euros per month.'],
+  ['Le propriétaire doit remplir une attestation de loyer.','على المالك ملء شهادة الإيجار.','The landlord must fill in a rent certificate.'],
+  ['Quand commence le versement de l\'APL ?','متى يبدأ صرف مساعدة السكن؟','When does the housing benefit payment start?'],
+  ['J\'ai déménagé, comment transférer mon aide ?','انتقلت للسكن، كيف أنقل مساعدتي؟','I moved, how do I transfer my benefit?'],
+  ['L\'aide au logement peut-elle être versée directement au propriétaire ?','هل يمكن دفع المساعدة مباشرة للمالك؟','Can the benefit be paid directly to the landlord?'],
+  ['Ma demande de logement a été refusée.','طلب السكن الخاص بي رُفض.','My housing application was refused.']
+ ]},
+ {t:['RSA — دخل التضامن النشيط','RSA','RSA income support'],phrases:[
+  ['Je voudrais faire une demande de RSA.','أريد تقديم طلب RSA.','I would like to apply for RSA.'],
+  ['Je suis sans emploi depuis six mois.','أنا بلا عمل منذ ستة أشهر.','I have been unemployed for six months.'],
+  ['J\'ai signé mon contrat d\'engagement réciproque.','وقّعت عقد الالتزام المتبادل.','I signed my reciprocal commitment contract.'],
+  ['Voici mes documents pour le dossier RSA.','إليكم وثائقي لملف RSA.','Here are my documents for the RSA file.'],
+  ['J\'ai un rendez-vous avec mon référent RSA.','لدي موعد مع مرجع RSA الخاص بي.','I have an appointment with my RSA advisor.'],
+  ['Combien de temps prend l\'instruction du dossier ?','كم يستغرق دراسة الملف؟','How long does the file processing take?'],
+  ['J\'ai commencé un petit travail, dois-je le déclarer ?','بدأت عملاً صغيراً، هل يجب أن أصرّح به؟','I started a small job, must I declare it?'],
+  ['Le RSA peut-il être suspendu ?','هل يمكن أن يُوقف RSA؟','Can the RSA be suspended?']
+ ]},
+ {t:['التصريح الفصلي والتحديث','Déclaration trimestrielle','Quarterly declaration'],phrases:[
+  ['Comment faire ma déclaration trimestrielle ?','كيف أقدّم تصريحي الفصلي؟','How do I do my quarterly declaration?'],
+  ['Je n\'ai pas reçu de revenus ce trimestre.','لم أستلم أي دخل هذا الفصل.','I received no income this quarter.'],
+  ['J\'ai oublié de faire ma déclaration à temps.','نسيت تقديم تصريحي في الوقت.','I forgot to do my declaration on time.'],
+  ['Où déclarer les heures travaillées ?','أين أصرّح بساعات العمل؟','Where do I declare the hours worked?'],
+  ['Ma déclaration a été enregistrée ?','هل سُجّل تصريحي؟','Has my declaration been recorded?'],
+  ['Je dois déclarer les revenus de mon conjoint aussi ?','هل يجب أن أصرّح بدخل زوجي أيضاً؟','Must I also declare my spouse\'s income?'],
+  ['Quelle est la date limite de la déclaration ?','ما آخر أجل للتصريح؟','What is the declaration deadline?']
+ ]},
+ {t:['تغيير الوضع والمتابعة','Changement de situation','Change of circumstances'],phrases:[
+  ['Je voudrais signaler un changement de situation.','أريد التبليغ عن تغيير في وضعي.','I would like to report a change of circumstances.'],
+  ['Mon nombre d\'enfants a changé.','عدد أطفالي تغيّر.','My number of children has changed.'],
+  ['Je me suis marié le mois dernier.','تزوجت الشهر الماضي.','I got married last month.'],
+  ['Nous nous sommes séparés.','نحن انفصلنا.','We have separated.'],
+  ['J\'ai changé de compte bancaire.','غيّرت حسابي البنكي.','I changed my bank account.'],
+  ['Je vais travailler à temps partiel.','سأعمل بدوام جزئي.','I am going to work part-time.'],
+  ['Mon conjoint a trouvé un emploi.','زوجي وجد عملاً.','My spouse found a job.'],
+  ['Dois-je prévenir la CAF si je pars en vacances ?','هل يجب إخبار CAF إذا سافرت في عطلة؟','Must I inform the CAF if I go on holiday?']
+ ]},
+ {t:['المشاكل والمدفوعات','Problèmes et paiements','Problems and payments'],phrases:[
+  ['Je n\'ai pas reçu mon paiement ce mois-ci.','لم أستلم دفعتي هذا الشهر.','I have not received my payment this month.'],
+  ['Mon compte CAF est bloqué.','حسابي في CAF مجمّد.','My CAF account is blocked.'],
+  ['Le montant versé n\'est pas correct.','المبلغ المدفوع غير صحيح.','The amount paid is not correct.'],
+  ['Pourquoi mes droits sont-ils suspendus ?','لماذا حقوقي موقوفة؟','Why are my benefits suspended?'],
+  ['J\'ai reçu une demande de remboursement de trop-perçu.','وصلني طلب استرجاع مبالغ مدفوعة زيادة.','I received a request to repay an overpayment.'],
+  ['Puis-je payer le trop-perçu en plusieurs fois ?','هل يمكنني تسديد المبلغ الزائد على أقساط؟','Can I repay the overpayment in instalments?'],
+  ['Il y a une erreur dans mon dossier.','هناك خطأ في ملفي.','There is a mistake in my file.'],
+  ['Quand sera régularisé mon paiement ?','متى سيُسوّى دفعي؟','When will my payment be settled?']
+ ]},
+ {t:['المواعيد والاتصال','Rendez-vous et contact','Appointments and contact'],phrases:[
+  ['Puis-je avoir un rendez-vous avec un conseiller ?','هل يمكنني موعد مع مستشار؟','Can I have an appointment with an advisor?'],
+  ['Je n\'ai pas pu venir au rendez-vous hier.','لم أستطع الحضور للموعد أمس.','I could not come to the appointment yesterday.'],
+  ['Quel est le numéro de téléphone de la CAF ?','ما رقم هاتف CAF؟','What is the CAF phone number?'],
+  ['Est-ce que je peux venir sans rendez-vous ?','هل أستطيع الحضور بدون موعد؟','Can I come without an appointment?'],
+  ['Pouvez-vous m\'expliquer ce courrier ?','هل يمكنكم شرح هذا البريد لي؟','Can you explain this letter to me?'],
+  ['Je ne comprends pas cette décision.','لا أفهم هذا القرار.','I do not understand this decision.'],
+  ['Pouvez-vous parler plus lentement, s\'il vous plaît ?','هل يمكنكم التحدث ببطء من فضلكم؟','Can you speak more slowly, please?'],
+  ['Y a-t-il quelqu\'un qui parle anglais ou arabe ?','هل يوجد من يتحدث الإنجليزية أو العربية؟','Is there someone who speaks English or Arabic?']
+ ]},
+ {t:['الاعتراض والحقوق','Recours et droits','Appeals and rights'],phrases:[
+  ['Je voudrais contester cette décision.','أريد الاعتراض على هذا القرار.','I would like to contest this decision.'],
+  ['Comment faire un recours auprès de la CRA ?','كيف أقدّم اعتراضاً لدى لجنة CRA؟','How do I lodge an appeal with the CRA?'],
+  ['Quel est le délai pour contester ?','ما هي مهلة الاعتراض؟','What is the deadline for contesting?'],
+  ['Je demande une révision de mon dossier.','أطلب مراجعة ملفي.','I am requesting a review of my file.'],
+  ['Puis-je être accompagné par une assistante sociale ?','هل يمكن أن ترافقني مساعدة اجتماعية؟','Can I be accompanied by a social worker?'],
+  ['Où puis-je trouver de l\'aide pour mes démarches ?','أين أجد مساعدة لإجراءاتي؟','Where can I find help with my procedures?'],
+  ['Je voudrais une attestation de mes droits.','أريد شهادة بحقوقي.','I would like a certificate of my entitlements.'],
+  ['Merci beaucoup pour votre aide.','شكراً جزيلاً على مساعدتكم.','Thank you very much for your help.']
+ ]}
+];
+
 var INSTS=[
  {id:'caf',icon:'🏛',name:['CAF','CAF','CAF'],ctx:'caf',phrases:[
   ['Je voudrais déposer une demande d\'allocation logement.','أريد تقديم طلب مخصصات السكن.','I would like to apply for housing allowance.'],
@@ -1671,11 +1764,22 @@ function renderWords(){
  if(wState.inst){
   var cur=INSTS.filter(function(x){return x.id===wState.inst})[0];
   if(cur){
+   var groups=(cur.id==='caf'&&window.CAF_GROUPS)?CAF_GROUPS:null;
    h+='<div class="card" style="border-color:#8b5cf6"><b>'+cur.icon+' '+T('عبارات شائعة في','Phrases utiles —','Useful phrases —')+' '+esc(cur.name[({ar:0,fr:1,en:2})[uiLang()]||0])+'</b>';
-   cur.phrases.forEach(function(ph,pi){
-    h+='<div style="border-top:1px solid #1e293b55;padding:7px 0;margin-top:6px"><div style="font-weight:600;direction:ltr;text-align:left;unicode-bidi:isolate">'+esc(ph[0])+'</div><div class="small" style="color:#86efac">'+esc(ph[1])+'</div><div class="small" style="color:#93c5fd">'+esc(ph[2])+'</div>';
-    h+='<div class="row" style="margin-top:3px;gap:5px"><button class="btn" style="font-size:.7rem;padding:4px 8px" onclick="loopSpeak(\'inst'+pi+'\','+jsq(ph[0])+',\'fr\',this)">🔁</button><button class="btn" style="font-size:.7rem;padding:4px 8px" onclick="openTrain(this.dataset.t,\'fr\')" data-t="'+esc(ph[0])+'">🎤</button></div></div>';
-   });
+   var li=({ar:0,fr:1,en:2})[uiLang()]||0;
+   function renderPh(ph,pi,prefix){
+    var hh='<div style="border-top:1px solid #1e293b55;padding:7px 0;margin-top:6px"><div style="font-weight:600;direction:ltr;text-align:left;unicode-bidi:isolate">'+esc(ph[0])+'</div><div class="small" style="color:#86efac">'+esc(ph[1])+'</div><div class="small" style="color:#93c5fd">'+esc(ph[2])+'</div>';
+    hh+='<div class="row" style="margin-top:3px;gap:5px"><button class="btn" style="font-size:.7rem;padding:4px 8px" onclick="loopSpeak(\''+prefix+pi+'\','+jsq(ph[0])+',\'fr\',this)">🔁</button><button class="btn" style="font-size:.7rem;padding:4px 8px" onclick="openTrain(this.dataset.t,\'fr\')" data-t="'+esc(ph[0])+'">🎤</button></div></div>';
+    return hh;
+   }
+   if(groups){
+    groups.forEach(function(g,gi){
+     h+='<div class="cath" style="margin-top:10px">'+(gi+1)+'. '+esc(g.t[li])+'</div>';
+     g.phrases.forEach(function(ph,pi){h+=renderPh(ph,pi,'instg'+gi+'_')});
+    });
+   }else{
+    cur.phrases.forEach(function(ph,pi){h+=renderPh(ph,pi,'inst')});
+   }
    h+='</div>';
   }
  }
