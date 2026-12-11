@@ -90,6 +90,18 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.7;unicode-bidi:pla
 .pairrow .vs{color:var(--muted);font-size:.75rem}
 .statusbar{text-align:center;font-size:.75rem;color:var(--mint);min-height:16px;margin:3px 0}
 select.field{width:auto;background:#101828;color:#eaf1ff}
+.lettersbar{display:flex;gap:5px;overflow-x:auto;padding:6px 0;-webkit-overflow-scrolling:touch}
+.lettersbar .lchip{min-width:34px;height:34px;border-radius:9px;border:1px solid #8b5cf655;background:#111a33;color:#c4b5fd;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;font-size:.9rem}
+.lettersbar .lchip.on{background:#8b5cf6;color:#fff}
+.lettersbar .lchip.dim{opacity:.25}
+.wrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #1e293b55}
+.wrow .wfr{flex:1;font-weight:700}
+.wrow .war{color:#94a3b8;font-size:.78rem}
+.wrow .lv{font-size:.6rem;border:1px solid #8b5cf655;border-radius:5px;padding:1px 4px;color:#a78bfa}
+.wtypechip{font-size:.68rem;border:1px solid #8b5cf655;border-radius:20px;padding:4px 10px;color:#c4b5fd;background:none;cursor:pointer}
+.wtypechip.on{background:#8b5cf6;color:#fff}
+.bigspell{font-size:1.5rem;font-weight:900;color:#c4b5fd;letter-spacing:2px;text-align:center;margin:6px 0}
+.wletter{display:inline-block;padding:2px 3px}
 </style>
 </head>
 <body>
@@ -103,6 +115,7 @@ select.field{width:auto;background:#101828;color:#eaf1ff}
 <section class="view" id="v-texts"></section>
 <section class="view" id="v-phon"></section>
 <section class="view" id="v-lab"></section>
+<section class="view" id="v-words"></section>
 <section class="view" id="v-memo"></section>
 <section class="view" id="v-prog"></section>
 </main>
@@ -110,6 +123,7 @@ select.field{width:auto;background:#101828;color:#eaf1ff}
 <button data-tab="texts" onclick="showTab('texts')"><span class="ti">📄</span><span class="tl" data-t="texts">نصوص</span></button>
 <button data-tab="phon" onclick="showTab('phon')"><span class="ti">🔊</span><span class="tl" data-t="phon">صوتيات</span></button>
 <button data-tab="lab" onclick="showTab('lab')"><span class="ti">🎤</span><span class="tl" data-t="lab">مختبر</span></button>
+<button data-tab="words" onclick="showTab('words')"><span class="ti">📇</span><span class="tl" data-t="words">كلمات</span></button>
 <button data-tab="memo" onclick="showTab('memo')"><span class="ti">🧠</span><span class="tl" data-t="memo">حفظ</span></button>
 <button data-tab="prog" onclick="showTab('prog')"><span class="ti">🏆</span><span class="tl" data-t="prog">تقدمي</span></button>
 </nav>
@@ -117,6 +131,7 @@ select.field{width:auto;background:#101828;color:#eaf1ff}
 <section class="sheet" id="sheet"></section>
 <div class="toast" id="toast"></div>
 <script src="js/edge-tts.js"></script>
+<script src="data/vocab.js"></script>
 <script>
 /* ================== PHONETICS DATA ================== */
 /* cat: vo (voyelles orales), vn (voyelles nasales), sv (semi-voyelles), co (consonnes) */
@@ -262,7 +277,7 @@ function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).sli
 function uiLang(){return localStorage.getItem('phonix_ui')||'ar'}
 function cycleUiLang(){var order=['ar','fr','en'],i=order.indexOf(uiLang());localStorage.setItem('phonix_ui',order[(i+1)%3]);render()}
 function T(ar,fr,en){var l=uiLang();return l==='ar'?ar:l==='fr'?fr:en}
-var TL={'texts':['نصوص','Textes','Texts'],'phon':['صوتيات','Phonétique','Phonetics'],'lab':['مختبر','Labo','Lab'],'prog':['تقدمي','Progrès','Progress'],'memo':['حفظ','Mémo','Memory']};
+var TL={'texts':['نصوص','Textes','Texts'],'phon':['صوتيات','Phonétique','Phonetics'],'lab':['مختبر','Labo','Lab'],'prog':['تقدمي','Progrès','Progress'],'memo':['حفظ','Mémo','Memory'],'words':['كلمات','Mots','Words']};
 function L(k){var x=TL[k];if(!x)return k;return x[uiLang()==='ar'?0:uiLang()==='fr'?1:2]}
 
 /* status */
@@ -1261,6 +1276,145 @@ function renderProg(){
  v.innerHTML=h;
 }
 
+
+/* ================== WORDS SECTION (wordpro import) ================== */
+function wNormalizeKey(ch){
+ var m={à:'A',â:'A',æ:'A',é:'E',è:'E',ê:'E',ë:'E',î:'I',ï:'I',ô:'O',œ:'O',ù:'U',û:'U',ü:'U',ç:'C',À:'A',Â:'A',Æ:'A',É:'E',È:'E',Ê:'E',Ë:'E',Î:'I',Ï:'I',Ô:'O',Œ:'O',Ù:'U',Û:'U',Ü:'U',Ç:'C'};
+ return m[ch]||ch.toUpperCase();
+}
+function wIndex(){
+ if(window._widx)return window._widx;
+ var data=(window.VOCAB_DATA||[]);
+ var idx={};
+ data.forEach(function(w,i){
+  var k=wNormalizeKey((w.fr||' ')[0]);
+  if(!/^[A-Z]$/.test(k))k='#';
+  (idx[k]=idx[k]||[]).push(i);
+ });
+ window._widx=idx;
+ return idx;
+}
+var wState={letter:'A',type:'all',lvl:'all',q:''};
+function wIsWord(w){return (w.pos||'')!=='phrase'}
+function wMatches(w){
+ if(wState.type==='word'&&!wIsWord(w))return false;
+ if(wState.type==='phrase'&&wIsWord(w))return false;
+ if(wState.lvl!=='all'&&(w.level||'')!==wState.lvl)return false;
+ if(wState.q){
+  var q=wState.q.toLowerCase();
+  return (w.fr||'').toLowerCase().indexOf(q)>=0||(w.ar||'').indexOf(q)>=0||(w.en||'').toLowerCase().indexOf(q)>=0;
+ }
+ return true;
+}
+function renderWords(){
+ var v=$('#v-words');
+ var idx=wIndex();
+ var letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+ var data=(window.VOCAB_DATA||[]);
+ var h='<div class="card"><h3 style="margin:2px 0;text-align:center">📇 '+T('الكلمات والعبارات','Mots et expressions','Words and phrases')+' <span class="small">('+data.length+')</span></h3>';
+ h+='<input id="wsearch" class="in" placeholder="'+T('ابحث بالفرنسية أو العربية أو الإنجليزية','Rechercher fr/ar/en','Search fr/ar/en')+'" value="'+esc(wState.q)+'" oninput="wState.q=this.value;renderWordsList()" style="width:100%;box-sizing:border-box;margin:6px 0">';
+ h+='<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px">';
+ h+='<button class="wtypechip'+(wState.type==='all'?' on':'')+'" onclick="wState.type=\'all\';renderWords()">'+T('الكل','Tout','All')+'</button>';
+ h+='<button class="wtypechip'+(wState.type==='word'?' on':'')+'" onclick="wState.type=\'word\';renderWords()">'+T('كلمات','Mots','Words')+'</button>';
+ h+='<button class="wtypechip'+(wState.type==='phrase'?' on':'')+'" onclick="wState.type=\'phrase\';renderWords()">'+T('عبارات','Expressions','Phrases')+'</button>';
+ h+='<button class="wtypechip'+(wState.lvl==='all'?' on':'')+'" onclick="wState.lvl=\'all\';renderWords()">'+T('كل المستويات','Tous niveaux','All levels')+'</button>';
+ ['A1','A2','B1'].forEach(function(L){h+='<button class="wtypechip'+(wState.lvl===L?' on':'')+'" onclick="wState.lvl=\''+L+'\';renderWords()">'+L+'</button>'});
+ h+='</div>';
+ h+='<div class="lettersbar" id="wletters">';
+ letters.forEach(function(L){
+  var cnt=(idx[L]||[]).filter(function(i){return wMatches(data[i])}).length;
+  h+='<div class="lchip'+(wState.letter===L?' on':'')+(cnt?'':' dim')+'" onclick="wState.letter=\''+L+'\';wState.q=\'\';renderWords()">'+L+'</div>';
+ });
+ h+='</div>';
+ h+='<div id="wlist"></div></div>';
+ v.innerHTML=h;
+ renderWordsList();
+ var si=$('#wsearch');
+ if(si)si.addEventListener('keydown',function(e){e.stopPropagation()});
+}
+function renderWordsList(){
+ var el=$('#wlist');if(!el)return;
+ var data=(window.VOCAB_DATA||[]);
+ var idx=wIndex();
+ var list;
+ if(wState.q){
+  list=data.map(function(w,i){return i}).filter(function(i){return wMatches(data[i])});
+ }else{
+  list=(idx[wState.letter]||[]).filter(function(i){return wMatches(data[i])});
+ }
+ var h='';
+ if(!list.length)h='<p class="small" style="text-align:center;padding:14px">'+T('لا نتائج','Aucun résultat','No results')+'</p>';
+ list.slice(0,300).forEach(function(i){
+  var w=data[i];
+  var posTag=wIsWord(w)?'':'💬 ';
+  h+='<div class="wrow" onclick="openWord('+i+')"><span class="wfr">'+posTag+esc(w.fr)+'</span><span class="war">'+esc(w.ar||'')+'</span><span class="lv">'+(w.level||'')+'</span></div>';
+ });
+ if(list.length>300)h+='<p class="small" style="text-align:center">+ '+(list.length-300)+' '+T('أخرى — ضيّق البحث','de plus — affinez','more — refine search')+'</p>';
+ el.innerHTML=h;
+}
+function openWord(i){
+ var data=(window.VOCAB_DATA||[]);
+ var w=data[i];
+ if(!w)return;
+ var exs=[];
+ if(Array.isArray(w.ex))exs=w.ex.slice(0,3);
+ else if(w.ex&&w.ex.fr)exs=[w.ex];
+ var h='<h3 style="margin:0 0 4px;text-align:center">'+esc(w.fr)+'</h3>';
+ h+='<div class="bigspell">';
+ (w.fr||'').split('').forEach(function(ch){h+='<span class="wletter">'+esc(ch)+'</span>'});
+ h+='</div>';
+ h+='<div style="text-align:center;margin:4px 0"><div style="color:#86efac;font-weight:700">'+esc(w.ar||'')+'</div><div class="small" style="color:#93c5fd">'+esc(w.en||'')+'</div></div>';
+ h+='<div class="row" style="justify-content:center;gap:6px">';
+ h+='<button class="btn" onclick="wSpellAloud('+i+',this)">🔤 '+T('تهجئة','Épeler','Spell')+'</button>';
+ h+='<button class="btn" onclick="loopSpeak(\'ww'+i+'\','+JSON.stringify(w.fr).replace(/'/g,"\\'")+',\'fr\',this)">🔁 loop</button>';
+ h+='<button class="btn" onclick="loopSpeakSlow(\'wws'+i+'\','+JSON.stringify(w.fr).replace(/'/g,"\\'")+',\'fr\',this)">🐢 '+T('بطيء','Lent','Slow')+'</button>';
+ h+='<button class="btn" onclick="openTrain(\'wtr'+i+'\','+JSON.stringify(w.fr).replace(/'/g,"\\'")+')">🎤 '+T('تدريب','Entraîner','Train')+'</button>';
+ h+='</div>';
+ h+='<div class="card" style="margin-top:8px"><div class="small" style="font-weight:700;margin-bottom:4px">✍️ '+T('كتابة صوتية — اكتب الكلمة ثم تحقق','Dictée — écrivez puis vérifiez','Dictation — type then check')+'</div>';
+ h+='<div class="row"><button class="btn" onclick="play('+JSON.stringify(w.fr).replace(/'/g,"\\'")+',\'fr\')">🎧 '+T('استمع','Écouter','Listen')+'</button><input id="wdic" class="in" style="flex:1" autocapitalize="off" autocomplete="off"></div>';
+ h+='<div class="row" style="margin-top:5px"><button class="btn" onclick="wCheckDictee(this,'+JSON.stringify(w.fr).replace(/'/g,"\\'")+')">✅ '+T('تحقق','Vérifier','Check')+'</button><span id="wdicres" class="small"></span></div></div>';
+ exs.forEach(function(e,n){
+  h+='<div class="card" style="margin-top:6px;padding:8px"><div style="font-weight:600">'+esc(e.fr||'')+'</div><div class="small" style="color:#86efac">'+esc(e.ar||'')+'</div><div class="small" style="color:#93c5fd">'+esc(e.en||'')+'</div>';
+  h+='<div class="row" style="margin-top:4px"><button class="btn" style="font-size:.7rem;padding:4px 8px" onclick="loopSpeak(\'wex'+i+'_'+n+'\','+JSON.stringify(e.fr||'').replace(/'/g,"\\'")+',\'fr\',this)">🔁</button></div></div>';
+ });
+ openSheet(h);
+}
+window._wspellT=null;
+function wSpellAloud(i,btn){
+ if(window._wspellT){clearTimeout(window._wspellT);window._wspellT=null}
+ var w=(window.VOCAB_DATA||[])[i];
+ if(!w)return;
+ stopAll();
+ var word=w.fr;
+ var letters=word.split('').filter(function(c){return c.trim()});
+ var seq=[];
+ letters.forEach(function(c){seq.push(c)});
+ seq.push(word);
+ var idx2=0;
+ function next(){
+  if(idx2>=seq.length){window._wspellT=setTimeout(function(){play(word,'fr')},600);return}
+  var t=seq[idx2];idx2++;
+  var au=audio(t,'fr');
+  window._wspellT=setTimeout(next,(t.length>1?1400:800));
+ }
+ next();
+ btn.textContent='🔤 ...';
+ setTimeout(function(){btn.innerHTML='🔤 '+T('تهجئة','Épeler','Spell')},letters.length*850+1500);
+}
+function wCheckDictee(btn,target){
+ var inp=$('#wdic');var res=$('#wdicres');
+ if(!inp||!res)return;
+ var val=(inp.value||'').trim();
+ if(val.toLowerCase()===target.toLowerCase()){
+  res.innerHTML='<span style="color:#86efac;font-weight:700">✅ '+T('ممتاز!','Excellent!','Excellent!')+'</span>';
+  saveScore('word:'+target,100);
+ }else{
+  var strip=function(x){return x.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()};
+  if(strip(val)===strip(target))res.innerHTML='<span style="color:#fde68a">⚠ '+T('العلامات ناقصة!','Accents manquants!','Missing accents!')+'</span>';
+  else res.innerHTML='<span style="color:#fca5a5">❌ '+T('خطأ — حاول مجدداً','Erreur — réessayez','Wrong — try again')+'</span>';
+ }
+}
+
 /* ================== BOOT ================== */
 function showTab(t){
  stopAll();
@@ -1271,6 +1425,7 @@ function showTab(t){
  if(t==='texts')renderTexts();
  else if(t==='phon')renderPhon();
  else if(t==='lab')renderLab();
+ else if(t==='words')renderWords();
  else if(t==='memo')renderMemo();
  else if(t==='prog')renderProg();
 }
