@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#060b18">
+<title>Phonix</title>
+<style>
+:root{--mint:#34d399;--blue:#60a5fa;--pink:#f472b6;--line:#ffffff1c;--muted:#8ea0bd;--bg:#060b18}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:#eaf1ff;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px}
+body{max-width:720px;margin:auto;padding-bottom:90px}
+header{position:sticky;top:0;z-index:50;background:#060b18f0;backdrop-filter:blur(8px);display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+header h1{font-size:1.15rem;margin:0;flex:1;background:linear-gradient(90deg,#7dd3fc,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
+.hdrbtn{background:#ffffff10;border:1px solid var(--line);border-radius:10px;color:#e2e8f0;font-size:.85rem;padding:5px 10px;cursor:pointer}
+nav#tabs{position:fixed;bottom:0;left:0;right:0;z-index:60;display:flex;background:#0a1224f5;border-top:1px solid var(--line);backdrop-filter:blur(8px)}
+nav#tabs button{flex:1;background:none;border:0;color:var(--muted);font-size:.72rem;padding:9px 2px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav#tabs button .ti{font-size:1.25rem}
+nav#tabs button.on{color:var(--mint)}
+nav#tabs button.on .ti{transform:scale(1.15)}
+.view{display:none;padding:10px 12px}
+.view.on{display:block}
+.card{background:#101828;border:1px solid var(--line);border-radius:16px;padding:12px;margin:9px 0}
+.btn{border-radius:14px;padding:10px 13px;background:#ffffff0c;border:1px solid var(--line);font-weight:800;color:#eaf1ff;cursor:pointer;font-size:.9rem}
+.btn.main{background:linear-gradient(135deg,var(--mint),var(--blue));color:#06101f;border:0}
+.btn.pink{background:linear-gradient(135deg,var(--pink),#a855f7);color:#fff;border:0}
+.btn:active{transform:scale(.97)}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.small{font-size:.75rem;color:var(--muted)}
+textarea.field,input.field{width:100%;margin:7px 0;padding:11px 12px;border-radius:14px;background:#ffffff0a;border:1px solid var(--line);outline:0;color:#eaf1ff;font-size:.95rem;font-family:inherit}
+textarea.field{min-height:130px;resize:vertical;line-height:1.7;unicode-bidi:plaintext}
+.field:focus{border-color:var(--mint)}
+.pill{display:inline-flex;align-items:center;gap:4px;background:#ffffff0d;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:.78rem;cursor:pointer;color:#e2e8f0}
+.pill.on{background:#34d3992a;border-color:#34d39966;color:#86efac}
+.sent{border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0;background:#0d1526}
+.sent .src{font-weight:700;line-height:1.9;font-size:1.02rem}
+.sent .trg{color:#a5b4fc;line-height:1.8;font-size:.92rem;margin-top:4px;border-top:1px dashed #ffffff14;padding-top:5px}
+.wtap{cursor:pointer;border-radius:6px;padding:0 1px}
+.wtap:hover{background:#ffffff14}
+.wtap.on{background:#34d39944}
+.iconbtn{background:#ffffff10;border:1px solid var(--line);border-radius:10px;color:#e2e8f0;font-size:.95rem;padding:5px 9px;cursor:pointer}
+.iconbtn.on{background:#34d39944}
+.sheetback{position:fixed;inset:0;background:#020617b8;backdrop-filter:blur(5px);z-index:100;display:none}
+.sheetback.show{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:101;max-width:720px;margin:auto;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;background:#101828;border:1px solid var(--line);border-bottom:0;padding:16px 15px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -20px 70px #000c;display:none}
+.sheet.show{display:block}
+.sheet h3{margin:2px 0 5px;font-size:1.05rem}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#1e293bf0;border:1px solid var(--line);border-radius:12px;padding:9px 16px;font-size:.85rem;z-index:200;display:none;max-width:88vw;text-align:center}
+/* scoring */
+.scorering{width:96px;height:96px;margin:8px auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.7rem;font-weight:900;position:relative;background:#ffffff0a}
+.scorering::before{content:'';position:absolute;inset:-4px;border-radius:50%;padding:4px;background:conic-gradient(var(--ringcol,#22c55e) calc(var(--pct,0)*1%),rgba(255,255,255,.08) 0);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.tword{padding:2px 6px;border-radius:7px;margin:0 1px;font-weight:700;cursor:pointer;display:inline-block}
+.tword.ok{background:#22c55e38;color:#86efac}
+.tword.close{background:#fb923c38;color:#fdba74}
+.tword.miss{background:#ef444438;color:#fca5a5}
+.tword.plain{background:#ffffff12;color:#e2e8f0}
+.spellbox{margin:10px 0;padding:12px;border-radius:14px;background:#0ea5e916;border:1px solid #0ea5e955;text-align:center;min-height:30px}
+.spellbox .spch{display:inline-block;font-size:1.6rem;font-weight:900;color:#7dd3fc;margin:0 3px;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s}
+.spellbox .spch.on{opacity:1;transform:none}
+.trainmic{width:82px;height:82px;border-radius:50%;border:0;font-size:1.9rem;background:linear-gradient(135deg,#f472b6,#a855f7);color:#fff;cursor:pointer;margin:8px auto;display:block}
+.trainmic.rec{background:linear-gradient(135deg,#ef4444,#f97316);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+/* IPA chart */
+.ipagrid{display:flex;flex-wrap:wrap;gap:7px}
+.ipacell{background:#131f38;border:1px solid var(--line);border-radius:12px;min-width:64px;padding:9px 6px;text-align:center;cursor:pointer;flex:1 0 21%}
+.ipacell:active{transform:scale(.95)}
+.ipacell .sym{font-size:1.3rem;font-weight:900;color:#7dd3fc}
+.ipacell .ex{font-size:.68rem;color:var(--muted);margin-top:2px}
+.ipacell.done{border-color:#34d39977}
+.cath{font-size:.85rem;color:#f0abfc;margin:14px 0 6px;font-weight:800}
+.soundipa{font-size:3rem;font-weight:900;color:#7dd3fc;text-align:center;margin:6px 0}
+.arti{background:#0d1526;border-radius:12px;padding:10px;font-size:.88rem;line-height:1.9;margin:8px 0}
+.arti b{color:#7dd3fc}
+.fb2{border-radius:14px;padding:11px;margin-top:9px;font-size:.9rem;line-height:1.6}
+.fb2.good{background:#22c55e1f;border:1px solid #22c55e66}
+.fb2.mid{background:#fbbf2419;border:1px solid #fbbf2459}
+.fb2.low{background:#ef444419;border:1px solid #ef444459}
+.qopt{display:block;width:100%;text-align:start;margin:6px 0;padding:11px;border-radius:12px;background:#ffffff0a;border:1px solid var(--line);color:#eaf1ff;font-size:.95rem;cursor:pointer}
+.qopt.right{background:#22c55e33;border-color:#22c55e88}
+.qopt.wrong{background:#ef444433;border-color:#ef444488}
+.bar{height:7px;border-radius:99px;background:#ffffff12;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--blue))}
+.foldrow{display:flex;align-items:center;gap:9px;padding:11px;border:1px solid var(--line);border-radius:14px;margin:7px 0;background:#101828;cursor:pointer}
+.foldrow .ic{font-size:1.3rem}
+.foldrow .nm{flex:1;font-weight:700}
+.pairrow{display:flex;align-items:center;gap:6px;padding:9px;border:1px solid var(--line);border-radius:13px;margin:7px 0;background:#0d1526}
+.pairrow .pw{flex:1;text-align:center;font-weight:800;font-size:1rem;cursor:pointer;padding:6px;border-radius:9px}
+.pairrow .pw:active{background:#ffffff14}
+.pairrow .vs{color:var(--muted);font-size:.75rem}
+.statusbar{text-align:center;font-size:.75rem;color:var(--mint);min-height:16px;margin:3px 0}
+select.field{width:auto;background:#101828;color:#eaf1ff}
+</style>
+</head>
+<body>
+<header>
+<h1 id="apptitle">🎧 Phonix</h1>
+<button class="hdrbtn" id="langBtn" onclick="cycleUiLang()">🌐</button>
+<button class="hdrbtn" onclick="openVoiceSheet()">🗣</button>
+</header>
+<div class="statusbar" id="statusbar"></div>
+<main>
+<section class="view" id="v-texts"></section>
+<section class="view" id="v-phon"></section>
+<section class="view" id="v-lab"></section>
+<section class="view" id="v-prog"></section>
+</main>
+<nav id="tabs">
+<button data-tab="texts" onclick="showTab('texts')"><span class="ti">📄</span><span class="tl" data-t="texts">نصوص</span></button>
+<button data-tab="phon" onclick="showTab('phon')"><span class="ti">🔊</span><span class="tl" data-t="phon">صوتيات</span></button>
+<button data-tab="lab" onclick="showTab('lab')"><span class="ti">🎤</span><span class="tl" data-t="lab">مختبر</span></button>
+<button data-tab="prog" onclick="showTab('prog')"><span class="ti">🏆</span><span class="tl" data-t="prog">تقدمي</span></button>
+</nav>
+<div class="sheetback" id="sheetback" onclick="closeSheet()"></div>
+<section class="sheet" id="sheet"></section>
+<div class="toast" id="toast"></div>
+<script src="js/edge-tts.js"></script>
+<script>
+/* ================== PHONETICS DATA ================== */
+/* cat: vo (voyelles orales), vn (voyelles nasales), sv (semi-voyelles), co (consonnes) */
+var PHON=[
+ /* ---- voyelles orales ---- */
+ {ipa:'i',cat:'vo',fr:'le son /i/',ar:'صوت إي',art:'اللسان مرفوع للأمام قريب من الحنك، الشفتان ممدودتان للجانبين كابتسامة، الفك شبه مغلق. مثل الياء في «يد» لكن أصفى.',mouth:'شفتان ممدودتان — لسان أمامي مرتفع — فك شبه مغلق',words:['ici','vie','lit','ami','fini'],sentence:'Il habite ici avec son ami.'},
+ {ipa:'e',cat:'vo',fr:'le son /e/ (é)',ar:'صوت إيه المغلق (é)',art:'صوت مغلق يُكتب غالباً é أو er/ez في آخر الفعل. اللسان أمامي مرتفع والشفتان ممدودتان. لا تقترن به همسة في النهاية.',mouth:'لسان أمامي مرتفع — شفتان ممدودتان — أضيق من /ɛ/',words:['été','nez','parler','école','thé'],sentence:'Le bébé a mangé son café au lait.'},
+ {ipa:'ɛ',cat:'vo',fr:'le son /ɛ/ (è)',ar:'صوت إيه المفتوح (è)',art:'أفتح من /e/. الفك أكثر انفتاحاً واللسان أخفض قليلاً. يُكتب è أو ê أو ei. قريب من التاء المكسورة السورية المفتوحة.',mouth:'فك أنزل — لسان أمامي متوسط — شفتان طبيعيتان',words:['père','mère','fête','lait','aide'],sentence:'Ma mère prépare une fête.'},
+ {ipa:'a',cat:'vo',fr:'le son /a/',ar:'صوت آه',art:'فم مفتوح بالكامل، اللسان منخفض. مثل الألف العربية القصيرة تماماً.',mouth:'فم مفتوح — لسان منخفض — أبسط الأصوات',words:['la','chat','table','ami','place'],sentence:'La dame place la table là.'},
+ {ipa:'u',cat:'vo',fr:'le son /u/',ar:'صوت أو',art:'شفتان مبرومتان إلى الأمام بشكل دائري صغير، اللسان للخلف مرتفع. مثل الواو العربية في «نور».',mouth:'شفتان مبرومتان — لسان خلفي مرتفع',words:['vous','tout','jour','amour','chou'],sentence:'Nous jouons tous les jours.'},
+ {ipa:'y',cat:'vo',fr:'le son /y/ (u français)',ar:'صوت أو الفرنسي (u)',art:'أصعب صوت للناطقين بالعربية! ضع فمك على وضع «إي» ثم برم شفتيك كأنك تقول «أو» دون تحريك اللسان. لا تنطقها «أو» ولا «يو».',mouth:'لسان في وضع /i/ — شفتان مبرومتان كـ/u/ — دمج الاثنين',words:['tu','rue','salut','lune','sur'],sentence:'Tu descends la rue avec une lune pure.'},
+ {ipa:'o',cat:'vo',fr:'le son /o/',ar:'صوت أوه المغلق',art:'شفتان مبرومتان، اللسان خلفي مرتفع، صوت مغلق قصير. يُكتب ô أو au/eau.',mouth:'شفتان مبرومتان — لسان خلفي — فك شبه مغلق',words:['beau','eau','chaud','hôtel','votre'],sentence:'Il fait chaud sur le bateau.'},
+ {ipa:'ɔ',cat:'vo',fr:'le son /ɔ/',ar:'صوت أوه المفتوح',art:'أفتح من /o/، الفك أنزل قليلاً والشفتان أقل برماً. كلمات مثل porte و homme.',mouth:'فك أنزل من /o/ — شفتان أقل برماً',words:['porte','homme','note','encore','fort'],sentence:'Mon homme est encore fort.'},
+ {ipa:'ø',cat:'vo',fr:'le son /ø/ (eu fermé)',ar:'صوت أُو المغلق الأوروبي',art:'ابدأ بوضع /e/ ثم برم شفتيك. صوت وسطي بين إي وأو. في كلمات peu و deux.',mouth:'لسان /e/ — شفتان مبرومتان — فك شبه مغلق',words:['peu','deux','bleu','feu','jeudi'],sentence:'Les deux amis courent peu.'},
+ {ipa:'œ',cat:'vo',fr:'le son /œ/ (eu ouvert)',ar:'صوت أُو المفتوح',art:'أفتح من /ø/. ابدأ بوضع /ɛ/ ثم برم شفتيك. في كلمات peur و sœur.',mouth:'لسان /ɛ/ — شفتان مبرومتان — فك أنزل',words:['peur','sœur','cœur','neuf','seul'],sentence:'Leur sœur a peur seule.'},
+ {ipa:'ə',cat:'vo',fr:'le e muet /ə/',ar:'صوت أُو الخفيف (e ميت)',art:'صوت محايد خفيف جداً، يُنطق أو يُحذف حسب السرعة. في كلمة le و petit. لا تجهد فمك له.',mouth:'فم مسترخٍ تماماً — صوت محايد سريع',words:['le','petit','cheval','venir','semaine'],sentence:'Le petit cheval vient.'},
+ /* ---- voyelles nasales ---- */
+ {ipa:'ɑ̃',cat:'vn',fr:'le son /ɑ̃/ (an/en)',ar:'صوت أَن الأنفي',art:'انطق «آه» وادفع الهواء من الأنف والفم معاً دون أن تلمس اللسان بشيء. لا تنطق النون أبداً! الحنك الرخو منخفض.',mouth:'هواء من الأنف والفم معاً — لا نون في النهاية — فم مفتوح',words:['enfant','temps','maman','grand','France'],sentence:'Maman attend les enfants longtemps.'},
+ {ipa:'ɔ̃',cat:'vn',fr:'le son /ɔ̃/ (on)',ar:'صوت أُن الأنفي',art:'انطق «أوه» مفتوحة مع هواء أنفي. في bon و nom. لا تنطق النون!',mouth:'شفتان شبه مبرومتين — هواء أنفي — لا نون',words:['bon','nom','mon','sont','maison'],sentence:'Mon garçon dit non au bonbon.'},
+ {ipa:'ɛ̃',cat:'vn',fr:'le son /ɛ̃/ (in/ain)',ar:'صوت إِن الأنفي',art:'انطق /ɛ/ مفتوحة مع أنفية. في matin و pain و chien. الشفتان طبيعيتان.',mouth:'شفتان طبيعيتان — فك متوسط — أنفية واضحة',words:['matin','pain','vin','chien','jardin'],sentence:'Le matin, je prends du pain et du vin.'},
+ {ipa:'œ̃',cat:'vn',fr:'le son /œ̃/ (un)',ar:'صوت أُن الأنفي المبرم',art:'نادر ويذوب في /ɛ̃/ في فرنسا الحديثة. انطق /œ/ مع أنفية. في un و brun.',mouth:'شفتان مبرومتان قليلاً — أنفية',words:['un','brun','parfum','lundi','chacun'],sentence:'Un parfum brun pour lundi.'},
+ /* ---- semi-voyelles ---- */
+ {ipa:'j',cat:'sv',fr:'le son /j/',ar:'صوت ي المتحرك',art:'مثل الياء العربية الخفيفة قبل حرف علة: yeux و travail. تلتصق بالحركة التي بعدها.',mouth:'لسان عالٍ أمامي — انزلاق سريع للحركة التالية',words:['yeux','travail','fille','pied','bien'],sentence:'Les yeux de la fille brillent bien.'},
+ {ipa:'w',cat:'sv',fr:'le son /w/',ar:'صوت و المتحرك',art:'مثل الواو الإنجليزية السريعة في oui و ouest. شفتان مبرومتان تنفتحان بسرعة.',mouth:'شفتان مبرومتان تنزلق بسرعة',words:['oui','ouest','moi','noir','soir'],sentence:'Oui, ce soir le ciel est noir.'},
+ {ipa:'ɥ',cat:'sv',fr:'le son /ɥ/',ar:'صوت أو المتحرك المبرم',art:'الأصعب! وضع /y/ لكن متحرك ينزلق للحركة التالية: huit و lui. تدرّب عليه بنطق u ثم الانزلاق بسرعة.',mouth:'وضع /y/ — انزلاق سريع جداً',words:['huit','lui','nuit','pluie','aujourd’hui'],sentence:'La pluie tombe à huit heures du soir.'},
+ /* ---- consonnes ---- */
+ {ipa:'p',cat:'co',fr:'le son /p/',ar:'صوت ب مهموسة',art:'مثل الباء لكن بدون اهتزاز الأحبال الصوتية (مهموسة). ضع يدك على حنجرتك: لا اهتزاز.',mouth:'شفتان مغلقتان تنفجران — لا اهتزاز صوتي',words:['pain','père','porte','petit','après'],sentence:'Papa porte un petit paquet.'},
+ {ipa:'b',cat:'co',fr:'le son /b/',ar:'صوت ب',art:'مثل الباء العربية تماماً مع اهتزاز الأحبال الصوتية.',mouth:'شفتان مغلقتان — اهتزاز صوتي',words:['bon','beau','table','bleu','bonbon'],sentence:'Le bébé boit dans la bibine bleue.'},
+ {ipa:'t',cat:'co',fr:'le son /t/',ar:'صوت ت مهموسة',art:'اللسان يلمس اللثة خلف الأسنان العليا — أطرى من الطاء العربية، بدون اهتزاز.',mouth:'طرف اللسان على اللثة — لا اهتزاز',words:['tu','table','petit','tôt','tante'],sentence:'Tante Toto tâte la petite tomate.'},
+ {ipa:'d',cat:'co',fr:'le son /d/',ar:'صوت د',art:'مثل الدال العربية لكن أطرى قليلاً، مع اهتزاز صوتي.',mouth:'طرف اللسان على اللثة — اهتزاز صوتي',words:['deux','dame','dimanche','dans','donner'],sentence:'Didier donne deux dattes dans la main.'},
+ {ipa:'k',cat:'co',fr:'le son /k/',ar:'صوت ك',art:'مثل الكاف العربية، في cou و car و qui.',mouth:'مؤخرة اللسان على الحنك — لا اهتزاز',words:['cou','car','qui','sac','quatre'],sentence:'Qui a pris mon sac à quatre heures?'},
+ {ipa:'g',cat:'co',fr:'le son /g/',ar:'صوت غة (g)',art:'الكاف المجهورة: نفس مكان الكاف مع اهتزاز. في gare و grand.',mouth:'مؤخرة اللسان — اهتزاز صوتي',words:['gare','grand','gare','gueule','bagage'],sentence:'Le grand guide gare son bagage.'},
+ {ipa:'f',cat:'co',fr:'le son /f/',ar:'صوت ف',art:'مثل الفاء العربية: الشفة السفلى تلمس الأسنان العليا، هواء مستمر، بلا اهتزاز.',mouth:'أسنان عليا على شفة سفلى — هواء مستمر',words:['fleur','café','faire','femme','neuf'],sentence:'La femme fait un café pour son frère.'},
+ {ipa:'v',cat:'co',fr:'le son /v/',ar:'صوت ڤ',art:'نفس /f/ مع اهتزاز الأحبال الصوتية. لا تحوّلها إلى /f/!',mouth:'مثل /f/ لكن باهتزاز صوتي',words:['vous','vin','vie','avec','vraiment'],sentence:'Vous vivez vraiment avec nous.'},
+ {ipa:'s',cat:'co',fr:'le son /s/',ar:'صوت س',art:'مثل السين العربية: هواء حاد مستمر من خلف الأسنان، بلا اهتزاز.',mouth:'لسان قرب اللثة — هواء حاد — لا اهتزاز',words:['ici','soleil','passer','sœur','ça'],sentence:'Ça se passe ce soir chez ta sœur.'},
+ {ipa:'z',cat:'co',fr:'le son /z/',ar:'صوت ز',art:'نفس /s/ مع الاهتزاز — مثل الزاي العربية.',mouth:'مثل /s/ باهتزاز صوتي',words:['zoo','rose','deuxième','manger','oiseau'],sentence:'Les oiseaux mangent douze roses.'},
+ {ipa:'ʃ',cat:'co',fr:'le son /ʃ/ (ch)',ar:'صوت ش',art:'مثل الشين العربية تماماً: chat و chez.',mouth:'لسان أعرض للحنك — هواء — لا اهتزاز',words:['chat','chez','chose','acheter','chercher'],sentence:'Cherchez le chat chez Charlotte.'},
+ {ipa:'ʒ',cat:'co',fr:'le son /ʒ/ (j/g)',ar:'صوت ج الفرنسية (ژ)',art:'شين مهتزة: مثل الحرف في jour و je. لا تنطقها جيم قاهرية!',mouth:'مثل الشين باهتزاز — لا تنفجر كالجيم',words:['jour','je','rouge','manger','gens'],sentence:'Je mange des oranges avec les gens.'},
+ {ipa:'l',cat:'co',fr:'le son /l/',ar:'صوت ل',art:'اللام الفرنسية صافية دائماً، حتى في نهاية الكلمة — أقل غلظة من اللام العربية الثقيلة.',mouth:'طرف اللسان على اللثة — صافية',words:['le','lait','ville','soleil','belle'],sentence:'La belle fille lit dans la ville.'},
+ {ipa:'ʁ',cat:'co',fr:'le son /ʁ/ (r français)',ar:'صوت ر الفرنسية (الغارية)',art:'الصوت الأشهر! ليست الراء العربية — بل احتكاك في مؤخرة الحلق قرب اللهاة، بين الغين العربية والخاء. لا تدحرج اللسان أبداً.',mouth:'احتكاك في اللهاة بمؤخرة الحلق — اللسان ساكن للأمام',words:['rue','parler','très','rouge','merci'],sentence:'La rue rouge arrive très rarement.'},
+ {ipa:'m',cat:'co',fr:'le son /m/',ar:'صوت م',art:'مثل الميم العربية: شفتان مغلقتان والهواء من الأنف.',mouth:'شفتان مغلقتان — هواء أنفي',words:['maman','mer','mon','maison','tomate'],sentence:'Maman montre la mer à mon frère.'},
+ {ipa:'n',cat:'co',fr:'le son /n/',ar:'صوت ن',art:'مثل النون العربية: طرف اللسان على اللثة والهواء أنفي.',mouth:'طرف اللسان على اللثة — هواء أنفي',words:['nous','ne','anneau','donner','bonne'],sentence:'Nous donnons une bonne année.'},
+ {ipa:'ɲ',cat:'co',fr:'le son /ɲ/ (gn)',ar:'صوت ني المتحدة (gn)',art:'في champignon و Espagne. مثل ني في «صينية» السورية لكن أشد: وسط اللسان يلتصق بالحنك الصلب.',mouth:'وسط اللسان على الحنك الصلب — أنفية',words:['champignon','Espagne','agneau','montagne','vigne'],sentence:'Un agneau monte la montagne en Espagne.'},
+ {ipa:'ŋ',cat:'co',fr:'le son /ŋ/ (ing)',ar:'صوت نغ الأنفية الخلفية',art:'نادر، في الكلمات الأجنبية: parking و camping. مؤخرة اللسان كالكاف لكن بلا انفجار، والهواء أنفي.',mouth:'مؤخرة اللسان على الحنك الرخو — أنفية — للكلمات الدخيلة',words:['parking','camping','smoking','meeting'],sentence:'Le parking du camping est grand.'}
+];
+var RULES=[
+ {tfr:'La liaison',tar:'الربط',ex:'عندما تنتهي كلمة بحرف ساكن صامت وتبدأ التالية بحرف علة، يُنطق الحرف ويربط بالكلمة التالية: les‿amis تُنطق [lezami]. أنواع: إلزامي (les‿amis)، مسموح، وممنوع (بعد et).',exs:[['les amis','ليزامي — الزاي تربط'],['vous avez','فوزافي — الزاي تربط'],['un ami','أونامي — النون تربط']]},
+ {tfr:'L’enchaînement',tar:'التسلسل',ex:'الحرف الساكن المنطوق في نهاية كلمة يتصل طبيعياً بالحركة التالية: il arrive تُنطق كأنها واحدة. عكس الليايزون: هنا الحرف منطوق أصلاً.',exs:[['il aime','تسلسل اللام مع إيه'],['avec elle','تسلسل الكاف']]},
+ {tfr:'L’élision',tar:'الإسقاط',ex:'حذف حرف العلة القصير قبل كلمة تبدأ بعلة أو h صامتة واستبداله بفاصلة عليا: le ami ← l’ami، je aime ← j’aime، la heure ← l’heure.',exs:[['l’ami','بدل le ami'],['j’habite','بدل je habite']]},
+ {tfr:'Le e muet',tar:'الألف الخفيفة (e الميت)',ex:'حرف e غير المشدد يُنطق خفيفاً /ə/ أو يُحذف تماماً في الكلام السريع: samedi تُقال [samdi]. لا تحذفه بعد ثلاثة صوامت (gouvernement).',exs:[['samedi','samdi في الكلام السريع'],['cheval','شفال — الألف خفيفة']]},
+ {tfr:'Les lettres muettes',tar:'الحروف الصامتة',ex:'معظم الصوامت الأخيرة لا تُنطق: parler تنتهي بـ/é/، grand تنتهي بـ/ɑ̃/، beaucoup تنتهي بـ/u/. اصطلاح مشهور: حروف CaReFuL (c,r,f,l) هي الوحيدة التي تُنطق غالباً!',exs:[['grand','الدال صامتة'],['parler','الراء صامتة'],['beaucoup','الـp صامتة'],['avec','الـc تُنطق (استثناء CaReFuL)']]},
+ {tfr:'Les syllabes',tar:'المقاطع',ex:'المقاطع الفرنسية مفتوحة غالباً (صامت ثم علة): ma-namn. قسّم كلماتك لتدقيق النطق: im-por-tant.',exs:[['important','im-por-tant'],['bonjour','bon-jour']]},
+ {tfr:'L’accent tonique',tar:'النبر',ex:'النبر الفرنسي يقع دائماً تقريباً على آخر مقطع منطوق في الكلمة أو المجموعة: important←TANT. ليس مثل العربية المتحرك — ثبّت النبر في النهاية.',exs:[['important','التشديد على tant'],['bonjour','التشديد على jour']]},
+ {tfr:'L’intonation',tar:'التنغيم',ex:'الجملة الخبرية تنزل في النهاية، والسؤال بنعم/لا يصعد، والسؤال بأداة ينزل: Tu viens? ↗ — Comment ça va? ↘.',exs:[['Tu viens ?','صعود في النهاية'],['Comment ça va ?','نزول في النهاية']]},
+ {tfr:'Le rythme',tar:'الإيقاع',ex:'الفرنسية لغة مقطعية: كل مقطع يأخذ وقتاً متساوياً تقريباً. لا تمدّ حروف العلة كثيراً مثل العربية.',exs:[['je ne sais pas','مقاطع متساوية الإيقاع']]}
+];
+var PAIRS=[
+ ['rue','roue','y','u','تفرّق U المبرمة الأمامية من OU الخلفية'],
+ ['dessus','dessous','y','u','فوق/تحت — أشهر زوج'],
+ ['tu','tout','y','u','أنت/كل — U مقابل OU'],
+ ['beau','bon','o','ɔ̃','فموي مقابل أنفي'],
+ ['peu','peur','ø','œ','مغلق مقابل مفتوح'],
+ ['père','peur','ɛ','œ','شفتان طبيعيتان مقابل مبرومتين'],
+ ['été','était','e','ɛ','مغلق مقابل مفتوح'],
+ ['patte','pâte','a','ɑ','ألف أمامية مقابل خلفية (تختفي في باريس الحديثة)'],
+ ['vin','vent','ɛ̃','ɑ̃','إِن مقابل أَن أنفي'],
+ ['bon','banc','ɔ̃','ɑ̃','أُن مقابل أَن أنفي'],
+ ['son','sont','s','s','نفس النطق — تمييز سياقي'],
+ ['le','les','ə','e','ألف خفيفة مقابل إيه مغلقة'],
+ ['pain','pin','ɛ̃','ɛ̃','نفس الصوت — انتبه للإملاء'],
+ ['jeune','jeûne','œ','ø','مفتوح مقابل مغلق'],
+ ['du','de','y','ə','U مقابل الألف الخفيفة']
+];
+var ERRORS=[
+ {err:'نطق /y/ الفرنسي كـ«أو»',why:'لا يوجد هذا الصوت في العربية فيستبدله الدماغ بأقرب صوت',fix:'ضع فمك على «إي» وبرم شفتيك دون تحريك اللسان — تدرّب أمام مرآة',ex:'tu — rue — salut'},
+ {err:'دحرجة R مثل العربية',why:'الراء العربية طرفية مكررة، والفرنسية غارية من مؤخرة الحلق',fix:'ابدأ بالغرغرة الخفيفة كصوت الغين ثم خففها — لا تحرك طرف اللسان',ex:'rue — très — merci'},
+ {err:'نطق النون في الحركات الأنفية',why:'العربية تنطق النون دائماً، الفرنسية الأنفية هواء فقط',fix:'انطق الحركة مع هواء أنفي وأوقف الهواء قبل النون — ضع إصبعك تحت أنفك لتشعر بالهواء',ex:'bon — enfant — matin'},
+ {err:'نطق الحروف الصامتة الأخيرة',why:'العربية تنطق كل حرف مكتوب تقريباً',fix:'تذكر قاعدة CaReFuL: لا تُنطق إلا c,r,f,l في النهاية غالباً',ex:'grand — trop — parler'},
+ {err:'الخلط بين /e/ و /ɛ/',why:'كلاهما قريب من الكسرة العربية',fix:'المغلقة /e/ أضيق مع ابتسامة أكبر والفك أعلى — قارن été/était',ex:'été مقابل était'},
+ {err:'الخلط بين /p/ و /b/',why:'العربية لا تفرّق بنفس الدقة في نهاية الكلمة',fix:'ضع يدك على حنجرتك: /p/ بلا اهتزاز و/b/ باهتزاز',ex:'pain مقابل bain'},
+ {err:'الخلط بين /f/ و /v/',why:'الڤ غير موجودة في العربية الفصحى',fix:'نفس وضع الفاء مع اهتزاز صوتي للڤ',ex:'fois مقابل voix'},
+ {err:'نطق ch كـ«تش»',why:'لا تش في الفرنسية أصلاً',fix:'ch الفرنسية شين خالصة /ʃ/ دائماً (إلا في كلمات يونانية مثل psychologie)',ex:'chat — chez — choix'},
+ {err:'نطق j كجيم مصرية',why:'لا جيم انفجارية في الفرنسية',fix:'الجيم الفرنسية /ʒ/ شين مهتزة مستمرة بلا انفجار',ex:'je — jour — rouge'}
+];
+var ORGANS=[
+ {fr:'La langue',ar:'اللسان',d:'أهم عضو نطق: طرفه للأسنان واللثة، وسطه للحنك الصلب، مؤخرته للحنك الرخو. معظم أخطاء النطق سببها وضع اللسان الخاطئ.'},
+ {fr:'Les lèvres',ar:'الشفتان',d:'البرم (arrondissement) أساسي للأصوات الفرنسية /u,y,ø,œ,o,ɔ/. العربية لا تبرم بنفس الشدة — درّب شفتيك أمام مرآة.'},
+ {fr:'Les dents',ar:'الأسنان',d:'الأسنان العليا تلامس الشفة السفلى لأصوات /f,v/ وتقترب من اللسان في /s,z/.'},
+ {fr:'Le palais',ar:'الحنك الصلب',d:'سقف الفم الأمامي الصلب: يلمسه اللسان في /i,j,ɲ/.'},
+ {fr:'Le voile du palais',ar:'الحنك الرخو',d:'الجزء الخلفي الرخو: ينخفض لفتح ممر الأنف في الحركات الأنفية /ɑ̃,ɔ̃,ɛ̃/. سر الأنفية الفرنسية هنا.'},
+ {fr:'Les cordes vocales',ar:'الأحبال الصوتية',d:'اهتزازها يميز الأصوات المجهورة (b,d,v,z) عن المهموسة (p,t,f,s). ضع يدك على حنجرتك لتشعر بها.'},
+ {fr:'Le nez',ar:'الأنف',d:'ممر الهواء الأنفي للأصوات الأنفية — ضع إصبعك على جانب أنفك أثناء /m,n/ وستشعر بالاهتزاز.'},
+ {fr:'Le larynx',ar:'الحنجرة',d:'بيت الأحبال الصوتية — تنزل قليلاً في الأصوات الخلفية الفرنسية.'}
+];
+/* ================== CORE ================== */
+function $(s){return document.querySelector(s)}
+function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function toast(m){var t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._tm);t._tm=setTimeout(function(){t.style.display='none'},2400)}
+function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+
+/* UI language */
+function uiLang(){return localStorage.getItem('phonix_ui')||'ar'}
+function cycleUiLang(){var order=['ar','fr','en'],i=order.indexOf(uiLang());localStorage.setItem('phonix_ui',order[(i+1)%3]);render()}
+function T(ar,fr,en){var l=uiLang();return l==='ar'?ar:l==='fr'?fr:en}
+var TL={'texts':['نصوص','Textes','Texts'],'phon':['صوتيات','Phonétique','Phonetics'],'lab':['مختبر','Labo','Lab'],'prog':['تقدمي','Progrès','Progress']};
+function L(k){var x=TL[k];if(!x)return k;return x[uiLang()==='ar'?0:uiLang()==='fr'?1:2]}
+
+/* status */
+function activeStatus(m){$('#statusbar').textContent=m||''}
+
+/* playback */
+var playback={run:0,loopKey:''};
+function stopAll(){playback.run++;playback.loopKey='';if(window.EdgeTTS&&EdgeTTS.stop)try{EdgeTTS.stop()}catch(e){}$$('.wtap.on').forEach(function(x){x.classList.remove('on')});$$('.iconbtn.on').forEach(function(x){x.classList.remove('on')});activeStatus('')}
+function speakText(text,lang,run){
+ return new Promise(function(res){
+  if(!window.EdgeTTS){res();return}
+  EdgeTTS.play(text,lang||'fr').then(res).catch(function(){res()});
+ });
+}
+/* loop a text continuously until stopAll or key change */
+function loopSpeak(key,text,lang,btn){
+ if(playback.loopKey===key){stopAll();return}
+ stopAll();
+ var run=++playback.run;playback.loopKey=key;
+ if(btn)btn.classList.add('on');
+ activeStatus('🔁');
+ function once(){
+  if(run!==playback.run||playback.loopKey!==key)return;
+  speakText(text,lang).then(function(){
+   if(run!==playback.run||playback.loopKey!==key)return;
+   setTimeout(once,280);
+  });
+ }
+ once();
+}
+window.loopLine=function(key,text,lang,btn){loopSpeak(key,text,lang,btn)};
+
+/* word spans for any text — tapping a word loops it */
+function wordSpans(text,key,lang){
+ return (text||'').split(/(\s+)/).map(function(part){
+  if(/^\s+$/.test(part)||!part)return part;
+  var w=part.replace(/"/g,'');
+  return '<span class="wtap" data-w="'+esc(w)+'" data-lang="'+lang+'" onclick="tapWord(this,event)">'+esc(part)+'</span>';
+ }).join('');
+}
+var wordTapTm=null;
+window.tapWord=function(el,ev){
+ if(ev)ev.stopPropagation();
+ var w=el.dataset.w||el.textContent.trim(),lang=el.dataset.lang||'fr';
+ var key='w|'+w;
+ if(playback.loopKey===key){stopAll();return}
+ stopAll();
+ el.classList.add('on');
+ var run=++playback.run;playback.loopKey=key;
+ /* spell letters aloud first, then loop the word */
+ var letters=w.split('').filter(function(ch){return /[\p{L}\p{N}]/u.test(ch)});
+ var li=0;
+ function spellNext(){
+  if(run!==playback.run||playback.loopKey!==key)return;
+  if(li>=letters.length){setTimeout(wordLoop,300);return}
+  var ch=letters[li++];
+  speakText(ch,lang).then(function(){setTimeout(spellNext,110)});
+ }
+ function wordLoop(){
+  if(run!==playback.run||playback.loopKey!==key)return;
+  speakText(w,lang).then(function(){setTimeout(wordLoop,280)});
+ }
+ activeStatus('🔤 '+w);
+ if(letters.length)spellNext();else wordLoop();
+};
+
+/* ---------- pronunciation scoring ---------- */
+function normT(s){return (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[ً-ٰٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim()}
+function levDist(a,b){var la=a.length,lb=b.length;if(!la)return lb;if(!lb)return la;var row=[];for(var i=0;i<=lb;i++)row.push(i);for(var i2=1;i2<=la;i2++){var prev=row[0];row[0]=i2;for(var j=1;j<=lb;j++){var tmp=row[j];row[j]=Math.min(row[j]+1,row[j-1]+1,prev+(a[i2-1]===b[j-1]?0:1));prev=tmp}}return row[lb]}
+function wordSimT(a,b){if(a===b)return 1;var mx=Math.max(a.length,b.length);if(!mx)return 1;return 1-levDist(a,b)/mx}
+function phonT(s){return s.replace(/eaux|eau|au/g,'o').replace(/ou/g,'u').replace(/oi/g,'wa').replace(/ill/g,'y').replace(/gn/g,'n').replace(/ph/g,'f').replace(/ch/g,'sh').replace(/qu/g,'k').replace(/é|è|ê/g,'e').replace(/es$/,'').replace(/s$/,'').replace(/nt$/,'')}
+function wordScoreT(tw,sw){return Math.max(wordSimT(tw,sw),wordSimT(phonT(tw),phonT(sw)))}
+function compareSpeechT(target,said){
+ var tw=normT(target).split(' ').filter(Boolean),sw=normT(said).split(' ').filter(Boolean),n=tw.length,m=sw.length,used={},sims=[],marks=[];
+ for(var i=0;i<n;i++){
+  var best=-1,bestJ=-1;
+  for(var j=0;j<m;j++){if(used[j])continue;var sc=wordScoreT(tw[i],sw[j])-Math.abs(j-i)*0.02;if(sc>best){best=sc;bestJ=j}}
+  if(bestJ>=0&&best>=0.45){used[bestJ]=true;var raw=wordScoreT(tw[i],sw[bestJ]);sims.push(raw);marks.push(raw>=0.85?'ok':raw>=0.6?'close':'miss')}
+  else{sims.push(0);marks.push('miss')}
+ }
+ var total=0;sims.forEach(function(x){total+=x});
+ return {score:n?Math.round(total/n*100):0,marks:marks};
+}
+function getSR(){try{if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SpeechRecognition)return Capacitor.Plugins.SpeechRecognition}catch(e){}return null}
+function srLangOf(lang){return lang==='fr'?'fr-FR':lang==='ar'?'ar-SA':'en-US'}
+
+/* ---------- generic training sheet ---------- */
+var trainCtx=null,trainListening=false,spellTimer=null;
+window.openTrain=function(text,lang){
+ stopAll();
+ trainCtx={text:text,lang:lang||'fr'};
+ openSheet(
+  '<h3>🎤 '+T('تدريب النطق','Entraînement','Pronunciation training')+'</h3>'+
+  '<div id="trainTarget" dir="'+(trainCtx.lang==='ar'?'rtl':'ltr')+'" style="font-size:1.05rem;font-weight:700;line-height:2;margin:8px 0">'+trainWordsHtml(text,null)+'</div>'+
+  '<div class="spellbox" id="spellbox" style="display:none" dir="ltr"></div>'+
+  '<div class="row" style="margin:8px 0"><button class="btn" id="trainhearbtn" onclick="trainHear()">🔊 '+T('استمع','Écouter','Listen')+'</button></div>'+
+  '<button class="trainmic" id="trainmic" onclick="trainRec()">🎤</button>'+
+  '<div id="trainstatus" style="text-align:center;font-size:.8rem;color:var(--muted);min-height:18px">'+T('اضغط الميكروفون وانطق بوضوح','Appuie et prononce','Tap the mic and speak clearly')+'</div>'+
+  '<div id="trainresult"></div>'
+ );
+};
+function trainWordsHtml(text,marks){
+ return text.split(/\s+/).filter(Boolean).map(function(w,i){
+  var cls=marks?(marks[i]||'miss'):'plain';
+  return '<span class="tword '+cls+'" onclick="trainWordTap(this)" data-w="'+esc(w.replace(/"/g,''))+'">'+esc(w)+'</span>';
+ }).join(' ');
+}
+window.trainHear=function(){
+ if(!trainCtx)return;
+ var key='th|'+trainCtx.text;
+ var bb=document.getElementById('trainhearbtn');
+ if(playback.loopKey===key){stopAll();return}
+ loopSpeak(key,trainCtx.text,trainCtx.lang,bb);
+};
+window.trainRec=function(){
+ if(!trainCtx)return;
+ var SR=getSR();
+ if(!SR){toast(T('التعرف الصوتي غير متوفر هنا','Reconnaissance indisponible','Recognition unavailable'));return}
+ if(trainListening){try{SR.stop()}catch(e){}return}
+ stopAll();
+ SR.requestPermissions().then(function(){
+  trainListening=true;
+  var mb=document.getElementById('trainmic');if(mb){mb.classList.add('rec');mb.textContent='⏹'}
+  var st=document.getElementById('trainstatus');if(st)st.textContent=T('🔴 جارٍ الاستماع… تكلم الآن','🔴 Écoute… parle','🔴 Listening… speak');
+  try{SR.removeAllListeners()}catch(e){}
+  SR.start({language:srLangOf(trainCtx.lang),maxResults:3,partialResults:false,popup:false,prompt:''}).then(function(res){
+   var said='';if(res&&res.matches&&res.matches.length)said=res.matches[0];
+   trainFinish(said);
+  }).catch(function(){trainFinish('')});
+ }).catch(function(){toast(T('إذن الميكروفون مرفوض','Micro refusé','Mic denied'))});
+};
+function trainFinish(said){
+ trainListening=false;
+ var mb=document.getElementById('trainmic');if(mb){mb.classList.remove('rec');mb.textContent='🎤'}
+ var st=document.getElementById('trainstatus');if(st)st.textContent='';
+ if(!trainCtx)return;
+ var res=compareSpeechT(trainCtx.text,said||'');
+ saveScore('phrase:'+trainCtx.text,res.score);
+ var fb=!said?T('لم أسمع شيئاً — حاول في مكان هادئ','Rien entendu','I heard nothing'):
+  res.score>=90?T('ممتاز! نطق شبه مثالي 🏆','Excellent !','Excellent!'):
+  res.score>=70?T('جيد جداً — انتبه للحمراء 💪','Très bien','Very good'):
+  res.score>=55?T('جيد — استمع وكرر 🎯','Bien','Good'):
+  T('تحتاج تدريباً — استمع وأعد 📖','Encore un effort','Keep practicing');
+ var cls=res.score>=90?'good':res.score>=55?'mid':'low';
+ var tgt=document.getElementById('trainTarget');
+ if(tgt)tgt.innerHTML=trainWordsHtml(trainCtx.text,res.marks);
+ var box=document.getElementById('trainresult');
+ if(box)box.innerHTML='<div class="scorering" style="--pct:'+res.score+';--ringcol:'+(res.score>=90?'#22c55e':res.score>=55?'#fbbf24':'#ef4444')+';color:'+(res.score>=90?'#86efac':res.score>=55?'#fde68a':'#fca5a5')+'">'+res.score+'%</div>'+
+  (said?'<div class="card" style="font-size:.85rem;color:#a5b4fc;margin:6px 0">🎤 '+esc(said)+'</div>':'')+
+  '<div class="fb2 '+cls+'">'+fb+'</div>';
+}
+window.trainWordTap=function(el){
+ var w=el.dataset.w||el.textContent.trim();
+ if(!trainCtx)return;
+ var box=document.getElementById('spellbox');
+ if(!box)return;
+ stopAll();
+ if(spellTimer){clearInterval(spellTimer);spellTimer=null}
+ box.style.display='block';box.innerHTML='';
+ var letters=w.split('');var i=0;
+ spellTimer=setInterval(function(){
+  if(i>=letters.length){clearInterval(spellTimer);spellTimer=null;return}
+  var sp=document.createElement('span');
+  sp.className='spch';sp.textContent=letters[i];
+  box.appendChild(sp);
+  requestAnimationFrame(function(){sp.classList.add('on')});
+  i++;
+ },240);
+ var key='ts|'+w;
+ var run=++playback.run;playback.loopKey=key;
+ var lettersClean=letters.filter(function(ch){return /[\p{L}\p{N}]/u.test(ch)});
+ var li=0;
+ function spellNext(){
+  if(run!==playback.run||playback.loopKey!==key)return;
+  if(li>=lettersClean.length){setTimeout(wordLoop,300);return}
+  var ch=lettersClean[li++];
+  speakText(ch,trainCtx.lang).then(function(){setTimeout(spellNext,110)});
+ }
+ function wordLoop(){
+  if(run!==playback.run||playback.loopKey!==key)return;
+  speakText(w,trainCtx.lang).then(function(){setTimeout(wordLoop,280)});
+ }
+ if(lettersClean.length)spellNext();else wordLoop();
+};
+
+/* ---------- sheets ---------- */
+function openSheet(html){var sh=$('#sheet');sh.innerHTML=html+'<div style="text-align:center;margin-top:10px"><button class="btn" onclick="closeSheet()">✕ '+T('إغلاق','Fermer','Close')+'</button></div>';$('#sheetback').classList.add('show');sh.classList.add('show')}
+function closeSheet(){stopAll();$('#sheetback').classList.remove('show');$('#sheet').classList.remove('show');$('#sheet').innerHTML=''}
+
+/* ---------- scores / progress ---------- */
+function saveScore(key,score){
+ try{
+  var st=JSON.parse(localStorage.getItem('phonix_scores')||'{}');
+  if(!st[key]||score>st[key].s)st[key]={s:score,t:Date.now()};
+  else st[key].t=Date.now();
+  localStorage.setItem('phonix_scores',JSON.stringify(st));
+ }catch(e){}
+}
+function getScores(){try{return JSON.parse(localStorage.getItem('phonix_scores')||'{}')}catch(e){return{}}}
+
+/* ---------- translation ---------- */
+function translateText(text,sl,tl){
+ var url='https://translate.googleapis.com/translate_a/single?client=gtx&sl='+(sl||'auto')+'&tl='+tl+'&dt=t&q='+encodeURIComponent(text);
+ return fetch(url).then(function(r){return r.json()}).then(function(j){
+  var out='';
+  if(j&&j[0])j[0].forEach(function(seg){if(seg&&seg[0])out+=seg[0]});
+  return out||'';
+ }).catch(function(){return ''});
+}
+function detectLang(text){
+ /* crude detection: arabic chars → ar, mostly latin → fr by default */
+ var ar=(text.match(/[؀-ۿ]/g)||[]).length;
+ var lat=(text.match(/[a-zA-ZÀ-ÿ]/g)||[]).length;
+ if(ar>lat)return 'ar';
+ /* english guess: common english words */
+ if(/\b(the|is|are|you|and|have|this|that|with|for|not)\b/i.test(text))return 'en';
+ return 'fr';
+}
+/* split text into sentences preserving order */
+function splitSentences(text){
+ var parts=text.match(/[^.!?…\n]+[.!?…]*\s*/g)||[text];
+ return parts.map(function(x){return x.trim()}).filter(function(x){return x.length>0});
+}
+
+/* ---------- voices ---------- */
+function openVoiceSheet(){
+ var langs=['fr','ar','en'];
+ var names={fr:'فرنسية',ar:'عربية',en:'إنجليزية'};
+ var h='<h3>🗣 '+T('أصوات القراءة','Voix','Voices')+'</h3><p class="small">'+T('صوت كل لغة — اتركه افتراضياً أو اختر صوت Edge آخر','Voix par langue','Voice per language')+'</p>';
+ langs.forEach(function(lg){
+  var cur=localStorage.getItem('phonix_voice_'+lg)||(window.EdgeTTS?EdgeTTS.voices[lg]:'');
+  h+='<div class="card"><b>'+names[lg]+'</b><div class="small" style="margin:4px 0">'+esc(cur||'—')+'</div><input class="field" id="vin-'+lg+'" placeholder="fr-FR-DeniseNeural" value="'+esc(cur||'')+'"><div class="row"><button class="btn" onclick="testVoice(\''+lg+'\')">🔊 '+T('تجربة','Tester','Test')+'</button><button class="btn main" onclick="saveVoice(\''+lg+'\')">💾</button></div></div>';
+ });
+ openSheet(h);
+}
+window.testVoice=function(lg){
+ var v=document.getElementById('vin-'+lg);
+ if(v&&v.value&&window.EdgeTTS)EdgeTTS.voices[lg]=v.value.trim();
+ var sample=lg==='fr'?'Bonjour, bienvenue dans Phonix.':lg==='ar'?'مرحباً بك في فونيكس':'Welcome to Phonix.';
+ speakText(sample,lg);
+};
+window.saveVoice=function(lg){
+ var v=document.getElementById('vin-'+lg);
+ if(v&&v.value){localStorage.setItem('phonix_voice_'+lg,v.value.trim());if(window.EdgeTTS)EdgeTTS.voices[lg]=v.value.trim();toast('✓')}
+};
+/* ================== TEXTS SECTION ================== */
+function loadData(){try{return JSON.parse(localStorage.getItem('phonix_data')||'{"folders":[]}')}catch(e){return{folders:[]}}}
+function saveData(d){localStorage.setItem('phonix_data',JSON.stringify(d))}
+var textState={folder:null,lesson:null};
+var pasteAnalysis=null;
+
+function renderTexts(){
+ var v=$('#v-texts');
+ if(textState.lesson){renderLessonView(v);return}
+ if(textState.folder){renderFolderView(v);return}
+ var d=loadData();
+ var h='<div class="card"><h3 style="margin:2px 0 6px">📥 '+T('الصق نصاً','Colle un texte','Paste a text')+'</h3>'+
+  '<p class="small" style="margin:2px 0 8px">'+T('إيميل، رسالة، أي نص — حلله وترجمه واستمع إليه','Email, message — analyse, traduis, écoute','Email, message — analyze, translate, listen')+'</p>'+
+  '<textarea class="field" id="pastebox" placeholder="'+T('الصق النص هنا…','Colle ici…','Paste here…')+'" dir="auto"></textarea>'+
+  '<div class="row"><select class="field" id="trTarget"><option value="ar">🇸🇾 ترجمة للعربية</option><option value="fr">🇫🇷 Vers le français</option><option value="en">🇺🇸 To English</option></select>'+
+  '<button class="btn main" onclick="analyzePaste()">⚡ '+T('حلّل','Analyser','Analyze')+'</button></div></div>'+
+  '<div id="analysisBox"></div>';
+ h+='<div class="card"><div class="row"><h3 style="margin:0;flex:1">📂 '+T('مجلدات الدروس','Dossiers','Folders')+'</h3><button class="btn" style="flex:0" onclick="addFolder()">＋</button></div>';
+ if(!d.folders.length)h+='<p class="small">'+T('لا مجلدات بعد — أنشئ واحداً واحفظ فيه نصوصك','Aucun dossier','No folders yet')+'</p>';
+ d.folders.forEach(function(f){
+  h+='<div class="foldrow" onclick="openFolder(\''+f.id+'\')"><span class="ic">📁</span><span class="nm">'+esc(f.name)+'</span><span class="small">'+(f.lessons||[]).length+'</span><button class="iconbtn" onclick="event.stopPropagation();delFolder(\''+f.id+'\')">🗑</button></div>';
+ });
+ h+='</div>';
+ v.innerHTML=h;
+}
+window.addFolder=function(){
+ var nm=prompt(T('اسم المجلد','Nom du dossier','Folder name'));
+ if(!nm)return;
+ var d=loadData();
+ d.folders.push({id:uid(),name:nm,lessons:[]});
+ saveData(d);renderTexts();
+};
+window.delFolder=function(id){
+ if(!confirm(T('حذف المجلد ودروسه؟','Supprimer ?','Delete?')))return;
+ var d=loadData();
+ d.folders=d.folders.filter(function(f){return f.id!==id});
+ saveData(d);renderTexts();
+};
+window.openFolder=function(id){textState.folder=id;renderTexts()};
+function renderFolderView(v){
+ var d=loadData();
+ var f=d.folders.filter(function(x){return x.id===textState.folder})[0];
+ if(!f){textState.folder=null;renderTexts();return}
+ var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="textState.folder=null;renderTexts()">‹</button><h3 style="flex:1;margin:4px 0">📁 '+esc(f.name)+'</h3></div>';
+ (f.lessons||[]).forEach(function(ls){
+  h+='<div class="foldrow" onclick="openLesson(\''+ls.id+'\')"><span class="ic">📝</span><span class="nm">'+esc(ls.name)+'</span><span class="small">'+ls.sents.length+'</span><button class="iconbtn" onclick="event.stopPropagation();delLesson(\''+ls.id+'\')">🗑</button></div>';
+ });
+ if(!(f.lessons||[]).length)h+='<p class="small">'+T('فارغ — حلّل نصاً واحفظه هنا','Vide','Empty')+'</p>';
+ v.innerHTML=h;
+}
+window.delLesson=function(id){
+ var d=loadData();
+ d.folders.forEach(function(f){f.lessons=(f.lessons||[]).filter(function(x){return x.id!==id})});
+ saveData(d);renderTexts();
+};
+window.openLesson=function(id){textState.lesson=id;renderTexts()};
+function renderLessonView(v){
+ var d=loadData(),ls=null,fname='';
+ d.folders.forEach(function(f){(f.lessons||[]).forEach(function(x){if(x.id===textState.lesson){ls=x;fname=f.name}})});
+ if(!ls){textState.lesson=null;renderTexts();return}
+ var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="textState.lesson=null;renderTexts()">‹</button><h3 style="flex:1;margin:4px 0">📝 '+esc(ls.name)+'</h3></div>';
+ h+='<div class="row" style="margin:6px 0"><button class="btn pink" onclick="listenAllLesson(\''+ls.id+'\')">🔁 '+T('استمع للكل','Tout écouter','Listen all')+'</button></div>';
+ h+=sentsHtml(ls.sents,ls.tr);
+ v.innerHTML=h;
+}
+function sentsHtml(sents,tr){
+ var h='';
+ sents.forEach(function(sn,i){
+  var sl=sn.sl||'fr';
+  h+='<div class="sent"><div class="src" dir="auto">'+wordSpans(sn.src,'s'+i,sl)+'</div>'+
+   (sn.tr?'<div class="trg" dir="auto">'+esc(sn.tr)+'</div>':'')+
+   '<div class="row" style="margin-top:7px">'+
+   '<button class="iconbtn" onclick="loopLine(\'sn'+i+'|'+esc(sn.src.slice(0,20))+'\',this.dataset.t,\''+sl+'\',this)" data-t="'+esc(sn.src)+'">🔁</button>'+
+   '<button class="iconbtn" onclick="openTrain(this.dataset.t,\''+sl+'\')" data-t="'+esc(sn.src)+'">🎤</button>'+
+   '</div></div>';
+ });
+ return h;
+}
+window.analyzePaste=function(){
+ var box=document.getElementById('pastebox');
+ var text=(box?box.value:'').trim();
+ if(!text){toast(T('الصق نصاً أولاً','Colle un texte','Paste a text first'));return}
+ var tl=document.getElementById('trTarget').value;
+ var sents=splitSentences(text);
+ var out=document.getElementById('analysisBox');
+ out.innerHTML='<div class="card small">⏳ '+T('جارٍ التحليل والترجمة…','Analyse…','Analyzing…')+'</div>';
+ var sl=detectLang(text);
+ var results=[];
+ var chain=Promise.resolve();
+ sents.forEach(function(st,i){
+  chain=chain.then(function(){
+   if(sl===tl)return Promise.resolve('');
+   return translateText(st,'auto',tl);
+  }).then(function(tr){
+   results.push({src:st,tr:tr,sl:sl});
+  });
+ });
+ chain.then(function(){
+  pasteAnalysis={sents:results,sl:sl,tl:tl};
+  var h='<div class="card"><div class="row" style="align-items:center"><b style="flex:1">'+T('النتيجة','Résultat','Result')+' — '+results.length+' '+T('عبارة','phrases','sentences')+'</b></div>'+
+   '<div class="row" style="margin:6px 0"><button class="btn pink" onclick="listenAllPaste()">🔊 '+T('استمع للنص كاملاً','Écouter tout','Listen to all')+'</button></div>'+
+   '<div class="row" style="margin:6px 0"><button class="btn main" onclick="savePasteLesson()">💾 '+T('احفظ في مجلد','Sauvegarder','Save to folder')+'</button></div></div>';
+  h+=sentsHtml(results,tl);
+  out.innerHTML=h;
+ });
+};
+window.listenAllPaste=function(){
+ if(!pasteAnalysis)return;
+ listenSequence(pasteAnalysis.sents.map(function(s){return{t:s.src,l:s.sl}}),'pa');
+};
+window.listenAllLesson=function(id){
+ var d=loadData(),ls=null;
+ d.folders.forEach(function(f){(f.lessons||[]).forEach(function(x){if(x.id===id)ls=x})});
+ if(!ls)return;
+ listenSequence(ls.sents.map(function(s){return{t:s.src,l:s.sl||'fr'}}),'ls'+id);
+};
+/* play sentences one after another, looping the whole sequence */
+function listenSequence(items,key){
+ if(playback.loopKey===key){stopAll();return}
+ stopAll();
+ var run=++playback.run;playback.loopKey=key;
+ activeStatus('🔁 '+T('قراءة النص كاملاً','Lecture','Reading'));
+ var idx=0;
+ function next(){
+  if(run!==playback.run||playback.loopKey!==key)return;
+  if(idx>=items.length){idx=0;setTimeout(next,600);return}
+  var it=items[idx++];
+  speakText(it.t,it.l||'fr').then(function(){setTimeout(next,220)});
+ }
+ next();
+}
+window.savePasteLesson=function(){
+ if(!pasteAnalysis)return;
+ var d=loadData();
+ if(!d.folders.length){
+  var nm=prompt(T('أنشئ مجلداً أولاً — الاسم:','Crée un dossier — nom :','Create a folder — name:'))||T('دروسي','Mes textes','My texts');
+  d.folders.push({id:uid(),name:nm,lessons:[]});
+ }
+ var opts='';
+ d.folders.forEach(function(f,i){opts+=(i+1)+') '+f.name+'\n'});
+ var pick=prompt(T('اختر المجلد بالرقم:','Choisis le dossier :','Pick folder number:')+'\n'+opts,'1');
+ var fi=Math.max(0,(parseInt(pick,10)||1)-1);
+ if(!d.folders[fi])fi=0;
+ var nm2=prompt(T('اسم الدرس:','Nom de la leçon :','Lesson name:'),pasteAnalysis.sents[0].src.slice(0,40))||('درس '+(d.folders[fi].lessons.length+1));
+ d.folders[fi].lessons.push({id:uid(),name:nm2,sents:pasteAnalysis.sents,tr:pasteAnalysis.tl,created:Date.now()});
+ saveData(d);
+ toast('✓ '+T('انحفظ','Sauvegardé','Saved'));
+};
+/* ================== PHONETICS SECTION ================== */
+var phonState={view:'home',sound:null};
+var CATNAMES={vo:['الحركات الفموية','Voyelles orales','Oral vowels'],vn:['الحركات الأنفية','Voyelles nasales','Nasal vowels'],sv:['أنصاف الحركات','Semi-voyelles','Semi-vowels'],co:['الحروف الساكنة','Consonnes','Consonants']};
+function catName(c){var n=CATNAMES[c];return uiLang()==='ar'?n[0]:uiLang()==='fr'?n[1]:n[2]}
+
+function renderPhon(){
+ var v=$('#v-phon');
+ if(phonState.view==='sound'&&phonState.sound!=null){renderSoundDetail(v,phonState.sound);return}
+ if(phonState.view==='rules'){renderRules(v);return}
+ if(phonState.view==='pairs'){renderPairs(v);return}
+ if(phonState.view==='errors'){renderErrors(v);return}
+ if(phonState.view==='organs'){renderOrgans(v);return}
+ if(phonState.view==='quiz'){renderQuizHome(v);return}
+ var scores=getScores();
+ var h='<div class="card" style="text-align:center;padding:14px"><div style="font-size:1.4rem">🔊</div><b>'+T('صوتيات اللغة الفرنسية','Phonétique française','French phonetics')+'</b><div class="small" style="margin-top:3px">'+T('خريطة IPA كاملة — اضغط أي صوت لتتقنه','Carte IPA complète','Complete interactive IPA chart')+'</div></div>';
+ ['vo','vn','sv','co'].forEach(function(cat){
+  h+='<div class="cath">'+catName(cat)+'</div><div class="ipagrid">';
+  PHON.forEach(function(p,idx){
+   if(p.cat!==cat)return;
+   var done=scores['sound:'+p.ipa]&&scores['sound:'+p.ipa].s>=70;
+   h+='<div class="ipacell'+(done?' done':'')+'" onclick="openSound('+idx+')"><div class="sym">'+p.ipa+'</div><div class="ex">'+esc(p.words[0]||'')+'</div></div>';
+  });
+  h+='</div>';
+ });
+ h+='<div class="cath">'+T('أقسام إضافية','Sections','More')+'</div>';
+ h+='<div class="foldrow" onclick="phonState.view=\'rules\';renderPhon()"><span class="ic">📏</span><span class="nm">'+T('قواعد النطق','Règles de prononciation','Pronunciation rules')+'</span><span class="small">'+RULES.length+'</span></div>';
+ h+='<div class="foldrow" onclick="phonState.view=\'pairs\';renderPhon()"><span class="ic">⚖️</span><span class="nm">'+T('الأزواج المتشابهة','Paires minimales','Minimal pairs')+'</span><span class="small">'+PAIRS.length+'</span></div>';
+ h+='<div class="foldrow" onclick="phonState.view=\'errors\';renderPhon()"><span class="ic">⚠️</span><span class="nm">'+T('الأخطاء الشائعة','Erreurs fréquentes','Common errors')+'</span><span class="small">'+ERRORS.length+'</span></div>';
+ h+='<div class="foldrow" onclick="phonState.view=\'organs\';renderPhon()"><span class="ic">👄</span><span class="nm">'+T('أعضاء النطق','Organes de la parole','Speech organs')+'</span><span class="small">'+ORGANS.length+'</span></div>';
+ h+='<div class="foldrow" onclick="phonState.view=\'quiz\';renderPhon()"><span class="ic">🎯</span><span class="nm">'+T('الاختبارات','Quiz','Quizzes')+'</span></div>';
+ v.innerHTML=h;
+}
+function phonBack(){phonState.view='home';phonState.sound=null;renderPhon()}
+window.openSound=function(idx){phonState.view='sound';phonState.sound=idx;renderPhon()};
+function renderSoundDetail(v,idx){
+ var p=PHON[idx];if(!p){phonBack();return}
+ var scores=getScores();
+ var sc=scores['sound:'+p.ipa];
+ var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="phonBack()">‹</button><h3 style="flex:1;margin:4px 0">'+esc(p.fr)+'</h3></div>';
+ h+='<div class="card" style="text-align:center"><div class="soundipa">/'+p.ipa+'/</div><div class="small">'+esc(p.ar)+'</div>'+
+  (sc?'<div class="small" style="color:#86efac;margin-top:4px">🏆 '+T('أفضل نتيجة','Meilleur score','Best')+': '+sc.s+'%</div>':'')+
+  '<div class="row" style="margin-top:8px"><button class="btn pink" onclick="loopLine(\'snd'+idx+'\',this.dataset.t,\'fr\',this)" data-t="'+esc(p.words[0])+'">🔁 '+esc(p.words[0])+'</button></div></div>';
+ h+='<div class="card"><b>👄 '+T('طريقة النطق','Articulation','How to pronounce')+'</b><div class="arti">'+esc(p.art)+'<br><b>'+T('الفم','Bouche','Mouth')+':</b> '+esc(p.mouth)+'</div></div>';
+ h+='<div class="card"><b>🔤 '+T('كلمات','Mots','Words')+'</b><div style="margin-top:6px;line-height:2.2">';
+ p.words.forEach(function(w){
+  h+='<span class="tword plain" style="font-size:1.02rem" onclick="loopLine(\'sw|'+esc(w)+'\',this.dataset.w,\'fr\',null)" data-w="'+esc(w)+'">'+esc(w)+'</span> ';
+ });
+ h+='</div><div class="small" style="margin-top:4px">'+T('اضغط أي كلمة: تهجئة حرفاً حرفاً ثم تكرار','Touche un mot','Tap any word — spelling then loop')+'</div></div>';
+ h+='<div class="card"><b>💬 '+T('جملة','Phrase','Sentence')+'</b><div style="margin:6px 0;line-height:1.9">'+wordSpans(p.sentence,'ss','fr')+'</div><div class="row"><button class="iconbtn" onclick="loopLine(\'ssnt'+idx+'\',this.dataset.t,\'fr\',this)" data-t="'+esc(p.sentence)+'">🔁</button><button class="iconbtn" onclick="openTrain(this.dataset.t,\'fr\')" data-t="'+esc(p.sentence)+'">🎤</button></div></div>';
+ h+='<div class="card"><b>🎤 '+T('تدرّب على الصوت','Entraîne-toi','Train this sound')+'</b><p class="small">'+T('سجّل الكلمات واحصل على تقييم','Enregistre et obtiens un score','Record and get scored')+'</p><div class="row"><button class="btn pink" onclick="openTrain(this.dataset.t,\'fr\')" data-t="'+esc(p.words.slice(0,3).join(' '))+'">🎤 '+T('ابدأ التدريب','Commencer','Start training')+'</button></div></div>';
+ v.innerHTML=h;
+}
+function renderRules(v){
+ var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="phonBack()">‹</button><h3 style="flex:1;margin:4px 0">📏 '+T('قواعد النطق','Règles','Rules')+'</h3></div>';
+ RULES.forEach(function(r,i){
+  h+='<div class="card"><b>'+(i+1)+'. '+esc(r.tfr)+' — '+esc(r.tar)+'</b><div class="arti" style="margin-top:6px">'+esc(r.ex)+'</div>';
+  r.exs.forEach(function(x){
+   h+='<div style="display:flex;gap:8px;align-items:center;margin:4px 0"><span class="pill" onclick="loopLine(\'rl'+i+x[0]+'\',this.dataset.t,\'fr\',null)" data-t="'+esc(x[0])+'">🔊 '+esc(x[0])+'</span><span class="small">'+esc(x[1])+'</span></div>';
+  });
+  h+='</div>';
+ });
+ v.innerHTML=h;
+}
+function renderPairs(v){
+ var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="phonBack()">‹</button><h3 style="flex:1;margin:4px 0">⚖️ '+T('الأزواج المتشابهة','Paires minimales','Minimal pairs')+'</h3></div>';
+ h+='<p class="small">'+T('كلمتان تختلفان بصوت واحد فقط — استمع وتدرّب على التمييز','Deux mots, un seul son de différence','Two words differing by one sound')+'</p>';
+ PAIRS.forEach(function(pr,i){
+  h+='<div class="pairrow"><span class="pw" onclick="loopLine(\'pa'+i+'a\',this.dataset.t,\'fr\',null)" data-t="'+esc(pr[0])+'">'+esc(pr[0])+'<div class="small">/'+pr[2]+'/</div></span><span class="vs">⚡</span><span class="pw" onclick="loopLine(\'pa'+i+'b\',this.dataset.t,\'fr\',null)" data-t="'+esc(pr[1])+'">'+esc(pr[1])+'<div class="small">/'+pr[3]+'/</div></span></div><div class="small" style="margin:-3px 0 8px 4px">'+esc(pr[4])+'</div>';
+ });
+ v.innerHTML=h;
+}
+function renderErrors(v){
+ var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="phonBack()">‹</button><h3 style="flex:1;margin:4px 0">⚠️ '+T('الأخطاء الشائعة','Erreurs','Common errors')+'</h3></div>';
+ ERRORS.forEach(function(e){
+  h+='<div class="card"><b style="color:#fca5a5">✗ '+esc(e.err)+'</b><div class="arti" style="margin-top:6px"><b>'+T('السبب','Cause','Why')+':</b> '+esc(e.why)+'<br><b>'+T('التصحيح','Correction','Fix')+':</b> '+esc(e.fix)+'<br><b>'+T('أمثلة','Exemples','Examples')+':</b> '+esc(e.ex)+'</div></div>';
+ });
+ v.innerHTML=h;
+}
+function renderOrgans(v){
+ var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="phonBack()">‹</button><h3 style="flex:1;margin:4px 0">👄 '+T('أعضاء النطق','Organes','Speech organs')+'</h3></div>';
+ ORGANS.forEach(function(o){
+  h+='<div class="card"><b>🔹 '+esc(o.fr)+' — '+esc(o.ar)+'</b><div class="arti" style="margin-top:6px">'+esc(o.d)+'</div></div>';
+ });
+ v.innerHTML=h;
+}
+/* ================== QUIZZES ================== */
+var quiz=null;
+function renderQuizHome(v){
+ var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="phonBack()">‹</button><h3 style="flex:1;margin:4px 0">🎯 '+T('الاختبارات','Quiz','Quizzes')+'</h3></div>';
+ if(quiz){h+=renderQuizBody();v.innerHTML=h;return}
+ h+='<div class="card"><b>🎧 '+T('استمع واختر الكلمة','Écoute et choisis','Listen and pick the word')+'</b><p class="small">'+T('تسمع كلمة وتختارها من أزواج متشابهة','Tu entends un mot d\'une paire','Hear a word, pick it from the pair')+'</p><button class="btn main" onclick="startQuiz(\'pairs\')">▶ '+T('ابدأ','Go','Start')+'</button></div>';
+ h+='<div class="card"><b>🔤 '+T('حدد رمز IPA','Trouve le symbole','Identify the IPA symbol')+'</b><p class="small">'+T('تسمع كلمة وتختار الصوت الذي فيها','Identifie le son entendu','Pick the sound in the word')+'</p><button class="btn main" onclick="startQuiz(\'ipa\')">▶ '+T('ابدأ','Go','Start')+'</button></div>';
+ h+='<div class="card"><b>👂 '+T('تمييز الصوتين','Distingue les sons','Discriminate two sounds')+'</b><p class="small">'+T('هل الكلمتان متماثلتان أم مختلفتان؟','Pareil ou différent ?','Same or different?')+'</p><button class="btn main" onclick="startQuiz(\'disc\')">▶ '+T('ابدأ','Go','Start')+'</button></div>';
+ v.innerHTML=h;
+}
+function startQuiz(type){
+ quiz={type:type,idx:0,total:8,right:0,qs:[]};
+ for(var i=0;i<quiz.total;i++)quiz.qs.push(makeQuestion(type));
+ renderPhon();
+}
+window.startQuiz=startQuiz;
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function makeQuestion(type){
+ if(type==='pairs'){
+  var pr=PAIRS[Math.floor(Math.random()*PAIRS.length)];
+  var which=Math.random()<0.5?0:1;
+  return{kind:'pairs',hear:pr[which],opts:shuffle([pr[0],pr[1]]),answer:pr[which]};
+ }
+ if(type==='ipa'){
+  var p=PHON[Math.floor(Math.random()*PHON.length)];
+  var others=PHON.filter(function(x){return x.ipa!==p.ipa&&x.cat===p.cat});
+  shuffle(others);
+  var opts=[p.ipa];others.slice(0,3).forEach(function(x){opts.push(x.ipa)});
+  return{kind:'ipa',hear:p.words[0],opts:shuffle(opts).map(function(x){return '/'+x+'/'}),answer:'/'+p.ipa+'/'};
+ }
+ /* discrimination */
+ var pr2=PAIRS[Math.floor(Math.random()*PAIRS.length)];
+ var same=Math.random()<0.5;
+ var first=Math.random()<0.5?pr2[0]:pr2[1];
+ var second=same?first:(first===pr2[0]?pr2[1]:pr2[0]);
+ return{kind:'disc',a:first,b:second,answer:same?'same':'diff'};
+}
+function renderQuizBody(){
+ var q=quiz.qs[quiz.idx];
+ if(!q){
+  var pct=Math.round(quiz.right/quiz.total*100);
+  saveScore('quiz:'+quiz.type,pct);
+  return '<div class="card" style="text-align:center;padding:20px"><div style="font-size:2.2rem">'+(pct>=80?'🏆':pct>=50?'💪':'📖')+'</div><b>'+T('انتهى الاختبار','Quiz terminé','Quiz done')+'</b><div class="scorering" style="--pct:'+pct+';--ringcol:'+(pct>=80?'#22c55e':pct>=50?'#fbbf24':'#ef4444')+'">'+pct+'%</div><div class="small">'+quiz.right+' / '+quiz.total+'</div><button class="btn main" onclick="quiz=null;renderPhon()">✓ '+T('تم','OK','Done')+'</button></div>';
+ }
+ var h='<div class="card"><div class="small">'+T('سؤال','Question','Question')+' '+(quiz.idx+1)+' / '+quiz.total+'</div><div class="bar" style="margin:5px 0"><i style="width:'+(quiz.idx/quiz.total*100)+'%"></i></div>';
+ if(q.kind==='disc'){
+  h+='<p><b>'+T('استمع للكلمتين — هل هما متماثلتان؟','Pareilles ou différentes ?','Same or different?')+'</b></p><div class="row"><button class="btn" onclick="speakQuiz(0)">🔊 1</button><button class="btn" onclick="speakQuiz(1)">🔊 2</button></div><div class="row" style="margin-top:8px"><button class="qopt" style="flex:1;text-align:center" onclick="answerQuiz(\'same\',this)">= '+T('متماثلتان','Pareilles','Same')+'</button><button class="qopt" style="flex:1;text-align:center" onclick="answerQuiz(\'diff\',this)">≠ '+T('مختلفتان','Différentes','Different')+'</button></div>';
+ }else{
+  h+='<p><b>'+(q.kind==='ipa'?T('ما الرمز الصوتي للكلمة التي تسمعها؟','Quel symbole entends-tu ?','Which symbol do you hear?'):T('أي كلمة سمعت؟','Quel mot entends-tu ?','Which word did you hear?'))+'</b></p><button class="btn" style="width:100%" onclick="speakQuiz(0)">🔊 '+T('استمع','Écouter','Listen')+'</button><div style="margin-top:8px">';
+  q.opts.forEach(function(o){
+   h+='<button class="qopt" onclick="answerQuiz(\''+esc(o).replace(/'/g,'')+'\',this)">'+esc(o)+'</button>';
+  });
+  h+='</div>';
+ }
+ h+='<div id="qfeed" style="min-height:20px;text-align:center;margin-top:6px"></div></div>';
+ return h;
+}
+window.speakQuiz=function(which){
+ var q=quiz.qs[quiz.idx];if(!q)return;
+ stopAll();var run=++playback.run;
+ if(q.kind==='disc')speakText(which?q.b:q.a,'fr');
+ else speakText(q.hear,'fr');
+};
+window.answerQuiz=function(ans,btn){
+ var q=quiz.qs[quiz.idx];if(!q||q.answered)return;
+ q.answered=true;
+ var right=ans===q.answer;
+ if(right)quiz.right++;
+ btn.classList.add(right?'right':'wrong');
+ if(!right){
+  /* highlight the correct one */
+  $$('.qopt').forEach(function(b){
+   var label=b.textContent.trim();
+   if(label.indexOf(q.answer)>=0||b.getAttribute('onclick')==="answerQuiz('"+q.answer+"',this)")b.classList.add('right');
+  });
+ }
+ var feed=document.getElementById('qfeed');
+ if(feed)feed.innerHTML='<b style="color:'+(right?'#86efac':'#fca5a5')+'">'+(right?'✓ '+T('صحيح','Correct','Correct'):'✗ '+T('الصحيح','La réponse','Answer')+': '+esc(q.answer))+'</b>';
+ setTimeout(function(){quiz.idx++;renderPhon()},1300);
+};
+
+/* ================== LAB ================== */
+function renderLab(){
+ var v=$('#v-lab');
+ var h='<div class="card"><h3 style="margin:2px 0 6px">🎤 '+T('مختبر النطق','Labo de prononciation','Pronunciation lab')+'</h3><p class="small">'+T('اكتب أو الصق أي عبارة وتدرّب عليها بالتسجيل والتقييم','Écris une phrase et entraîne-toi','Write any phrase, record, get scored')+'</p>'+
+ '<textarea class="field" id="labtext" placeholder="Bonjour, comment allez-vous ?" dir="auto"></textarea>'+
+ '<div class="row"><select class="field" id="lablang"><option value="fr">🇫🇷</option><option value="ar">🇸🇾</option><option value="en">🇺🇸</option></select><button class="btn pink" onclick="labTrain()">🎤 '+T('تدرّب','Go','Train')+'</button><button class="btn" onclick="labListen()">🔊</button></div></div>';
+ h+='<div class="card"><b>⚡ '+T('تدريبات جاهزة','Exercices prêts','Ready drills')+'</b>';
+ PHON.slice(0,6);
+ var picks=[0,5,17,11,1,13];
+ picks.forEach(function(i){
+  var p=PHON[i];if(!p)return;
+  h+='<div class="foldrow" onclick="openTrain(this.dataset.t,\'fr\')" data-t="'+esc(p.words.slice(0,3).join(' '))+'"><span class="ic">/'+p.ipa+'/</span><span class="nm">'+esc(p.words.slice(0,3).join(' · '))+'</span><span>🎤</span></div>';
+ });
+ h+='</div>';
+ h+='<div class="card"><b>📅 '+T('التدريب اليومي المقترح','Programme quotidien','Daily program')+'</b><div class="arti" style="margin-top:6px">'+T('٢٠ دقيقة يومياً: ٥ استماع للأصوات — ٥ تمييز الأزواج المتشابهة — ٥ تسجيل النطق — ٥ اختبار ومراجعة','20 min/jour : écoute, paires, enregistrement, quiz','20 min/day: listening, pairs, recording, quiz')+'</div></div>';
+ v.innerHTML=h;
+}
+window.labTrain=function(){
+ var t=(document.getElementById('labtext').value||'').trim();
+ if(!t){toast(T('اكتب عبارة أولاً','Écris d\'abord','Write first'));return}
+ openTrain(t,document.getElementById('lablang').value);
+};
+window.labListen=function(){
+ var t=(document.getElementById('labtext').value||'').trim();
+ if(!t){toast(T('اكتب عبارة أولاً','Écris d\'abord','Write first'));return}
+ loopSpeak('lab|'+t,t,document.getElementById('lablang').value,null);
+};
+
+/* ================== PROGRESS ================== */
+function renderProg(){
+ var v=$('#v-prog');
+ var scores=getScores();
+ var keys=Object.keys(scores);
+ var h='<div class="card" style="text-align:center"><h3 style="margin:2px 0">🏆 '+T('تقدمك','Ton progrès','Your progress')+'</h3>';
+ if(!keys.length)h+='<p class="small">'+T('لا نتائج بعد — ابدأ التدريب والاختبارات','Aucun résultat — commence','No results yet — start training')+'</p>';
+ else{
+  var sndKeys=keys.filter(function(k){return k.indexOf('sound:')===0});
+  var qzKeys=keys.filter(function(k){return k.indexOf('quiz:')===0});
+  var phrKeys=keys.filter(function(k){return k.indexOf('phrase:')===0});
+  var learned=PHON.filter(function(p){return scores['sound:'+p.ipa]&&scores['sound:'+p.ipa].s>=70}).length;
+  h+='<div style="font-size:2rem;font-weight:900;color:#86efac">'+learned+' / '+PHON.length+'</div><div class="small">'+T('صوتاً متقناً (نتيجة 70+)','sons maîtrisés (70+)','sounds mastered (70+)')+'</div><div class="bar" style="margin:10px 0"><i style="width:'+Math.round(learned/PHON.length*100)+'%"></i></div>';
+ }
+ h+='</div>';
+ keys.sort(function(a,b){return scores[b].t-scores[a].t});
+ keys.slice(0,40).forEach(function(k){
+  var s=scores[k];
+  var label=k;
+  if(k.indexOf('sound:')===0)label='🔊 /'+k.slice(6)+'/';
+  else if(k.indexOf('quiz:')===0)label='🎯 '+T('اختبار','Quiz','Quiz')+' '+k.slice(5);
+  else if(k.indexOf('phrase:')===0)label='🎤 '+esc(k.slice(7).slice(0,38));
+  h+='<div class="foldrow"><span class="nm" style="font-size:.85rem">'+label+'</span><div style="width:90px"><div class="bar"><i style="width:'+s.s+'%"></i></div></div><span class="small" style="min-width:36px;text-align:end;color:'+(s.s>=70?'#86efac':s.s>=50?'#fde68a':'#fca5a5')+'">'+s.s+'%</span></div>';
+ });
+ if(keys.length)h+='<div class="row"><button class="btn" style="border-color:#ef444466;color:#fca5a5" onclick="if(confirm(\'?\')){localStorage.removeItem(\'phonix_scores\');render()}">🗑 '+T('مسح التقدم','Réinitialiser','Reset')+'</button></div>';
+ v.innerHTML=h;
+}
+
+/* ================== BOOT ================== */
+function showTab(t){
+ stopAll();
+ phonState.view='home';phonState.sound=null;
+ $$('nav#tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)});
+ $$('.view').forEach(function(x){x.classList.remove('on')});
+ $('#v-'+t).classList.add('on');
+ if(t==='texts')renderTexts();
+ else if(t==='phon')renderPhon();
+ else if(t==='lab')renderLab();
+ else if(t==='prog')renderProg();
+}
+window.showTab=showTab;
+window.render=render;
+function render(){
+ /* restore custom voices */
+ ['fr','ar','en'].forEach(function(lg){
+  var v=localStorage.getItem('phonix_voice_'+lg);
+  if(v&&window.EdgeTTS)EdgeTTS.voices[lg]=v;
+ });
+ $$('nav#tabs .tl').forEach(function(x){x.textContent=L(x.dataset.t)});
+ var cur=document.querySelector('nav#tabs button.on');
+ showTab(cur?cur.dataset.tab:'texts');
+}
+window.textState=textState;window.phonState=phonState;
+document.addEventListener('DOMContentLoaded',function(){
+ render();
+});
+if(document.readyState!=='loading')render();
+</script>
+</body>
+</html>
