@@ -211,7 +211,10 @@ var ACC_PAIRS=[
  [['la','أداة التعريف','the'],['là','هناك','there']],
  [['sur','على','on'],['sûr','متأكد','sure']],
  [['du','من الـ','of the'],['dû','مستحق','due']],
- [['des','بعض','some'],['dès','منذ','since']]
+ [['des','بعض','some'],['dès','منذ','since']],
+ [['mur','جدار','wall'],['mûr','ناضج','ripe']],
+ [['jeune','شاب','young'],['jeûne','صيام','fast/fasting']],
+ [['pré','مرج/حقل','meadow'],['près','قريب','near']]
 ];
 var ACC_SPELL=[
  ['café','قهوة'],['père','أب'],['fête','حفلة'],['école','مدرسة'],['hôtel','فندق'],['garçon','ولد'],['forêt','غابة'],['mère','أم'],['Noël','عيد الميلاد'],['déjà','سابقاً'],['île','جزيرة'],['très','جداً'],['élève','تلميذ'],['crème','كريمة'],['même','نفس'],['bientôt','قريباً'],['français','فرنسي'],['leçon','درس'],['tête','رأس'],['reçu','استلم'],['bâtiment','مبنى'],['tempête','عاصفة'],['déjeuner','فطور'],['coûte','يكلف'],['fenêtre','نافذة'],['bibliothèque','مكتبة'],['diplôme','شهادة'],['problème','مشكلة'],['réponse','إجابة'],['où','أين']
@@ -219,6 +222,27 @@ var ACC_SPELL=[
 var ACC_COMPLETE=[
  ['caf_','café'],['p_re','père'],['f_te','fête'],['_cole','école'],['gar_on','garçon'],['m_re','mère'],['for_t','forêt'],['march_','marché'],['apr_s','après'],['b_bé','bébé'],['cr_me','crème'],['r_ve','rêve'],['prot_ger','protéger'],['d_j_','déjà'],['h_tel','hôtel'],['No_l','Noël']
 ];
+
+var SENT_PAIRS=[
+ ['Je vais ___ Lyon.','أذهب إلى ليون',['a','à'],'à'],
+ ['Il ___ un frère.','لديه أخ',['a','à'],'a'],
+ ['Tu préfères le thé ___ le café ?','تفضّل الشاي أم القهوة؟',['ou','où'],'ou'],
+ ['___ est ton téléphone ?','أين هاتفك؟',['ou','où'],'où'],
+ ['Je suis ___ de ma réponse.','أنا متأكد من إجابتي',['sur','sûr'],'sûr'],
+ ['Le chat est ___ le lit.','القط على السرير',['sur','sûr'],'sur'],
+ ['Voilà ___ maison.','هذا هو المنزل هناك',['la','là'],'là'],
+ ['___ maison est grande.','المنزل كبير',['la','là'],'la'],
+ ['Il a ___ peur.','لديه خوف (كان خائفاً قليلاً)',['peu','peur'],'peur'],
+ ['C\'est un homme ___.','إنه رجل ناضج',['mur','mûr'],'mûr'],
+ ['Le ___ est très haut.','الجدار عالٍ جداً',['mur','mûr'],'mur'],
+ ['Il est encore ___.','ما زال شاباً',['jeune','jeûne'],'jeune'],
+ ['Le ___ est une pratique religieuse.','الصيام ممارسة دينية',['jeune','jeûne'],'jeûne']
+];
+var E_SOUNDS=[
+ ['café','/e/'],['été','/e/'],['bébé','/e/'],['marché','/e/'],['pré','/e/'],['école','/e/'],['déjà','/e/'],
+ ['mère','/ɛ/'],['père','/ɛ/'],['tête','/ɛ/'],['fête','/ɛ/'],['très','/ɛ/'],['forêt','/ɛ/'],['près','/ɛ/'],['Noël','/ɛ/']
+];
+
 var RULES=[
  {tfr:'La liaison',tar:'الربط',ex:'عندما تنتهي كلمة بحرف ساكن صامت وتبدأ التالية بحرف علة، يُنطق الحرف ويربط بالكلمة التالية: les‿amis تُنطق [lezami]. أنواع: إلزامي (les‿amis)، مسموح، وممنوع (بعد et).',exs:[['les amis','ليزامي — الزاي تربط'],['vous avez','فوزافي — الزاي تربط'],['un ami','أونامي — النون تربط']]},
  {tfr:'L’enchaînement',tar:'التسلسل',ex:'الحرف الساكن المنطوق في نهاية كلمة يتصل طبيعياً بالحركة التالية: il arrive تُنطق كأنها واحدة. عكس الليايزون: هنا الحرف منطوق أصلاً.',exs:[['il aime','تسلسل اللام مع إيه'],['avec elle','تسلسل الكاف']]},
@@ -906,6 +930,8 @@ function renderAccEx(v){
  h+='<div class="card"><b>✏️ '+T('أكمل الحرف الناقص','Complète la lettre','Complete the missing letter')+'</b><p class="small">caf_ ← é أم è أم ê؟</p><button class="btn main" onclick="startAccQuiz(\'complete\')">▶</button></div>';
  h+='<div class="card"><b>📖 '+T('اختر الإملاء الصحيح','Bonne orthographe','Pick the correct spelling')+'</b><p class="small">ecole أم école أم ècole؟</p><button class="btn main" onclick="startAccQuiz(\'spell\')">▶</button></div>';
  h+='<div class="card"><b>⚖️ '+T('اختر المعنى الصحيح','Bon sens','Pick the correct meaning')+'</b><p class="small">ou أم où؟</p><button class="btn main" onclick="startAccQuiz(\'meaning\')">▶</button></div>';
+ h+='<div class="card"><b>📐 '+T('أكمل الجملة','Complète la phrase','Complete the sentence')+'</b><p class="small">a/à — ou/où — sur/sûr — mur/mûr '+T('في جمل حقيقية','dans des phrases','in real sentences')+'</p><button class="btn main" onclick="startAccQuiz(\'sentpair\')">▶</button></div>';
+ h+='<div class="card"><b>👂 '+T('ميّز /e/ من /ɛ/','Distingue /e/ et /ɛ/','Tell /e/ from /ɛ/')+'</b><p class="small">café /e/ '+T('مغلق أم','ou','or')+' mère /ɛ/ '+T('مفتوح؟','ouvert?','open?')+'</p><button class="btn main" onclick="startAccQuiz(\'esound\')">▶</button></div>';
  h+='<div class="card"><b>🎧 '+T('الإملاء الصوتي','Dictée','Dictation')+'</b><p class="small">'+T('استمع للكلمة واكتبها بالعلامات الصحيحة — لا قبول للأخطاء!','Écoute et écris — strict !','Listen and type — no mistakes accepted!')+'</p><button class="btn main" onclick="startAccQuiz(\'dictee\')">▶</button></div>';
  v.innerHTML=h;
 }
@@ -915,6 +941,14 @@ window.startAccQuiz=function(type){
  renderAccentsTab();
 };
 function makeAccQ(type){
+ if(type==='sentpair'){
+  var sp=SENT_PAIRS[Math.floor(Math.random()*SENT_PAIRS.length)];
+  return{kind:'sentpair',sent:sp[0],hint:sp[1],opts:shuffle(sp[2].slice()),answer:sp[3]};
+ }
+ if(type==='esound'){
+  var es=E_SOUNDS[Math.floor(Math.random()*E_SOUNDS.length)];
+  return{kind:'esound',hear:es[0],opts:shuffle(['/e/','/ɛ/']),answer:es[1]};
+ }
  if(type==='complete'){
   var c=ACC_COMPLETE[Math.floor(Math.random()*ACC_COMPLETE.length)];
   var word=c[1];
@@ -975,6 +1009,18 @@ function renderAccQ(){
   q.opts.forEach(function(o){
    h+='<button class="qopt" onclick="ansAcc(this.dataset.a,this)" data-a="'+esc(o)+'">'+esc(o)+'</button>';
   });
+ }else if(q.kind==='sentpair'){
+  h+='<div class="small" style="color:#86efac;margin:4px 0">'+esc(q.hint)+'</div><div style="font-size:1.25rem;font-weight:800;margin:8px 0;direction:ltr;text-align:left">'+esc(q.sent)+'</div><div class="row" style="margin-top:8px">';
+  q.opts.forEach(function(o){
+   h+='<button class="qopt" style="flex:1;text-align:center;font-size:1.3rem" onclick="ansAcc(\''+o+'\',this)">'+esc(o)+'</button>';
+  });
+  h+='</div>';
+ }else if(q.kind==='esound'){
+  h+='<div class="small" style="text-align:center;margin:4px 0">'+T('استمع — هل الصوت الأول مغلق /e/ أم مفتوح /ɛ/؟','/e/ fermé ou /ɛ/ ouvert ?','Closed /e/ or open /ɛ/?')+'</div><button class="btn" style="width:100%" onclick="speakText(\''+q.hear.replace(/'/g,"")+'\',\'fr\')">🔊 '+esc(q.hear)+'</button><div class="row" style="margin-top:8px">';
+  q.opts.forEach(function(o){
+   h+='<button class="qopt" style="flex:1;text-align:center;font-size:1.3rem" onclick="ansAcc(\''+o.replace(/'/g,'')+'\',this)">'+esc(o)+'</button>';
+  });
+  h+='</div>';
  }else{
   /* dictee */
   h+='<div class="small" style="margin:4px 0">🎧 '+T('استمع واكتب الكلمة بعلاماتها — «'+esc(q.meaning)+'»','Écoute et écris','Listen and type')+'</div><button class="btn" style="width:100%" onclick="speakText(this.dataset.w,\'fr\')" data-w="'+esc(q.word)+'">🔊 '+T('استمع','Écouter','Listen')+'</button>'+
