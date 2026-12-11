@@ -993,6 +993,13 @@ function renderAccQ(){
   return '<div class="card" style="text-align:center;padding:20px"><div style="font-size:2.2rem">'+(pct>=80?'🏆':pct>=50?'💪':'📖')+'</div><div class="scorering" style="--pct:'+pct+';--ringcol:'+(pct>=80?'#22c55e':pct>=50?'#fbbf24':'#ef4444')+'">'+pct+'%</div><div class="small">'+accQuiz.right+' / '+accQuiz.total+'</div><button class="btn main" onclick="accQuiz=null;renderAccentsTab()">✓</button></div>';
  }
  var h='<div class="card"><div class="small">'+(accQuiz.idx+1)+' / '+accQuiz.total+'</div><div class="bar" style="margin:5px 0"><i style="width:'+(accQuiz.idx/accQuiz.total*100)+'%"></i></div>';
+ /* loop pronunciation for every exercise */
+ var qtext=q.word||q.hear||q.answer||'';
+ if(q.kind==='sentpair')qtext=q.sent.replace('___',q.answer);
+ if(q.kind==='complete')qtext=q.word;
+ if(qtext){
+  h+='<div class="row" style="justify-content:center;margin:4px 0"><button class="iconbtn" style="font-size:1.15rem;border:1px solid #8b5cf688;border-radius:10px;padding:4px 14px" onclick="loopSpeak(\'aq'+accQuiz.idx+'\','+jsq(qtext)+',\'fr\',this)">🔁 '+T('استمع','Écoute','Listen')+'</button></div>';
+ }
  if(q.kind==='complete'){
   h+='<div style="text-align:center;font-size:1.7rem;font-weight:900;margin:8px 0" dir="ltr">'+esc(q.disp)+'</div><div class="small" style="text-align:center">'+T('أكمل بالحرف الصحيح','Complète','Complete')+'</div><div class="row" style="margin-top:8px">';
   q.opts.forEach(function(o){
@@ -1034,6 +1041,7 @@ window.ansAcc=function(ans,btn){
  var q=accQuiz.qs[accQuiz.idx];if(!q||q.answered)return;
  q.answered=true;
  var right=ans===q.answer;
+ toneFx(right);
  if(right)accQuiz.right++;
  btn.classList.add(right?'right':'wrong');
  var feed=document.getElementById('aqfeed');
@@ -1047,7 +1055,7 @@ window.ansDictee=function(){
  var val=(inp?inp.value:'').trim().toLowerCase();
  var target=q.word.toLowerCase();
  /* strict: exact match including accents — no mistakes accepted */
- var right=val===target;
+ toneFx(val.trim().toLowerCase()===q.word.toLowerCase());var right=val===target;
  /* tolerant fallback display: compare without accents for feedback */
  var noAcc=function(x){return x.normalize('NFD').replace(/[̀-ͯ]/g,'')};
  q.answered=true;
@@ -1180,6 +1188,7 @@ window.answerQuiz=function(ans,btn){
  var q=quiz.qs[quiz.idx];if(!q||q.answered)return;
  q.answered=true;
  var right=ans===q.answer;
+ toneFx(right);
  if(right)quiz.right++;
  btn.classList.add(right?'right':'wrong');
  if(!right){
@@ -1207,6 +1216,7 @@ window.pickSyl=function(si){
  if(q.picked.length===q.syls.length){
   q.answered=true;
   var right=q.picked.join('|')===q.syls.join('|');
+  toneFx(right);
   if(right)quiz.right++;
   var feed=document.getElementById('qfeed');
   if(feed)feed.innerHTML='<b style="color:'+(right?'#86efac':'#fca5a5')+'">'+(right?'✓ '+T('صحيح','Correct','Correct'):'✗ '+esc(q.syls.join(' - ')))+'</b>';
@@ -1746,6 +1756,33 @@ var INSTS=[
  ]}
 ];
 
+
+/* ===== feedback tones ===== */
+window._actx=null;
+function toneFx(ok){
+ try{
+  if(!window._actx)window._actx=new (window.AudioContext||window.webkitAudioContext)();
+  var ctx=window._actx;
+  if(ctx.state==='suspended')ctx.resume();
+  var t=ctx.currentTime;
+  function note(freq,start,dur,type,vol){
+   var o=ctx.createOscillator(),g=ctx.createGain();
+   o.type=type||'sine';o.frequency.value=freq;
+   g.gain.setValueAtTime(0,t+start);
+   g.gain.linearRampToValueAtTime(vol||0.22,t+start+0.02);
+   g.gain.exponentialRampToValueAtTime(0.001,t+start+dur);
+   o.connect(g);g.connect(ctx.destination);
+   o.start(t+start);o.stop(t+start+dur+0.05);
+  }
+  if(ok){note(660,0,0.16);note(880,0.12,0.3)}
+  else{note(220,0,0.22,'sawtooth',0.15);note(160,0.16,0.35,'sawtooth',0.15)}
+ }catch(e){}
+}
+window.toneFx=toneFx;
+function qLoopBtn(key,text){
+ return '<button class="iconbtn" style="font-size:1rem" onclick="loopSpeak(\''+key+'\','+jsq(text)+',\'fr\',this)">🔁</button>';
+}
+
 /* ================== WORDS SECTION (wordpro import) ================== */
 function jsq(x){return "'"+String(x).replace(/\\/g,"\\\\").replace(/'/g,"\\'")+"'"}
 
@@ -1964,6 +2001,7 @@ function wCheckDictee(btn,target){
  var inp=$('#wdic');var res=$('#wdicres');
  if(!inp||!res)return;
  var val=(inp.value||'').trim();
+ toneFx(val.toLowerCase()===target.toLowerCase());
  if(val.toLowerCase()===target.toLowerCase()){
   res.innerHTML='<span style="color:#86efac;font-weight:700">✅ '+T('ممتاز!','Excellent!','Excellent!')+'</span>';
   saveScore('word:'+target,100);
