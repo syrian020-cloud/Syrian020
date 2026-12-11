@@ -516,26 +516,34 @@ function splitSentences(text){
 }
 
 /* ---------- voices ---------- */
+var VOICE_OPTS={
+ fr:[['fr-FR-DeniseNeural','👩 Denise'],['fr-FR-HenriNeural','👨 Henri'],['fr-FR-EloiseNeural','👧 Eloise'],['fr-FR-VivienneMultilingualNeural','👩 Vivienne'],['fr-FR-RemyMultilingualNeural','👨 Rémy'],['fr-FR-LucienMultilingualNeural','👨 Lucien'],['fr-FR-AlainNeural','👨 Alain'],['fr-FR-BrigitteNeural','👩 Brigitte'],['fr-FR-CelesteNeural','👩 Céleste'],['fr-FR-ClaudeNeural','👨 Claude'],['fr-FR-CoralieNeural','👩 Coralie'],['fr-FR-JacquelineNeural','👩 Jacqueline'],['fr-FR-JeromeNeural','👨 Jérôme'],['fr-FR-MauriceNeural','👨 Maurice'],['fr-FR-YvesNeural','👨 Yves'],['fr-FR-YvetteNeural','👩 Yvette'],['fr-CA-SylvieNeural','👩 Sylvie 🇨🇦'],['fr-CA-JeanNeural','👨 Jean 🇨🇦'],['fr-CA-AntoineNeural','👨 Antoine 🇨🇦'],['fr-CA-ThierryNeural','👨 Thierry 🇨🇦'],['fr-BE-CharlineNeural','👩 Charline 🇧🇪'],['fr-BE-GerardNeural','👨 Gérard 🇧🇪'],['fr-CH-ArianeNeural','👩 Ariane 🇨🇭'],['fr-CH-FabriceNeural','👨 Fabrice 🇨🇭']],
+ ar:[['ar-SY-AmanyNeural','👩 أماني 🇸🇾'],['ar-SY-LaithNeural','👨 ليث 🇸🇾'],['ar-SA-ZariyahNeural','👩 زارية 🇸🇦'],['ar-SA-HamedNeural','👨 حامد 🇸🇦'],['ar-EG-SalmaNeural','👩 سلمى 🇪🇬'],['ar-EG-ShakirNeural','👨 شاكر 🇪🇬'],['ar-DZ-AminaNeural','👩 أمينة 🇩🇿'],['ar-DZ-IsmaelNeural','👨 إسماعيل 🇩🇿'],['ar-MA-FatimaNeural','👩 فاطمة 🇲🇦'],['ar-MA-MounirNeural','👨 منير 🇲🇦'],['ar-TN-HediNeural','👨 هادي 🇹🇳'],['ar-TN-ReemNeural','👩 ريم 🇹🇳'],['ar-LB-LaylaNeural','👩 ليلى 🇱🇧'],['ar-LB-RamiNeural','👨 رامي 🇱🇧'],['ar-JO-SanaNeural','👩 سنا 🇯🇴'],['ar-JO-TaimNeural','👨 تيم 🇯🇴'],['ar-IQ-RanaNeural','👩 رنا 🇮🇶'],['ar-IQ-BasselNeural','👨 باسل 🇮🇶']],
+ en:[['en-US-JennyNeural','👩 Jenny'],['en-US-GuyNeural','👨 Guy'],['en-US-AriaNeural','👩 Aria'],['en-US-ChristopherNeural','👨 Christopher'],['en-US-EricNeural','👨 Eric'],['en-US-MichelleNeural','👩 Michelle'],['en-US-AndrewNeural','👨 Andrew'],['en-US-EmmaNeural','👧 Emma'],['en-US-BrianNeural','👨 Brian'],['en-US-AvaNeural','👩 Ava'],['en-GB-SoniaNeural','👩 Sonia 🇬🇧'],['en-GB-RyanNeural','👨 Ryan 🇬🇧'],['en-GB-LibbyNeural','👩 Libby 🇬🇧'],['en-GB-OllieNeural','👨 Ollie 🇬🇧'],['en-AU-NatashaNeural','👩 Natasha 🇦🇺'],['en-CA-ClaraNeural','👩 Clara 🇨🇦'],['en-CA-LiamNeural','👨 Liam 🇨🇦']]
+};
 function openVoiceSheet(){
- var langs=['fr','ar','en'];
- var names={fr:'فرنسية',ar:'عربية',en:'إنجليزية'};
- var h='<h3>🗣 '+T('أصوات القراءة','Voix','Voices')+'</h3><p class="small">'+T('صوت كل لغة — اتركه افتراضياً أو اختر صوت Edge آخر','Voix par langue','Voice per language')+'</p>';
- langs.forEach(function(lg){
-  var cur=localStorage.getItem('phonix_voice_'+lg)||(window.EdgeTTS?EdgeTTS.voices[lg]:'');
-  h+='<div class="card"><b>'+names[lg]+'</b><div class="small" style="margin:4px 0">'+esc(cur||'—')+'</div><input class="field" id="vin-'+lg+'" placeholder="fr-FR-DeniseNeural" value="'+esc(cur||'')+'"><div class="row"><button class="btn" onclick="testVoice(\''+lg+'\')">🔊 '+T('تجربة','Tester','Test')+'</button><button class="btn main" onclick="saveVoice(\''+lg+'\')">💾</button></div></div>';
+ var names={fr:T('الفرنسية','Français','French'),ar:T('العربية','Arabe','Arabic'),en:T('الإنجليزية','Anglais','English')};
+ var h='<h3>🗣 '+T('أصوات Edge','Voix Edge','Edge voices')+'</h3><p class="small">'+T('اختر صوت كل لغة — يُحفظ ويُستخدم في كل النطق','Choisis la voix de chaque langue','Pick a voice per language')+'</p>';
+ ['fr','ar','en'].forEach(function(lg){
+  var cur=localStorage.getItem('phonix_voice_'+lg)||(window.EdgeTTS?EdgeTTS.voices[lg]:'')||(VOICE_OPTS[lg][0]||[''])[0];
+  h+='<div class="card"><b>'+names[lg]+'</b><select class="field" style="width:100%;margin-top:6px" onchange="setVoice(\''+lg+'\',this.value)">';
+  VOICE_OPTS[lg].forEach(function(o){
+   h+='<option value="'+o[0]+'"'+(cur===o[0]?' selected':'')+'>'+o[1]+'</option>';
+  });
+  h+='</select><div class="row" style="margin-top:5px"><button class="btn" onclick="testVoice(\''+lg+'\')">🔊 '+T('تجربة','Tester','Test')+'</button></div></div>';
  });
  openSheet(h);
 }
+window.setVoice=function(lg,val){
+ localStorage.setItem('phonix_voice_'+lg,val);
+ if(window.EdgeTTS)EdgeTTS.voices[lg]=val;
+ toast('✓ '+val.split('-').pop().replace('Neural',''));
+};
 window.testVoice=function(lg){
- var v=document.getElementById('vin-'+lg);
- if(v&&v.value&&window.EdgeTTS)EdgeTTS.voices[lg]=v.value.trim();
- var sample=lg==='fr'?'Bonjour, bienvenue dans Phonix.':lg==='ar'?'مرحباً بك في فونيكس':'Welcome to Phonix.';
+ var sample=lg==='fr'?'Bonjour, bienvenue dans Phonix. Écoutez bien chaque son.':lg==='ar'?'مرحباً بك في فونيكس للصوتيات':'Welcome to Phonix pronunciation training.';
  speakText(sample,lg);
 };
-window.saveVoice=function(lg){
- var v=document.getElementById('vin-'+lg);
- if(v&&v.value){localStorage.setItem('phonix_voice_'+lg,v.value.trim());if(window.EdgeTTS)EdgeTTS.voices[lg]=v.value.trim();toast('✓')}
-};
+
 /* ================== TEXTS SECTION ================== */
 function loadData(){try{return JSON.parse(localStorage.getItem('phonix_data')||'{"folders":[]}')}catch(e){return{folders:[]}}}
 function saveData(d){localStorage.setItem('phonix_data',JSON.stringify(d))}
