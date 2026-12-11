@@ -287,7 +287,7 @@ function activeStatus(m){$('#statusbar').textContent=m||''}
 
 /* playback */
 var playback={run:0,loopKey:''};
-function stopAll(){playback.run++;playback.loopKey='';if(window.EdgeTTS&&EdgeTTS.stop)try{EdgeTTS.stop()}catch(e){}$$('.wtap.on').forEach(function(x){x.classList.remove('on')});$$('.iconbtn.on').forEach(function(x){x.classList.remove('on')});activeStatus('')}
+function stopAll(){if(playback._rateRestore)try{playback._rateRestore()}catch(e){}playback.run++;playback.loopKey='';if(window.EdgeTTS&&EdgeTTS.stop)try{EdgeTTS.stop()}catch(e){}$$('.wtap.on').forEach(function(x){x.classList.remove('on')});$$('.iconbtn.on').forEach(function(x){x.classList.remove('on')});activeStatus('')}
 function speakText(text,lang,run){
  return new Promise(function(res){
   if(!window.EdgeTTS){res();return}
@@ -300,7 +300,14 @@ function speakSlowText(text,lang){
  var lk='edge_rate_'+lang;
  var old=localStorage.getItem(lk);
  localStorage.setItem(lk,'-45');
- function restore(){if(old==null)localStorage.removeItem(lk);else localStorage.setItem(lk,old)}
+ var done=false;
+ function restore(){
+  if(done)return;done=true;
+  if(playback._rateRestore===restore)playback._rateRestore=null;
+  if(old==null)localStorage.removeItem(lk);else localStorage.setItem(lk,old);
+ }
+ if(playback._rateRestore)try{playback._rateRestore()}catch(e){}
+ playback._rateRestore=restore;
  return new Promise(function(res){
   if(!window.EdgeTTS){restore();res();return}
   EdgeTTS.play(text,lang).then(function(){restore();res()}).catch(function(){restore();res()});
