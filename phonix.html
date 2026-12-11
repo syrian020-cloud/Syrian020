@@ -1677,27 +1677,48 @@ function wTapWord(el,ev){
  },360)};
 }
 window._wspellT=null;
-function wSpellAloud(i,btn){
- if(window._wspellT){clearTimeout(window._wspellT);window._wspellT=null}
+var FR_LNAMES={a:'a',b:'bé',c:'cé',d:'dé',e:'e',f:'effe',g:'jé',h:'ache',i:'i',j:'ji',k:'ka',l:'elle',m:'emme',n:'enne',o:'o',p:'pé',q:'qu',r:'aire',s:'esse',t:'té',u:'u',v:'vé',w:'double vé',x:'ixe',y:'i grec',z:'zède','à':'a accent grave','â':'a accent circonflexe','é':'e accent aigu','è':'e accent grave','ê':'e accent circonflexe','ë':'e tréma','î':'i accent circonflexe','ï':'i tréma','ô':'o accent circonflexe','ù':'u accent grave','û':'u accent circonflexe','ü':'u tréma','ç':'c cédille','æ':'æ','œ':'œ'};
+window.wSpellAloud=function(i,btn){
  var w=(window.VOCAB_DATA||[])[i];
  if(!w)return;
+ if(btn.dataset.on==='1'){btn.dataset.on='';stopAll();window._wspellT='stop';btn.innerHTML='🔤 '+T('تهجئة','Épeler','Spell');return}
+ btn.dataset.on='1';
+ btn.innerHTML='⏹';
  stopAll();
+ window._wspellT=null;
  var word=w.fr;
  var letters=word.split('').filter(function(c){return c.trim()});
- var seq=[];
- letters.forEach(function(c){seq.push(c)});
- seq.push(word);
- var idx2=0;
- function next(){
-  if(idx2>=seq.length){window._wspellT=setTimeout(function(){EdgeTTS.play(word,'fr')},600);return}
-  var t=seq[idx2];idx2++;
-  EdgeTTS.play(t,'fr');
-  window._wspellT=setTimeout(next,(t.length>1?1400:800));
- }
- next();
- btn.textContent='🔤 ...';
- setTimeout(function(){btn.innerHTML='🔤 '+T('تهجئة','Épeler','Spell')},letters.length*850+1500);
-}
+ var seq=letters.map(function(c){return FR_LNAMES[c.toLowerCase()]||c});
+ var orig=document.querySelector('.bigspell');
+ var spans=orig?orig.querySelectorAll('.wletter'):[];
+ var lk='edge_rate_fr';
+ var oldRate=localStorage.getItem(lk);
+ localStorage.setItem(lk,'-35');
+ function restore(){if(oldRate==null)localStorage.removeItem(lk);else localStorage.setItem(lk,oldRate)}
+ var gen=Date.now();
+ window._wspellGen=gen;
+ function lightOn(idx){spans.forEach(function(sp,k){sp.style.color=(k===idx?'#fbbf24':'')})}
+ var chain=Promise.resolve();
+ seq.forEach(function(txt,idx){
+  chain=chain.then(function(){
+   if(window._wspellGen!==gen)return;
+   lightOn(letters[idx]&&word.indexOf(letters[idx])>=0?idx:-1);
+   lightOn(idx);
+   return EdgeTTS.play(txt,'fr');
+  }).then(function(){
+   if(window._wspellGen!==gen)return;
+   return new Promise(function(r){setTimeout(r,260)});
+  });
+ });
+ chain.then(function(){
+  if(window._wspellGen!==gen){restore();return}
+  lightOn(-1);
+  return EdgeTTS.play(word,'fr');
+ }).then(function(){
+  restore();
+  if(window._wspellGen===gen){btn.dataset.on='';btn.innerHTML='🔤 '+T('تهجئة','Épeler','Spell')}
+ });
+};
 function wCheckDictee(btn,target){
  var inp=$('#wdic');var res=$('#wdicres');
  if(!inp||!res)return;
