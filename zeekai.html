@@ -690,7 +690,20 @@ async function spellWordTraining(w){
  }
  w.classList.remove('spelling');
 }
+function pronunciationTargetForLang(text,lang){
+ text=String(text||'').trim();lang=canonLangKey(lang)||lang||'fr';
+ var words=text.split(/\s+/).filter(Boolean);
+ function hasArabic(x){return /\p{Script=Arabic}/u.test(x)}
+ function hasLatin(x){return /\p{Script=Latin}/u.test(x)}
+ var wantArabic=lang==='ar',wantLatin=['fr','en','de','es','tr','it','pt','nl'].indexOf(lang)>=0;
+ if(!wantArabic&&!wantLatin)return text;
+ var mixed=words.some(function(w){return hasArabic(w)})&&words.some(function(w){return hasLatin(w)});
+ if(!mixed)return text;
+ var picked=words.filter(function(w){return wantArabic?hasArabic(w):hasLatin(w)});
+ return picked.length?picked.join(' '):text;
+}
 function openPronunciationTraining(text,lang){
+ text=pronunciationTargetForLang(text,lang);
  stopWordLoop();stopPhraseLoop();stopGameSpeechLoop();stopSpeech();
  openSheet('<header><h3>🎤 '+tt('تدريب النطق')+'</h3><button class="iconbtn" id="closeSheet">✕</button></header><div class="trainbox"><div><div class="label">'+tt('النص المطلوب')+'</div><div class="trainphrase">'+wordSpans(text,lang)+'</div></div><div class="spelldisplay" id="spellDisplay"></div><div class="actions"><button class="ghost" id="trainListen">🔊 '+tt('استمع للعبارة')+'</button><button class="ghost" id="trainLoop">🔁 LOOP</button></div><button class="primary bigmic" id="trainMic">🎤 '+tt('ابدأ التسجيل')+'</button><div class="trainresult" id="trainResult">'+tt('انطق العبارة بعد بدء التسجيل')+'</div></div>');
  bindSpeech(document.getElementById('sheet'));
