@@ -1692,10 +1692,7 @@ window.wSpellAloud=function(i,btn,useNames){
  var seq=useNames?letters.map(function(c){return FR_LNAMES[c.toLowerCase()]||c}):letters.slice();
  var orig=document.querySelector('.bigspell');
  var spans=orig?orig.querySelectorAll('.wletter'):[];
- var lk='edge_rate_fr';
- var oldRate=localStorage.getItem(lk);
- localStorage.setItem(lk,'-35');
- function restore(){if(oldRate==null)localStorage.removeItem(lk);else localStorage.setItem(lk,oldRate)}
+ function restore(){}
  var gen=Date.now();
  window._wspellGen=gen;
  function lightOn(idx){spans.forEach(function(sp,k){sp.style.color=(k===idx?'#fbbf24':'')})}
@@ -1708,7 +1705,7 @@ window.wSpellAloud=function(i,btn,useNames){
    return EdgeTTS.play(txt,'fr');
   }).then(function(){
    if(window._wspellGen!==gen)return;
-   return new Promise(function(r){setTimeout(r,260)});
+   return new Promise(function(r){setTimeout(r,110)});
   });
  });
  chain.then(function(){
