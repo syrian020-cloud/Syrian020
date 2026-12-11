@@ -66,6 +66,7 @@ a{color:var(--mint)}
 .trainmic{width:88px;height:88px;border-radius:50%;border:0;font-size:2rem;background:linear-gradient(135deg,#f472b6,#a855f7);color:#fff;cursor:pointer;margin:8px auto;display:block}
 .trainmic.rec{background:linear-gradient(135deg,#ef4444,#f97316);animation:pulse 1s infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.flag.on{background:#34d39944;border-radius:8px}
 .sheetback{position:fixed;inset:0;background:#020617b8;backdrop-filter:blur(5px);z-index:100;display:none}.sheetback.show{display:block}.sheet{position:fixed;left:0;right:0;bottom:0;z-index:101;max-width:720px;margin:auto;max-height:88vh;overflow:auto;border-radius:29px 29px 0 0;background:#101828;border:1px solid var(--line);border-bottom:0;padding:16px 15px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -20px 70px #000c;display:none}.sheet.show{display:block}.sheet h3{margin:2px 0 5px;font-size:1.05rem}.sheet p{margin:4px 0 12px;color:var(--muted);font-size:.75rem;line-height:1.7}.field{width:100%;margin:7px 0;padding:11px 12px;border-radius:16px;background:#ffffff0a;border:1px solid var(--line);outline:0}textarea.field{min-height:150px;resize:vertical;line-height:1.7;unicode-bidi:plaintext}.field:focus{border-color:var(--mint)}.row{display:flex;gap:8px}.row>*{flex:1}.btn{border-radius:16px;padding:11px 13px;background:#ffffff0c;border:1px solid var(--line);font-weight:800}.btn.main{background:linear-gradient(135deg,var(--mint),var(--blue));color:#06101f;border:0}.btn.bad{background:#ff647c22;color:#ff9bac;border-color:#ff647c44}.btn:active{transform:scale(.97)}
 .charbox{border:1px solid var(--line);border-radius:19px;padding:9px;margin:8px 0;background:#ffffff07}.charhead{display:grid;grid-template-columns:42px 1fr auto;gap:8px;align-items:center}.charhead input{margin:0}.charhead .avatar{width:39px;height:39px;border-radius:14px;font-size:.9rem}.voicesedit{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}.voicesedit label{font-size:.68rem;color:var(--muted)}.voicesedit select{width:100%;margin-top:2px;padding:8px;border-radius:12px;background:#0b1122;border:1px solid var(--line)}
 .empty{margin:25px 0;padding:24px;border-radius:25px;text-align:center;color:var(--muted);border:1px dashed #ffffff2a;background:#ffffff06}.toast{position:fixed;right:50%;transform:translateX(50%) translateY(20px);bottom:88px;z-index:200;background:#eafaf4;color:#07111f;padding:10px 15px;border-radius:999px;font-size:.78rem;font-weight:800;opacity:0;pointer-events:none;transition:.2s;box-shadow:0 10px 30px #0008;max-width:88vw}.toast.show{opacity:1;transform:translateX(50%) translateY(0)}
@@ -843,7 +844,7 @@ function stopAll(){
  playback.run++;playback.loopKey=null;playback.full=false;playback.loop=false;
  var v=$('#lessonVid');if(v&&!v.paused)v.pause();
  if(window.EdgeTTS)EdgeTTS.stop();
- $$('.loop.on,.w.on,.langrow.active,.turn.active').forEach(function(x){x.classList.remove('on');x.classList.remove('active')});
+ $$('.loop.on,.w.on,.flag.on,.langrow.active,.turn.active').forEach(function(x){x.classList.remove('on');x.classList.remove('active')});
  $('#loopAll').classList.remove('on');$('#stopAll').classList.remove('on');activeStatus('');
 }
 function playEntryLocal(a){
@@ -1015,7 +1016,7 @@ window.loopLine=function(lineId,lang,btn){
  if(playback.loopKey===key){stopAll();return}
  var lesson=lessonById(state.lessonId);if(!lesson)return;
  var line=allLines(lesson).filter(function(x){return x.id===lineId})[0];if(!line||!line[lang])return;
- stopAll();var run=++playback.run;playback.loopKey=key;btn.classList.add('on');
+ stopAll();var run=++playback.run;playback.loopKey=key;if(btn)btn.classList.add('on');
  function once(){
   if(run!==playback.run||playback.loopKey!==key)return;
   var ch=charOf(lesson,line),voice=voiceForLine(lesson,line,lang);highlight(lineId,lang);activeStatus('تكرار متواصل 🔁');
@@ -1360,7 +1361,7 @@ function auxHtml(line){
 function rowHtml(line,lang,flag){
  if(!line[lang])return '';
  var dir=isRtl(lang)?'rtl':'ltr';
- return '<div class="langrow" data-row="'+line.id+'-'+lang+'"><button class="flag" onclick="playLine(\''+line.id+'\',\''+lang+'\')" title="نطق">'+esc(flag)+'</button><p class="txt" dir="'+dir+'">'+wordSpans(line[lang],line.id,lang)+'</p><button class="loop" onclick="trainLine(\''+line.id+'\',\''+lang+'\')" title="تدريب النطق">🎤</button></div>';
+ return '<div class="langrow" data-row="'+line.id+'-'+lang+'"><button class="flag" onclick="loopLine(\''+line.id+'\',\''+lang+'\',this)" title="loop">'+esc(flag)+'</button><p class="txt" dir="'+dir+'">'+wordSpans(line[lang],line.id,lang)+'</p><button class="loop" onclick="trainLine(\''+line.id+'\',\''+lang+'\')" title="تدريب النطق">🎤</button></div>';
 }
 function renderLesson(){
  var l=lessonById(state.lessonId);if(!l){state.view='home';render();return}
