@@ -703,7 +703,7 @@ function renderLessonView(v){
  d.folders.forEach(function(f){(f.lessons||[]).forEach(function(x){if(x.id===textState.lesson){ls=x;fname=f.name}})});
  if(!ls){textState.lesson=null;libRender();return}
  var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="textState.lesson=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">📝 '+esc(ls.name)+'</h3></div>';
- h+='<div class="row" style="margin:6px 0"><button class="btn pink" onclick="listenAllLesson(\''+ls.id+'\')">🔁 '+T('استمع للكل','Tout écouter','Listen all')+'</button></div>';
+ h+='<div class="row" style="margin:6px 0;flex-wrap:wrap"><button class="btn pink" onclick="listenAllLesson(\''+ls.id+'\')">🔁 '+T('استمع','Écouter','Listen')+'</button><button class="btn" onclick="startLG(\''+ls.id+'\',\'dictee\')">🎧✍️ '+T('إملاء','Dictée','Dictation')+'</button><button class="btn" onclick="startLG(\''+ls.id+'\',\'order\')">🔀 '+T('رتب','Ordre','Order')+'</button><button class="btn" onclick="startLG(\''+ls.id+'\',\'mcq\')">🎯 '+T('ترجمة','Traduction','Translation')+'</button></div>';
  h+=sentsHtml(ls.sents,ls.tr);
  v.innerHTML=h;
 }
@@ -2074,13 +2074,168 @@ function wCheckDictee(btn,target){
 function seedLessons(){
  try{
   var d=loadData();
-  var had=(d.folders||[]).some(function(f){return f.seed});
-  if(had){
-   d.folders=d.folders.filter(function(f){return !f.seed});
-   saveData(d);
+  var changed=false;
+  if(!d._wipeDone){
+   var had=(d.folders||[]).some(function(f){return f.seed});
+   if(had){d.folders=d.folders.filter(function(f){return !f.seed});changed=true}
+   d._wipeDone=true;
   }
+  if(window.SEED_LIB){
+   window.SEED_LIB.forEach(function(sf){
+    var exists=false;
+    (d.folders||[]).forEach(function(x){if(x.name===sf.name)exists=true});
+    if(exists)return;
+    var f={id:uid(),name:sf.name,lessons:[]};
+    sf.lessons.forEach(function(sl){
+     var sents=sl.items.map(function(it){
+      var line=it[1]&&it[1]!=='\u2014'?it[0]+'  \u2192  '+it[1]:it[0];
+      return{src:line,tr:it[2]+(it[3]?' \u2014 '+it[3]:''),sl:'fr'};
+     });
+     f.lessons.push({id:uid(),name:sl.name,sents:sents,tr:'ar',created:Date.now()});
+    });
+    d.folders.unshift(f);
+    changed=true;
+   });
+  }
+  if(changed)saveData(d);
  }catch(e){}
 }
+
+
+/* ===== lesson games: dictation / word order / translation MCQ ===== */
+var lgState=null;
+function lgFindLesson(id){
+ var d=loadData(),out=null;
+ d.folders.forEach(function(f){(f.lessons||[]).forEach(function(x){if(x.id===id)out=x})});
+ return out;
+}
+window.startLG=function(id,type){
+ var ls=lgFindLesson(id);
+ if(!ls)return;
+ var pool=ls.sents.filter(function(x){return x.src&&x.src.length>2});
+ lgState={ls:ls,type:type,pool:pool,idx:0,score:0,done:0,picked:[]};
+ renderLG();
+};
+function lgContainer(){var act=document.querySelector('.view.on');return act&&act.id==='v-memo'?$('#v-memo'):$('#v-texts')}
+function renderLG(){
+ var v=lgContainer();
+ var g=lgState;
+ if(!g){libRender();return}
+ var total=g.pool.length;
+ if(g.idx>=total){
+  var pc=Math.round(g.score/total*100);
+  var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="lgState=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">🏁 '+T('النتيجة','Résultat','Result')+'</h3></div>';
+  h+='<div class="card" style="text-align:center;padding:20px"><div style="font-size:2rem">'+(pc>=80?'🏆':pc>=50?'👍':'📚')+'</div><div style="font-size:1.4rem;font-weight:800">'+g.score+' / '+total+'</div><div class="bar" style="margin:10px 0"><i style="width:'+pc+'%"></i></div><div class="small">'+(pc>=80?T('ممتاز!','Excellent !','Excellent!'):pc>=50?T('جيد — أعد المحاولة','Bien — réessaie','Good — try again'):T('تحتاج مراجعة الدرس','Revois la leçon','Review the lesson'))+'</div><div class="row" style="margin-top:10px"><button class="btn main" onclick="startLG(\''+g.ls.id+'\',\''+g.type+'\')">🔄 '+T('من جديد','Rejouer','Again')+'</button><button class="btn" onclick="lgState=null;libRender()">📖 '+T('للدرس','Leçon','Lesson')+'</button></div></div>';
+  v.innerHTML=h;return;
+ }
+ var sn=g.pool[g.idx];
+ var fr=sn.src.split('  →  ')[0].trim();
+ var head='<div class="row" style="align-items:center"><button class="iconbtn" onclick="lgState=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">'+(g.type==='dictee'?'🎧✍️':g.type==='order'?'🔀':'🎯')+' '+esc(g.ls.name)+'</h3></div>'+
+ '<div class="small" style="text-align:center">'+(g.idx+1)+' / '+total+' — ⭐ '+g.score+'</div><div class="bar" style="margin:6px 0"><i style="width:'+Math.round(g.idx/total*100)+'%"></i></div>';
+ var h=head;
+ if(g.type==='dictee'){
+  h+='<div class="card" style="text-align:center;padding:14px"><div class="small">'+T('استمع واكتب الجملة — الحركات إلزامية','Écoute et écris — accents obligatoires','Listen and write — accents required')+'</div>'+
+  '<div class="row" style="justify-content:center;margin:10px 0"><button class="btn" onclick="speakText('+jsq(fr)+',\'fr\')">🔊</button><button class="btn" onclick="speakSlowText('+jsq(fr)+',\'fr\')">🐢</button><button class="btn pink" onclick="loopSpeak(\'lgloop\','+jsq(fr)+')">🔁</button></div>'+
+  '<input class="field" id="lgans" dir="ltr" style="text-align:center;font-size:1rem" autocomplete="off" placeholder="…">'+
+  '<div class="row" style="margin-top:8px"><button class="btn main" onclick="lgCheckDictee()">✓ '+T('تحقق','Vérifier','Check')+'</button><button class="btn" onclick="lgSkip()">⏭ '+T('تخطي','Passer','Skip')+'</button></div>'+
+  '<div id="lgfeed" style="min-height:24px;text-align:center;margin-top:8px"></div></div>';
+  v.innerHTML=h;
+  speakText(fr,'fr');
+  var inp=document.getElementById('lgans');
+  if(inp)inp.addEventListener('keydown',function(e){if(e.key==='Enter')lgCheckDictee()});
+ }else if(g.type==='order'){
+  var words=fr.split(/\s+/);
+  var sh=words.map(function(w,i){return[w,i]}).sort(function(){return Math.random()-0.5});
+  if(sh.map(function(x){return x[0]}).join(' ')===words.join(' ')&&sh.length>1)sh.reverse();
+  g.words=words;g.shuffled=sh;g.picked=[];
+  h+='<div class="card" style="padding:14px"><div class="small" style="text-align:center">'+T('رتّب الكلمات لتبني الجملة','Remets les mots en ordre','Put the words in order')+'</div>'+
+  '<div class="row" style="justify-content:center;margin:8px 0"><button class="btn" onclick="speakText('+jsq(fr)+',\'fr\')">🔊</button><button class="btn pink" onclick="loopSpeak(\'lgloop\','+jsq(fr)+')">🔁</button>'+
+  (sn.tr?'<button class="btn" onclick="alert('+jsq(sn.tr)+')">🌐</button>':'')+'</div>'+
+  '<div id="lganswer" style="min-height:44px;border:1px dashed var(--line);border-radius:10px;padding:8px;margin:8px 0;text-align:center;direction:ltr"></div>'+
+  '<div id="lgchips" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;direction:ltr">';
+  sh.forEach(function(pair,ci){
+   h+='<button class="btn" style="flex:0;padding:7px 12px" id="lgc'+ci+'" onclick="lgPick('+ci+')">'+esc(pair[0])+'</button>';
+  });
+  h+='</div><div id="lgfeed" style="min-height:24px;text-align:center;margin-top:8px"></div></div>';
+  v.innerHTML=h;
+ }else{
+  var ui=uiLang();
+  var correct=ui==='ar'?(sn.tr||'').split(' — ')[0]:ui==='en'?((sn.tr||'').split(' — ')[1]||(sn.tr||'')):(sn.tr||'');
+  var others=[];
+  g.pool.forEach(function(x){if(x!==sn&&x.tr){var t=ui==='ar'?x.tr.split(' — ')[0]:ui==='en'?(x.tr.split(' — ')[1]||x.tr):x.tr;if(t&&others.indexOf(t)<0)others.push(t)}});
+  others=others.sort(function(){return Math.random()-0.5}).slice(0,3);
+  var opts=others.concat([correct]).sort(function(){return Math.random()-0.5});
+  g.correct=correct;
+  h+='<div class="card" style="padding:14px;text-align:center"><div class="small">'+T('اختر الترجمة الصحيحة','Choisis la bonne traduction','Choose the correct translation')+'</div>'+
+  '<div class="row" style="justify-content:center;margin:8px 0"><button class="btn" onclick="speakText('+jsq(fr)+',\'fr\')">🔊</button><button class="btn pink" onclick="loopSpeak(\'lgloop\','+jsq(fr)+')">🔁</button></div>'+
+  '<div style="font-size:1.05rem;font-weight:700;direction:ltr;margin:8px 0">'+esc(fr)+'</div>';
+  opts.forEach(function(o){
+   h+='<button class="btn" style="display:block;width:100%;margin:6px 0;text-align:center" onclick="lgCheckMcq(this,'+jsq(o)+')">'+esc(o)+'</button>';
+  });
+  h+='<div id="lgfeed" style="min-height:24px;margin-top:6px"></div></div>';
+  v.innerHTML=h;
+ }
+}
+function lgNorm(x){return (x||'').toLowerCase().replace(/[.,!?;:'’"«»\-—]/g,'').replace(/\s+/g,' ').trim()}
+window.lgCheckDictee=function(){
+ var g=lgState;if(!g)return;
+ var sn=g.pool[g.idx];
+ var fr=sn.src.split('  →  ')[0].trim();
+ var val=(document.getElementById('lgans')||{}).value||'';
+ var ok=lgNorm(val)===lgNorm(fr);
+ toneFx(ok);
+ var feed=document.getElementById('lgfeed');
+ if(ok){
+  g.score++;
+  if(feed)feed.innerHTML='<span style="color:var(--mint);font-weight:700">✓ '+T('صحيح!','Correct !','Correct!')+'</span>';
+  setTimeout(function(){g.idx++;renderLG()},700);
+ }else{
+  if(feed)feed.innerHTML='<span style="color:#f87171;font-weight:700">✗ '+T('خطأ — الصحيح:','Faux — la phrase :','Wrong — correct:')+'</span><div dir="ltr" style="margin-top:4px;font-size:.95rem">'+esc(fr)+'</div>';
+  setTimeout(function(){g.idx++;renderLG()},2200);
+ }
+};
+window.lgSkip=function(){var g=lgState;if(g){g.idx++;renderLG()}};
+window.lgPick=function(ci){
+ var g=lgState;if(!g)return;
+ var btn=document.getElementById('lgc'+ci);
+ if(!btn||btn.disabled)return;
+ btn.disabled=true;btn.style.opacity='0.35';
+ g.picked.push(g.shuffled[ci][0]);
+ var ans=document.getElementById('lganswer');
+ if(ans)ans.textContent=g.picked.join(' ');
+ if(g.picked.length===g.words.length){
+  var ok=g.picked.join(' ')===g.words.join(' ');
+  toneFx(ok);
+  var feed=document.getElementById('lgfeed');
+  if(ok){
+   g.score++;
+   if(feed)feed.innerHTML='<span style="color:var(--mint);font-weight:700">✓ '+T('صحيح!','Correct !','Correct!')+'</span>';
+   setTimeout(function(){g.idx++;renderLG()},800);
+  }else{
+   if(feed)feed.innerHTML='<span style="color:#f87171;font-weight:700">✗ '+T('حاول من جديد','Réessaie','Try again')+'</span>';
+   setTimeout(function(){
+    g.picked=[];
+    if(ans)ans.textContent='';
+    g.shuffled.forEach(function(p,i2){var b=document.getElementById('lgc'+i2);if(b){b.disabled=false;b.style.opacity='1'}});
+    if(feed)feed.innerHTML='';
+   },1200);
+  }
+ }
+};
+window.lgCheckMcq=function(btn,val){
+ var g=lgState;if(!g)return;
+ var ok=val===g.correct;
+ toneFx(ok);
+ if(ok){
+  g.score++;
+  btn.style.borderColor='var(--mint)';btn.style.color='var(--mint)';
+  setTimeout(function(){g.idx++;renderLG()},700);
+ }else{
+  btn.style.borderColor='#f87171';btn.style.color='#f87171';
+  btn.disabled=true;
+ }
+};
+window.renderLG=renderLG;
 
 /* ================== BOOT ================== */
 function showTab(t){
