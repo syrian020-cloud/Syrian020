@@ -243,6 +243,51 @@ var E_SOUNDS=[
  ['mère','/ɛ/'],['père','/ɛ/'],['tête','/ɛ/'],['fête','/ɛ/'],['très','/ɛ/'],['forêt','/ɛ/'],['près','/ɛ/'],['Noël','/ɛ/']
 ];
 
+
+/* ===== minimal pairs bank (curated, real words only) ===== */
+var MINPAIRS=[
+ /* é/è/ê — /e/ vs /ɛ/ */
+ ['été','était','é/è'],['pré','près','é/è'],['fée','fait','é/è'],['mes','mais','é/è'],['des','dès','é/è'],['nez','naît','é/è'],['parlé','parlait','é/è'],['donné','donnait','é/è'],['aimé','aimait','é/è'],['marché','marchait','é/è'],['fermé','fermait','é/è'],['pensé','pensait','é/è'],['chanté','chantait','é/è'],['terminé','terminait','é/è'],['arrivé','arrivait','é/è'],['trouvé','trouvait','é/è'],['acheté','achetait','é/è'],['gagné','gagnait','é/è'],['assez','essai','é/è'],['clé','claire','é/è'],['lait','laid','é/è'],
+ /* u/ou */
+ ['rue','roue','u/ou'],['tu','tout','u/ou'],['su','sous','u/ou'],['vu','vous','u/ou'],['jus','joue','u/ou'],['bu','bout','u/ou'],['mur','mou','u/ou'],['pur','pour','u/ou'],['dessus','dessous','u/ou'],['mule','moule','u/ou'],['bulle','boule','u/ou'],['pull','poule','u/ou'],['lu','loup','u/ou'],['pu','poux','u/ou'],
+ /* an/on */
+ ['banc','bon','an/on'],['rang','rond','an/on'],['sans','son','an/on'],['temps','ton','an/on'],['dent','don','an/on'],['vent','vont','an/on'],['lent','long','an/on'],['blanc','blond','an/on'],['dans','don','an/on'],['sang','son','an/on'],['tant','ton','an/on'],
+ /* in/an + in/on + in/un */
+ ['pain','pan','in/an'],['vin','vent','in/an'],['fin','fan','in/an'],['plein','plan','in/an'],['matin','maman','in/an'],['teint','tant','in/an'],['vin','vont','in/on'],['fin','fond','in/on'],['bain','bon','in/on'],['pain','pont','in/on'],['loin','long','in/on'],['brin','brun','in/un'],
+ /* é/i */
+ ['dé','dit','é/i'],['nez','nid','é/i'],['pré','prix','é/i'],['été','ici','é/i'],
+ /* i/y */
+ ['si','su','i/y'],['lit','lu','i/y'],['riz','rue','i/y'],['vie','vu','i/y'],['dit','dû','i/y'],['pile','pull','i/y'],
+ /* s/z */
+ ['poisson','poison','s/z'],['dessert','désert','s/z'],['coussin','cousin','s/z'],['base','basse','s/z'],['case','casse','s/z'],
+ /* f/v */
+ ['voix','foi','f/v'],['vin','fin','f/v'],['vase','face','f/v'],['veau','faux','f/v'],['vert','fer','f/v'],
+ /* p/b */
+ ['pain','bain','p/b'],['pas','bas','p/b'],['pont','bon','p/b'],['peau','beau','p/b'],['port','bord','p/b'],['poule','boule','p/b'],['paix','baie','p/b'],['pois','bois','p/b'],['paire','bière','p/b'],
+ /* t/d */
+ ['tout','doux','t/d'],['ton','don','t/d'],['temps','dent','t/d'],['toit','doigt','t/d'],
+ /* ch/j */
+ ['chou','joue','ch/j'],['chère','gère','ch/j'],['hache','âge','ch/j'],['manche','mange','ch/j'],
+ /* eu/œu */
+ ['peu','peur','eu/œu'],['deux','sœur','eu/œu'],['feu','fleur','eu/œu'],['jeu','jeune','eu/œu'],['ceux','seul','eu/œu'],['nœud','neuf','eu/œu'],
+ /* ɛ/œ + other vowels */
+ ['sel','seul','ɛ/œ'],['serre','sœur','ɛ/œ'],['mère','meurt','ɛ/œ'],['bec','bœuf','ɛ/œ'],
+ /* k/g */
+ ['car','gare','k/g'],['quand','gant','k/g'],['cou','goût','k/g'],['cri','gris','k/g'],['classe','glace','k/g'],['carte','garde','k/g'],
+ /* t/k */
+ ['tout','cou','t/k'],['tas','cas','t/k'],['toit','quoi','t/k'],
+ /* l/r */
+ ['lire','rire','l/r'],['rue','lu','l/r'],['riz','lit','l/r'],
+ /* m/n */
+ ['main','nain','m/n'],['mère','nerf','m/n'],['mot','nos','m/n'],
+ /* nasal vs oral */
+ ['beau','bon','nasa'],['peau','pont','nasa'],['dos','don','nasa'],['mot','mon','nasa'],['bas','banc','nasa'],['plat','plan','nasa'],['riz','rein','nasa'],['lit','lin','nasa'],
+ /* wa/ɥi + misc */
+ ['moi','nuit','wa/ɥi'],['toi','huit','wa/ɥi'],['trois','huile','wa/ɥi'],
+ /* common confusions */
+ ['poisson','personne','confus'],['maison','saison','confus'],['voiture','toiture','confus'],['cuisine','cousine','confus'],['sommeil','soleil','confus'],['famille','famine','confus']
+];
+
 var RULES=[
  {tfr:'La liaison',tar:'الربط',ex:'عندما تنتهي كلمة بحرف ساكن صامت وتبدأ التالية بحرف علة، يُنطق الحرف ويربط بالكلمة التالية: les‿amis تُنطق [lezami]. أنواع: إلزامي (les‿amis)، مسموح، وممنوع (بعد et).',exs:[['les amis','ليزامي — الزاي تربط'],['vous avez','فوزافي — الزاي تربط'],['un ami','أونامي — النون تربط']]},
  {tfr:'L’enchaînement',tar:'التسلسل',ex:'الحرف الساكن المنطوق في نهاية كلمة يتصل طبيعياً بالحركة التالية: il arrive تُنطق كأنها واحدة. عكس الليايزون: هنا الحرف منطوق أصلاً.',exs:[['il aime','تسلسل اللام مع إيه'],['avec elle','تسلسل الكاف']]},
@@ -1076,6 +1121,7 @@ function renderQuizHome(v){
  h+='<div class="card"><b>🔤 '+T('حدد رمز IPA','Trouve le symbole','Identify the IPA symbol')+'</b><p class="small">'+T('تسمع كلمة وتختار الصوت الذي فيها','Identifie le son entendu','Pick the sound in the word')+'</p><button class="btn main" onclick="startQuiz(\'ipa\')">▶ '+T('ابدأ','Go','Start')+'</button></div>';
  h+='<div class="card"><b>🧬 '+T('اختر IPA للكلمة','Choisis IPA du mot','Pick the word IPA')+'</b><p class="small">'+T('استمع لكلمة حقيقية من القاموس واختر تفريغها الصوتي','Écoute un mot du dictionnaire','Hear a dictionary word, pick its IPA')+'</p><button class="btn main" onclick="startQuiz(\'wipa\')">▶ '+T('ابدأ','Go','Start')+'</button></div>';
  h+='<div class="card"><b>🧩 '+T('رتّب المقاطع','Range les syllabes','Order the syllables')+'</b><p class="small">'+T('كلمات حقيقية مقسمة لمقاطع — رتّبها بالترتيب الصحيح','Mots découpés en syllabes','Real words split — arrange them')+'</p><button class="btn main" onclick="startQuiz(\'sylord\')">▶ '+T('ابدأ','Go','Start')+'</button></div>';
+  h+='<div class="card"><b>👂 '+T('ماذا سمعت؟','Quel mot as-tu entendu ?','Which word did you hear?')+'</b><p class="small">'+T('أزواج صوتية دقيقة من بنك كبير مصنّف: é/è، u/ou، الأنفية، s/z، ch/j…','Paires minimales par catégorie','Minimal pairs from a big categorized bank')+'</p><button class="btn main" onclick="startQuiz(\'heard\')">▶ '+T('ابدأ','Go','Start')+'</button></div>';
   h+='<div class="card"><b>👂 '+T('تمييز الصوتين','Distingue les sons','Discriminate two sounds')+'</b><p class="small">'+T('هل الكلمتان متماثلتان أم مختلفتان؟','Pareil ou différent ?','Same or different?')+'</p><button class="btn main" onclick="startQuiz(\'disc\')">▶ '+T('ابدأ','Go','Start')+'</button></div>';
  v.innerHTML=h;
 }
@@ -1098,6 +1144,11 @@ function makeQuestion(type){
   shuffle(others);
   var opts=[p.ipa];others.slice(0,3).forEach(function(x){opts.push(x.ipa)});
   return{kind:'ipa',hear:p.words[0],opts:shuffle(opts).map(function(x){return '/'+x+'/'}),answer:'/'+p.ipa+'/'};
+ }
+ if(type==='heard'){
+  var mp=MINPAIRS[Math.floor(Math.random()*MINPAIRS.length)];
+  var which=Math.random()<0.5?0:1;
+  return{kind:'heard',hear:mp[which],opts:shuffle([mp[0],mp[1]]),answer:mp[which],cat:mp[2]};
  }
  if(type==='wipa'){
   var data=(window.VOCAB_DATA||[]).filter(function(x){return (x.pos||'')!=='phrase'&&(x.fr||'').indexOf(' ')<0&&(x.fr||'').length>2});
@@ -1154,7 +1205,13 @@ function renderQuizBody(){
  var h='<div class="card"><div class="small">'+T('سؤال','Question','Question')+' '+(quiz.idx+1)+' / '+quiz.total+'</div><div class="bar" style="margin:5px 0"><i style="width:'+(quiz.idx/quiz.total*100)+'%"></i></div>';
  if(q.kind==='disc'){
   h+='<p><b>'+T('استمع للكلمتين — هل هما متماثلتان؟','Pareilles ou différentes ?','Same or different?')+'</b></p><div class="row"><button class="btn" onclick="speakQuiz(0)">🔊 1</button><button class="btn" onclick="speakQuiz(1)">🔊 2</button></div><div class="row" style="margin-top:8px"><button class="qopt" style="flex:1;text-align:center" onclick="answerQuiz(\'same\',this)">= '+T('متماثلتان','Pareilles','Same')+'</button><button class="qopt" style="flex:1;text-align:center" onclick="answerQuiz(\'diff\',this)">≠ '+T('مختلفتان','Différentes','Different')+'</button></div>';
-  }else if(q.kind==='wipa'){
+  }else if(q.kind==='heard'){
+  h+='<p><b>'+T('ماذا سمعت؟','Quel mot as-tu entendu ?','Which word did you hear?')+'</b> <span class="small" style="color:#a78bfa">'+esc(q.cat||'')+'</span></p>';
+  h+='<div class="row" style="justify-content:center;gap:6px;margin-bottom:8px"><button class="btn" onclick="speakQuiz(0)">🔊 '+T('استمع','Écouter','Listen')+'</button><button class="btn" onclick="speakQuizSlow()">🐢 '+T('بطيء','Lent','Slow')+'</button><button class="iconbtn" style="font-size:1rem" onclick="loopSpeak(\'qh'+quiz.idx+'\','+jsq(q.hear)+',\'fr\',this)">🔁</button></div>';
+  q.opts.forEach(function(o){
+   h+='<button class="qopt" style="width:100%;margin-top:5px;font-size:1.25rem" onclick="answerQuiz(\''+o.replace(/'/g,'')+'\',this)">'+esc(o)+'</button>';
+  });
+ }else if(q.kind==='wipa'){
   h+='<p><b>'+T('استمع للكلمة واختر نطقها الصحيح بـ IPA','Choisis IPA correct','Pick the correct IPA')+'</b></p><button class="btn" style="width:100%" onclick="speakQuiz(0)">🔊 '+esc(q.hear)+'</button><div style="margin-top:8px" dir="ltr">';
   q.opts.forEach(function(o){
    h+='<button class="qopt" style="width:100%;margin-top:5px;font-size:1.1rem" onclick="answerQuiz(\''+o.replace(/'/g,'')+'\',this)">'+esc(o)+'</button>';
@@ -1183,6 +1240,11 @@ window.speakQuiz=function(which){
  stopAll();var run=++playback.run;
  if(q.kind==='disc')speakText(which?q.b:q.a,'fr');
  else speakText(q.hear,'fr');
+};
+window.speakQuizSlow=function(){
+ var q=quiz.qs[quiz.idx];if(!q)return;
+ stopAll();var run=++playback.run;
+ speakSlowText(q.kind==='disc'?q.a:q.hear,'fr');
 };
 window.answerQuiz=function(ans,btn){
  var q=quiz.qs[quiz.idx];if(!q||q.answered)return;
