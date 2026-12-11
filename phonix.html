@@ -1535,6 +1535,71 @@ function ipaToArabic(ipa){
  return res;
 }
 
+
+/* ===== everyday institution phrases (AI-written, trilingual) ===== */
+var INSTS=[
+ {id:'caf',icon:'🏛',name:['CAF','CAF','CAF'],ctx:'caf',phrases:[
+  ['Je voudrais déposer une demande d\'allocation logement.','أريد تقديم طلب مخصصات السكن.','I would like to apply for housing allowance.'],
+  ['Voici mes documents pour le dossier RSA.','إليكم وثائقي لملف RSA.','Here are my documents for the RSA file.'],
+  ['Je n\'ai pas reçu mon paiement ce mois-ci.','لم أستلم دفعتي هذا الشهر.','I have not received my payment this month.'],
+  ['Comment faire ma déclaration trimestrielle ?','كيف أقدّم التصريح الفصلي؟','How do I do my quarterly declaration?'],
+  ['Mon nombre d\'enfants a changé.','عدد أطفالي تغيّر.','My number of children has changed.'],
+  ['Je voudrais signaler un changement de situation.','أريد التبليغ عن تغيير في وضعي.','I would like to report a change of circumstances.'],
+  ['Pouvez-vous m\'expliquer ce courrier ?','هل يمكنكم شرح هذا البريد لي؟','Can you explain this letter to me?'],
+  ['Mon compte CAF est bloqué.','حسابي في CAF مجمّد.','My CAF account is blocked.'],
+  ['Quels documents faut-il fournir ?','ما هي الوثائق المطلوبة؟','Which documents must be provided?'],
+  ['Je n\'arrive pas à me connecter à mon espace personnel.','لا أستطيع الدخول إلى حسابي الشخصي.','I cannot log into my personal account.']
+ ]},
+ {id:'famille',icon:'👨‍👩‍👧',name:['المخصصات العائلية','Allocations familiales','Family benefits'],ctx:'caf',phrases:[
+  ['Je voudrais faire une demande de prestations familiales.','أريد تقديم طلب المخصصات العائلية.','I would like to apply for family benefits.'],
+  ['Ma fille va naître le mois prochain.','ابنتي ستولد الشهر القادم.','My daughter will be born next month.'],
+  ['À quel âge s\'arrêtent les allocations ?','في أي عمر تتوقف المخصصات؟','At what age do the benefits stop?'],
+  ['Mon fils est scolarisé en maternelle.','ابني مسجّل في الروضة.','My son attends nursery school.'],
+  ['Nous sommes une famille monoparentale.','نحن عائلة أحادية الوالد.','We are a single-parent family.'],
+  ['J\'ai besoin d\'une attestation pour l\'école.','أحتاج شهادة للمدرسة.','I need a certificate for school.'],
+  ['Le complément de mode de garde, comment ça marche ?','كيف يعمل تكميل نمط الحضانة؟','How does the childcare supplement work?'],
+  ['Puis-je avoir un rendez-vous avec un conseiller ?','هل يمكنني موعد مع مستشار؟','Can I have an appointment with an advisor?'],
+  ['Mon ex-conjoint perçoit-il les allocations ?','هل يستلم طليقي المخصصات؟','Does my ex-spouse receive the benefits?'],
+  ['Je déménage le mois prochain.','سأنتقل للسكن الشهر القادم.','I am moving next month.']
+ ]},
+ {id:'travail',icon:'💼',name:['مكتب العمل','France Travail','France Travail'],ctx:'france_travail',phrases:[
+  ['Je voudrais m\'inscrire comme demandeur d\'emploi.','أريد التسجيل كباحث عن عمل.','I would like to register as a job seeker.'],
+  ['Voici mon CV et ma lettre de motivation.','هذه سيرتي الذاتية ورسالة التحفيز.','Here is my CV and cover letter.'],
+  ['J\'ai trouvé un emploi, comment actualiser ma situation ?','وجدت عملاً، كيف أحدّث وضعي؟','I found a job, how do I update my status?'],
+  ['Je n\'ai pas pu venir au rendez-vous hier.','لم أستطع الحضور للموعد أمس.','I could not come to the appointment yesterday.'],
+  ['Y a-t-il des formations gratuites ?','هل توجد تدريبات مجانية؟','Are there free training courses?'],
+  ['Je cherche un travail dans la restauration.','أبحث عن عمل في المطاعم.','I am looking for work in restaurants.'],
+  ['Mes allocations n\'ont pas été versées.','مخصصاتي لم تُدفع.','My benefits were not paid.'],
+  ['Comment faire l\'actualisation mensuelle ?','كيف أقوم بالتحديث الشهري؟','How do I do the monthly update?'],
+  ['Je voudrais un rendez-vous avec mon conseiller.','أريد موعداً مع مستشاري.','I would like an appointment with my advisor.'],
+  ['Puis-je travailler quelques heures sans perdre mes droits ?','هل أستطيع العمل ساعات دون فقدان حقوقي؟','Can I work some hours without losing my rights?']
+ ]},
+ {id:'mairie',icon:'🏢',name:['البلدية','Mairie','Town hall'],ctx:'services',phrases:[
+  ['Je voudrais un acte de naissance, s\'il vous plaît.','أريد عقد ولادة من فضلكم.','I would like a birth certificate, please.'],
+  ['Comment m\'inscrire sur les listes électorales ?','كيف أسجّل في القوائم الانتخابية؟','How do I register on the electoral lists?'],
+  ['Je dois déclarer mon changement d\'adresse.','يجب أن أصرّح بتغيير عنواني.','I must declare my change of address.'],
+  ['Où se trouve le bureau des associations ?','أين مكتب الجمعيات؟','Where is the associations office?'],
+  ['J\'ai besoin d\'un certificat de concubinage.','أحتاج شهادة معاشرة.','I need a cohabitation certificate.'],
+  ['Nous voulons nous marier à la mairie.','نريد الزواج في البلدية.','We want to get married at the town hall.'],
+  ['Quels documents pour la carte d\'identité ?','ما وثائق بطاقة الهوية؟','Which documents for the ID card?'],
+  ['Je voudrais inscrire mon enfant à la cantine.','أريد تسجيل ابني في المقصف المدرسي.','I would like to register my child for the school canteen.'],
+  ['Est-ce que la mairie est ouverte le samedi ?','هل البلدية مفتوحة يوم السبت؟','Is the town hall open on Saturday?'],
+  ['Puis-je prendre rendez-vous en ligne ?','هل يمكنني أخذ موعد عبر الإنترنت؟','Can I make an appointment online?']
+ ]},
+ {id:'prefecture',icon:'🛂',name:['المحافظة','Préfecture','Prefecture'],ctx:'prefecture',phrases:[
+  ['Je voudrais renouveler mon titre de séjour.','أريد تجديد بطاقة إقامتي.','I would like to renew my residence permit.'],
+  ['Voici mon récépissé et mon passeport.','هذه وصلتي وجواز سفري.','Here is my receipt and my passport.'],
+  ['Ma demande est en cours depuis trois mois.','طلبي معلّق منذ ثلاثة أشهر.','My application has been pending for three months.'],
+  ['J\'ai rendez-vous à dix heures.','موعدي في الساعة العاشرة.','I have an appointment at ten o\'clock.'],
+  ['Comment faire une demande de naturalisation ?','كيف أقدّم طلب التجنيس؟','How do I apply for naturalisation?'],
+  ['Je n\'ai pas reçu la convocation.','لم يصلني الاستدعاء.','I did not receive the summons.'],
+  ['Mon titre de séjour expire le mois prochain.','إقامتي تنتهي الشهر القادم.','My residence permit expires next month.'],
+  ['Où puis-je déposer mon dossier ?','أين أستطيع تقديم ملفي؟','Where can I submit my file?'],
+  ['Je voudrais changer de statut étudiant vers salarié.','أريد تغيير وضعي من طالب إلى موظف.','I would like to change status from student to employee.'],
+  ['Est-ce que je peux suivre ma demande en ligne ?','هل أستطيع تتبع طلبي عبر الإنترنت؟','Can I track my application online?']
+ ]}
+];
+
 /* ================== WORDS SECTION (wordpro import) ================== */
 function jsq(x){return "'"+String(x).replace(/\\/g,"\\\\").replace(/'/g,"\\'")+"'"}
 
@@ -1554,9 +1619,13 @@ function wIndex(){
  window._widx=idx;
  return idx;
 }
-var wState={letter:'A',type:'all',lvl:'all',q:''};
+var wState={letter:'A',type:'all',lvl:'all',q:'',inst:null};
 function wIsWord(w){return (w.pos||'')!=='phrase'}
 function wMatches(w){
+ if(wState.inst){
+  var inst=INSTS.filter(function(x){return x.id===wState.inst})[0];
+  if(inst&&(w.contexts||[]).indexOf(inst.ctx)<0)return false;
+ }
  if(wState.type==='word'&&!wIsWord(w))return false;
  if(wState.type==='phrase'&&wIsWord(w))return false;
  if(wState.lvl!=='all'&&(w.level||'')!==wState.lvl)return false;
@@ -1580,12 +1649,29 @@ function renderWords(){
  h+='<button class="wtypechip'+(wState.lvl==='all'?' on':'')+'" onclick="wState.lvl=\'all\';renderWords()">'+T('كل المستويات','Tous niveaux','All levels')+'</button>';
  ['A1','A2','B1'].forEach(function(L){h+='<button class="wtypechip'+(wState.lvl===L?' on':'')+'" onclick="wState.lvl=\''+L+'\';renderWords()">'+L+'</button>'});
  h+='</div>';
+ h+='<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px">';
+ h+='<button class="wtypechip'+(!wState.inst?' on':'')+'" onclick="wState.inst=null;renderWords()">🏛 '+T('المؤسسات','Vie quotidienne','Daily life')+'</button>';
+ INSTS.forEach(function(ins){
+  h+='<button class="wtypechip'+(wState.inst===ins.id?' on':'')+'" onclick="wState.inst=\''+ins.id+'\';renderWords()">'+ins.icon+' '+esc(ins.name[({ar:0,fr:1,en:2})[uiLang()]||0])+'</button>';
+ });
+ h+='</div>';
  h+='<div class="lettersbar" id="wletters">';
  letters.forEach(function(L){
   var cnt=(idx[L]||[]).filter(function(i){return wMatches(data[i])}).length;
   h+='<div class="lchip'+(wState.letter===L?' on':'')+(cnt?'':' dim')+'" onclick="wState.letter=\''+L+'\';wState.q=\'\';renderWords()">'+L+'</div>';
  });
  h+='</div>';
+ if(wState.inst){
+  var cur=INSTS.filter(function(x){return x.id===wState.inst})[0];
+  if(cur){
+   h+='<div class="card" style="border-color:#8b5cf6"><b>'+cur.icon+' '+T('عبارات شائعة في','Phrases utiles —','Useful phrases —')+' '+esc(cur.name[({ar:0,fr:1,en:2})[uiLang()]||0])+'</b>';
+   cur.phrases.forEach(function(ph,pi){
+    h+='<div style="border-top:1px solid #1e293b55;padding:7px 0;margin-top:6px"><div style="font-weight:600;direction:ltr;text-align:left;unicode-bidi:isolate">'+esc(ph[0])+'</div><div class="small" style="color:#86efac">'+esc(ph[1])+'</div><div class="small" style="color:#93c5fd">'+esc(ph[2])+'</div>';
+    h+='<div class="row" style="margin-top:3px;gap:5px"><button class="btn" style="font-size:.7rem;padding:4px 8px" onclick="loopSpeak(\'inst'+pi+'\','+jsq(ph[0])+',\'fr\',this)">🔁</button><button class="btn" style="font-size:.7rem;padding:4px 8px" onclick="openTrain(this.dataset.t,\'fr\')" data-t="'+esc(ph[0])+'">🎤</button></div></div>';
+   });
+   h+='</div>';
+  }
+ }
  h+='<div id="wlist"></div></div>';
  v.innerHTML=h;
  renderWordsList();
