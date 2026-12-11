@@ -1642,6 +1642,7 @@ function openWord(i){
  }
  h+='<div class="row" style="justify-content:center;gap:6px">';
  h+='<button class="btn" onclick="wSpellAloud('+i+',this)">🔤 '+T('تهجئة','Épeler','Spell')+'</button>';
+ h+='<button class="btn" onclick="wSpellAloud('+i+',this,true)">🗣 '+T('أسماء','Noms','Names')+'</button>';
  h+='<button class="btn" onclick="loopSpeak(\'ww'+i+'\','+jsq(w.fr)+',\'fr\',this)">🔁 loop</button>';
  h+='<button class="btn" onclick="loopSpeakSlow(\'wws'+i+'\','+jsq(w.fr)+',\'fr\',this)">🐢 '+T('بطيء','Lent','Slow')+'</button>';
  h+='<button class="btn" onclick="openTrain(this.dataset.t,\'fr\')" data-t="'+esc(w.fr)+'">🎤 '+T('تدريب','Entraîner','Train')+'</button>';
@@ -1678,17 +1679,17 @@ function wTapWord(el,ev){
 }
 window._wspellT=null;
 var FR_LNAMES={a:'a',b:'bé',c:'cé',d:'dé',e:'e',f:'effe',g:'jé',h:'ache',i:'i',j:'ji',k:'ka',l:'elle',m:'emme',n:'enne',o:'o',p:'pé',q:'qu',r:'aire',s:'esse',t:'té',u:'u',v:'vé',w:'double vé',x:'ixe',y:'i grec',z:'zède','à':'a accent grave','â':'a accent circonflexe','é':'e accent aigu','è':'e accent grave','ê':'e accent circonflexe','ë':'e tréma','î':'i accent circonflexe','ï':'i tréma','ô':'o accent circonflexe','ù':'u accent grave','û':'u accent circonflexe','ü':'u tréma','ç':'c cédille','æ':'æ','œ':'œ'};
-window.wSpellAloud=function(i,btn){
+window.wSpellAloud=function(i,btn,useNames){
  var w=(window.VOCAB_DATA||[])[i];
  if(!w)return;
- if(btn.dataset.on==='1'){btn.dataset.on='';stopAll();window._wspellT='stop';btn.innerHTML='🔤 '+T('تهجئة','Épeler','Spell');return}
+ if(btn.dataset.on==='1'){btn.dataset.on='';stopAll();window._wspellT='stop';btn.innerHTML=(useNames?'🗣 ':'🔤 ')+T('تهجئة','Épeler','Spell');return}
  btn.dataset.on='1';
  btn.innerHTML='⏹';
  stopAll();
  window._wspellT=null;
  var word=w.fr;
  var letters=word.split('').filter(function(c){return c.trim()});
- var seq=letters.slice();
+ var seq=useNames?letters.map(function(c){return FR_LNAMES[c.toLowerCase()]||c}):letters.slice();
  var orig=document.querySelector('.bigspell');
  var spans=orig?orig.querySelectorAll('.wletter'):[];
  var lk='edge_rate_fr';
@@ -1716,7 +1717,7 @@ window.wSpellAloud=function(i,btn){
   return EdgeTTS.play(word,'fr');
  }).then(function(){
   restore();
-  if(window._wspellGen===gen){btn.dataset.on='';btn.innerHTML='🔤 '+T('تهجئة','Épeler','Spell')}
+  if(window._wspellGen===gen){btn.dataset.on='';btn.innerHTML=(useNames?'🗣 ':'🔤 ')+T('تهجئة','Épeler','Spell')}
  });
 };
 function wCheckDictee(btn,target){
