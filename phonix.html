@@ -103,12 +103,14 @@ select.field{width:auto;background:#101828;color:#eaf1ff}
 <section class="view" id="v-texts"></section>
 <section class="view" id="v-phon"></section>
 <section class="view" id="v-lab"></section>
+<section class="view" id="v-memo"></section>
 <section class="view" id="v-prog"></section>
 </main>
 <nav id="tabs">
 <button data-tab="texts" onclick="showTab('texts')"><span class="ti">📄</span><span class="tl" data-t="texts">نصوص</span></button>
 <button data-tab="phon" onclick="showTab('phon')"><span class="ti">🔊</span><span class="tl" data-t="phon">صوتيات</span></button>
 <button data-tab="lab" onclick="showTab('lab')"><span class="ti">🎤</span><span class="tl" data-t="lab">مختبر</span></button>
+<button data-tab="memo" onclick="showTab('memo')"><span class="ti">🧠</span><span class="tl" data-t="memo">حفظ</span></button>
 <button data-tab="prog" onclick="showTab('prog')"><span class="ti">🏆</span><span class="tl" data-t="prog">تقدمي</span></button>
 </nav>
 <div class="sheetback" id="sheetback" onclick="closeSheet()"></div>
@@ -260,7 +262,7 @@ function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).sli
 function uiLang(){return localStorage.getItem('phonix_ui')||'ar'}
 function cycleUiLang(){var order=['ar','fr','en'],i=order.indexOf(uiLang());localStorage.setItem('phonix_ui',order[(i+1)%3]);render()}
 function T(ar,fr,en){var l=uiLang();return l==='ar'?ar:l==='fr'?fr:en}
-var TL={'texts':['نصوص','Textes','Texts'],'phon':['صوتيات','Phonétique','Phonetics'],'lab':['مختبر','Labo','Lab'],'prog':['تقدمي','Progrès','Progress']};
+var TL={'texts':['نصوص','Textes','Texts'],'phon':['صوتيات','Phonétique','Phonetics'],'lab':['مختبر','Labo','Lab'],'prog':['تقدمي','Progrès','Progress'],'memo':['حفظ','Mémo','Memory']};
 function L(k){var x=TL[k];if(!x)return k;return x[uiLang()==='ar'?0:uiLang()==='fr'?1:2]}
 
 /* status */
@@ -1095,6 +1097,141 @@ window.labListen=function(){
  loopSpeak('lab|'+t,t,document.getElementById('lablang').value,null);
 };
 
+/* ================== MEMORIZE + SRS ================== */
+var SRS_STEPS=[10*60*1000, 60*60*1000, 24*60*60*1000, 3*24*60*60*1000, 7*24*60*60*1000];
+function loadMemo(){try{return JSON.parse(localStorage.getItem('phonix_memo')||'{"items":[]}')}catch(e){return{items:[]}}}
+function saveMemo(d){localStorage.setItem('phonix_memo',JSON.stringify(d))}
+var memoState={view:'home',item:null,stage:0};
+function memoDue(d){
+ var now=Date.now(),n=0;
+ d.items.forEach(function(it){if((it.next||0)<=now)n++});
+ return n;
+}
+function renderMemo(){
+ var v=$('#v-memo');
+ if(memoState.view==='train'&&memoState.item){renderMemoTrain(v);return}
+ var d=loadMemo();
+ var now=Date.now();
+ var due=memoDue(d);
+ var h='<div class="card" style="text-align:center;padding:14px"><div style="font-size:1.5rem">🧠</div><b>'+T('الحفظ بالمراجعة المتباعدة','Mémorisation espacée','Spaced memorization')+'</b><div class="small" style="margin-top:4px">'+T('٥-١٠ دقائق لكل عبارة — راجع بعد ١٠ دقائق ثم ساعة ثم يوم ثم ٣ أيام ثم أسبوع','5-10 min par phrase — révisions espacées','5-10 min per phrase — spaced reviews')+'</div>';
+ if(due)h+='<div style="margin-top:8px"><span class="pill on" style="font-size:.95rem">⏰ '+due+' '+T('عبارة تحتاج مراجعة الآن','à réviser','due now')+'</span></div>';
+ h+='</div>';
+ h+='<div class="card"><div class="row"><input class="field" id="newmemo" style="flex:2;margin:0" placeholder="'+T('أضف عبارة فرنسية لحفظها…','Nouvelle phrase…','Add a French phrase…')+'" dir="auto"><button class="btn main" onclick="addMemo()">＋</button></div></div>';
+ var items=d.items.slice().sort(function(a,b){return (a.next||0)-(b.next||0)});
+ items.forEach(function(it){
+  var isDue=(it.next||0)<=now;
+  var lvl=it.level||0;
+  var lvlTxt=lvl>=SRS_STEPS.length?'🏆 '+T('محفوظة','Apprise','Mastered'):T('مستوى','Niveau','Level')+' '+(lvl+1)+'/5';
+  var nextTxt=isDue?T('المراجعة الآن!','Maintenant !','Due now!'):(it.next?'⏳ '+T('بعد','dans','in')+' '+fmtDur(it.next-now):'');
+  h+='<div class="foldrow" onclick="startMemoTrain(\''+it.id+'\')"><span class="ic">'+(isDue?'⏰':lvl>=5?'🏆':'📖')+'</span><span class="nm" style="font-size:.9rem">'+esc(it.text)+'<div class="small">'+lvlTxt+(nextTxt?' · '+nextTxt:'')+'</div></span><button class="iconbtn" onclick="event.stopPropagation();delMemo(\''+it.id+'\')">🗑</button></div>';
+ });
+ if(!items.length)h+='<div class="card small" style="text-align:center">'+T('أضف عباراتك هنا — احفظ 10-15 عبارة يومياً وراجعها باستمرار بدل 50 دفعة واحدة','Ajoute tes phrases — 10-15 par jour','Add phrases — 10-15 a day, review steadily')+'</div>';
+ v.innerHTML=h;
+}
+function fmtDur(ms){
+ var m=Math.round(ms/60000);
+ if(m<60)return m+' '+T('دقيقة','min','min');
+ var h2=Math.round(m/60);
+ if(h2<24)return h2+' '+T('ساعة','h','h');
+ return Math.round(h2/24)+' '+T('يوم','j','d');
+}
+window.addMemo=function(){
+ var inp=document.getElementById('newmemo');
+ var t=(inp?inp.value:'').trim();
+ if(!t)return;
+ var d=loadMemo();
+ d.items.push({id:uid(),text:t,level:0,next:Date.now(),created:Date.now()});
+ saveMemo(d);
+ renderMemo();
+ toast('✓');
+};
+window.delMemo=function(id){
+ var d=loadMemo();
+ d.items=d.items.filter(function(x){return x.id!==id});
+ saveMemo(d);renderMemo();
+};
+window.startMemoTrain=function(id){
+ memoState.view='train';memoState.item=id;memoState.stage=0;
+ renderMemo();
+};
+var STAGES=[
+ {ic:'📖',ar:'اقرأ العبارة وافهم معناها',fr:'Lis et comprends',en:'Read and understand',min:1},
+ {ic:'🔊',ar:'استمع وكرر مع الصوت',fr:'Écoute et répète',en:'Listen and repeat',min:2},
+ {ic:'🙈',ar:'كررها دون النظر إليها',fr:'Répète sans regarder',en:'Repeat without looking',min:2},
+ {ic:'✍️',ar:'اكتبها من الذاكرة',fr:'Écris-la de mémoire',en:'Write from memory',min:2},
+ {ic:'💬',ar:'استعملها في جملة جديدة',fr:'Utilise-la dans une phrase',en:'Use it in a new sentence',min:3}
+];
+function renderMemoTrain(v){
+ var d=loadMemo();
+ var it=d.items.filter(function(x){return x.id===memoState.item})[0];
+ if(!it){memoState.view='home';renderMemo();return}
+ var st=memoState.stage;
+ var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="memoState.view=\'home\';renderMemo()">‹</button><h3 style="flex:1;margin:4px 0">🧠 '+T('جلسة حفظ','Session','Session')+'</h3></div>';
+ h+='<div class="bar" style="margin:6px 0"><i style="width:'+(st/5*100)+'%"></i></div>';
+ h+='<div class="card" style="text-align:center"><div style="font-size:1.8rem">'+STAGES[st].ic+'</div><b>'+T('المرحلة','Étape','Stage')+' '+(st+1)+'/5 — '+T(STAGES[st].ar,STAGES[st].fr,STAGES[st].en)+'</b><div class="small">⏱ '+T('نحو','environ','about')+' '+STAGES[st].min+' '+T('دقيقة','min','min')+'</div></div>';
+ if(st===0){
+  h+='<div class="card" style="font-size:1.15rem;line-height:2;text-align:center" dir="ltr">'+wordSpans(it.text,'mm','fr')+'</div>';
+  h+='<div class="row"><button class="btn" onclick="translateMemoShow(this,\''+it.id+'\')">🌐 '+T('ترجمة','Traduction','Translate')+'</button><button class="btn" onclick="loopLine(\'mm'+it.id+'\',this.dataset.t,\'fr\',this)" data-t="'+esc(it.text)+'">🔁</button></div><div id="memotr" class="small" style="text-align:center;margin-top:4px"></div>';
+ }else if(st===1){
+  h+='<div class="card" style="font-size:1.1rem;line-height:2;text-align:center" dir="ltr">'+wordSpans(it.text,'mm','fr')+'</div>';
+  h+='<div class="row"><button class="btn pink" onclick="loopSlow(\'mms'+it.id+'\',this.dataset.t,\'fr\',this)" data-t="'+esc(it.text)+'">🐢🔁 '+T('بطيء','Lent','Slow')+'</button><button class="btn" onclick="loopLine(\'mm'+it.id+'\',this.dataset.t,\'fr\',this)" data-t="'+esc(it.text)+'">🔁</button></div>';
+  h+='<div class="row" style="margin-top:6px"><button class="btn pink" onclick="openTrain(this.dataset.t,\'fr\')" data-t="'+esc(it.text)+'">🎤 '+T('سجّل نطقك','Enregistre','Record')+'</button></div>';
+ }else if(st===2){
+  h+='<div class="card" style="text-align:center;padding:18px"><div id="memohide"><button class="btn" onclick="document.getElementById(\'memohide\').innerHTML=\'<div style=font-size:1.1rem;line-height:2 dir=ltr>'+esc(it.text).replace(/'/g,'')+'</div>\'">👁 '+T('أظهر للحظة إن نسيت','Aperçu','Peek')+'</button></div><div class="small" style="margin-top:8px">'+T('قلها بصوت عالٍ من الذاكرة — ثم قارن','Dis-la à voix haute puis compare','Say it aloud, then compare')+'</div></div>';
+  h+='<div class="row"><button class="btn pink" onclick="openTrain(this.dataset.t,\'fr\')" data-t="'+esc(it.text)+'">🎤 '+T('اختبر نفسك بالتسجيل','Teste-toi','Test yourself')+'</button></div>';
+ }else if(st===3){
+  h+='<div class="card"><div class="small">✍️ '+T('اكتب العبارة من الذاكرة — بالعلامات الصحيحة','Écris de mémoire — accents corrects','Write from memory — correct accents')+'</div><input class="field" id="memowrite" dir="ltr" style="text-align:center;font-size:1.1rem;margin-top:8px" autocomplete="off" placeholder="…"><div class="row"><button class="btn main" onclick="checkMemoWrite(\''+it.id+'\')">✓ '+T('تحقق','Vérifier','Check')+'</button></div><div id="memowfeed" style="min-height:22px;text-align:center;margin-top:6px"></div></div>';
+  h+='<div class="row"><button class="btn" onclick="speakText(this.dataset.t,\'fr\')" data-t="'+esc(it.text)+'">🔊 '+T('تلميح صوتي','Indice audio','Audio hint')+'</button></div>';
+ }else{
+  h+='<div class="card"><div class="small">💬 '+T('اكتب جملة جديدة من إنشائك تستعمل فيها العبارة أو جزءاً منها','Écris ta propre phrase','Write your own sentence using it')+'</div><input class="field" id="memouse" dir="ltr" style="margin-top:8px" placeholder="…"><div class="row"><button class="btn" onclick="speakText(document.getElementById(\'memouse\').value,\'fr\')">🔊 '+T('اسمع جملتك','Écoute','Hear it')+'</button></div></div>';
+ }
+ if(st===4){
+  h+='<div class="row" style="margin-top:8px"><button class="btn main" onclick="finishMemoTrain(\''+it.id+'\')">🏁 '+T('أنهيت — انتقل للمراجعة التالية','Terminé','Done — schedule review')+'</button></div>';
+ }else{
+  h+='<div class="row" style="margin-top:8px"><button class="btn main" onclick="memoState.stage++;renderMemo()">'+T('المرحلة التالية ←','Étape suivante','Next stage')+'</button></div>';
+ }
+ v.innerHTML=h;
+}
+window.translateMemoShow=function(btn,id){
+ var d=loadMemo();
+ var it=d.items.filter(function(x){return x.id===id})[0];
+ if(!it)return;
+ var tl=uiLang()==='fr'?'en':uiLang();
+ translateText(it.text,'fr',tl).then(function(tr){
+  var box=document.getElementById('memotr');
+  if(box)box.innerHTML='<div class="card" style="margin:6px 0;color:#a5b4fc">'+esc(tr)+'</div>';
+ });
+};
+window.checkMemoWrite=function(id){
+ var d=loadMemo();
+ var it=d.items.filter(function(x){return x.id===id})[0];
+ if(!it)return;
+ var inp=document.getElementById('memowrite');
+ var val=(inp?inp.value:'').trim().toLowerCase();
+ var target=it.text.trim().toLowerCase();
+ var right=val===target;
+ var feed=document.getElementById('memowfeed');
+ if(feed){
+  if(right)feed.innerHTML='<b style="color:#86efac">✓ '+T('مثالي! من الذاكرة','Parfait !','Perfect!')+'</b>';
+  else feed.innerHTML='<b style="color:#fca5a5">✗ '+T('الصحيح','Correct','Correct')+':</b><div dir="ltr" style="margin-top:4px">'+esc(it.text)+'</div>';
+ }
+ if(right)saveScore('memowrite:'+it.text.slice(0,20),100);
+};
+window.finishMemoTrain=function(id){
+ var d=loadMemo();
+ var it=d.items.filter(function(x){return x.id===id})[0];
+ if(it){
+  it.level=(it.level||0)+1;
+  if(it.level>=SRS_STEPS.length){it.next=0}
+  else it.next=Date.now()+SRS_STEPS[Math.max(0,it.level-1)];
+  saveMemo(d);
+ }
+ memoState.view='home';memoState.item=null;
+ saveScore('memo:session',100);
+ renderMemo();
+ toast('🏁 '+T('برافو! المراجعة القادمة مجدولة','Bravo ! Prochaine révision programmée','Well done — review scheduled'));
+};
+
 /* ================== PROGRESS ================== */
 function renderProg(){
  var v=$('#v-prog');
@@ -1133,6 +1270,7 @@ function showTab(t){
  if(t==='texts')renderTexts();
  else if(t==='phon')renderPhon();
  else if(t==='lab')renderLab();
+ else if(t==='memo')renderMemo();
  else if(t==='prog')renderProg();
 }
 window.showTab=showTab;
