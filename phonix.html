@@ -1735,6 +1735,7 @@ function openWord(i){
  }
  h+='<div class="row" style="justify-content:center;gap:6px">';
  h+='<button class="btn" onclick="wSpellAloud('+i+',this,true)">🔤 '+T('تهجئة','Épeler','Spell')+'</button>';
+ h+='<button class="btn" onclick="wSpellAloud('+i+',this,false)">🔡 '+T('حروف','Lettres','Letters')+'</button>';
  h+='<button class="btn" onclick="loopSpeak(\'ww'+i+'\','+jsq(w.fr)+',\'fr\',this)">🔁 loop</button>';
  h+='<button class="btn" onclick="loopSpeakSlow(\'wws'+i+'\','+jsq(w.fr)+',\'fr\',this)">🐢 '+T('بطيء','Lent','Slow')+'</button>';
  h+='<button class="btn" onclick="openTrain(this.dataset.t,\'fr\')" data-t="'+esc(w.fr)+'">🎤 '+T('تدريب','Entraîner','Train')+'</button>';
@@ -1774,7 +1775,7 @@ var FR_LNAMES={a:'a',b:'bé',c:'cé',d:'dé',e:'e',f:'effe',g:'jé',h:'ache',i:'
 window.wSpellAloud=function(i,btn,useNames){
  var w=(window.VOCAB_DATA||[])[i];
  if(!w)return;
- if(btn.dataset.on==='1'){btn.dataset.on='';stopAll();window._wspellT='stop';btn.innerHTML='🔤 '+T('تهجئة','Épeler','Spell');return}
+ if(btn.dataset.on==='1'){btn.dataset.on='';stopAll();window._wspellT='stop';btn.innerHTML=(useNames?'🔤 ':'🔡 ')+T('تهجئة','Épeler','Spell');return}
  btn.dataset.on='1';
  btn.innerHTML='⏹';
  stopAll();
@@ -1806,7 +1807,7 @@ window.wSpellAloud=function(i,btn,useNames){
   return EdgeTTS.play(word,'fr');
  }).then(function(){
   restore();
-  if(window._wspellGen===gen){btn.dataset.on='';btn.innerHTML='🔤 '+T('تهجئة','Épeler','Spell')}
+  if(window._wspellGen===gen){btn.dataset.on='';btn.innerHTML=(useNames?'🔤 ':'🔡 ')+T('تهجئة','Épeler','Spell')}
  });
 };
 function wCheckDictee(btn,target){
