@@ -2073,25 +2073,12 @@ function wCheckDictee(btn,target){
 /* ===== built-in lesson library (seeded once, user data untouched) ===== */
 function seedLessons(){
  try{
-  if(!window.SEED_LIB)return;
   var d=loadData();
-  var changed=false;
-  window.SEED_LIB.forEach(function(sf){
-   var exists=false;
-   (d.folders||[]).forEach(function(x){if(x.name===sf.name)exists=true});
-   if(exists)return;
-   var f={id:uid(),name:sf.name,lessons:[],seed:true};
-   sf.lessons.forEach(function(sl){
-    var sents=sl.items.map(function(it){
-     var line=it[1]&&it[1]!=='\u2014'?it[0]+'  \u2192  '+it[1]:it[0];
-     return{src:line,tr:it[2]+(it[3]?' \u2014 '+it[3]:''),sl:'fr'};
-    });
-    f.lessons.push({id:uid(),name:sl.name,sents:sents,tr:'ar',created:Date.now()});
-   });
-   d.folders.unshift(f);
-   changed=true;
-  });
-  if(changed)saveData(d);
+  var had=(d.folders||[]).some(function(f){return f.seed});
+  if(had){
+   d.folders=d.folders.filter(function(f){return !f.seed});
+   saveData(d);
+  }
  }catch(e){}
 }
 
