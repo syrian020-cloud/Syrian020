@@ -160,6 +160,9 @@ var PHON=[
  {ipa:'ɲ',cat:'co',fr:'le son /ɲ/ (gn)',ar:'صوت ني المتحدة (gn)',art:'في champignon و Espagne. مثل ني في «صينية» السورية لكن أشد: وسط اللسان يلتصق بالحنك الصلب.',mouth:'وسط اللسان على الحنك الصلب — أنفية',words:['champignon','Espagne','agneau','montagne','vigne'],sentence:'Un agneau monte la montagne en Espagne.'},
  {ipa:'ŋ',cat:'co',fr:'le son /ŋ/ (ing)',ar:'صوت نغ الأنفية الخلفية',art:'نادر، في الكلمات الأجنبية: parking و camping. مؤخرة اللسان كالكاف لكن بلا انفجار، والهواء أنفي.',mouth:'مؤخرة اللسان على الحنك الرخو — أنفية — للكلمات الدخيلة',words:['parking','camping','smoking','meeting'],sentence:'Le parking du camping est grand.'}
 ];
+/* carrier syllables so each phoneme can be pronounced in isolation */
+var SYL={i:'i',e:'é','ɛ':'è',a:'a',u:'ou',y:'u',o:'ô','ɔ':'o','ø':'eu','œ':'euh','ə':'e','ɑ̃':'en','ɔ̃':'on','ɛ̃':'in','œ̃':'un',j:'ya',w:'wa','ɥ':'hui',p:'pe',b:'be',t:'te',d:'de',k:'ke',g:'gue',f:'fe',v:'ve',s:'se',z:'ze','ʃ':'che','ʒ':'je',l:'le','ʁ':'re',m:'me',n:'ne','ɲ':'gne','ŋ':'ing'};
+function sylOf(p){return SYL[p.ipa]||p.ipa}
 var ALPHA_GROUPS=[
  {host:'E',letters:['e','é','è','ê','ë'],names:['e','é accent aigu','è accent grave','ê accent circonflexe','ë tréma']},
  {host:'A',letters:['a','à','â'],names:['a','à accent grave','â accent circonflexe']},
@@ -724,7 +727,7 @@ function renderSoundDetail(v,idx){
  var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="phonBack()">‹</button><h3 style="flex:1;margin:4px 0">'+esc(p.fr)+'</h3></div>';
  h+='<div class="card" style="text-align:center"><div class="soundipa">/'+p.ipa+'/</div><div class="small">'+esc(p.ar)+'</div>'+
   (sc?'<div class="small" style="color:#86efac;margin-top:4px">🏆 '+T('أفضل نتيجة','Meilleur score','Best')+': '+sc.s+'%</div>':'')+
-  '<div class="row" style="margin-top:8px"><button class="btn pink" onclick="loopLine(\'snd'+idx+'\',this.dataset.t,\'fr\',this)" data-t="'+esc(p.words[0])+'">🔁 '+esc(p.words[0])+'</button></div></div>';
+  '<div class="row" style="margin-top:8px"><button class="btn pink" onclick="loopSlow(\'snd'+idx+'\',this.dataset.t,\'fr\',this)" data-t="'+esc(sylOf(p))+'">🔁 /'+esc(p.ipa)+'/'+T(' — الصوت وحده','','')+'</button></div></div>';
  h+='<div class="card"><b>👄 '+T('طريقة النطق','Articulation','How to pronounce')+'</b><div class="arti">'+esc(p.art)+'<br><b>'+T('الفم','Bouche','Mouth')+':</b> '+esc(p.mouth)+'</div></div>';
  h+='<div class="card"><b>🔤 '+T('كلمات','Mots','Words')+'</b><div style="margin-top:6px;line-height:2.2">';
  p.words.forEach(function(w){
