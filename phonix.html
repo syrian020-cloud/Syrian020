@@ -134,6 +134,7 @@ select.field{width:auto;background:#101828;color:#eaf1ff}
 <div class="toast" id="toast"></div>
 <script src="js/edge-tts.js"></script>
 <script src="data/vocab.js"></script>
+<script src="data/seedlessons.js"></script>
 <script>
 /* ================== PHONETICS DATA ================== */
 /* cat: vo (voyelles orales), vn (voyelles nasales), sv (semi-voyelles), co (consonnes) */
@@ -670,20 +671,21 @@ window.addFolder=function(){
  if(!nm)return;
  var d=loadData();
  d.folders.push({id:uid(),name:nm,lessons:[]});
- saveData(d);renderTexts();
+ saveData(d);libRender();
 };
 window.delFolder=function(id){
  if(!confirm(T('حذف المجلد ودروسه؟','Supprimer ?','Delete?')))return;
  var d=loadData();
  d.folders=d.folders.filter(function(f){return f.id!==id});
- saveData(d);renderTexts();
+ saveData(d);libRender();
 };
-window.openFolder=function(id){textState.folder=id;renderTexts()};
+window.openFolder=function(id){textState.folder=id;libRender()};
+window.libRender=function(){var act=document.querySelector('.view.on');if(act&&act.id==='v-memo')renderMemo();else renderTexts()};
 function renderFolderView(v){
  var d=loadData();
  var f=d.folders.filter(function(x){return x.id===textState.folder})[0];
- if(!f){textState.folder=null;renderTexts();return}
- var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="textState.folder=null;renderTexts()">‹</button><h3 style="flex:1;margin:4px 0">📁 '+esc(f.name)+'</h3></div>';
+ if(!f){textState.folder=null;libRender();return}
+ var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="textState.folder=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">📁 '+esc(f.name)+'</h3></div>';
  (f.lessons||[]).forEach(function(ls){
   h+='<div class="foldrow" onclick="openLesson(\''+ls.id+'\')"><span class="ic">📝</span><span class="nm">'+esc(ls.name)+'</span><span class="small">'+ls.sents.length+'</span><button class="iconbtn" onclick="event.stopPropagation();delLesson(\''+ls.id+'\')">🗑</button></div>';
  });
@@ -693,14 +695,14 @@ function renderFolderView(v){
 window.delLesson=function(id){
  var d=loadData();
  d.folders.forEach(function(f){f.lessons=(f.lessons||[]).filter(function(x){return x.id!==id})});
- saveData(d);renderTexts();
+ saveData(d);libRender();
 };
-window.openLesson=function(id){textState.lesson=id;renderTexts()};
+window.openLesson=function(id){textState.lesson=id;libRender()};
 function renderLessonView(v){
  var d=loadData(),ls=null,fname='';
  d.folders.forEach(function(f){(f.lessons||[]).forEach(function(x){if(x.id===textState.lesson){ls=x;fname=f.name}})});
- if(!ls){textState.lesson=null;renderTexts();return}
- var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="textState.lesson=null;renderTexts()">‹</button><h3 style="flex:1;margin:4px 0">📝 '+esc(ls.name)+'</h3></div>';
+ if(!ls){textState.lesson=null;libRender();return}
+ var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="textState.lesson=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">📝 '+esc(ls.name)+'</h3></div>';
  h+='<div class="row" style="margin:6px 0"><button class="btn pink" onclick="listenAllLesson(\''+ls.id+'\')">🔁 '+T('استمع للكل','Tout écouter','Listen all')+'</button></div>';
  h+=sentsHtml(ls.sents,ls.tr);
  v.innerHTML=h;
@@ -1333,23 +1335,16 @@ function memoDue(d){
 }
 function renderMemo(){
  var v=$('#v-memo');
- if(memoState.view==='train'&&memoState.item){renderMemoTrain(v);return}
- var d=loadMemo();
- var now=Date.now();
- var due=memoDue(d);
- var h='<div class="card" style="text-align:center;padding:14px"><div style="font-size:1.5rem">🧠</div><b>'+T('الحفظ بالمراجعة المتباعدة','Mémorisation espacée','Spaced memorization')+'</b><div class="small" style="margin-top:4px">'+T('٥-١٠ دقائق لكل عبارة — راجع بعد ١٠ دقائق ثم ساعة ثم يوم ثم ٣ أيام ثم أسبوع','5-10 min par phrase — révisions espacées','5-10 min per phrase — spaced reviews')+'</div>';
- if(due)h+='<div style="margin-top:8px"><span class="pill on" style="font-size:.95rem">⏰ '+due+' '+T('عبارة تحتاج مراجعة الآن','à réviser','due now')+'</span></div>';
- h+='</div>';
- h+='<div class="card"><div class="row"><input class="field" id="newmemo" style="flex:2;margin:0" placeholder="'+T('أضف عبارة فرنسية لحفظها…','Nouvelle phrase…','Add a French phrase…')+'" dir="auto"><button class="btn main" onclick="addMemo()">＋</button></div></div>';
- var items=d.items.slice().sort(function(a,b){return (a.next||0)-(b.next||0)});
- items.forEach(function(it){
-  var isDue=(it.next||0)<=now;
-  var lvl=it.level||0;
-  var lvlTxt=lvl>=SRS_STEPS.length?'🏆 '+T('محفوظة','Apprise','Mastered'):T('مستوى','Niveau','Level')+' '+(lvl+1)+'/5';
-  var nextTxt=isDue?T('المراجعة الآن!','Maintenant !','Due now!'):(it.next?'⏳ '+T('بعد','dans','in')+' '+fmtDur(it.next-now):'');
-  h+='<div class="foldrow" onclick="startMemoTrain(\''+it.id+'\')"><span class="ic">'+(isDue?'⏰':lvl>=5?'🏆':'📖')+'</span><span class="nm" style="font-size:.9rem">'+esc(it.text)+'<div class="small">'+lvlTxt+(nextTxt?' · '+nextTxt:'')+'</div></span><button class="iconbtn" onclick="event.stopPropagation();delMemo(\''+it.id+'\')">🗑</button></div>';
+ if(textState.lesson){renderLessonView(v);return}
+ if(textState.folder){renderFolderView(v);return}
+ var d=loadData();
+ var h='<div class="card" style="text-align:center;padding:12px"><div style="font-size:1.5rem">📚</div><b>'+T('مكتبة الدروس','Bibliothèque','Lesson library')+'</b><div class="small" style="margin-top:3px">'+T('مجلدات ودروس جاهزة — اضغط للاستماع والتدريب','Dossiers et leçons prêts','Ready folders and lessons')+'</div></div>';
+ h+='<div class="card"><div class="row"><h3 style="margin:0;flex:1">📂 '+T('المجلدات','Dossiers','Folders')+'</h3><button class="btn" style="flex:0" onclick="addFolder()">＋</button></div>';
+ if(!d.folders.length)h+='<p class="small">'+T('لا مجلدات بعد','Aucun dossier','No folders yet')+'</p>';
+ d.folders.forEach(function(f){
+  h+='<div class="foldrow" onclick="openFolder(\''+f.id+'\')"><span class="ic">📁</span><span class="nm">'+esc(f.name)+'</span><span class="small">'+(f.lessons||[]).length+'</span><button class="iconbtn" onclick="event.stopPropagation();delFolder(\''+f.id+'\')">🗑</button></div>';
  });
- if(!items.length)h+='<div class="card small" style="text-align:center">'+T('أضف عباراتك هنا — احفظ 10-15 عبارة يومياً وراجعها باستمرار بدل 50 دفعة واحدة','Ajoute tes phrases — 10-15 par jour','Add phrases — 10-15 a day, review steadily')+'</div>';
+ h+='</div>';
  v.innerHTML=h;
 }
 function fmtDur(ms){
@@ -2074,6 +2069,32 @@ function wCheckDictee(btn,target){
  }
 }
 
+
+/* ===== built-in lesson library (seeded once, user data untouched) ===== */
+function seedLessons(){
+ try{
+  if(!window.SEED_LIB)return;
+  var d=loadData();
+  var changed=false;
+  window.SEED_LIB.forEach(function(sf){
+   var exists=false;
+   (d.folders||[]).forEach(function(x){if(x.name===sf.name)exists=true});
+   if(exists)return;
+   var f={id:uid(),name:sf.name,lessons:[],seed:true};
+   sf.lessons.forEach(function(sl){
+    var sents=sl.items.map(function(it){
+     var line=it[1]&&it[1]!=='\u2014'?it[0]+'  \u2192  '+it[1]:it[0];
+     return{src:line,tr:it[2]+(it[3]?' \u2014 '+it[3]:''),sl:'fr'};
+    });
+    f.lessons.push({id:uid(),name:sl.name,sents:sents,tr:'ar',created:Date.now()});
+   });
+   d.folders.unshift(f);
+   changed=true;
+  });
+  if(changed)saveData(d);
+ }catch(e){}
+}
+
 /* ================== BOOT ================== */
 function showTab(t){
  stopAll();
@@ -2102,9 +2123,10 @@ function render(){
 }
 window.textState=textState;window.phonState=phonState;
 document.addEventListener('DOMContentLoaded',function(){
+ seedLessons();
  render();
 });
-if(document.readyState!=='loading')render();
+if(document.readyState!=='loading'){seedLessons();render();}
 </script>
 </body>
 </html>

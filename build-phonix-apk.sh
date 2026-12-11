@@ -11,7 +11,7 @@ cp phonix.html www/index.html
 cp manifest-phonix.json www/manifest.json
 cp icon-phonix-192.png icon-phonix-512.png www/
 cp js/edge-tts.js www/js/
-mkdir -p www/data && cp data/vocab.js www/data/
+mkdir -p www/data && cp data/vocab.js data/seedlessons.js www/data/
 cp fonts/*.woff2 www/fonts/
 
 GRADLE_INIT=""
