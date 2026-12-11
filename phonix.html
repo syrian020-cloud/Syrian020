@@ -160,6 +160,16 @@ var PHON=[
  {ipa:'ɲ',cat:'co',fr:'le son /ɲ/ (gn)',ar:'صوت ني المتحدة (gn)',art:'في champignon و Espagne. مثل ني في «صينية» السورية لكن أشد: وسط اللسان يلتصق بالحنك الصلب.',mouth:'وسط اللسان على الحنك الصلب — أنفية',words:['champignon','Espagne','agneau','montagne','vigne'],sentence:'Un agneau monte la montagne en Espagne.'},
  {ipa:'ŋ',cat:'co',fr:'le son /ŋ/ (ing)',ar:'صوت نغ الأنفية الخلفية',art:'نادر، في الكلمات الأجنبية: parking و camping. مؤخرة اللسان كالكاف لكن بلا انفجار، والهواء أنفي.',mouth:'مؤخرة اللسان على الحنك الرخو — أنفية — للكلمات الدخيلة',words:['parking','camping','smoking','meeting'],sentence:'Le parking du camping est grand.'}
 ];
+var ALPHA_GROUPS=[
+ {host:'E',letters:['e','é','è','ê','ë'],names:['e','é accent aigu','è accent grave','ê accent circonflexe','ë tréma']},
+ {host:'A',letters:['a','à','â'],names:['a','à accent grave','â accent circonflexe']},
+ {host:'I',letters:['i','î','ï'],names:['i','î accent circonflexe','ï tréma']},
+ {host:'O',letters:['o','ô'],names:['o','ô accent circonflexe']},
+ {host:'U',letters:['u','ù','û','ü'],names:['u','ù accent grave','û accent circonflexe','ü tréma']},
+ {host:'C',letters:['c','ç'],names:['c','ç cédille']}
+];
+var ALPHA_PLAIN='abcdefghijklmnopqrstuvwxyz'.split('');
+var ALPHA_LIG=[['æ','æ (e dans l’a)'],['œ','œ (e dans l’o)']];
 var ACCENTS=[
  {ch:'é',up:'É',name:'accent aigu',ipa:'e',host:'e',sound:'é',art:'صوت /e/ مغلق — الفم أقل انفتاحاً مثل «إي» قصيرة. يأتي فقط على حرف e.',words:[['été','صيف','Summer'],['école','مدرسة','School'],['café','قهوة','Coffee'],['bébé','طفل','Baby']],changes:true},
  {ch:'è',up:'È',name:'accent grave',ipa:'ɛ',host:'e',sound:'è',art:'صوت /ɛ/ مفتوح — الفم أكثر انفتاحاً مثل التاء المكسورة المفتوحة.',words:[['père','أب','Father'],['mère','أم','Mother'],['très','جداً','Very'],['frère','أخ','Brother']],changes:true},
@@ -262,6 +272,36 @@ function speakText(text,lang,run){
   EdgeTTS.play(text,lang||'fr').then(res).catch(function(){res()});
  });
 }
+/* slow-rate speech for letter-by-letter alphabet work */
+function speakSlowText(text,lang){
+ lang=lang||'fr';
+ var lk='edge_rate_'+lang;
+ var old=localStorage.getItem(lk);
+ localStorage.setItem(lk,'-45');
+ function restore(){if(old==null)localStorage.removeItem(lk);else localStorage.setItem(lk,old)}
+ return new Promise(function(res){
+  if(!window.EdgeTTS){restore();res();return}
+  EdgeTTS.play(text,lang).then(function(){restore();res()}).catch(function(){restore();res()});
+ });
+}
+/* loop a text slowly */
+function loopSpeakSlow(key,text,lang,btn){
+ if(playback.loopKey===key){stopAll();return}
+ stopAll();
+ var run=++playback.run;playback.loopKey=key;
+ if(btn)btn.classList.add('on');
+ activeStatus('🐢🔁');
+ function once(){
+  if(run!==playback.run||playback.loopKey!==key)return;
+  speakSlowText(text,lang).then(function(){
+   if(run!==playback.run||playback.loopKey!==key)return;
+   setTimeout(once,350);
+  });
+ }
+ once();
+}
+window.loopSlow=function(key,text,lang,btn){loopSpeakSlow(key,text,lang,btn)};
+
 /* loop a text continuously until stopAll or key change */
 function loopSpeak(key,text,lang,btn){
  if(playback.loopKey===key){stopAll();return}
@@ -733,6 +773,7 @@ var accState={idx:null,view:'home'};
 function renderAccents(v){
  if(accState.idx!=null){renderAccentDetail(v,accState.idx);return}
  if(accState.view==='ex'){renderAccEx(v);return}
+ if(accState.view==='alpha'){renderAlpha(v);return}
  var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="phonBack()">‹</button><h3 style="flex:1;margin:4px 0">✍️ Les accents</h3></div>';
  h+='<p class="small">'+T('علامات تُكتب فوق الحروف — بعضها يغيّر النطق وبعضها يميّز المعنى. اضغط الحرف لسماعه loop','Signes qui changent le son ou le sens','Marks that change sound or meaning — tap a letter to loop it')+'</p>';
  h+='<div class="ipagrid">';
@@ -740,6 +781,7 @@ function renderAccents(v){
   h+='<div class="ipacell" onclick="openAccent('+i+')"><div class="sym" style="font-size:1.5rem">'+a.ch+'</div><div class="ex">'+esc(a.name)+'</div></div>';
  });
  h+='</div>';
+ h+='<div class="row" style="margin:8px 0"><button class="btn main" onclick="accState.view=\'alpha\';renderAccentsTab()">🔤 '+T('الأبجدية كاملة بالحروف والعلامات','Alphabet complet','Full alphabet with accents')+'</button></div>';
  h+='<div class="card" style="margin-top:10px"><b>⚖️ '+T('كلمات تتغير معانيها بالعلامة','Mots qui changent de sens','Same letters, different meaning')+'</b>';
  ACC_PAIRS.forEach(function(pr,i){
   h+='<div class="pairrow"><span class="pw" onclick="loopLine(\'ap'+i+'a\',this.dataset.t,\'fr\',null)" data-t="'+esc(pr[0][0])+'">'+esc(pr[0][0])+'<div class="small">'+esc(uiLang()==='ar'?pr[0][1]:pr[0][2])+'</div></span><span class="vs">≠</span><span class="pw" onclick="loopLine(\'ap'+i+'b\',this.dataset.t,\'fr\',null)" data-t="'+esc(pr[1][0])+'">'+esc(pr[1][0])+'<div class="small">'+esc(uiLang()==='ar'?pr[1][1]:pr[1][2])+'</div></span></div>';
@@ -771,6 +813,53 @@ function renderAccentDetail(v,i){
  h+='<div class="row"><button class="btn pink" onclick="openTrain(this.dataset.t,\'fr\')" data-t="'+esc(a.words.map(function(w){return w[0]}).join(' '))+'">🎤 '+T('تدرّب على الكلمات','Entraîne-toi','Train these words')+'</button></div>';
  v.innerHTML=h;
 }
+/* ---------- full alphabet with accents ---------- */
+function renderAlpha(v){
+ var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="accBack()">‹</button><h3 style="flex:1;margin:4px 0">🔤 '+T('الأبجدية كاملة','Alphabet complet','Full alphabet')+'</h3></div>';
+ h+='<p class="small">'+T('اضغط أي حرف — ينطق loop ببطء 🐢','Touche une lettre — boucle lente','Tap any letter — slow loop 🐢')+'</p>';
+ ALPHA_GROUPS.forEach(function(g){
+  h+='<div class="cath">'+T('حرف','Lettre','Letter')+' '+g.host+'</div><div class="ipagrid">';
+  g.letters.forEach(function(ch,k){
+   var nm=g.names[k]||ch;
+   h+='<div class="ipacell" onclick="loopSlow(\'al|'+ch+'\',\''+ch+'\',\'fr\',this)"><div class="sym" style="font-size:1.45rem">'+ch+'</div><div class="ex">'+esc(nm)+'</div></div>';
+  });
+  h+='</div>';
+ });
+ h+='<div class="cath">'+T('الحروف المركبة','Ligatures','Ligatures')+'</div><div class="ipagrid">';
+ ALPHA_LIG.forEach(function(lg2){
+  h+='<div class="ipacell" onclick="loopSlow(\'al|'+lg2[0]+'\',\''+lg2[0]+'\',\'fr\',this)"><div class="sym" style="font-size:1.45rem">'+lg2[0]+'</div><div class="ex">'+esc(lg2[1])+'</div></div>';
+ });
+ h+='</div>';
+ h+='<div class="cath">'+T('الحروف العادية الـ26','Les 26 lettres','The 26 letters')+'</div><div class="ipagrid">';
+ ALPHA_PLAIN.forEach(function(ch){
+  h+='<div class="ipacell" style="min-width:44px" onclick="loopSlow(\'al|'+ch+'\',\''+ch+'\',\'fr\',this)"><div class="sym">'+ch+'</div></div>';
+ });
+ h+='</div>';
+ h+='<div class="card"><b>🐢 '+T('نطق الأبجدية كاملة بالتتابع','Alphabet complet en boucle','Loop the whole alphabet')+'</b><div class="row" style="margin-top:6px"><button class="btn pink" onclick="alphaSeq(this)">▶ '+T('شغّل الكل ببطء','Tout lire lentement','Play all slowly')+'</button></div></div>';
+ v.innerHTML=h;
+}
+window.alphaSeq=function(btn){
+ var key='alphaseq';
+ if(playback.loopKey===key){stopAll();return}
+ stopAll();
+ var run=++playback.run;playback.loopKey=key;
+ if(btn)btn.classList.add('on');
+ activeStatus('🐢🔁 '+T('الأبجدية','Alphabet','Alphabet'));
+ var all=ALPHA_PLAIN.slice();
+ /* accented letters appended after their hosts for learning order */
+ var seq=[];
+ ALPHA_GROUPS.forEach(function(g){g.letters.forEach(function(ch){if(seq.indexOf(ch)<0)seq.push(ch)})});
+ ALPHA_PLAIN.forEach(function(ch){if(seq.indexOf(ch)<0)seq.push(ch)});
+ var idx=0;
+ function next(){
+  if(run!==playback.run||playback.loopKey!==key)return;
+  if(idx>=seq.length){idx=0;setTimeout(next,700);return}
+  var ch=seq[idx++];
+  speakSlowText(ch,'fr').then(function(){setTimeout(next,320)});
+ }
+ next();
+};
+
 /* ---------- accent exercises ---------- */
 var accQuiz=null;
 function renderAccEx(v){
