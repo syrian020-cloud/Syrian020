@@ -440,21 +440,33 @@ window.tapWord=function(el,ev){
  var last=el._lastTap||0;
  el._lastTap=now;
  if(now-last<400){
-  /* double tap: spell the letters zeek-style — one natural utterance "a c c e n t" — then say the word once */
+  /* double tap: zeek-style spelling — each letter name separately, clear gaps, then the word */
   stopAll();
   var run=++playback.run;playback.loopKey=null;
   el.classList.add('on');
   var letters=w.split('').filter(function(ch){return /[\p{L}\p{N}]/u.test(ch)});
-  var spelled=letters.join(' ');
-  activeStatus('🔤 '+spelled);
-  var pr=window.EdgeTTS?EdgeTTS.play(spelled,'fr',null,-15):Promise.resolve();
-  Promise.resolve(pr).catch(function(){}).then(function(){
+  var names=letters.map(function(c){return (window.FR_LNAMES&&FR_LNAMES[c.toLowerCase()])||c});
+  activeStatus('🔤 '+letters.join(' '));
+  /* prewarm all letter audio in parallel so the rhythm is even */
+  if(window.EdgeTTS&&EdgeTTS.audio)names.forEach(function(t){try{EdgeTTS.audio(t,'fr').catch(function(){})}catch(e){}});
+  var li=0;
+  function spNext(){
    if(run!==playback.run)return;
-   setTimeout(function(){
+   if(li>=names.length){
+    setTimeout(function(){
+     if(run!==playback.run)return;
+     speakText(w,lang).then(function(){el.classList.remove('on')});
+    },420);
+    return;
+   }
+   var txt=names[li++];
+   var pr=window.EdgeTTS?EdgeTTS.play(txt,'fr'):Promise.resolve();
+   Promise.resolve(pr).catch(function(){}).then(function(){
     if(run!==playback.run)return;
-    speakText(w,lang).then(function(){el.classList.remove('on')});
-   },350);
-  });
+    setTimeout(spNext,520);
+   });
+  }
+  spNext();
   return;
  }
  /* single tap (after delay to detect double): loop the word */
