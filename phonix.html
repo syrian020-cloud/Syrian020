@@ -681,13 +681,6 @@ function renderTexts(){
   '<div class="row"><select class="field" id="trTarget"><option value="ar">🇸🇾 ترجمة للعربية</option><option value="fr">🇫🇷 Vers le français</option><option value="en">🇺🇸 To English</option></select>'+
   '<button class="btn main" onclick="analyzePaste()">⚡ '+T('حلّل','Analyser','Analyze')+'</button></div></div>'+
   '<div id="analysisBox"></div>';
- h+='<div class="card"><div class="row"><h3 style="margin:0;flex:1">📂 '+T('مجلدات الدروس','Dossiers','Folders')+'</h3><button class="btn" style="flex:0" onclick="addFolder()">＋</button></div>';
- if(!d.folders.length)h+='<p class="small">'+T('لا مجلدات بعد — أنشئ واحداً واحفظ فيه نصوصك','Aucun dossier','No folders yet')+'</p>';
- h+='<div class="tilegrid">';
- d.folders.forEach(function(f){
-  h+='<div class="tile" onclick="openFolder(\''+f.id+'\')"><button class="tdot" onclick="dotMenu(event,\'folder\',\''+f.id+'\')">⋮</button><span class="tic">📁</span><span class="tnm">'+esc(f.name)+'</span><div class="tcnt">'+(f.lessons||[]).length+' '+T('درس','leçons','lessons')+'</div></div>';
- });
- h+='</div></div>';
  v.innerHTML=h;
 }
 window.addFolder=function(){
