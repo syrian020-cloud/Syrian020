@@ -774,7 +774,10 @@ window.parseLessonsText=function(txt){
   }
   if(hd){
    var title=hd[1].replace(/\\/g,'').trim();
-   if(/الدرس/.test(title)||!lessons.length&&!cur){
+   if(/اختبار|كويز|quiz/i.test(title)){
+    cur={name:title.slice(0,80),sents:[],quiz:true,questions:[]};
+    lessons.push(cur);
+   }else if(/الدرس/.test(title)||!lessons.length&&!cur){
     cur={name:title.slice(0,80),sents:[]};
     lessons.push(cur);
    }else pushSec(title);
@@ -785,6 +788,24 @@ window.parseLessonsText=function(txt){
    pushSec(numhd[1]+'. '+numhd[2]);
    return;
   }
+  /* quiz lines: ؟ question · ✓ correct · × wrong — each may be trilingual with flags */
+  if(cur&&cur.quiz){
+   function triParse(t){
+    var tm=t.match(/🇫🇷\s*(.+?)\s*🇺🇸\s*(.+?)\s*🇸🇾\s*(.+)/);
+    if(tm)return{fr:tm[1].trim(),en:tm[2].trim(),ar:tm[3].trim()};
+    var tm2=t.match(/🇫🇷\s*(.+?)\s*🇸🇾\s*(.+)/);
+    if(tm2)return{fr:tm2[1].trim(),en:'',ar:tm2[2].trim()};
+    return{fr:t.trim(),ar:t.trim(),en:t.trim()};
+   }
+   var qm=ln.match(/^[؟?]\s*(.+)/);
+   if(qm){cur.questions.push({q:triParse(qm[1]),answers:[]});return}
+   var am=ln.match(/^([✓×✗*\-])\s*(.+)/);
+   if(am&&cur.questions.length){
+    var correct=am[1]==='✓'||am[1]==='*';
+    cur.questions[cur.questions.length-1].answers.push({t:triParse(am[2]),correct:correct});
+    return;
+   }
+  }
   var m=ln.match(/🇫🇷\s*(.+?)\s*🇺🇸\s*(.+?)\s*🇸🇾\s*(.+)/);
   if(m){ensure().sents.push({src:m[1].trim(),tr:m[3].trim()+' — '+m[2].trim(),sl:'fr'});return}
   var m2=ln.match(/🇫🇷\s*(.+?)\s*🇸🇾\s*(.+)/);
@@ -792,7 +813,7 @@ window.parseLessonsText=function(txt){
   if(/^[!#|]/.test(ln)||/^https?:/.test(ln))return;
   if(/[A-Za-zÀ-ÿ]/.test(ln)&&!/[\u0600-\u06FF]/.test(ln))ensure().sents.push({src:ln,tr:'',sl:'fr'});
  });
- return lessons.filter(function(l){return l.sents.length});
+ return lessons.filter(function(l){return l.sents.length||(l.quiz&&l.questions.length)});
 };
 window.toggleImportBox=function(){
  var b=document.getElementById('importBox');
@@ -810,7 +831,7 @@ window.importLessons=function(fid){
  var n=0;
  parsed.forEach(function(pl,i){
   var nm=pl.name||(T('درس','Leçon','Lesson')+' '+((f.lessons||[]).length+i+1));
-  f.lessons=(f.lessons||[]).concat([{id:uid(),name:nm,sents:pl.sents,tr:'ar',created:Date.now()}]);
+  f.lessons=(f.lessons||[]).concat([{id:uid(),name:nm,sents:pl.sents,tr:'ar',created:Date.now(),quiz:pl.quiz||false,questions:pl.questions||[]}]);
   n++;
  });
  saveData(d);
