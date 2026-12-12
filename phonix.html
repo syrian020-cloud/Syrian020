@@ -111,6 +111,8 @@ select.field{width:auto;background:#101828;color:#eaf1ff}
 .tile .tnm{font-size:.82rem;line-height:1.3;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tile .tcnt{font-size:.68rem;color:#8b8fa8;margin-top:3px}
 .tile .tdot{position:absolute;top:2px;left:2px;font-size:1rem;padding:2px 5px;color:#c4b5fd;background:none;border:none;cursor:pointer}
+
+.flagloop.on{background:#8b5cf644}
 </style>
 </head>
 <body>
@@ -844,13 +846,30 @@ window.addSentsToLesson=function(id){
  });
 };
 function sentsHtml(sents,tr,pfx){
+ var FL={fr:'🇫🇷',en:'🇺🇸',ar:'🇸🇾'};
+ function flagLoop(key,text,lang,extra){
+  if(!text)return '';
+  return '<div class="langline" dir="auto" style="display:flex;align-items:flex-start;gap:7px;margin:3px 0">'+
+   '<span class="flagloop" style="flex:0;cursor:pointer;font-size:1.05rem;padding:1px 3px;border-radius:7px" title="loop" onclick="loopLine(\''+key+'\',this.dataset.t,\''+lang+'\',this)" data-t="'+esc(text)+'">'+(FL[lang]||'🔊')+'</span>'+
+   '<span style="flex:1">'+extra+'</span></div>';
+ }
  var h='';
  sents.forEach(function(sn,i){
   var sl=sn.sl||'fr';
-  h+='<div class="sent"><div class="src" dir="auto">'+wordSpans(sn.src,'s'+i,sl)+'</div>'+
-   (sn.tr?'<div class="trg" dir="auto">'+esc(sn.tr)+'</div>':'')+
+  var k='sn'+(pfx||'')+i;
+  /* split stored translation: arabic — english */
+  var arP='',enP='';
+  if(sn.tr){
+   var parts=sn.tr.split(' — ');
+   arP=parts[0]||'';
+   enP=parts.slice(1).join(' — ');
+  }
+  h+='<div class="sent">'+
+   flagLoop(k+'f',sn.src,sl,'<span class="srcw" style="font-weight:600">'+wordSpans(sn.src,'s'+i,sl)+'</span>')+
+   (enP?flagLoop(k+'e',enP,'en','<span style="color:#a5b4fc">'+esc(enP)+'</span>'):'')+
+   (arP?flagLoop(k+'a',arP,'ar','<span style="color:#c4b5fd">'+esc(arP)+'</span>'):'')+
    '<div class="row" style="margin-top:7px">'+
-   '<button class="iconbtn" onclick="loopLine(\'sn'+(pfx||'')+i+'\',this.dataset.t,\''+sl+'\',this)" data-t="'+esc(sn.src)+'">🔁</button>'+
+   '<button class="iconbtn" onclick="loopLine(\''+k+'\',this.dataset.t,\''+sl+'\',this)" data-t="'+esc(sn.src)+'">🔁</button>'+
    '<button class="iconbtn" onclick="loopSpeakSlow(\'sns'+(pfx||'')+i+'\',this.dataset.t,\''+sl+'\',this)" data-t="'+esc(sn.src)+'">🐢</button>'+
    '<button class="iconbtn" onclick="openTrain(this.dataset.t,\''+sl+'\')" data-t="'+esc(sn.src)+'">🎤</button>'+
    '<button class="iconbtn" onclick="copySentText(this.dataset.t,this)" data-t="'+esc(sn.src)+'">📋</button>'+
