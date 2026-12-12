@@ -1004,7 +1004,7 @@ function renderFolderView(v){
  var f=d.folders.filter(function(x){return x.id===textState.folder})[0];
  if(!f){textState.folder=null;libRender();return}
  var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="textState.folder=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">📁 '+esc(f.name)+'</h3><button class="btn main" style="flex:0;padding:4px 10px" onclick="addLesson(\''+f.id+'\')">＋ '+T('درس','Leçon','Lesson')+'</button><button class="btn" style="flex:0;padding:4px 10px" onclick="toggleImportBox()">📥 '+T('لصق','Coller','Paste')+'</button></div>'+
- '<div id="importBox" style="display:none"><div class="row" style="align-items:center;margin:4px 0"><span class="small" style="flex:1">'+T('الصق دروساً بصيغة النموذج — كل ### درس يصبح درساً مستقلاً','Colle des leçons au format modèle','Paste lessons in template format')+'</span><button class="iconbtn" onclick="copyTemplate(this)">📋 '+T('نموذج','modèle','template')+'</button><button class="iconbtn" onclick="showTemplate(this)">👁</button><button class="iconbtn" onclick="copyQuizTemplate(this)">📋🎯</button><button class="iconbtn" onclick="showQuizTemplate(this)">👁🎯</button></div><textarea class="field" id="importText" rows="6" dir="auto" placeholder="### الدرس 1: ..."></textarea><div class="row" style="margin-top:4px"><button class="btn main" onclick="importLessons(\''+f.id+'\')">✓ '+T('استيراد الدروس','Importer','Import lessons')+'</button></div></div>';
+ '<div id="importBox" style="display:none"><div class="row" style="align-items:center;margin:4px 0"><span class="small" style="flex:1">'+T('الصق دروساً بصيغة النموذج — كل ### درس يصبح درساً مستقلاً','Colle des leçons au format modèle','Paste lessons in template format')+'</span><button class="iconbtn" onclick="copyTemplate(this)">📋 '+T('نموذج','modèle','template')+'</button><button class="iconbtn" onclick="showTemplate(this)">👁</button><button class="iconbtn" onclick="copyQuizTemplate(this)">📋🎯</button><button class="iconbtn" onclick="showQuizTemplate(this)">👁🎯</button><button class="iconbtn" onclick="copyLongTemplate(this)">📋📖</button><button class="iconbtn" onclick="showLongTemplate(this)">👁📖</button></div><textarea class="field" id="importText" rows="6" dir="auto" placeholder="### الدرس 1: ..."></textarea><div class="row" style="margin-top:4px"><button class="btn main" onclick="importLessons(\''+f.id+'\')">✓ '+T('استيراد الدروس','Importer','Import lessons')+'</button></div></div>';
  h+='<div class="tilegrid">';
  (f.lessons||[]).forEach(function(ls){
   var cnt=ls.quiz?((ls.questions||[]).length+' '+T('سؤال','questions','questions')):(ls.sents.length+' '+T('عبارة','phrases','sentences'));
@@ -1068,69 +1068,151 @@ function renderLessonView(v){
 }
 /* parse pasted lessons: splits on ### headers, flag triplets per line */
 window.parseLessonsText=function(txt){
- var lessons=[];
- var cur=null;
+ var lessons=[],cur=null,pendingImg='',speaker='',triBuf=null;
  function ensure(){
   if(!cur){cur={name:'',sents:[]};lessons.push(cur)}
   return cur;
  }
- txt.split(/\n/).forEach(function(raw){
-  var ln=raw.trim();
-  if(!ln)return;
-  var hd=ln.match(/^#{2,4}\s*(.+)/);
-  var numhd=!hd&&ln.match(/^(\d+)\\?\.\s+(.{2,60})$/, '');
-  function pushSec(title){
-   title=title.replace(/\\/g,'').trim().slice(0,80);
-   if(cur)cur.sents.push({sec:title});
-   else{cur={name:'',sents:[{sec:title}]};lessons.push(cur)}
+ function cleanPart(x){
+  return String(x||'').replace(/^[\s*•\-–—:：]+/,'').replace(/[\s\-–—:：]+$/,'').trim();
+ }
+ function extractFlagParts(line){
+  var re=/🇫🇷|🇸🇾|🇺🇸/g,m,ms=[];
+  while((m=re.exec(line)))ms.push({flag:m[0],i:m.index,len:m[0].length});
+  if(!ms.length)return null;
+  var out={fr:'',ar:'',en:'',count:ms.length};
+  ms.forEach(function(x,ix){
+   var end=ix+1<ms.length?ms[ix+1].i:line.length;
+   var key=x.flag==='🇫🇷'?'fr':x.flag==='🇸🇾'?'ar':'en';
+   out[key]=cleanPart(line.slice(x.i+x.len,end));
+  });
+  return out;
+ }
+ function triParse(t){
+  var p=extractFlagParts(t);
+  if(p&&(p.fr||p.ar||p.en))return{fr:p.fr||p.ar||p.en,en:p.en||'',ar:p.ar||''};
+  return{fr:t.trim(),ar:t.trim(),en:t.trim()};
+ }
+ function flushTri(){
+  if(!triBuf)return;
+  if(triBuf.fr){
+   var src=(speaker?speaker+': ':'')+triBuf.fr;
+   var ar=triBuf.ar||'',en=triBuf.en||'';
+   var tr=ar+(en?(ar?' — ':'')+en:'');
+   var sn={src:src,tr:tr,sl:'fr'};
+   if(pendingImg){sn.img=pendingImg;pendingImg=''}
+   ensure().sents.push(sn);
   }
+  triBuf=null;speaker='';
+ }
+ function startLesson(title){
+  flushTri();
+  cur={name:title.slice(0,90),sents:[]};
+  lessons.push(cur);
+  speaker='';
+ }
+ function startQuizLesson(title){
+  flushTri();
+  cur={name:title.slice(0,90),sents:[],quiz:true,questions:[]};
+  lessons.push(cur);
+  speaker='';
+ }
+ function pushSec(title){
+  flushTri();
+  title=title.replace(/\\/g,'').trim().slice(0,90);
+  if(cur)cur.sents.push({sec:title});
+  else{cur={name:'',sents:[{sec:title}]};lessons.push(cur)}
+ }
+ txt.split(/\n/).forEach(function(raw){
+  var ln=raw.trim().replace(/\\([.*_])/g,'$1');
+  if(!ln)return;
+  var im=ln.match(/^!\[[^\]]*\]\((https?:[^\s)]+)\)/);
+  if(im){
+   if(cur&&cur.quiz&&cur.questions.length)cur.questions[cur.questions.length-1].img=im[1];
+   else pendingImg=im[1];
+   return;
+  }
+  var hd=ln.match(/^#{2,4}\s*(.+)/);
   if(hd){
    var title=hd[1].replace(/\\/g,'').trim();
-   if(/اختبار|كويز|quiz/i.test(title)){
-    cur={name:title.slice(0,80),sents:[],quiz:true,questions:[]};
-    lessons.push(cur);
-   }else if(/الدرس/.test(title)||!lessons.length&&!cur){
-    cur={name:title.slice(0,80),sents:[]};
-    lessons.push(cur);
-   }else pushSec(title);
+   if(/اختبار|كويز|quiz/i.test(title))startQuizLesson(title);
+   else if(/الدرس/.test(title)||!cur)startLesson(title);
+   else pushSec(title);
    return;
   }
-  /* plain numbered Arabic headings like "4. عبارات المجاملة" — no flags, no latin */
-  if(numhd&&!/🇫🇷|🇺🇸|🇸🇾/.test(ln)&&/[\u0600-\u06FF]/.test(numhd[2])&&!/[A-Za-zÀ-ÿ]/.test(numhd[2])){
-   pushSec(numhd[1]+'. '+numhd[2]);
+  var numPlain=ln.match(/^(\d+)\.\s+(.{2,90})$/);
+  if(numPlain&&!/🇫🇷|🇺🇸|🇸🇾/.test(ln)&&/[\u0600-\u06FF]/.test(numPlain[2])&&!/[A-Za-zÀ-ÿ]/.test(numPlain[2])){
+   pushSec(numPlain[1]+'. '+numPlain[2]);
    return;
   }
-  /* quiz lines: ؟ question · ✓ correct · × wrong — each may be trilingual with flags */
   if(cur&&cur.quiz){
-   function triParse(t){
-    var tm=t.match(/🇫🇷\s*(.+?)\s*🇺🇸\s*(.+?)\s*🇸🇾\s*(.+)/);
-    if(tm)return{fr:tm[1].trim(),en:tm[2].trim(),ar:tm[3].trim()};
-    var tm2=t.match(/🇫🇷\s*(.+?)\s*🇸🇾\s*(.+)/);
-    if(tm2)return{fr:tm2[1].trim(),en:'',ar:tm2[2].trim()};
-    return{fr:t.trim(),ar:t.trim(),en:t.trim()};
-   }
-   var im=ln.match(/^!\[[^\]]*\]\((https?:[^\s)]+)\)/);
-   if(im){
-    if(cur.questions.length)cur.questions[cur.questions.length-1].img=im[1];
-    else cur.sents.push({src:im[1],tr:'',sl:'fr',img:im[1]});
+   var qm=ln.match(/^[؟?]\s*(.+)/);
+   if(qm){flushTri();cur.questions.push({q:triParse(qm[1]),answers:[]});return}
+   var am0=ln.match(/^([✓×✗*\-])\s*(.+)/);
+   if(am0&&cur.questions.length){
+    var correct0=am0[1]==='✓'||am0[1]==='*';
+    cur.questions[cur.questions.length-1].answers.push({t:triParse(am0[2]),correct:correct0});
     return;
    }
-   var qm=ln.match(/^[؟?]\s*(.+)/);
-   if(qm){cur.questions.push({q:triParse(qm[1]),answers:[]});return}
-   var am=ln.match(/^([✓×✗*\-])\s*(.+)/);
-   if(am&&cur.questions.length){
-    var correct=am[1]==='✓'||am[1]==='*';
-    cur.questions[cur.questions.length-1].answers.push({t:triParse(am[2]),correct:correct});
+   if(/^(اختبر|تصحيح|corriger|check answers|\d+\s*\/\s*\d+)/i.test(ln))return;
+   var rq=ln.match(/^\d+\.\s+(.+)/);
+   if(rq&&/🇫🇷/.test(rq[1])){
+    flushTri();
+    var qp=triParse(rq[1]);
+    cur.questions.push({q:qp,answers:[]});
+    return;
+   }
+   var am=ln.match(/^([^—–]{2,160})\s*[—–-]\s*([^—–]{2,160})$/);
+   if(am&&cur.questions.length&&/[A-Za-zÀ-ÿ]/.test(am[1])){
+    var q=cur.questions[cur.questions.length-1];
+    q.answers.push({t:{fr:cleanPart(am[1]),en:cleanPart(am[1]),ar:cleanPart(am[2])},correct:q.answers.length===0});
+    return;
+   }
+   if(extractFlagParts(ln))return;
+  }
+  /* speaker names in dialogues: Mohammed : then a trilingual reply */
+  if(!/🇫🇷|🇺🇸|🇸🇾/.test(ln)){
+   var sp=ln.match(/^([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ\s]{1,28})\s*:\s*$/);
+   if(sp){flushTri();speaker=sp[1].trim();return}
+  }
+  /* numbered vocabulary label: 1. Se réveiller – الاستيقاظ */
+  var vocab=ln.match(/^\d+\.\s*([^–—-]{2,90})\s*[–—-]\s*(.+)$/);
+  if(vocab&&!/🇫🇷|🇺🇸|🇸🇾/.test(ln)&&/[A-Za-zÀ-ÿ]/.test(vocab[1])&&/[\u0600-\u06FF]/.test(vocab[2])){
+   flushTri();
+   var vs={src:cleanPart(vocab[1]),tr:cleanPart(vocab[2]),sl:'fr'};
+   if(pendingImg){vs.img=pendingImg;pendingImg=''}
+   ensure().sents.push(vs);
+   return;
+  }
+  var parts=extractFlagParts(ln);
+  if(parts){
+   var keys=['fr','ar','en'].filter(function(k){return parts[k]});
+   if(keys.length>=2){
+    flushTri();
+    triBuf={fr:parts.fr||'',ar:parts.ar||'',en:parts.en||''};
+    flushTri();
+    return;
+   }
+   var starts=ln.replace(/^[*\\\s]+/,'').match(/^(🇫🇷|🇸🇾|🇺🇸)/);
+   if(starts){
+    var key=starts[1]==='🇫🇷'?'fr':starts[1]==='🇸🇾'?'ar':'en';
+    if(triBuf&&triBuf[key])flushTri();
+    triBuf=triBuf||{fr:'',ar:'',en:''};
+    triBuf[key]=parts[key]||'';
+    if(triBuf.fr&&triBuf.ar&&triBuf.en)flushTri();
     return;
    }
   }
-  var m=ln.match(/🇫🇷\s*(.+?)\s*🇺🇸\s*(.+?)\s*🇸🇾\s*(.+)/);
-  if(m){ensure().sents.push({src:m[1].trim(),tr:m[3].trim()+' — '+m[2].trim(),sl:'fr'});return}
-  var m2=ln.match(/🇫🇷\s*(.+?)\s*🇸🇾\s*(.+)/);
-  if(m2){ensure().sents.push({src:m2[1].trim(),tr:m2[2].trim(),sl:'fr'});return}
+  flushTri();
   if(/^[!#|]/.test(ln)||/^https?:/.test(ln))return;
-  if(/[A-Za-zÀ-ÿ]/.test(ln)&&!/[\u0600-\u06FF]/.test(ln))ensure().sents.push({src:ln,tr:'',sl:'fr'});
+  if(/^(مثال|اختبر معلوماتك|تصحيح الاختبار)\s*:?/.test(ln))return;
+  if(/[A-Za-zÀ-ÿ]/.test(ln)&&!/[\u0600-\u06FF]/.test(ln)){
+   var lon={src:ln,tr:'',sl:'fr'};
+   if(pendingImg){lon.img=pendingImg;pendingImg=''}
+   ensure().sents.push(lon);
+  }
  });
+ flushTri();
  return lessons.filter(function(l){return l.sents.length||(l.quiz&&l.questions.length)});
 };
 window.toggleImportBox=function(){
@@ -1174,7 +1256,7 @@ window.toggleAddSents=function(){
 };
 window.openAddSents=function(id){
  openSheet('<h3 style="margin:2px 0 8px">＋ '+T('إضافة عبارات','Ajouter des phrases','Add sentences')+'</h3>'+
- '<div class="row" style="align-items:center;margin-bottom:4px"><span class="small" style="flex:1">'+T('نموذج: 🇫🇷 fr 🇺🇸 en 🇸🇾 ar','Format : 🇫🇷🇺🇸🇸🇾','Format: 🇫🇷🇺🇸🇸🇾')+'</span><button class="iconbtn" onclick="copyTemplate(this)">📋 '+T('نموذج','modèle','template')+'</button><button class="iconbtn" onclick="showTemplate(this)">👁</button><button class="iconbtn" onclick="copyQuizTemplate(this)">📋🎯</button><button class="iconbtn" onclick="showQuizTemplate(this)">👁🎯</button></div>'+
+ '<div class="row" style="align-items:center;margin-bottom:4px"><span class="small" style="flex:1">'+T('نموذج: 🇫🇷 fr 🇺🇸 en 🇸🇾 ar','Format : 🇫🇷🇺🇸🇸🇾','Format: 🇫🇷🇺🇸🇸🇾')+'</span><button class="iconbtn" onclick="copyTemplate(this)">📋 '+T('نموذج','modèle','template')+'</button><button class="iconbtn" onclick="showTemplate(this)">👁</button><button class="iconbtn" onclick="copyQuizTemplate(this)">📋🎯</button><button class="iconbtn" onclick="showQuizTemplate(this)">👁🎯</button><button class="iconbtn" onclick="copyLongTemplate(this)">📋📖</button><button class="iconbtn" onclick="showLongTemplate(this)">👁📖</button></div>'+
  '<textarea class="field" id="addSentsText" rows="6" dir="auto" placeholder="'+T('الصق عبارات هنا — كل سطر عبارة','Colle les phrases','Paste sentences')+'"></textarea>'+
  '<div class="row" style="margin-top:8px"><button class="btn main" onclick="addSentsToLesson(\''+id+'\')">✓ '+T('أضف للدرس','Ajouter','Add')+'</button></div>');
 };
@@ -1240,6 +1322,7 @@ function sentsHtml(sents,tr,pfx){
    flagLoop(k+'f',sn.src,sl,'<span class="srcw" style="font-weight:600">'+wordSpans(sn.src,'s'+i,sl)+'</span>')+
    (enP?flagLoop(k+'e',enP,'en','<span style="color:#a5b4fc">'+esc(enP)+'</span>'):'')+
    (arP?flagLoop(k+'a',arP,'ar','<span style="color:#c4b5fd">'+esc(arP)+'</span>'):'')+
+   (sn.img?'<img src="'+esc(sn.img)+'" onclick="zoomImg(this.src)" style="width:100%;border-radius:10px;margin:6px 0;cursor:zoom-in;background:#fff" loading="lazy" onerror="this.style.display=\'none\'">':'')+
    '<div class="row" style="margin-top:7px">'+
    '<button class="iconbtn" onclick="loopLine(\''+k+'\',this.dataset.t,\''+sl+'\',this)" data-t="'+esc(sn.src)+'">🔁</button>'+
    '<button class="iconbtn" onclick="loopSpeakSlow(\'sns'+(pfx||'')+i+'\',this.dataset.t,\''+sl+'\',this)" data-t="'+esc(sn.src)+'">🐢</button>'+
@@ -1295,6 +1378,88 @@ window.deleteItem=function(kind,id){
 };
 window.TEMPLATE_TEXT='### الدرس 1: العنوان هنا\n\n### 1. اسم الموقف الأول\n\n🇫🇷  🇺🇸  🇸🇾 \n\n🇫🇷  🇺🇸  🇸🇾 \n\n### 2. اسم الموقف الثاني\n\n🇫🇷  🇺🇸  🇸🇾 \n\n🇫🇷  🇺🇸  🇸🇾 \n';
 window.QUIZ_TEMPLATE='### اختبار 1: التعرف على CAF – Découvrir la CAF\n\n؟ 🇫🇷 Que signifie le sigle CAF ? 🇺🇸 What does CAF stand for? 🇸🇾 ماذا يعني اختصار CAF؟\n\n✓ 🇫🇷 Caisse d\u2019Allocations Familiales 🇺🇸 Family Allowances Fund 🇸🇾 صندوق المخصصات العائلية\n\n× 🇫🇷 Caisse d\u2019Assurance Française 🇺🇸 French Insurance Fund 🇸🇾 صندوق التأمين الفرنسي\n\n× 🇫🇷 Centre Administratif Français 🇺🇸 French Administrative Center 🇸🇾 المركز الإداري الفرنسي\n\n؟ 🇫🇷 Où peut-on consulter ses paiements CAF ? 🇺🇸 Where can you check your CAF payments? 🇸🇾 أين يمكنك الاطلاع على مدفوعات CAF؟\n\n✓ 🇫🇷 Dans mon espace personnel CAF 🇺🇸 In my CAF personal account 🇸🇾 في حسابي الشخصي لدى CAF\n\n× 🇫🇷 À la mairie uniquement 🇺🇸 At the town hall only 🇸🇾 في البلدية فقط\n\n× 🇫🇷 À la préfecture uniquement 🇺🇸 At the prefecture only 🇸🇾 في المحافظة فقط\n\n؟ 🇫🇷 Que signifie « allocataire » ? 🇺🇸 What does benefit recipient mean? 🇸🇾 ماذا تعني كلمة «مستفيد من المساعدات»؟\n\n✓ 🇫🇷 Une personne qui reçoit des prestations de la CAF 🇺🇸 A person who receives CAF benefits 🇸🇾 شخص يحصل على مساعدات من CAF\n\n× 🇫🇷 Un employé de banque 🇺🇸 A bank employee 🇸🇾 موظف بنك\n\n× 🇫🇷 Un agent de mairie 🇺🇸 A town hall employee 🇸🇾 موظف بلدية\n\n؟ 🇫🇷 Que signifie « dossier incomplet » ? 🇺🇸 What does incomplete application mean? 🇸🇾 ماذا يعني «ملف غير مكتمل»؟\n\n✓ 🇫🇷 Il manque un ou plusieurs documents 🇺🇸 One or more documents are missing 🇸🇾 هناك وثيقة أو أكثر ناقصة\n\n× 🇫🇷 Le dossier est accepté 🇺🇸 The application is accepted 🇸🇾 تم قبول الملف\n\n× 🇫🇷 Le paiement est effectué 🇺🇸 The payment has been made 🇸🇾 تم دفع المبلغ\n\n؟ 🇫🇷 Que signifie « signaler un changement de situation » ? 🇺🇸 What does report a change in circumstances mean? 🇸🇾 ماذا يعني «الإبلاغ عن تغيير في الوضع»؟\n\n✓ 🇫🇷 Informer la CAF d\u2019un changement personnel ou familial 🇺🇸 Inform CAF about a personal or family change 🇸🇾 إبلاغ CAF بتغيير شخصي أو عائلي\n\n× 🇫🇷 Demander un nouveau passeport 🇺🇸 Apply for a new passport 🇸🇾 طلب جواز سفر جديد\n\n× 🇫🇷 Changer de banque 🇺🇸 Change banks 🇸🇾 تغيير البنك\n\n؟ 🇫🇷 Que signifie « paiement suspendu » ? 🇺🇸 What does payment suspended mean? 🇸🇾 ماذا يعني «تعليق الدفع»؟\n\n✓ 🇫🇷 Le versement est temporairement arrêté 🇺🇸 The payment is temporarily stopped 🇸🇾 تم إيقاف التحويل مؤقتاً\n\n× 🇫🇷 Le paiement a augmenté 🇺🇸 The payment has increased 🇸🇾 زادت قيمة المساعدة\n\n× 🇫🇷 Le dossier est automatiquement accepté 🇺🇸 The application is automatically accepted 🇸🇾 تم قبول الملف تلقائياً\n';
+window.LONG_TEMPLATE=[
+"### الدرس 1: الأفعال الانعكاسية الشائعة في الفرنسية",
+"",
+"Les verbes pronominaux courants – Common reflexive verbs",
+"",
+"### 1. أهم الضمائر الانعكاسية",
+"",
+"* 🇫🇷 Je me – 🇸🇾 نفسي / لي – 🇺🇸 Myself",
+"* 🇫🇷 Tu te – 🇸🇾 نفسك – 🇺🇸 Yourself",
+"* 🇫🇷 Il se – 🇸🇾 نفسه – 🇺🇸 Himself",
+"",
+"### 2. أفعال انعكاسية شائعة في الحياة اليومية",
+"",
+"![صورة توضيحية](https://example.com/image.jpg)",
+"",
+"1. Se réveiller – الاستيقاظ",
+"",
+"🇫🇷 Je me réveille à sept heures.",
+"",
+"🇸🇾 أستيقظ الساعة السابعة.",
+"",
+"🇺🇸 I wake up at seven.",
+"",
+"2. Se lever – النهوض",
+"",
+"🇫🇷 Je me lève tôt.",
+"",
+"🇸🇾 أنهض باكراً.",
+"",
+"🇺🇸 I get up early.",
+"",
+"### 3. حوار يومي",
+"",
+"Mohammed :",
+"",
+"🇫🇷 À quelle heure tu te réveilles ?",
+"",
+"🇸🇾 بأي ساعة بتفيق؟",
+"",
+"🇺🇸 What time do you wake up?",
+"",
+"Ali :",
+"",
+"🇫🇷 Je me réveille à six heures et demie.",
+"",
+"🇸🇾 بفيق الساعة ستة ونص.",
+"",
+"🇺🇸 I wake up at half past six.",
+"",
+"### 4. اختبار سريع – Quiz",
+"",
+"1. 🇫🇷 Que signifie « se réveiller » ?",
+"",
+"🇸🇾 الاستيقاظ / ارتداء الملابس / الجلوس",
+"",
+"To wake up — الاستيقاظ",
+"",
+"To get dressed — ارتداء الملابس",
+"",
+"To sit down — الجلوس",
+"",
+"2. 🇫🇷 Complétez : Je ___ lave.",
+"",
+"🇸🇾 me / te / se",
+"",
+"me — me",
+"",
+"te — te",
+"",
+"se — se",
+""].join('\n');
+window.copyLongTemplate=function(btn){copySentText(LONG_TEMPLATE,btn)};
+window.showLongTemplate=function(btn){
+ var ex=document.getElementById('tplView');
+ if(ex){ex.remove();return}
+ var d=document.createElement('pre');
+ d.id='tplView';
+ d.dir='auto';
+ d.style.cssText='white-space:pre-wrap;background:#0e1230;border:1px solid #8b5cf655;border-radius:10px;padding:10px;font-size:.82rem;margin:4px 0;color:#c4b5fd;user-select:text';
+ d.textContent=LONG_TEMPLATE;
+ btn.parentNode.parentNode.insertBefore(d,btn.parentNode.nextSibling);
+};
 window.copyQuizTemplate=function(btn){copySentText(QUIZ_TEMPLATE,btn)};
 window.showQuizTemplate=function(btn){
  var ex=document.getElementById('tplView');
@@ -2128,7 +2293,7 @@ window.exportAllLib=function(){
    return {name:l.name,sents:(l.sents||[]).map(function(s){
     var o={};
     if(s.sec)o.sec=s.sec;
-    else{o.src=s.src;if(s.tr)o.tr=s.tr;if(s.sl)o.sl=s.sl}
+    else{o.src=s.src;if(s.tr)o.tr=s.tr;if(s.sl)o.sl=s.sl;if(s.img)o.img=s.img}
     return o;
    })};
   })};
@@ -2167,7 +2332,7 @@ window.doImportAll=function(){
   var newLessons=(of.lessons||[]).map(function(ol){
    return {id:uid(),name:ol.name||T('درس','Leçon','Lesson'),tr:'ar',created:Date.now(),sents:(ol.sents||[]).map(function(s){
     if(s.sec)return{sec:s.sec};
-    return{src:s.src||'',tr:s.tr||'',sl:s.sl||'fr'};
+    var oo={src:s.src||'',tr:s.tr||'',sl:s.sl||'fr'};if(s.img)oo.img=s.img;return oo;
    }).filter(function(s){return s.sec||s.src})};
   });
   if(!ex){
