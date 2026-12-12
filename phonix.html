@@ -120,6 +120,8 @@ select.field{width:auto;background:#101828;color:#eaf1ff}
 <body>
 <header>
 <h1 id="apptitle">🎧 Phonix</h1>
+<button class="hdrbtn" onclick="exportPhonixBackup()" title="Export">💾</button>
+<button class="hdrbtn" onclick="document.getElementById('backupFile').click()" title="Import">📥</button>
 <button class="hdrbtn" id="langBtn" onclick="cycleUiLang()">🌐</button>
 <button class="hdrbtn" onclick="openVoiceSheet()">🗣</button>
 </header>
@@ -143,6 +145,7 @@ select.field{width:auto;background:#101828;color:#eaf1ff}
 <div class="sheetback" id="sheetback" onclick="closeSheet()"></div>
 <section class="sheet" id="sheet"></section>
 <div class="toast" id="toast"></div>
+<input type="file" id="backupFile" accept=".json,application/json" hidden>
 <script src="js/edge-tts.js"></script>
 <script src="data/vocab.js"></script>
 <script src="data/seedlessons.js"></script>
@@ -666,6 +669,37 @@ window.testVoice=function(lg){
 /* ================== TEXTS SECTION ================== */
 function loadData(){try{return JSON.parse(localStorage.getItem('phonix_data')||'{"folders":[]}')}catch(e){return{folders:[]}}}
 function saveData(d){localStorage.setItem('phonix_data',JSON.stringify(d))}
+function phonixBackupObject(){
+ return {app:'phonix-backup',version:1,exportedAt:new Date().toISOString(),data:loadData(),memo:loadMemo(),scores:getScores(),settings:{ui:uiLang(),voices:{fr:localStorage.getItem('phonix_voice_fr')||'',ar:localStorage.getItem('phonix_voice_ar')||'',en:localStorage.getItem('phonix_voice_en')||''}}};
+}
+function downloadPhonixBackupFallback(txt){
+ var blob=new Blob([txt],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='phonix-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);toast('✓ '+T('تم حفظ النسخة الاحتياطية','Sauvegarde enregistrée','Backup saved'));
+}
+window.exportPhonixBackup=async function(){
+ var txt=JSON.stringify(phonixBackupObject(),null,2),plugins=window.Capacitor&&window.Capacitor.Plugins,fs=plugins&&plugins.Filesystem,share=plugins&&plugins.Share;
+ if(fs&&fs.writeFile){
+  try{
+   var name='phonix-backup-'+new Date().toISOString().slice(0,10)+'.json',r=await fs.writeFile({path:'phonix/'+name,data:txt,directory:'DOCUMENTS',recursive:true});
+   if(share&&share.share)await share.share({title:'Phonix backup',text:T('شارك أو احفظ ملف النسخة','Partage ou enregistre la sauvegarde','Share or save the backup file'),url:r.uri});
+   else toast('✓ '+T('تم حفظ النسخة الاحتياطية','Sauvegarde enregistrée','Backup saved'));
+   return;
+  }catch(e){}
+ }
+ downloadPhonixBackupFallback(txt);
+};
+function mergePhonixLessons(dst,src){(src||[]).forEach(function(x){if(!x)return;if(!x.id)x.id=uid();if(!dst.some(function(y){return y.id===x.id}))dst.push(x)})}
+function mergePhonixFolders(dst,src){(src||[]).forEach(function(x){if(!x)return;if(!x.id)x.id=uid();var old=dst.find(function(y){return y.id===x.id});if(!old)dst.push(x);else mergePhonixLessons(old.lessons||(old.lessons=[]),x.lessons||[])})}
+function mergePhonixMemo(dst,src){var out=dst||{items:[]};out.items=out.items||[];(src&&src.items||[]).forEach(function(x){if(!x)return;var key=x.id||JSON.stringify(x);if(!out.items.some(function(y){return (y.id||JSON.stringify(y))===key}))out.items.push(x)});return out}
+function mergePhonixScores(cur,inc){var out=cur||{};Object.keys(inc||{}).forEach(function(k){if(!out[k]||(inc[k]&&inc[k].s>out[k].s))out[k]=inc[k]});return out}
+window.importPhonixBackupObject=function(x){
+ var incoming=x&&(x.data&&Array.isArray(x.data.folders)?x.data:x);
+ if(!incoming||!Array.isArray(incoming.folders))throw new Error('bad backup');
+ var cur=loadData();mergePhonixFolders(cur.folders||(cur.folders=[]),incoming.folders||[]);saveData(cur);
+ if(x.memo)localStorage.setItem('phonix_memo',JSON.stringify(mergePhonixMemo(loadMemo(),x.memo)));
+ if(x.scores)localStorage.setItem('phonix_scores',JSON.stringify(mergePhonixScores(getScores(),x.scores)));
+ if(x.settings){if(x.settings.ui)localStorage.setItem('phonix_ui',x.settings.ui);if(x.settings.voices)['fr','ar','en'].forEach(function(lg){if(x.settings.voices[lg]){localStorage.setItem('phonix_voice_'+lg,x.settings.voices[lg]);localStorage.setItem('edge_voice_'+lg,x.settings.voices[lg])}})}
+ render();toast('✓ '+T('تم استيراد النسخة ودمجها دون حذف الحالي','Sauvegarde importée et fusionnée','Backup imported and merged'));
+};
 var textState={folder:null,lesson:null};
 var pasteAnalysis=null;
 
@@ -2974,6 +3008,7 @@ document.addEventListener('DOMContentLoaded',function(){
  render();
 });
 if(document.readyState!=='loading'){seedLessons();render();}
+document.getElementById('backupFile').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var input=this,r=new FileReader();r.onload=function(){try{importPhonixBackupObject(JSON.parse(String(r.result||'{}')))}catch(e){toast(T('ملف النسخة غير صالح','Fichier invalide','Invalid backup file'))}input.value=''};r.readAsText(f,'utf-8')};
 </script>
 </body>
 </html>
