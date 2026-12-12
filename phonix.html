@@ -1067,6 +1067,56 @@ function renderLessonView(v){
  v.innerHTML=h;
 }
 /* parse pasted lessons: splits on ### headers, flag triplets per line */
+
+function quizNormText(x){
+ return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.,!?;:'’"«»()\-—–_]/g,' ').replace(/\s+/g,' ').trim();
+}
+function quizSimText(a,b){
+ a=quizNormText(a).replace(/^(to|le|la|les)\s+/,'');
+ b=quizNormText(b).replace(/^(to|le|la|les)\s+/,'');
+ if(!a||!b)return 0;
+ if(a===b)return 1;
+ if(a.indexOf(b)>=0||b.indexOf(a)>=0)return .86;
+ var aa=a.split(' '),bb=b.split(' '),hit=0;
+ aa.forEach(function(w){if(bb.indexOf(w)>=0)hit++});
+ return hit/Math.max(aa.length,bb.length);
+}
+async function inferRichQuizAnswers(ls){
+ var changed=false;
+ for(var qi=0;qi<(ls.questions||[]).length;qi++){
+  var q=ls.questions[qi];
+  if(!q||!q.inferCorrect||!q.answers||!q.answers.length)continue;
+  var best=-1,bestScore=0,frq=(q.q&&q.q.fr)||'';
+  var quotedAr=frq.match(/«\s*([^»]*[\u0600-\u06FF][^»]*)\s*»/);
+  if(quotedAr){
+   var target=quizNormText(quotedAr[1]);
+   q.answers.forEach(function(a,i){var sc=quizSimText((a.t&&a.t.ar)||'',target);if(sc>bestScore){bestScore=sc;best=i}});
+  }
+  if(best<0||bestScore<.45){
+   var quoted=frq.match(/«\s*([^»]+)\s*»/);
+   if(/que signifie/i.test(frq)&&quoted){
+    var enTr='',arTr='';
+    try{enTr=await translateText(quoted[1],'fr','en')||''}catch(e){}
+    try{arTr=await translateText(quoted[1],'fr','ar')||''}catch(e2){}
+    q.answers.forEach(function(a,i){
+     var t=a.t||{};
+     var sc=Math.max(quizSimText(t.en||'',enTr),quizSimText(t.ar||'',arTr),quizSimText(t.fr||'',quoted[1])*.9);
+     if(sc>bestScore){bestScore=sc;best=i}
+    });
+   }
+  }
+  if(best<0)best=0;
+  q.answers.forEach(function(a,i){var cor=i===best;if(!!a.correct!==cor)changed=true;a.correct=cor});
+ }
+ return changed;
+}
+window.correctQuizLessonAnswers=function(id){
+ var d=loadData(),ls=null;
+ d.folders.forEach(function(f){(f.lessons||[]).forEach(function(x){if(x.id===id)ls=x})});
+ if(!ls)return;
+ inferRichQuizAnswers(ls).then(function(changed){if(changed)saveData(d)}).catch(function(){});
+};
+
 window.parseLessonsText=function(txt){
  var lessons=[],cur=null,pendingImg='',speaker='',triBuf=null;
  function ensure(){
@@ -1159,7 +1209,7 @@ window.parseLessonsText=function(txt){
    if(rq&&/🇫🇷/.test(rq[1])){
     flushTri();
     var qp=triParse(rq[1]);
-    cur.questions.push({q:qp,answers:[]});
+    cur.questions.push({q:qp,answers:[],inferCorrect:true});
     return;
    }
    var am=ln.match(/^([^—–]{2,160})\s*[—–-]\s*([^—–]{2,160})$/);
@@ -1231,7 +1281,9 @@ window.importLessons=function(fid){
  var n=0;
  parsed.forEach(function(pl,i){
   var nm=pl.name||(T('درس','Leçon','Lesson')+' '+((f.lessons||[]).length+i+1));
-  f.lessons=(f.lessons||[]).concat([{id:uid(),name:nm,sents:pl.sents,tr:'ar',created:Date.now(),quiz:pl.quiz||false,questions:pl.questions||[]}]);
+  var newLs={id:uid(),name:nm,sents:pl.sents,tr:'ar',created:Date.now(),quiz:pl.quiz||false,questions:pl.questions||[]};
+  f.lessons=(f.lessons||[]).concat([newLs]);
+  if(newLs.quiz)setTimeout(function(){correctQuizLessonAnswers(newLs.id)},50);
   n++;
  });
  saveData(d);
@@ -1672,13 +1724,61 @@ window.saveAiLesson=function(){
  toast('✓ '+T('حُفظ الدرس في ','Leçon enregistrée dans ','Lesson saved in ')+folder.name);
 };
 
+
+function pasteLooksLikeTemplate(text){
+ return /^#{2,4}\s/m.test(text)&&/🇫🇷|🇸🇾|🇺🇸/.test(text);
+}
+function pasteQuizPreviewHtml(pl){
+ var h='';
+ (pl.questions||[]).forEach(function(q,qi){
+  function line(txt,lang){
+   if(!txt)return '';
+   return '<div class="langline" dir="auto" style="display:flex;align-items:flex-start;gap:7px;margin:3px 0"><span style="flex:0">'+(lang==='fr'?'🇫🇷':lang==='en'?'🇺🇸':'🇸🇾')+'</span><span style="flex:1">'+esc(txt)+'</span></div>';
+  }
+  h+='<div class="sent"><b>❓ '+(qi+1)+'</b>'+line(q.q.fr,'fr')+line(q.q.en,'en')+line(q.q.ar,'ar');
+  (q.answers||[]).forEach(function(a){
+   var t=a.t||{};
+   h+='<div class="small" style="margin:4px 0;padding:5px;border-radius:8px;background:'+(a.correct?'#16a34a22':'#ffffff10')+'">'+(a.correct?'✓':'•')+' '+esc(t.fr||t.en||t.ar||'')+(t.ar&&t.ar!==t.fr?' — '+esc(t.ar):'')+'</div>';
+  });
+  h+='</div>';
+ });
+ return h;
+}
+function pasteTemplateHtml(lessons){
+ var h='<div class="card"><div class="row" style="align-items:center"><b style="flex:1">'+T('نموذج دروس مرتب','Modèle de leçons organisé','Organized lesson template')+' — '+lessons.length+' '+T('درس','leçons','lessons')+'</b></div>'+
+  '<div class="row" style="margin:6px 0"><button class="btn pink" onclick="listenAllPaste()">🔊 '+T('استمع للنص كاملاً','Écouter tout','Listen to all')+'</button></div>'+
+  '<div class="row" style="margin:6px 0"><button class="btn main" onclick="savePasteLesson()">💾 '+T('احفظ في مجلد','Sauvegarder','Save to folder')+'</button></div></div>';
+ lessons.forEach(function(pl,li){
+  var cnt=pl.quiz?((pl.questions||[]).length+' '+T('سؤال','questions','questions')):(pl.sents.filter(function(x){return x.src}).length+' '+T('عبارة','phrases','sentences'));
+  h+='<div class="card"><b>'+(pl.quiz?'🎯':'📘')+' '+esc(pl.name||('درس '+(li+1)))+'</b><div class="small" style="margin:3px 0 7px">'+cnt+'</div>';
+  h+=pl.quiz?pasteQuizPreviewHtml(pl):sentsHtml(pl.sents,'ar','pt'+li);
+  h+='</div>';
+ });
+ return h;
+}
+function uniqueLessonName(folder,base){
+ var name=base||T('درس','Leçon','Lesson'),out=name,n=2;
+ while((folder.lessons||[]).some(function(l){return l.name===out})){out=name+' '+n;n++}
+ return out;
+}
+
 window.analyzePaste=function(){
  var box=document.getElementById('pastebox');
  var text=(box?box.value:'').trim();
  if(!text){toast(T('الصق نصاً أولاً','Colle un texte','Paste a text first'));return}
  var tl=document.getElementById('trTarget').value;
- var sents=splitSentences(text);
  var out=document.getElementById('analysisBox');
+ if(pasteLooksLikeTemplate(text)){
+  var parsedTpl=parseLessonsText(text);
+  if(parsedTpl.length){
+   var flat=[];
+   parsedTpl.forEach(function(pl){(pl.sents||[]).forEach(function(sn){if(sn.src)flat.push({src:sn.src,tr:sn.tr||'',sl:sn.sl||'fr'})})});
+   pasteAnalysis={sents:flat,sl:'fr',tl:tl,lessons:parsedTpl};
+   out.innerHTML=pasteTemplateHtml(parsedTpl);
+   return;
+  }
+ }
+ var sents=splitSentences(text);
  out.innerHTML='<div class="card small">⏳ '+T('جارٍ التحليل والترجمة…','Analyse…','Analyzing…')+'</div>';
  var sl=detectLang(text);
  var results=[];
@@ -1728,18 +1828,26 @@ function listenSequence(items,key){
 window.savePasteLesson=function(){
  if(!pasteAnalysis)return;
  var d=loadData();
- if(!d.folders.length){
-  var nm=prompt(T('أنشئ مجلداً أولاً — الاسم:','Crée un dossier — nom :','Create a folder — name:'))||T('دروسي','Mes textes','My texts');
-  d.folders.push({id:uid(),name:nm,lessons:[]});
+ var folder=chooseFolderForGeneratedLesson(d);
+ if(!folder)return;
+ folder.lessons=folder.lessons||[];
+ if(pasteAnalysis.lessons&&pasteAnalysis.lessons.length){
+  var first=null,added=0;
+  pasteAnalysis.lessons.forEach(function(pl){
+   var base=pl.name||(T('درس','Leçon','Lesson')+' '+(folder.lessons.length+1));
+   var ls={id:uid(),name:uniqueLessonName(folder,base),sents:pl.sents||[],tr:'ar',created:Date.now(),quiz:pl.quiz||false,questions:pl.questions||[]};
+   folder.lessons.push(ls);if(!first)first=ls;if(ls.quiz)setTimeout(function(){correctQuizLessonAnswers(ls.id)},50);added++;
+  });
+  saveData(d);
+  if(first){textState.folder=folder.id;textState.lesson=first.id;showTab('texts')}
+  toast('✓ '+added+' '+T('درس انحفظ في ','leçons sauvegardées dans ','lessons saved in ')+folder.name);
+  return;
  }
- var opts='';
- d.folders.forEach(function(f,i){opts+=(i+1)+') '+f.name+'\n'});
- var pick=prompt(T('اختر المجلد بالرقم:','Choisis le dossier :','Pick folder number:')+'\n'+opts,'1');
- var fi=Math.max(0,(parseInt(pick,10)||1)-1);
- if(!d.folders[fi])fi=0;
- var nm2=prompt(T('اسم الدرس:','Nom de la leçon :','Lesson name:'),pasteAnalysis.sents[0].src.slice(0,40))||('درس '+(d.folders[fi].lessons.length+1));
- d.folders[fi].lessons.push({id:uid(),name:nm2,sents:pasteAnalysis.sents,tr:pasteAnalysis.tl,created:Date.now()});
+ var nm2=prompt(T('اسم الدرس:','Nom de la leçon :','Lesson name:'),pasteAnalysis.sents[0].src.slice(0,40))||('درس '+(folder.lessons.length+1));
+ var lesson={id:uid(),name:uniqueLessonName(folder,nm2),sents:pasteAnalysis.sents,tr:pasteAnalysis.tl,created:Date.now()};
+ folder.lessons.push(lesson);
  saveData(d);
+ textState.folder=folder.id;textState.lesson=lesson.id;showTab('texts');
  toast('✓ '+T('انحفظ','Sauvegardé','Saved'));
 };
 /* ================== PHONETICS SECTION ================== */
