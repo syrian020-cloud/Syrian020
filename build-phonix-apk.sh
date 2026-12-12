@@ -67,7 +67,7 @@ s = open(p).read()
 s = s.replace('import com.getcapacitor.BridgeActivity;',
               'import com.getcapacitor.BridgeActivity;\nimport com.syrian020.tts.EdgeTtsPlugin;')
 s = re.sub(r'(public class MainActivity extends BridgeActivity \{)',
-           r'\1\n    @Override\n    public void onCreate(android.os.Bundle savedInstanceState) {\n        registerPlugin(EdgeTtsPlugin.class);\n        super.onCreate(savedInstanceState);\n    }', s)
+           r'\1\n    @Override\n    public void onCreate(android.os.Bundle savedInstanceState) {\n        registerPlugin(EdgeTtsPlugin.class);\n        super.onCreate(savedInstanceState);\n    }\n    @Override\n    public void onBackPressed() {\n        getBridge().getWebView().evaluateJavascript("(window.phonixBack?window.phonixBack():false)", result -> {\n            if (!"true".equals(result)) {\n                moveTaskToBack(true);\n            }\n        });\n    }', s)
 open(p, 'w').write(s)
 PYEOF
 fi

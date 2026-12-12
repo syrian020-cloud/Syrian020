@@ -726,17 +726,17 @@ function renderLessonView(v){
  if(!ls){textState.lesson=null;libRender();return}
  var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="textState.lesson=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">📝 '+esc(ls.name)+'</h3></div>';
  h+='<div class="row" style="margin:6px 0;flex-wrap:wrap"><button class="btn pink" onclick="listenAllLesson(\''+ls.id+'\')">🔁 '+T('استمع','Écouter','Listen')+'</button><button class="btn" onclick="startLG(\''+ls.id+'\',\'dictee\')">🎧✍️ '+T('إملاء','Dictée','Dictation')+'</button><button class="btn" onclick="startLG(\''+ls.id+'\',\'order\')">🔀 '+T('رتب','Ordre','Order')+'</button><button class="btn" onclick="startLG(\''+ls.id+'\',\'mcq\')">🎯 '+T('ترجمة','Traduction','Translation')+'</button></div>';
- h+=sentsHtml(ls.sents,ls.tr);
+ h+=sentsHtml(ls.sents,ls.tr,ls.id);
  v.innerHTML=h;
 }
-function sentsHtml(sents,tr){
+function sentsHtml(sents,tr,pfx){
  var h='';
  sents.forEach(function(sn,i){
   var sl=sn.sl||'fr';
   h+='<div class="sent"><div class="src" dir="auto">'+wordSpans(sn.src,'s'+i,sl)+'</div>'+
    (sn.tr?'<div class="trg" dir="auto">'+esc(sn.tr)+'</div>':'')+
    '<div class="row" style="margin-top:7px">'+
-   '<button class="iconbtn" onclick="loopLine(\'sn'+i+'|'+esc(sn.src.slice(0,20))+'\',this.dataset.t,\''+sl+'\',this)" data-t="'+esc(sn.src)+'">🔁</button>'+
+   '<button class="iconbtn" onclick="loopLine(\'sn'+(pfx||'')+i+'\',this.dataset.t,\''+sl+'\',this)" data-t="'+esc(sn.src)+'">🔁</button>'+
    '<button class="iconbtn" onclick="openTrain(this.dataset.t,\''+sl+'\')" data-t="'+esc(sn.src)+'">🎤</button>'+
    '</div></div>';
  });
@@ -2263,6 +2263,21 @@ window.lgCheckMcq=function(btn,val){
  }
 };
 window.renderLG=renderLG;
+
+/* ===== android hardware back ===== */
+window.phonixBack=function(){
+ try{
+  stopAll();
+  if(window.lgState){lgState=null;libRender();return true}
+  if(textState.lesson){textState.lesson=null;libRender();return true}
+  if(textState.folder){textState.folder=null;libRender();return true}
+  if(typeof accState!=='undefined'&&accState.view!=='home'&&accState.view){accState.view='home';if(window.renderAccentsTab)renderAccentsTab();return true}
+  if(typeof phonState!=='undefined'&&phonState.view!=='home'){phonState.view='home';phonState.sound=null;renderPhon();return true}
+  var act=document.querySelector('nav#tabs button.on');
+  if(act&&act.dataset.tab!=='texts'){showTab('texts');return true}
+ }catch(e){}
+ return false;
+};
 
 /* ================== BOOT ================== */
 function showTab(t){
