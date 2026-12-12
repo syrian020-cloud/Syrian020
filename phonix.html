@@ -2761,6 +2761,64 @@ window.lgPadFull=function(){
  lgPadWireCanvas(document.getElementById('lgfullcv'));
  lgPadSyncText();
 };
+/* quiz writing pad — navigate quiz questions, hidden loop, eye reveal */
+var qzPad={idx:0,shown:false};
+function qzPadFr(i){
+ var g=quizState;var q=g.pool[i];
+ return (q.q.fr||q.q.ar||q.q.en)||'';
+}
+function qzPadCor(i){
+ var g=quizState;var q=g.pool[i];
+ var cor=(q.answers||[]).filter(function(a){return a.correct})[0];
+ return cor?((cor.t.fr||cor.t.ar||cor.t.en)||''):'';
+}
+function qzPadSync(){
+ var t=document.getElementById('qzpadtext');
+ if(t){
+  var cor=qzPadCor(qzPad.idx);
+  t.innerHTML=esc(qzPadFr(qzPad.idx))+(cor?'<div style="color:var(--mint);font-size:1rem;margin-top:5px">\u2713 '+esc(cor)+'</div>':'');
+  t.style.display=qzPad.shown?'block':'none';
+ }
+}
+window.qzPadOpen=function(){
+ var old=document.getElementById('qzpadfull');
+ if(old)old.remove();
+ if(!quizState)return;
+ qzPad.idx=quizState.idx;qzPad.shown=false;
+ var ov=document.createElement('div');
+ ov.id='qzpadfull';
+ ov.style.cssText='position:fixed;inset:0;z-index:1000;background:#0a0d1f;display:flex;flex-direction:column;padding:10px';
+ ov.innerHTML='<div class="row" style="align-items:center;gap:6px;margin-bottom:6px">'+
+  '<button class="iconbtn" style="font-size:1.2rem" onclick="qzPadNav(-1)">\u23ee</button>'+
+  '<b style="flex:1;color:#c4b5fd;text-align:center">\u270f\ufe0f '+T('تدرّب على الكتابة','Entraîne-toi à écrire','Practice writing')+'</b>'+
+  '<button class="iconbtn" style="font-size:1.2rem" onclick="qzPadEye()">\U0001f441</button>'+
+  '<button class="iconbtn" style="font-size:1.2rem" onclick="qzPadClear()">\U0001f9fd</button>'+
+  '<button class="iconbtn" style="font-size:1.2rem" onclick="qzPadNav(1)">\u23ed</button>'+
+  '<button class="iconbtn" style="font-size:1.2rem" onclick="stopAll();document.getElementById(\'qzpadfull\').remove()">\u2715</button></div>'+
+  '<div id="qzpadtext" dir="ltr" style="display:none;text-align:center;font-size:1.15rem;font-weight:700;color:#e0e7ff;margin-bottom:8px"></div>'+
+  '<div style="position:relative;flex:1;background:#fff;border-radius:14px;overflow:hidden">'+
+  '<canvas id="qzpadcv" style="display:block;width:100%;height:100%;touch-action:none"></canvas></div>';
+ document.body.appendChild(ov);
+ lgPadWireCanvas(document.getElementById('qzpadcv'));
+ qzPadSync();
+ loopSpeak('qzpad',qzPadFr(qzPad.idx),'fr');
+};
+window.qzPadNav=function(d){
+ if(!quizState)return;
+ var n=(qzPad.idx+d+quizState.pool.length)%quizState.pool.length;
+ qzPad.idx=n;qzPad.shown=false;
+ qzPadSync();
+ stopAll();
+ loopSpeak('qzpad',qzPadFr(n),'fr');
+};
+window.qzPadEye=function(){
+ qzPad.shown=!qzPad.shown;
+ qzPadSync();
+};
+window.qzPadClear=function(){
+ var cv=document.getElementById('qzpadcv');
+ if(cv)cv.getContext('2d').clearRect(0,0,cv.width,cv.height);
+};
 window.lgPick=function(ci){
  var g=lgState;if(!g)return;
  var btn=document.getElementById('lgc'+ci);
@@ -2832,7 +2890,7 @@ function renderQuiz(){
  var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="quizState=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">🎯 '+esc(g.ls.name)+'</h3></div>'+
  '<div class="small" style="text-align:center">'+(g.idx+1)+' / '+total+' — ⭐ '+g.score+'</div><div class="bar" style="margin:6px 0"><i style="width:'+Math.round(g.idx/total*100)+'%"></i></div>';
  var qloop=q.q.fr||quizTxt(q.q);
- h+='<div class="card" style="padding:14px"><div class="row" style="justify-content:center;margin:4px 0"><button class="btn pink" onclick="loopSpeak(\'qzloop\','+jsq(qloop)+',\'fr\')">🇫🇷🔁</button><button class="btn" onclick="speakText('+jsq(qloop)+',\'fr\')">🔊</button><button class="btn" onclick="speakSlowText('+jsq(qloop)+',\'fr\')">🐢</button></div><div dir="auto" style="font-size:1.1rem;font-weight:700;text-align:center;margin:8px 0">'+esc(quizTxt(q.q))+'</div>';
+ h+='<div class="card" style="padding:14px"><div class="row" style="justify-content:center;margin:4px 0"><button class="btn pink" onclick="loopSpeak(\'qzloop\','+jsq(qloop)+',\'fr\')">🇫🇷🔁</button><button class="btn" onclick="qzPadOpen()">📓</button><button class="btn" onclick="speakSlowText('+jsq(qloop)+',\'fr\')">🐢</button></div><div dir="auto" style="font-size:1.1rem;font-weight:700;text-align:center;margin:8px 0">'+esc(quizTxt(q.q))+'</div>';
  q._shuffled.forEach(function(a,ai){
   var afr=(a.t&&(a.t.fr||a.t.ar||a.t.en))||'';
   h+='<div class="row" style="align-items:center;gap:6px;margin:6px 0">'+
