@@ -635,6 +635,50 @@ window.openWordPage=function(word,lang){
 };
 window.closeWordPage=function(){stopAll();wordDetailSeq++;wordDetailState=null;var x=document.getElementById('wordpage');if(x)x.remove()};
 window.retryWordDetail=function(){if(wordDetailState)openWordPage(wordDetailState.word,wordDetailState.lang)};
+function wordDetailLessonSents(d){
+ var out=[];
+ function triLine(tri,sec,form){
+  if(!tri||!wpHasTri(tri))return;
+  if(sec)out.push({sec:sec});
+  var src=tri.fr||tri.en||tri.ar;
+  if(form)src=form+(src?' — '+src:'');
+  out.push({src:src,tr:(tri.ar||'')+' — '+(tri.en||''),sl:'fr'});
+ }
+ triLine(d.word,'📖 '+T('المعنى','Sens','Meaning'));
+ if(wpHasTri(d.meaning))triLine(d.meaning);
+ (d.notes||[]).forEach(function(x,i){triLine(x,i?'':'💡 '+T('ملاحظات مهمة','Remarques utiles','Useful notes'))});
+ (d.phrases||[]).forEach(function(x,i){triLine(x,i?'':'💬 '+T('عبارات شائعة في فرنسا','Phrases courantes en France','Common phrases in France'))});
+ (d.conjugations||[]).forEach(function(t){
+  (t.items||[]).forEach(function(x,i){triLine(x.phrase,i?'':'🔀 '+t.tense,x.form)});
+ });
+ return out;
+}
+window.saveWordDetailAsLesson=function(){
+ var st=wordDetailState;
+ if(!st||!st.data)return;
+ var store=loadData();
+ if(!Array.isArray(store.folders))store.folders=[];
+ var menu=store.folders.map(function(f,i){return (i+1)+'. '+f.name}).join('\n'),cur=store.folders.findIndex(function(f){return f.id===textState.folder})+1;
+ var ans=prompt(T('اختر رقم المجلد لحفظ الدرس، أو 0 لمجلد جديد:','Choisis le numéro du dossier, ou 0 pour un nouveau :','Choose a folder number, or 0 for a new one:')+'\n'+(menu||T('لا توجد مجلدات بعد','Aucun dossier','No folders yet'))+'\n0. '+T('مجلد جديد','Nouveau dossier','New folder'),String(cur||1));
+ if(ans===null)return;
+ ans=String(ans).trim();
+ var folder=null;
+ if(ans==='0'||!store.folders.length){
+  var fname=prompt(T('اسم المجلد الجديد:','Nom du nouveau dossier :','New folder name:'),T('كلمات محفوظة','Mots sauvegardés','Saved words'));
+  if(!fname)return;
+  folder={id:uid(),name:fname,lessons:[]};store.folders.push(folder);
+ }else{
+  folder=store.folders[Math.max(0,Math.min(store.folders.length-1,(parseInt(ans,10)||(cur||1))-1))];
+ }
+ var sents=wordDetailLessonSents(st.data);
+ if(!sents.length){toast(T('لا يوجد محتوى للحفظ','Rien à enregistrer','Nothing to save'));return}
+ var base=(st.word||T('درس محدد','Sélection','Selection')).slice(0,70),name=base,n=2;
+ while((folder.lessons||[]).some(function(l){return l.name===name})){name=base+' '+n;n++}
+ folder.lessons=(folder.lessons||[]).concat([{id:uid(),name:name,sents:sents,tr:'ar',created:Date.now()}]);
+ saveData(store);
+ toast('✓ '+T('حُفظ كدرس في ','Enregistré comme leçon dans ','Saved as a lesson in ')+folder.name);
+};
+
 function renderWordPage(){
  var old=document.getElementById('wordpage');if(old)old.remove();
  var st=wordDetailState;if(!st)return;
@@ -658,6 +702,7 @@ function renderWordPage(){
   }else{
    h+='<div class="wpsec"><h3>🔀 '+T('التصريف','Conjugaison','Conjugation')+'</h3><div class="small">'+T('هذه الكلمة ليست فعلاً أو لا تحتاج تصريفاً.','Ce mot n’est pas un verbe ou n’a pas de conjugaison.','This word is not a verb or has no conjugation.')+'</div></div>';
   }
+  h+='<div class="wpsec" style="text-align:center"><button class="btn main" style="width:100%" onclick="saveWordDetailAsLesson()">💾 '+T('حفظ كدرس','Enregistrer comme leçon','Save as lesson')+'</button></div>';
  }
  pg.innerHTML=h;
  document.body.appendChild(pg);
