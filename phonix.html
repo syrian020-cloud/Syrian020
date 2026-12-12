@@ -1028,7 +1028,7 @@ function renderFolderView(v){
  var f=d.folders.filter(function(x){return x.id===textState.folder})[0];
  if(!f){textState.folder=null;libRender();return}
  var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="textState.folder=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">📁 '+esc(f.name)+'</h3><button class="btn main" style="flex:0;padding:4px 10px" onclick="addLesson(\''+f.id+'\')">＋ '+T('درس','Leçon','Lesson')+'</button><button class="btn" style="flex:0;padding:4px 10px" onclick="toggleImportBox()">📥 '+T('لصق','Coller','Paste')+'</button></div>'+
- '<div id="importBox" style="display:none"><div class="row" style="align-items:center;margin:4px 0"><span class="small" style="flex:1">'+T('الصق دروساً بصيغة النموذج — كل ### درس يصبح درساً مستقلاً','Colle des leçons au format modèle','Paste lessons in template format')+'</span><button class="iconbtn" onclick="copyTemplate(this)">📋 '+T('نموذج','modèle','template')+'</button><button class="iconbtn" onclick="showTemplate(this)">👁</button><button class="iconbtn" onclick="copyQuizTemplate(this)">📋🎯</button><button class="iconbtn" onclick="showQuizTemplate(this)">👁🎯</button><button class="iconbtn" onclick="copyLongTemplate(this)">📋📖</button><button class="iconbtn" onclick="showLongTemplate(this)">👁📖</button></div><textarea class="field" id="importText" rows="6" dir="auto" placeholder="### الدرس 1: ..."></textarea><div class="row" style="margin-top:4px"><button class="btn main" onclick="importLessons(\''+f.id+'\')">✓ '+T('استيراد الدروس','Importer','Import lessons')+'</button></div></div>';
+ '<div id="importBox" style="display:none"><div class="row" style="align-items:center;margin:4px 0"><span class="small" style="flex:1">'+T('الصق دروساً بصيغة النموذج — كل ### درس يصبح درساً مستقلاً','Colle des leçons au format modèle','Paste lessons in template format')+'</span><button class="iconbtn" onclick="copyTemplate(this)">📋 '+T('نموذج','modèle','template')+'</button><button class="iconbtn" onclick="showTemplate(this)">👁</button><button class="iconbtn" onclick="copyQuizTemplate(this)">📋🎯</button><button class="iconbtn" onclick="showQuizTemplate(this)">👁🎯</button><button class="iconbtn" onclick="copyLongTemplate(this)">📋📖</button><button class="iconbtn" onclick="showLongTemplate(this)">👁📖</button><button class="iconbtn" onclick="copyHomophoneTemplate(this)">📋🔊</button><button class="iconbtn" onclick="showHomophoneTemplate(this)">👁🔊</button></div><textarea class="field" id="importText" rows="6" dir="auto" placeholder="### الدرس 1: ..."></textarea><div class="row" style="margin-top:4px"><button class="btn main" onclick="importLessons(\''+f.id+'\')">✓ '+T('استيراد الدروس','Importer','Import lessons')+'</button></div></div>';
  h+='<div class="tilegrid">';
  (f.lessons||[]).forEach(function(ls){
   var cnt=ls.quiz?((ls.questions||[]).length+' '+T('سؤال','questions','questions')):(ls.sents.length+' '+T('عبارة','phrases','sentences'));
@@ -1200,6 +1200,61 @@ window.parseLessonsText=function(txt){
   if(cur)cur.sents.push({sec:title});
   else{cur={name:'',sents:[{sec:title}]};lessons.push(cur)}
  }
+ function preprocessHomophoneCards(text){
+  var rawLines=String(text||'').split(/\n/),out=[];
+  var firstContent=rawLines.map(function(x){return x.trim()}).filter(function(x){return x})[0]||'';
+  if(firstContent&&!/^#/.test(firstContent)&&/[\u0600-\u06FF]/.test(firstContent)&&/[A-Za-zÀ-ÿ]/.test(firstContent)){
+   var doneTitle=false;
+   rawLines=rawLines.map(function(x){
+    if(!doneTitle&&x.trim()===firstContent){doneTitle=true;return '### الدرس: '+x.trim()}
+    return x;
+   });
+  }
+  function nextText(ix){
+   for(var j=ix+1;j<rawLines.length;j++){
+    var z=rawLines[j].trim();
+    if(z)return z;
+   }
+   return '';
+  }
+  for(var i=0;i<rawLines.length;i++){
+   var ln=rawLines[i].trim().replace(/\\([.*_])/g,'$1');
+   var wm=ln.match(/^([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ'’ -]{1,45})\s*[–—-]\s*([^\n–—-]*[\u0600-\u06FF][^\n–—-]*)$/);
+   if(wm&&!/^#/.test(ln)&&!/🇫🇷|🇺🇸|🇸🇾/.test(ln)){
+    var enLine=nextText(i),arLine='';
+    var enM=enLine.match(/^🇺🇸\s*(.+)$/);
+    if(enM){
+     for(var j=i+1;j<rawLines.length;j++){
+      var z=rawLines[j].trim();
+      if(!z)continue;
+      if(z===enLine){
+       for(var k=j+1;k<rawLines.length;k++){
+        var zz=rawLines[k].trim();
+        if(!zz)continue;
+        arLine=zz;break;
+       }
+       break;
+      }
+     }
+    }
+    var arM=arLine.match(/^🇸🇾\s*(.+)$/);
+    if(enM&&arM){
+     out.push('🇫🇷 '+wm[1].trim()+' 🇸🇾 '+arM[1].trim()+' 🇺🇸 '+enM[1].trim());
+     var skipEn=false,skipAr=false;
+     for(var q=i+1;q<rawLines.length;q++){
+      var qz=rawLines[q].trim();
+      if(!qz)continue;
+      if(!skipEn&&qz===enLine){rawLines[q]='';skipEn=true;continue}
+      if(skipEn&&!skipAr&&qz===arLine){rawLines[q]='';skipAr=true;break}
+     }
+     continue;
+    }
+   }
+   out.push(rawLines[i]);
+  }
+  return out.join('\n');
+ }
+ txt=preprocessHomophoneCards(txt);
  txt.split(/\n/).forEach(function(raw){
   var ln=raw.trim().replace(/\\([.*_])/g,'$1');
   if(!ln)return;
@@ -1286,6 +1341,7 @@ window.parseLessonsText=function(txt){
   flushTri();
   if(/^[!#|]/.test(ln)||/^https?:/.test(ln))return;
   if(/^(مثال|اختبر معلوماتك|تصحيح الاختبار)\s*:?/.test(ln))return;
+  if(/^النطق/.test(ln)){ensure().sents.push({src:ln,tr:'',sl:'ar'});return}
   if(/[A-Za-zÀ-ÿ]/.test(ln)&&!/[\u0600-\u06FF]/.test(ln)){
    var lon={src:ln,tr:'',sl:'fr'};
    if(pendingImg){lon.img=pendingImg;pendingImg=''}
@@ -1338,7 +1394,7 @@ window.toggleAddSents=function(){
 };
 window.openAddSents=function(id){
  openSheet('<h3 style="margin:2px 0 8px">＋ '+T('إضافة عبارات','Ajouter des phrases','Add sentences')+'</h3>'+
- '<div class="row" style="align-items:center;margin-bottom:4px"><span class="small" style="flex:1">'+T('نموذج: 🇫🇷 fr 🇺🇸 en 🇸🇾 ar','Format : 🇫🇷🇺🇸🇸🇾','Format: 🇫🇷🇺🇸🇸🇾')+'</span><button class="iconbtn" onclick="copyTemplate(this)">📋 '+T('نموذج','modèle','template')+'</button><button class="iconbtn" onclick="showTemplate(this)">👁</button><button class="iconbtn" onclick="copyQuizTemplate(this)">📋🎯</button><button class="iconbtn" onclick="showQuizTemplate(this)">👁🎯</button><button class="iconbtn" onclick="copyLongTemplate(this)">📋📖</button><button class="iconbtn" onclick="showLongTemplate(this)">👁📖</button></div>'+
+ '<div class="row" style="align-items:center;margin-bottom:4px"><span class="small" style="flex:1">'+T('نموذج: 🇫🇷 fr 🇺🇸 en 🇸🇾 ar','Format : 🇫🇷🇺🇸🇸🇾','Format: 🇫🇷🇺🇸🇸🇾')+'</span><button class="iconbtn" onclick="copyTemplate(this)">📋 '+T('نموذج','modèle','template')+'</button><button class="iconbtn" onclick="showTemplate(this)">👁</button><button class="iconbtn" onclick="copyQuizTemplate(this)">📋🎯</button><button class="iconbtn" onclick="showQuizTemplate(this)">👁🎯</button><button class="iconbtn" onclick="copyLongTemplate(this)">📋📖</button><button class="iconbtn" onclick="showLongTemplate(this)">👁📖</button><button class="iconbtn" onclick="copyHomophoneTemplate(this)">📋🔊</button><button class="iconbtn" onclick="showHomophoneTemplate(this)">👁🔊</button></div>'+
  '<textarea class="field" id="addSentsText" rows="6" dir="auto" placeholder="'+T('الصق عبارات هنا — كل سطر عبارة','Colle les phrases','Paste sentences')+'"></textarea>'+
  '<div class="row" style="margin-top:8px"><button class="btn main" onclick="addSentsToLesson(\''+id+'\')">✓ '+T('أضف للدرس','Ajouter','Add')+'</button></div>');
 };
@@ -1547,6 +1603,88 @@ window.LONG_TEMPLATE=[
 "",
 "se — se",
 ""].join('\n');
+var HOMOPHONE_TEMPLATE=[
+"الكلمات المتشابهة في النطق – Les homophones",
+"",
+"### 1. Verre / Vert / Vers / Ver",
+"",
+"النطق المشترك: /vɛʁ/",
+"",
+"![glass](https://images.openai.com/static-rsc-4/ZIdWH7q8SSetghrGfaJy2reDB6dTMXJzUFSf002Z436sq6lm7DtvpSYxcKEeVOO00qeR7ScUVUfedUQKt7pS0izoLD6Qyzpe5wKOuuDBmXDFmkTWpoqL9wxTXyq_mZGcSrDoIRBN9PhG6Xtg1ff257ReH3N-Y8-CGYZ4k94IYROgekyKwpdMDhYbHW-jtT2g?purpose=fullsize)",
+"",
+"Verre – كأس",
+"",
+"🇺🇸 Glass",
+"",
+"🇸🇾 كاسة",
+"",
+"![green](https://images.openai.com/static-rsc-4/I34_k-oSItDNWTqwubJaU3V7EOSDqPL9wRDTmOSO9eUf-EgRJtXhUqukH46I2zU8u1fvMn8sV8XPO1L4hyupyU86TvoIJ1aZVF9q4JpcjZWFIYOLRPmCJ3ZtCxoeAJrZYHn5QDyHSkJUBnrTXTjZeqXLyPFVOOAGHUQXbOu-yXpzWoHq3aM_pHTtyQjVEXX_?purpose=fullsize)",
+"",
+"Vert – أخضر",
+"",
+"🇺🇸 Green",
+"",
+"🇸🇾 أخضر",
+"",
+"![towards](https://images.openai.com/static-rsc-4/oBKQTi4cANzMHVravDG2smyeD8LlHGcjDig1bfUwmTVSMyt5kNu28qhHY4g7BOt9-yqjBbVx2bgVCM7jxvqI8mbIAw1FIV86hx6wJI3Mmgwb157arUpADPAkBcQASSE6T0EMFsUynN5EUkUq4LuxX38Ez4ZtdD8HKwl6wiqJFTyTzjlRHzTY6J9HNhtOJbac?purpose=fullsize)",
+"",
+"Vers – باتجاه",
+"",
+"🇺🇸 Towards",
+"",
+"🇸🇾 باتجاه",
+"",
+"### 2. Mère / Mer / Maire",
+"",
+"النطق المشترك: /mɛʁ/",
+"",
+"![mother](https://images.openai.com/static-rsc-4/JyXRWzI8av9n_fCc3WZQ7yke9gvSa2ZW-9wSJnfmlMiMtqATnnFDag8U7P-TppnitaYgghY-95td-wdtg-OC-ofz9LyYJDWXyoWAzpLS_yIxrI56ScV2H7Yir0KtofwdnXF1WZLaR4VZFOVJFGh26azQLeA4G8Id4VWcbpSKxn7uFF3ofJ-X8MdeMhxsIU43?purpose=fullsize)",
+"",
+"Mère – أم",
+"",
+"🇺🇸 Mother",
+"",
+"🇸🇾 أم",
+"",
+"![sea](https://images.openai.com/static-rsc-4/SKcBAGKIc_7VYUdEuRgpOKe-tgsFfCyNHt-VYBvyX-TFa3OHareNMzqznb86R2Yk_42EuBaqNECbqLlq5Gf1ZUajzmpx3dTqQbUW8v-MxuZrHL6X-AWPDtmHY-ooCKfIhnAL8upd6vwznDrj4OrZyojVhB8k-Z7GVSstmtaAsQTgGZv23tmQMH7Pl_aP_6Tn?purpose=fullsize)",
+"",
+"Mer – بحر",
+"",
+"🇺🇸 Sea",
+"",
+"🇸🇾 بحر",
+"",
+"### 3. Eau / Haut / Au",
+"",
+"النطق المشترك: /o/",
+"",
+"![water](https://images.openai.com/static-rsc-4/-TBE2AEDShXCiXqU4W7wKOzZ7UKdnN4_fDnM7u8yvOJIleq1FW2tD1L3OiDnspmyV0q6cGjNOVYcgf6pAPPQBOwQMmJeIkx_c9tE5xSFCLjD4pRc8UaOm01RwMKwsQ_bbNAx4r1GPOUX0mDyFmmWrJqSzQ1d-7rGxlaNaTEiaveLxNir1bPwq2YIXLixWLoL?purpose=fullsize)",
+"",
+"Eau – ماء",
+"",
+"🇺🇸 Water",
+"",
+"🇸🇾 مي",
+"",
+"![high](https://images.openai.com/static-rsc-4/1bNVBkq15NGOHdxQO0TbehqaNjiF-1qfXE9MKyffqbwspZxLpY3PZbXuRPGPe6Lq40LO-H6JNWcMrCZxmDITS666c8fp_bigddNQFmhKyDA3FRilm9fEpqKa1a9qPlZo4SbAJjQyVQksu9Jd5SQVaNoWHzNN2t9iWCeJhYkdof_ZJKSWxGCqTPKb1rkzrOmI?purpose=fullsize)",
+"",
+"Haut – مرتفع",
+"",
+"🇺🇸 High",
+"",
+"🇸🇾 عالي",
+"",
+""].join('\n');
+window.copyHomophoneTemplate=function(btn){copySentText(HOMOPHONE_TEMPLATE,btn)};
+window.showHomophoneTemplate=function(btn){
+ var ex=document.getElementById('tplView');
+ if(ex){ex.remove();return}
+ var d=document.createElement('pre');
+ d.id='tplView';d.dir='auto';
+ d.style.cssText='white-space:pre-wrap;background:#0e1230;border:1px solid #8b5cf655;border-radius:10px;padding:10px;font-size:.82rem;margin:4px 0;color:#c4b5fd;user-select:text';
+ d.textContent=HOMOPHONE_TEMPLATE;
+ btn.parentNode.parentNode.insertBefore(d,btn.parentNode.nextSibling);
+};
 window.copyLongTemplate=function(btn){copySentText(LONG_TEMPLATE,btn)};
 window.showLongTemplate=function(btn){
  var ex=document.getElementById('tplView');
