@@ -953,36 +953,35 @@ window.copySentText=function(t,btn){
   document.body.removeChild(ta);
  }
 };
-/* handwriting practice pad — draw over/under the sentence like zeelang */
+/* handwriting practice pad — fullscreen, white or lined-notebook mode */
 window.openDrawPad=function(text){
  var oldP=document.getElementById('drawpad');
  if(oldP)oldP.remove();
  stopAll();
  var ov=document.createElement('div');
  ov.id='drawpad';
- ov.style.cssText='position:fixed;inset:0;z-index:1000;background:#0a0d1fee;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px';
- ov.innerHTML='<div style="width:100%;max-width:560px">'+
-  '<div class="row" style="align-items:center;margin-bottom:8px"><b style="flex:1;color:#c4b5fd">✏️ '+T('تدرّب على الكتابة','Entraîne-toi à écrire','Practice writing')+'</b>'+
-  '<button class="iconbtn" onclick="document.getElementById(\'drawpad\').remove()">✕</button></div>'+
-  '<div id="dpHint" dir="auto" style="text-align:center;font-size:1.25rem;font-weight:700;color:#e0e7ff;margin-bottom:8px">'+esc(text)+'</div>'+
-  '<div style="position:relative;background:#fff;border-radius:14px;overflow:hidden">'+
-  '<canvas id="dpCanvas" style="display:block;width:100%;height:46vh;touch-action:none"></canvas>'+
-  '<div id="dpGhost" dir="auto" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;color:#0002;font-size:1.6rem;font-weight:800;text-align:center;padding:10px">'+esc(text)+'</div>'+
+ ov.style.cssText='position:fixed;inset:0;z-index:1000;background:#0a0d1f;display:flex;flex-direction:column;padding:10px';
+ ov.innerHTML='<div class="row" style="align-items:center;margin-bottom:6px;gap:6px">'+
+  '<button class="iconbtn" onclick="loopLine(\'dploop\',this.dataset.t,\'fr\',this)" data-t="'+esc(text)+'" style="font-size:1.2rem">🇫🇷🔁</button>'+
+  '<b style="flex:1;color:#c4b5fd;text-align:center">✏️ '+T('تدرّب على الكتابة','Entraîne-toi à écrire','Practice writing')+'</b>'+
+  '<button class="iconbtn" onclick="stopAll();document.getElementById(\'drawpad\').remove()">✕</button></div>'+
+  '<div id="dpHint" dir="auto" style="text-align:center;font-size:1.3rem;font-weight:700;color:#e0e7ff;margin-bottom:8px">'+wordSpans(text,'dp','fr')+'</div>'+
+  '<div id="dpBoard" style="position:relative;flex:1;background:#fff;border-radius:14px;overflow:hidden">'+
+  '<canvas id="dpCanvas" style="display:block;width:100%;height:100%;touch-action:none"></canvas>'+
+  '<div id="dpGhost" dir="auto" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;color:#00000022;font-size:1.7rem;font-weight:800;text-align:center;padding:10px">'+esc(text)+'</div>'+
   '</div>'+
-  '<div class="row" style="margin-top:8px;justify-content:center;gap:8px">'+
+  '<div class="row" style="margin-top:8px;justify-content:center;gap:8px;flex-wrap:wrap">'+
   '<button class="btn" onclick="dpClear()">🧽 '+T('امسح','Effacer','Clear')+'</button>'+
   '<button class="btn" onclick="dpToggleGhost()">👁 '+T('النموذج','Modèle','Model')+'</button>'+
-  '<button class="btn pink" onclick="speakText(\''+''+'\' ,\'fr\')"> </button>'+
-  '</div></div>';
- /* remove the junk speak button — simpler without */
+  '<button class="btn" onclick="dpToggleLines()">📓 '+T('دفتر مخطط','Réglure','Lined')+'</button>'+
+  '</div>';
  document.body.appendChild(ov);
- ov.querySelector('.btn.pink').remove();
  var cv=document.getElementById('dpCanvas');
  function size(){
   var r=cv.getBoundingClientRect();
   cv.width=r.width*2;cv.height=r.height*2;
   var ctx=cv.getContext('2d');
-  ctx.scale(2,2);ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#1e1b4b';
+  ctx.setTransform(2,0,0,2,0,0);ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#1e1b4b';
  }
  size();
  var ctx=cv.getContext('2d');
@@ -1010,6 +1009,15 @@ window.dpClear=function(){
 window.dpToggleGhost=function(){
  var g=document.getElementById('dpGhost');
  if(g)g.style.display=g.style.display==='none'?'flex':'none';
+};
+window.dpToggleLines=function(){
+ var b=document.getElementById('dpBoard');
+ if(!b)return;
+ if(b.dataset.lined){b.style.backgroundImage='';delete b.dataset.lined}
+ else{
+  b.dataset.lined='1';
+  b.style.backgroundImage='repeating-linear-gradient(#fff 0px,#fff 33px,#7dd3fc55 34px,#fff 35px)';
+ }
 };
 window.analyzePaste=function(){
  var box=document.getElementById('pastebox');
