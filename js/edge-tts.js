@@ -344,7 +344,7 @@
     return 'file://' + path;
   }
 
-  function rateUse(lang, ovr) { return (ovr != null) ? ovr : rateOf(lang); }
+  function rateUse(lang, ovr) { return (ovr != null) ? ((ovr >= 0 ? '+' : '') + ovr + '%') : rateOf(lang); }
 
   function fetchAudio(text, lang, voice, rateOvr) {
     var p = plugin();
