@@ -751,6 +751,24 @@ function compareSpeechT(target,said){
 }
 function getSR(){try{if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SpeechRecognition)return Capacitor.Plugins.SpeechRecognition}catch(e){}return null}
 function srLangOf(lang){return lang==='fr'?'fr-FR':lang==='ar'?'ar-SA':'en-US'}
+var trainCancelRec=null;
+function recognizeSpeechText(lang){
+ var locale=srLangOf(lang),plug=phonixPlugin&&phonixPlugin();
+ trainCancelRec=null;
+ if(plug&&typeof plug.recognizeSpeech==='function'){
+  trainCancelRec=function(){try{if(typeof plug.cancelSpeechRecognition==='function')plug.cancelSpeechRecognition()}catch(e){}};
+  return plug.recognizeSpeech({lang:locale}).then(function(r){return (r&&r.text)||''});
+ }
+ var SRw=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SRw)return Promise.reject(new Error('unavailable'));
+ return new Promise(function(resolve,reject){
+  var rec=new SRw();rec.lang=locale;rec.interimResults=false;rec.maxAlternatives=1;
+  trainCancelRec=function(){try{rec.stop()}catch(e){}};
+  rec.onresult=function(e){resolve((e.results[0]&&e.results[0][0]&&e.results[0][0].transcript)||'')};
+  rec.onerror=function(e){reject(new Error((e&&e.error)||'speech error'))};
+  try{rec.start()}catch(e){reject(e)}
+ });
+}
 
 /* ---------- generic training sheet ---------- */
 var trainCtx=null,trainListening=false,spellTimer=null;
@@ -782,20 +800,26 @@ window.trainHear=function(){
 };
 window.trainRec=function(){
  if(!trainCtx)return;
- var SR=getSR();
- if(!SR){toast(T('التعرف الصوتي غير متوفر هنا','Reconnaissance indisponible','Recognition unavailable'));return}
- if(trainListening){try{SR.stop()}catch(e){}return}
+ var mb=document.getElementById('trainmic'),st=document.getElementById('trainstatus');
+ if(trainListening){
+  if(trainCancelRec)trainCancelRec();
+  trainListening=false;
+  if(mb){mb.classList.remove('rec');mb.textContent='🎤'}
+  if(st)st.textContent='';
+  return;
+ }
  stopAll();
- SR.requestPermissions().then(function(){
-  trainListening=true;
-  var mb=document.getElementById('trainmic');if(mb){mb.classList.add('rec');mb.textContent='⏹'}
-  var st=document.getElementById('trainstatus');if(st)st.textContent=T('🔴 جارٍ الاستماع… تكلم الآن','🔴 Écoute… parle','🔴 Listening… speak');
-  try{SR.removeAllListeners()}catch(e){}
-  SR.start({language:srLangOf(trainCtx.lang),maxResults:3,partialResults:false,popup:false,prompt:''}).then(function(res){
-   var said='';if(res&&res.matches&&res.matches.length)said=res.matches[0];
-   trainFinish(said);
-  }).catch(function(){trainFinish('')});
- }).catch(function(){toast(T('إذن الميكروفون مرفوض','Micro refusé','Mic denied'))});
+ trainListening=true;
+ if(mb){mb.classList.add('rec');mb.textContent='⏹'}
+ if(st)st.textContent=T('🔴 جارٍ الاستماع… تكلم الآن','🔴 Écoute… parle','🔴 Listening… speak');
+ recognizeSpeechText(trainCtx.lang).then(function(said){
+  trainFinish(said||'');
+ }).catch(function(e){
+  trainListening=false;
+  if(mb){mb.classList.remove('rec');mb.textContent='🎤'}
+  if(st)st.textContent=T('التعرف الصوتي غير متوفر أو إذن الميكروفون مرفوض','Reconnaissance indisponible ou micro refusé','Recognition unavailable or mic denied');
+  toast(T('تأكد من السماح بالميكروفون وتوفر التعرف الصوتي في الجهاز','Vérifie le micro et la reconnaissance','Check microphone permission and speech recognition'));
+ });
 };
 function trainFinish(said){
  trainListening=false;

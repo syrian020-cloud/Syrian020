@@ -72,6 +72,11 @@ open(p, 'w').write(s)
 PYEOF
 fi
 
+MANIFEST="$ROOT/android/app/src/main/AndroidManifest.xml"
+if [ -f "$MANIFEST" ] && ! grep -q 'RECORD_AUDIO' "$MANIFEST"; then
+  sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />|' "$MANIFEST"
+fi
+
 if ! grep -q 'squareup.okhttp3' android/app/build.gradle; then
   python3 - <<'PYEOF'
 p = 'android/app/build.gradle'
