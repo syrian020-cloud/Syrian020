@@ -868,14 +868,19 @@ window.addSentsToLesson=function(id){
  d.folders.forEach(function(f){(f.lessons||[]).forEach(function(x){if(x.id===id)ls=x})});
  if(!ls)return;
  var parsed=parseLessonsText(txt);
- var added=0;
+ var added=0,addedQ=0;
  parsed.forEach(function(pl){
+  if(pl.quiz&&pl.questions&&pl.questions.length){
+   ls.quiz=true;
+   ls.questions=(ls.questions||[]).concat(pl.questions);
+   addedQ+=pl.questions.length;
+  }
   pl.sents.forEach(function(sn){ls.sents.push(sn);added++});
  });
- if(!added){toast(T('لم أجد عبارات — استعمل النموذج','Aucune phrase','No sentences found'));return}
+ if(!added&&!addedQ){toast(T('لم أجد عبارات — استعمل النموذج','Aucune phrase','No sentences found'));return}
  saveData(d);
  closeSheet();
- toast('✓ '+added+' '+T('أضيفت','ajoutées','added'));
+ toast('✓ '+(addedQ?addedQ+' '+T('سؤال','questions','questions'):added+' '+T('أضيفت','ajoutées','added')));
  libRender();
  /* background translation of untranslated lines */
  ls.sents.forEach(function(sn){
