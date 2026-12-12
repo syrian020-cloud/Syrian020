@@ -748,9 +748,10 @@ function renderLessonView(v){
   h+=(ls.questions||[]).map(function(q,qi){
    function qline(txt,lang){
     if(!txt)return '';
+    var body=lang==='fr'?wordSpans(txt,'q'+qi,lang):esc(txt);
     return '<div class="langline" dir="auto" style="display:flex;align-items:flex-start;gap:7px;margin:3px 0">'+
      '<span class="flagloop" style="flex:0;cursor:pointer;font-size:1.05rem;padding:1px 3px;border-radius:7px" onclick="loopLine(\'q'+ls.id+qi+lang+'\',this.dataset.t,\''+lang+'\',this)" data-t="'+esc(txt)+'">'+(lang==='fr'?'🇫🇷':lang==='en'?'🇺🇸':'🇸🇾')+'</span>'+
-     '<span style="flex:1">'+esc(txt)+'</span></div>';
+     '<span style="flex:1">'+body+'</span></div>';
    }
    var cor=(q.answers||[]).filter(function(a){return a.correct})[0];
    var out='<div class="sent"><div style="font-weight:800;color:#f87171;margin:4px 0 2px">❓</div>'+
