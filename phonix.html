@@ -756,6 +756,7 @@ function renderLessonView(v){
    var cor=(q.answers||[]).filter(function(a){return a.correct})[0];
    var out='<div class="sent"><div style="font-weight:800;color:#f87171;margin:4px 0 2px">❓</div>'+
     qline(q.q.fr,'fr')+qline(q.q.en,'en')+qline(q.q.ar,'ar');
+   if(q.img)out+='<img src="'+esc(q.img)+'" onclick="zoomImg(this.src)" style="width:100%;border-radius:10px;margin:6px 0;cursor:zoom-in;background:#fff" loading="lazy" onerror="this.style.display=\'none\'">';
    if(cor){
     out+='<div class="small" style="color:var(--mint);font-weight:700;margin:5px 0 1px">✓ '+T('الإجابة الصحيحة','Bonne réponse','Correct answer')+'</div>'+
      qline(cor.t.fr,'fr')+qline(cor.t.en,'en')+qline(cor.t.ar,'ar');
@@ -809,6 +810,12 @@ window.parseLessonsText=function(txt){
     var tm2=t.match(/🇫🇷\s*(.+?)\s*🇸🇾\s*(.+)/);
     if(tm2)return{fr:tm2[1].trim(),en:'',ar:tm2[2].trim()};
     return{fr:t.trim(),ar:t.trim(),en:t.trim()};
+   }
+   var im=ln.match(/^!\[[^\]]*\]\((https?:[^\s)]+)\)/);
+   if(im){
+    if(cur.questions.length)cur.questions[cur.questions.length-1].img=im[1];
+    else cur.sents.push({src:im[1],tr:'',sl:'fr',img:im[1]});
+    return;
    }
    var qm=ln.match(/^[؟?]\s*(.+)/);
    if(qm){cur.questions.push({q:triParse(qm[1]),answers:[]});return}
@@ -1077,6 +1084,16 @@ window.dpClear=function(){
 window.dpToggleGhost=function(){
  var g=document.getElementById('dpGhost');
  if(g)g.style.display=g.style.display==='none'?'flex':'none';
+};
+window.zoomImg=function(src){
+ var old=document.getElementById('imgzoom');
+ if(old)old.remove();
+ var ov=document.createElement('div');
+ ov.id='imgzoom';
+ ov.style.cssText='position:fixed;inset:0;z-index:1100;background:#000d;display:flex;align-items:center;justify-content:center;padding:12px';
+ ov.innerHTML='<img src="'+esc(src)+'" style="max-width:100%;max-height:100%;border-radius:10px;background:#fff">';
+ ov.onclick=function(){ov.remove()};
+ document.body.appendChild(ov);
 };
 window.dpToggleLines=function(){
  var b=document.getElementById('dpBoard');
