@@ -661,7 +661,7 @@ function renderTexts(){
  h+='<div class="card"><div class="row"><h3 style="margin:0;flex:1">📂 '+T('مجلدات الدروس','Dossiers','Folders')+'</h3><button class="btn" style="flex:0" onclick="addFolder()">＋</button></div>';
  if(!d.folders.length)h+='<p class="small">'+T('لا مجلدات بعد — أنشئ واحداً واحفظ فيه نصوصك','Aucun dossier','No folders yet')+'</p>';
  d.folders.forEach(function(f){
-  h+='<div class="foldrow" onclick="openFolder(\''+f.id+'\')"><span class="ic">📁</span><span class="nm">'+esc(f.name)+'</span><span class="small">'+(f.lessons||[]).length+'</span><button class="iconbtn" onclick="event.stopPropagation();delFolder(\''+f.id+'\')">🗑</button></div>';
+  h+='<div class="foldrow" onclick="openFolder(\''+f.id+'\')"><span class="ic">📁</span><span class="nm">'+esc(f.name)+'</span><span class="small">'+(f.lessons||[]).length+'</span></div>';
  });
  h+='</div>';
  v.innerHTML=h;
@@ -687,7 +687,7 @@ function renderFolderView(v){
  if(!f){textState.folder=null;libRender();return}
  var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="textState.folder=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">📁 '+esc(f.name)+'</h3></div>';
  (f.lessons||[]).forEach(function(ls){
-  h+='<div class="foldrow" onclick="openLesson(\''+ls.id+'\')"><span class="ic">📝</span><span class="nm">'+esc(ls.name)+'</span><span class="small">'+ls.sents.length+'</span><button class="iconbtn" onclick="event.stopPropagation();delLesson(\''+ls.id+'\')">🗑</button></div>';
+  h+='<div class="foldrow" onclick="openLesson(\''+ls.id+'\')"><span class="ic">📝</span><span class="nm">'+esc(ls.name)+'</span><span class="small">'+ls.sents.length+'</span></div>';
  });
  if(!(f.lessons||[]).length)h+='<p class="small">'+T('فارغ — حلّل نصاً واحفظه هنا','Vide','Empty')+'</p>';
  v.innerHTML=h;
@@ -1342,7 +1342,7 @@ function renderMemo(){
  h+='<div class="card"><div class="row"><h3 style="margin:0;flex:1">📂 '+T('المجلدات','Dossiers','Folders')+'</h3><button class="btn" style="flex:0" onclick="addFolder()">＋</button></div>';
  if(!d.folders.length)h+='<p class="small">'+T('لا مجلدات بعد','Aucun dossier','No folders yet')+'</p>';
  d.folders.forEach(function(f){
-  h+='<div class="foldrow" onclick="openFolder(\''+f.id+'\')"><span class="ic">📁</span><span class="nm">'+esc(f.name)+'</span><span class="small">'+(f.lessons||[]).length+'</span><button class="iconbtn" onclick="event.stopPropagation();delFolder(\''+f.id+'\')">🗑</button></div>';
+  h+='<div class="foldrow" onclick="openFolder(\''+f.id+'\')"><span class="ic">📁</span><span class="nm">'+esc(f.name)+'</span><span class="small">'+(f.lessons||[]).length+'</span></div>';
  });
  h+='</div>';
  v.innerHTML=h;
