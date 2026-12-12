@@ -956,20 +956,30 @@ window.importPhonixBackupObject=function(x){
 };
 var textState={folder:null,lesson:null};
 var pasteAnalysis=null;
+var textsHomeMode='paste',aiLessonDraft=null;
 
 function renderTexts(){
  var v=$('#v-texts');
  if(textState.lesson){renderLessonView(v);return}
  if(textState.folder){renderFolderView(v);return}
- var d=loadData();
- var h='<div class="card"><h3 style="margin:2px 0 6px">📥 '+T('الصق نصاً','Colle un texte','Paste a text')+'</h3>'+
-  '<p class="small" style="margin:2px 0 8px">'+T('إيميل، رسالة، أي نص — حلله وترجمه واستمع إليه','Email, message — analyse, traduis, écoute','Email, message — analyze, translate, listen')+'</p>'+
-  '<textarea class="field" id="pastebox" placeholder="'+T('الصق النص هنا…','Colle ici…','Paste here…')+'" dir="auto"></textarea>'+
-  '<div class="row"><select class="field" id="trTarget"><option value="ar">🇸🇾 ترجمة للعربية</option><option value="fr">🇫🇷 Vers le français</option><option value="en">🇺🇸 To English</option></select>'+
-  '<button class="btn main" onclick="analyzePaste()">⚡ '+T('حلّل','Analyser','Analyze')+'</button></div></div>'+
-  '<div id="analysisBox"></div>';
+ var h='<div class="card"><div class="row" style="margin-bottom:8px"><button class="pill'+(textsHomeMode==='paste'?' on':'')+'" style="flex:1" onclick="setTextsHomeMode(\'paste\')">📥 '+T('الصق نصاً','Coller un texte','Paste text')+'</button><button class="pill'+(textsHomeMode==='ai'?' on':'')+'" style="flex:1" onclick="setTextsHomeMode(\'ai\')">🤖 '+T('بحث بالذكاء','Recherche AI','AI search')+'</button></div>';
+ if(textsHomeMode==='ai'){
+  h+='<h3 style="margin:2px 0 6px">🤖 '+T('أنشئ درساً بالذكاء الاصطناعي','Crée une leçon avec AI','Create a lesson with AI')+'</h3>'+
+   '<p class="small" style="margin:2px 0 8px">'+T('اكتب طلبك بالعربية أو الفرنسية أو الإنجليزية — مثال: 10 أفعال في المطبخ مع عبارات يومية','Écris ta demande en arabe, français ou anglais','Write your request in Arabic, French, or English')+'</p>'+
+   '<textarea class="field" id="aiPrompt" dir="auto" placeholder="'+T('مثال: أريد عبارات مهمة للطبيب في فرنسا','Exemple : phrases importantes chez le médecin','Example: useful phrases for the doctor in France')+'"></textarea>'+
+   '<div class="row"><button class="btn main" onclick="generateAiLesson()">⚡ '+T('ولّد الدرس','Générer','Generate lesson')+'</button></div></div>'+
+   '<div id="aiBox"></div>';
+ }else{
+  h+='<h3 style="margin:2px 0 6px">📥 '+T('الصق نصاً','Colle un texte','Paste a text')+'</h3>'+
+   '<p class="small" style="margin:2px 0 8px">'+T('إيميل، رسالة، أي نص — حلله وترجمه واستمع إليه','Email, message — analyse, traduis, écoute','Email, message — analyze, translate, listen')+'</p>'+
+   '<textarea class="field" id="pastebox" placeholder="'+T('الصق النص هنا…','Colle ici…','Paste here…')+'" dir="auto"></textarea>'+
+   '<div class="row"><select class="field" id="trTarget"><option value="ar">🇸🇾 ترجمة للعربية</option><option value="fr">🇫🇷 Vers le français</option><option value="en">🇺🇸 To English</option></select>'+
+   '<button class="btn main" onclick="analyzePaste()">⚡ '+T('حلّل','Analyser','Analyze')+'</button></div></div>'+
+   '<div id="analysisBox"></div>';
+ }
  v.innerHTML=h;
 }
+window.setTextsHomeMode=function(m){textsHomeMode=m;renderTexts()};
 window.addFolder=function(){
  var nm=prompt(T('اسم المجلد','Nom du dossier','Folder name'));
  if(!nm)return;
@@ -1209,9 +1219,14 @@ function sentsHtml(sents,tr,pfx){
    '<span class="flagloop" style="flex:0;cursor:pointer;font-size:1.05rem;padding:1px 3px;border-radius:7px" title="loop" onclick="loopLine(\''+key+'\',this.dataset.t,\''+lang+'\',this)" data-t="'+esc(text)+'">'+(FL[lang]||'🔊')+'</span>'+
    '<span style="flex:1">'+extra+'</span></div>';
  }
- var h='';
+ var h='',secNo=-1,lessonObj=(pfx&&typeof lgFindLesson==='function')?lgFindLesson(pfx):null;
  sents.forEach(function(sn,i){
-  if(sn.sec){h+='<div class="sechead">'+esc(sn.sec)+'</div>';return}
+  if(sn.sec){
+   secNo++;
+   var secTitle='<div>'+esc(sn.sec)+'</div>';
+   if(lessonObj)secTitle+='<div class="row" style="justify-content:center;gap:4px;margin-top:5px"><button class="iconbtn" style="font-size:.72rem;padding:2px 5px" title="'+T('إملاء القسم','Dictée','Dictation')+'" onclick="startLGSection(\''+pfx+'\',\'dictee\','+secNo+')">🎧✍️</button><button class="iconbtn" style="font-size:.72rem;padding:2px 5px" title="'+T('ترتيب القسم','Ordre','Order')+'" onclick="startLGSection(\''+pfx+'\',\'order\','+secNo+')">🔀</button><button class="iconbtn" style="font-size:.72rem;padding:2px 5px" title="'+T('ترجمة القسم','Traduction','Translation')+'" onclick="startLGSection(\''+pfx+'\',\'mcq\','+secNo+')">🎯</button></div>';
+   h+='<div class="sechead">'+secTitle+'</div>';return
+  }
   var sl=sn.sl||'fr';
   var k='sn'+(pfx||'')+i;
   /* split stored translation: arabic — english */
@@ -1392,6 +1407,106 @@ window.dpToggleLines=function(){
   b.style.backgroundImage='repeating-linear-gradient(#fff 0px,#fff 33px,#7dd3fc55 34px,#fff 35px)';
  }
 };
+
+/* ---------- AI lesson generation ---------- */
+function normalizeAiLesson(j,fallback){
+ j=j||{};
+ function tri(x){x=x||{};return {fr:String(x.fr||'').trim(),ar:String(x.ar||'').trim(),en:String(x.en||'').trim()}}
+ var sections=[];
+ (Array.isArray(j.sections)?j.sections:[]).slice(0,12).forEach(function(sec,si){
+  var items=(Array.isArray(sec.items)?sec.items:[]).map(tri).filter(function(x){return x.fr&&(x.ar||x.en)}).slice(0,40);
+  if(items.length)sections.push({title:String(sec.title||('القسم '+(si+1))).trim(),items:items});
+ });
+ if(!sections.length&&Array.isArray(j.items)){
+  var items=j.items.map(tri).filter(function(x){return x.fr&&(x.ar||x.en)}).slice(0,60);
+  if(items.length)sections=[{title:'الدرس',items:items}];
+ }
+ return {title:String(j.title||fallback||'درس بالذكاء').trim()||'درس بالذكاء',sections:sections};
+}
+function aiLessonSents(sections){
+ var out=[];
+ (sections||[]).forEach(function(sec){
+  if(sec.title)out.push({sec:sec.title});
+  (sec.items||[]).forEach(function(x){out.push({src:x.fr,tr:(x.ar||'')+' — '+(x.en||''),sl:'fr'})});
+ });
+ return out;
+}
+async function requestAiLessonJson(request){
+ var shape='{"title":"short Arabic lesson title","sections":[{"title":"section title","items":[{"fr":"natural French phrase","ar":"Syrian Arabic translation","en":"English translation"}]}]}';
+ var rules='Create a practical language-learning lesson from the user request. The user may write in Arabic, French, or English. Return ONLY valid JSON in exactly this shape: '+shape+'. French must be natural daily French used in France. ar must be Syrian colloquial Arabic. en must be accurate English. Follow the requested number, topic, and grouping. Unless the user asks otherwise, create 8 useful items. Group items into meaningful sections when appropriate. Every item must have non-empty fr, ar, en. Never mix languages inside one field. User request: '+request;
+ var err=null;
+ for(var attempt=0;attempt<3;attempt++){
+  try{
+   var url='https://text.pollinations.ai/'+encodeURIComponent(rules+(attempt?' Retry '+attempt:''));
+   if(url.length<7000){
+    var txt=await getTextWP(url);
+    var out=normalizeAiLesson(JSON.parse(extractJsonTextWP(txt)),request.slice(0,60));
+    if(out.sections.length)return out;
+   }
+  }catch(e){err=e}
+  if(attempt<2){var waitMs=err&&err.retrySeconds?(err.retrySeconds+1)*1000:1200*(attempt+1);await waitWP(Math.min(waitMs,47000))}
+ }
+ var payload={model:'openai',jsonMode:true,temperature:0.3,messages:[{role:'system',content:rules},{role:'user',content:request}]};
+ var data=await postJsonWP('https://text.pollinations.ai/openai',payload);
+ var content=data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+ return normalizeAiLesson(JSON.parse(extractJsonTextWP(content)),request.slice(0,60));
+}
+window.generateAiLesson=async function(){
+ var box=document.getElementById('aiPrompt'),out=document.getElementById('aiBox'),q=(box?box.value:'').trim();
+ if(!q){toast(T('اكتب طلبك أولاً','Écris ta demande','Write your request first'));return}
+ out.innerHTML='<div class="card small">⏳ '+T('يولّد الدرس بالذكاء الاصطناعي… قد يستغرق حتى دقيقة عند الازدحام','Génération AI… peut prendre une minute','Generating with AI… may take a minute')+'</div>';
+ try{
+  var lesson=await requestAiLessonJson(q);
+  aiLessonDraft={title:lesson.title,sections:lesson.sections,sents:aiLessonSents(lesson.sections)};
+  var count=aiLessonDraft.sents.filter(function(x){return x.src}).length;
+  var h='<div class="card"><b>🤖 '+esc(lesson.title)+'</b><div class="small" style="margin:4px 0">'+count+' '+T('عبارة','phrases','sentences')+'</div>'+
+   '<div class="row" style="margin:6px 0"><button class="btn pink" onclick="listenAllAiDraft()">🔊 '+T('استمع','Écouter','Listen')+'</button><button class="btn main" onclick="saveAiLesson()">💾 '+T('حفظ كدرس','Enregistrer','Save lesson')+'</button></div></div>';
+  h+=sentsHtml(aiLessonDraft.sents,'ar','ai');
+  out.innerHTML=h;
+ }catch(e){
+  out.innerHTML='<div class="card small">'+T('تعذر التوليد الآن. تحقق من الإنترنت أو أعد المحاولة بعد دقيقة.','Impossible de générer maintenant. Réessaie dans une minute.','Could not generate now. Check internet or retry in a minute.')+'<div class="row" style="margin-top:8px"><button class="btn main" onclick="generateAiLesson()">↻ '+T('إعادة المحاولة','Réessayer','Retry')+'</button></div></div>';
+ }
+};
+window.listenAllAiDraft=function(){
+ if(!aiLessonDraft)return;
+ listenSequence(aiLessonDraft.sents.filter(function(s){return s.src}).map(function(s){return{t:s.src,l:s.sl||'fr'}}),'aiDraft');
+};
+function chooseFolderForGeneratedLesson(store){
+ if(!Array.isArray(store.folders))store.folders=[];
+ if(!store.folders.length){
+  var first=prompt(T('اسم المجلد الجديد:','Nom du nouveau dossier :','New folder name:'),T('دروسي','Mes leçons','My lessons'));
+  if(!first)return null;
+  var nf={id:uid(),name:first,lessons:[]};store.folders.push(nf);return nf;
+ }
+ var menu=store.folders.map(function(f,i){return (i+1)+'. '+f.name}).join('\n');
+ var ans=prompt(T('اختر رقم المجلد، أو 0 لمجلد جديد:','Choisis le dossier, ou 0 pour un nouveau :','Choose a folder number, or 0 for a new one:')+'\n'+menu+'\n0. '+T('مجلد جديد','Nouveau dossier','New folder'),'1');
+ if(ans===null)return null;
+ ans=String(ans).trim();
+ if(ans==='0'){
+  var fname=prompt(T('اسم المجلد الجديد:','Nom du nouveau dossier :','New folder name:'),T('دروسي','Mes leçons','My lessons'));
+  if(!fname)return null;
+  var folder={id:uid(),name:fname,lessons:[]};store.folders.push(folder);return folder;
+ }
+ return store.folders[Math.max(0,Math.min(store.folders.length-1,(parseInt(ans,10)||1)-1))];
+}
+window.saveAiLesson=function(){
+ if(!aiLessonDraft||!aiLessonDraft.sents.length)return;
+ var store=loadData(),folder=chooseFolderForGeneratedLesson(store);
+ if(!folder)return;
+ var base=aiLessonDraft.title||T('درس بالذكاء','Leçon AI','AI lesson');
+ var lname=prompt(T('اسم الدرس:','Nom de la leçon :','Lesson name:'),base);
+ if(lname===null)return;
+ lname=String(lname).trim()||base;
+ var name=lname,n=2;
+ while((folder.lessons||[]).some(function(l){return l.name===name})){name=lname+' '+n;n++}
+ var lesson={id:uid(),name:name,sents:aiLessonDraft.sents,tr:'ar',created:Date.now()};
+ folder.lessons=(folder.lessons||[]).concat([lesson]);
+ saveData(store);
+ textState.folder=folder.id;textState.lesson=lesson.id;
+ showTab('texts');
+ toast('✓ '+T('حُفظ الدرس في ','Leçon enregistrée dans ','Lesson saved in ')+folder.name);
+};
+
 window.analyzePaste=function(){
  var box=document.getElementById('pastebox');
  var text=(box?box.value:'').trim();
@@ -2851,9 +2966,26 @@ window.startLG=function(id,type){
  var ls=lgFindLesson(id);
  if(!ls)return;
  var pool=ls.sents.filter(function(x){return x.src&&x.src.length>2});
- lgState={ls:ls,type:type,pool:pool,idx:0,score:0,done:0,picked:[]};
+ lgState={ls:ls,type:type,pool:pool,idx:0,score:0,done:0,picked:[],secNo:null,secTitle:''};
  renderLG();
 };
+function lessonSectionItems(ls,secNo){
+ var cur=-1,inSec=false,title='',pool=[];
+ (ls.sents||[]).forEach(function(x){
+  if(x.sec){cur++;inSec=cur===secNo;if(inSec)title=x.sec;return}
+  if(inSec&&x.src&&x.src.length>2)pool.push(x);
+ });
+ return {title:title,pool:pool};
+}
+window.startLGSection=function(id,type,secNo){
+ var ls=lgFindLesson(id);
+ if(!ls)return;
+ var part=lessonSectionItems(ls,secNo);
+ if(!part.pool.length){toast(T('لا توجد عبارات في هذا القسم','Pas de phrases dans cette section','No sentences in this section'));return}
+ lgState={ls:ls,type:type,pool:part.pool,idx:0,score:0,done:0,picked:[],secNo:secNo,secTitle:part.title};
+ renderLG();
+};
+window.lgRestart=function(){if(!lgState)return;if(lgState.secNo!=null)startLGSection(lgState.ls.id,lgState.type,lgState.secNo);else startLG(lgState.ls.id,lgState.type)};
 function lgContainer(){var act=document.querySelector('.view.on');return act&&act.id==='v-memo'?$('#v-memo'):$('#v-texts')}
 function renderLG(){
  var v=lgContainer();
@@ -2863,12 +2995,12 @@ function renderLG(){
  if(g.idx>=total){
   var pc=Math.round(g.score/total*100);
   var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="lgState=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">🏁 '+T('النتيجة','Résultat','Result')+'</h3></div>';
-  h+='<div class="card" style="text-align:center;padding:20px"><div style="font-size:2rem">'+(pc>=80?'🏆':pc>=50?'👍':'📚')+'</div><div style="font-size:1.4rem;font-weight:800">'+g.score+' / '+total+'</div><div class="bar" style="margin:10px 0"><i style="width:'+pc+'%"></i></div><div class="small">'+(pc>=80?T('ممتاز!','Excellent !','Excellent!'):pc>=50?T('جيد — أعد المحاولة','Bien — réessaie','Good — try again'):T('تحتاج مراجعة الدرس','Revois la leçon','Review the lesson'))+'</div><div class="row" style="margin-top:10px"><button class="btn main" onclick="startLG(\''+g.ls.id+'\',\''+g.type+'\')">🔄 '+T('من جديد','Rejouer','Again')+'</button><button class="btn" onclick="lgState=null;libRender()">📖 '+T('للدرس','Leçon','Lesson')+'</button></div></div>';
+  h+='<div class="card" style="text-align:center;padding:20px"><div style="font-size:2rem">'+(pc>=80?'🏆':pc>=50?'👍':'📚')+'</div><div style="font-size:1.4rem;font-weight:800">'+g.score+' / '+total+'</div><div class="bar" style="margin:10px 0"><i style="width:'+pc+'%"></i></div><div class="small">'+(pc>=80?T('ممتاز!','Excellent !','Excellent!'):pc>=50?T('جيد — أعد المحاولة','Bien — réessaie','Good — try again'):T('تحتاج مراجعة الدرس','Revois la leçon','Review the lesson'))+'</div><div class="row" style="margin-top:10px"><button class="btn main" onclick="lgRestart()">🔄 '+T('من جديد','Rejouer','Again')+'</button><button class="btn" onclick="lgState=null;libRender()">📖 '+T('للدرس','Leçon','Lesson')+'</button></div></div>';
   v.innerHTML=h;return;
  }
  var sn=g.pool[g.idx];
  var fr=sn.src.split('  →  ')[0].trim();
- var head='<div class="row" style="align-items:center"><button class="iconbtn" onclick="lgState=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">'+(g.type==='dictee'?'🎧✍️':g.type==='order'?'🔀':'🎯')+' '+esc(g.ls.name)+'</h3></div>'+
+ var head='<div class="row" style="align-items:center"><button class="iconbtn" onclick="lgState=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">'+(g.type==='dictee'?'🎧✍️':g.type==='order'?'🔀':'🎯')+' '+esc(g.ls.name)+(g.secTitle?' — '+esc(g.secTitle):'')+'</h3></div>'+
  '<div class="small" style="text-align:center">'+(g.idx+1)+' / '+total+' — ⭐ '+g.score+'</div><div class="bar" style="margin:6px 0"><i style="width:'+Math.round(g.idx/total*100)+'%"></i></div>';
  var h=head;
  if(g.type==='dictee'){
