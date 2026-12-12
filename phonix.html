@@ -2821,6 +2821,7 @@ function renderQuiz(){
  });
  h+='<div id="quizfeed" style="min-height:24px;text-align:center;margin-top:6px"></div></div>';
  v.innerHTML=h;
+ loopSpeak('qzloop',qloop,'fr');
 }
 window.quizPick=function(btn,ai){
  var g=quizState;if(!g)return;
@@ -2828,20 +2829,22 @@ window.quizPick=function(btn,ai){
  var a=q._shuffled[ai];
  var ok=!!a.correct;
  toneFx(ok);
+ var cor=q._shuffled.filter(function(x){return x.correct})[0];
+ stopAll();
+ var corFr=(cor&&cor.t&&(cor.t.fr||cor.t.ar||cor.t.en))||'';
+ if(corFr)speakText(corFr,'fr');
  if(ok){
   g.score++;
   btn.style.borderColor='var(--mint)';btn.style.color='var(--mint)';
   var feed=document.getElementById('quizfeed');
   if(feed)feed.innerHTML='<span style="color:var(--mint);font-weight:700">✓ '+T('صحيح!','Correct !','Correct!')+'</span>';
-  setTimeout(function(){g.idx++;renderQuiz()},800);
  }else{
   btn.style.borderColor='#f87171';btn.style.color='#f87171';
   btn.disabled=true;
-  var cor=q._shuffled.filter(function(x){return x.correct})[0];
   var feed=document.getElementById('quizfeed');
   if(feed)feed.innerHTML='<span style="color:#f87171;font-weight:700">✗ '+T('خطأ — الصحيح:','Faux — correcte :','Wrong — correct:')+' '+esc(quizTxt(cor?cor.t:{}))+'</span>';
-  setTimeout(function(){g.idx++;renderQuiz()},1800);
  }
+ setTimeout(function(){g.idx++;renderQuiz()},5000);
 };
 window.renderQuiz=renderQuiz;
 
