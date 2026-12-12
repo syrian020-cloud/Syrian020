@@ -431,26 +431,48 @@ var wordTapTm=null;
 window.tapWord=function(el,ev){
  if(ev)ev.stopPropagation();
  var w=el.dataset.w||el.textContent.trim(),lang=el.dataset.lang||'fr';
- var key='w|'+w;
- if(playback.loopKey===key){stopAll();return}
- stopAll();
- el.classList.add('on');
- var run=++playback.run;playback.loopKey=key;
- /* spell letters aloud first, then loop the word */
- var letters=w.split('').filter(function(ch){return /[\p{L}\p{N}]/u.test(ch)});
- var li=0;
- function spellNext(){
-  if(run!==playback.run||playback.loopKey!==key)return;
-  if(li>=letters.length){setTimeout(wordLoop,300);return}
-  var ch=letters[li++];
-  speakText(ch,lang).then(function(){setTimeout(spellNext,110)});
+ var now=Date.now();
+ var last=el._lastTap||0;
+ el._lastTap=now;
+ if(now-last<400){
+  /* double tap: spell letter names, then say the word once */
+  stopAll();
+  var run=++playback.run;playback.loopKey=null;
+  el.classList.add('on');
+  var letters=w.split('').filter(function(ch){return /[\p{L}\p{N}]/u.test(ch)});
+  var seq=letters.map(function(c){return (window.FR_LNAMES&&FR_LNAMES[c.toLowerCase()])||c});
+  var li=0;
+  activeStatus('🔤 '+w);
+  function spNext(){
+   if(run!==playback.run)return;
+   if(li>=seq.length){
+    speakText(w,lang).then(function(){el.classList.remove('on')});
+    return;
+   }
+   var txt=seq[li++];
+   speakText(txt,'fr').then(function(){
+    if(run!==playback.run)return;
+    setTimeout(spNext,110);
+   });
+  }
+  spNext();
+  return;
  }
- function wordLoop(){
-  if(run!==playback.run||playback.loopKey!==key)return;
-  speakText(w,lang).then(function(){setTimeout(wordLoop,280)});
- }
- activeStatus('🔤 '+w);
- if(letters.length)spellNext();else wordLoop();
+ /* single tap (after delay to detect double): loop the word */
+ setTimeout(function(){
+  if(el._lastTap!==now)return;
+  var key='w|'+w;
+  if(playback.loopKey===key){stopAll();return}
+  stopAll();
+  el.classList.add('on');
+  var run=++playback.run;playback.loopKey=key;
+  function wordLoop(){
+   if(run!==playback.run||playback.loopKey!==key)return;
+   speakText(w,lang).then(function(){setTimeout(wordLoop,280)});
+  }
+  activeStatus('🔁 '+w);
+  wordLoop();
+ },410);
 };
 
 /* ---------- pronunciation scoring ---------- */
@@ -2015,7 +2037,7 @@ function wTapWord(el,ev){
  },360)};
 }
 window._wspellT=null;
-var FR_LNAMES={a:'a',b:'bé',c:'cé',d:'dé',e:'e',f:'effe',g:'jé',h:'ache',i:'i',j:'ji',k:'ka',l:'elle',m:'emme',n:'enne',o:'o',p:'pé',q:'qu',r:'aire',s:'esse',t:'té',u:'u',v:'vé',w:'double vé',x:'ixe',y:'i grec',z:'zède','à':'a accent grave','â':'a accent circonflexe','é':'e accent aigu','è':'e accent grave','ê':'e accent circonflexe','ë':'e tréma','î':'i accent circonflexe','ï':'i tréma','ô':'o accent circonflexe','ù':'u accent grave','û':'u accent circonflexe','ü':'u tréma','ç':'c cédille','æ':'æ','œ':'œ'};
+window.FR_LNAMES={a:'a',b:'bé',c:'cé',d:'dé',e:'e',f:'effe',g:'jé',h:'ache',i:'i',j:'ji',k:'ka',l:'elle',m:'emme',n:'enne',o:'o',p:'pé',q:'qu',r:'aire',s:'esse',t:'té',u:'u',v:'vé',w:'double vé',x:'ixe',y:'i grec',z:'zède','à':'a accent grave','â':'a accent circonflexe','é':'e accent aigu','è':'e accent grave','ê':'e accent circonflexe','ë':'e tréma','î':'i accent circonflexe','ï':'i tréma','ô':'o accent circonflexe','ù':'u accent grave','û':'u accent circonflexe','ü':'u tréma','ç':'c cédille','æ':'æ','œ':'œ'};
 window.wSpellAloud=function(i,btn,useNames){
  var w=(window.VOCAB_DATA||[])[i];
  if(!w)return;
