@@ -113,6 +113,8 @@ select.field{width:auto;background:#101828;color:#eaf1ff}
 .tile .tdot{position:absolute;top:2px;left:2px;font-size:1rem;padding:2px 5px;color:#c4b5fd;background:none;border:none;cursor:pointer}
 
 .flagloop.on{background:#8b5cf644}
+
+.sechead{margin:12px 0 6px;padding:5px 10px;background:#8b5cf622;border-right:3px solid #8b5cf6;border-radius:8px;font-weight:700;font-size:.9rem;color:#c4b5fd}
 </style>
 </head>
 <body>
@@ -755,8 +757,16 @@ window.parseLessonsText=function(txt){
   if(!ln)return;
   var hd=ln.match(/^#{2,4}\s*(.+)/);
   if(hd){
-   cur={name:hd[1].replace(/\\/g,'').trim().slice(0,80),sents:[]};
-   lessons.push(cur);
+   var title=hd[1].replace(/\\/g,'').trim().slice(0,80);
+   if(/الدرس/.test(title)||!lessons.length&&!cur){
+    cur={name:title,sents:[]};
+    lessons.push(cur);
+   }else if(cur){
+    cur.sents.push({sec:title});
+   }else{
+    cur={name:'',sents:[{sec:title}]};
+    lessons.push(cur);
+   }
    return;
   }
   var m=ln.match(/🇫🇷\s*(.+?)\s*🇺🇸\s*(.+?)\s*🇸🇾\s*(.+)/);
@@ -855,6 +865,7 @@ function sentsHtml(sents,tr,pfx){
  }
  var h='';
  sents.forEach(function(sn,i){
+  if(sn.sec){h+='<div class="sechead">'+esc(sn.sec)+'</div>';return}
   var sl=sn.sl||'fr';
   var k='sn'+(pfx||'')+i;
   /* split stored translation: arabic — english */
@@ -972,7 +983,7 @@ window.listenAllLesson=function(id){
  var d=loadData(),ls=null;
  d.folders.forEach(function(f){(f.lessons||[]).forEach(function(x){if(x.id===id)ls=x})});
  if(!ls)return;
- listenSequence(ls.sents.map(function(s){return{t:s.src,l:s.sl||'fr'}}),'ls'+id);
+ listenSequence(ls.sents.filter(function(s){return s.src}).map(function(s){return{t:s.src,l:s.sl||'fr'}}),'ls'+id);
 };
 /* play sentences one after another, looping the whole sequence */
 function listenSequence(items,key){
@@ -2302,6 +2313,7 @@ function seedLessons(){
     var fresh=[];
     sf.lessons.forEach(function(sl){
      var sents=sl.items.map(function(it){
+      if(it.sec)return{sec:it.sec};
       var line=it[1]&&it[1]!=='\u2014'?it[0]+'  \u2192  '+it[1]:it[0];
       return{src:line,tr:it[2]+(it[3]?' \u2014 '+it[3]:''),sl:'fr'};
      });
@@ -2313,8 +2325,8 @@ function seedLessons(){
      d.folders.unshift({id:uid(),name:sf.name,lessons:fresh});
      changed=true;
     }else{
-     var sigOld=(existing.lessons||[]).map(function(l){return l.sents.length+':'+(l.sents[0]?l.sents[0].src.length:0)}).join(',');
-     var sigNew=fresh.map(function(l){return l.sents.length+':'+(l.sents[0]?l.sents[0].src.length:0)}).join(',');
+     var sigOld=(existing.lessons||[]).map(function(l){return l.sents.length+':'+(l.sents[0]&&l.sents[0].src?l.sents[0].src.length:0)}).join(',');
+     var sigNew=fresh.map(function(l){return l.sents.length+':'+(l.sents[0]&&l.sents[0].src?l.sents[0].src.length:0)}).join(',');
      if(sigOld!==sigNew){existing.lessons=fresh;changed=true}
     }
    });
