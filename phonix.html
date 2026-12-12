@@ -1232,7 +1232,10 @@ window.parseLessonsText=function(txt){
   var vocab=ln.match(/^\d+\.\s*([^–—-]{2,90})\s*[–—-]\s*(.+)$/);
   if(vocab&&!/🇫🇷|🇺🇸|🇸🇾/.test(ln)&&/[A-Za-zÀ-ÿ]/.test(vocab[1])&&/[\u0600-\u06FF]/.test(vocab[2])){
    flushTri();
-   var vs={src:cleanPart(vocab[1]),tr:cleanPart(vocab[2]),sl:'fr'};
+   var restParts=cleanPart(vocab[2]).split(/\s*[–—-]\s*/).filter(function(x){return x});
+   var arV='',enV='';
+   restParts.forEach(function(x){if(/[\u0600-\u06FF]/.test(x)&&!arV)arV=x;else if(/[A-Za-zÀ-ÿ]/.test(x)&&!enV)enV=x});
+   var vs={src:cleanPart(vocab[1]),tr:arV+(enV?(arV?' — ':'')+enV:'')||cleanPart(vocab[2]),sl:'fr'};
    if(pendingImg){vs.img=pendingImg;pendingImg=''}
    ensure().sents.push(vs);
    return;
@@ -1361,7 +1364,23 @@ function sentsHtml(sents,tr,pfx){
   if(sn.sec){
    secNo++;
    var secTitle='<div>'+esc(sn.sec)+'</div>';
-   if(lessonObj)secTitle+='<div class="row" style="justify-content:center;gap:4px;margin-top:5px"><button class="iconbtn" style="font-size:.72rem;padding:2px 5px" title="'+T('إملاء القسم','Dictée','Dictation')+'" onclick="startLGSection(\''+pfx+'\',\'dictee\','+secNo+')">🎧✍️</button><button class="iconbtn" style="font-size:.72rem;padding:2px 5px" title="'+T('ترتيب القسم','Ordre','Order')+'" onclick="startLGSection(\''+pfx+'\',\'order\','+secNo+')">🔀</button><button class="iconbtn" style="font-size:.72rem;padding:2px 5px" title="'+T('ترجمة القسم','Traduction','Translation')+'" onclick="startLGSection(\''+pfx+'\',\'mcq\','+secNo+')">🎯</button></div>';
+   if(lessonObj){
+    var rawSec=String(sn.sec||'').replace(/^\d+\s*[.)]\s*/,'');
+    var secParts=rawSec.split(/\s+[–—-]\s+/).map(function(x){return x.trim()}).filter(function(x){return x});
+    var latinParts=secParts.filter(function(x){return /[A-Za-zÀ-ÿ]/.test(x)&&!/[\u0600-\u06FF]/.test(x)});
+    var arPart=secParts.filter(function(x){return /[\u0600-\u06FF]/.test(x)})[0]||'';
+    var isVocabSec=latinParts.length&&arPart&&/^[A-Za-zÀ-ÿ]/.test(rawSec);
+    if(isVocabSec){
+     var secFr=latinParts[0]||'',secEn=latinParts[1]||'',secAr=arPart,keyBase='secv'+(pfx||'')+secNo;
+     secTitle+='<div class="row" style="justify-content:center;gap:8px;margin-top:5px">'+
+      (secFr?'<span class="flagloop" style="cursor:pointer" title="loop" onclick="loopLine(\''+keyBase+'fr\',this.dataset.t,\'fr\',this)" data-t="'+esc(secFr)+'">🇫🇷</span>':'')+
+      (secAr?'<span class="flagloop" style="cursor:pointer" title="loop" onclick="loopLine(\''+keyBase+'ar\',this.dataset.t,\'ar\',this)" data-t="'+esc(secAr)+'">🇸🇾</span>':'')+
+      (secEn?'<span class="flagloop" style="cursor:pointer" title="loop" onclick="loopLine(\''+keyBase+'en\',this.dataset.t,\'en\',this)" data-t="'+esc(secEn)+'">🇺🇸</span>':'')+
+      '</div>';
+    }else{
+     secTitle+='<div class="row" style="justify-content:center;gap:4px;margin-top:5px"><button class="iconbtn" style="font-size:.72rem;padding:2px 5px" title="'+T('إملاء القسم','Dictée','Dictation')+'" onclick="startLGSection(\''+pfx+'\',\'dictee\','+secNo+')">🎧✍️</button><button class="iconbtn" style="font-size:.72rem;padding:2px 5px" title="'+T('ترتيب القسم','Ordre','Order')+'" onclick="startLGSection(\''+pfx+'\',\'order\','+secNo+')">🔀</button><button class="iconbtn" style="font-size:.72rem;padding:2px 5px" title="'+T('ترجمة القسم','Traduction','Translation')+'" onclick="startLGSection(\''+pfx+'\',\'mcq\','+secNo+')">🎯</button></div>';
+    }
+   }
    h+='<div class="sechead">'+secTitle+'</div>';return
   }
   var sl=sn.sl||'fr';
