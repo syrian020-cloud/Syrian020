@@ -445,14 +445,29 @@ window.speakHomophones=function(text,btn){
  if(btn)btn.classList.add('on');
  activeStatus('🔊');
  var idx=0;
+ function cleanW(x){return String(x||'').toLowerCase().replace(/[.,!?;:«»"’']/g,'').trim()}
+ function markWord(w){
+  $$('.wtap.on').forEach(function(x){x.classList.remove('on')});
+  var target=cleanW(w),found=null;
+  $$('.wtap').forEach(function(x){
+   if(!found&&cleanW(x.dataset.w||x.textContent)===target)found=x;
+  });
+  if(found){
+   found.classList.add('on');
+   try{found.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}
+  }
+ }
  function next(){
   if(run!==playback.run||playback.loopKey!==key)return;
   if(idx>=words.length){
    playback.loopKey='';activeStatus('');
+   $$('.wtap.on').forEach(function(x){x.classList.remove('on')});
    if(btn)btn.classList.remove('on');
    return;
   }
-  speakText(words[idx++],'fr').then(function(){setTimeout(next,180)});
+  var w=words[idx++];
+  markWord(w);
+  speakText(w,'fr').then(function(){setTimeout(next,180)});
  }
  next();
 };
