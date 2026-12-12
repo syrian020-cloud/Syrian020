@@ -701,13 +701,24 @@ function renderFolderView(v){
  var d=loadData();
  var f=d.folders.filter(function(x){return x.id===textState.folder})[0];
  if(!f){textState.folder=null;libRender();return}
- var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="textState.folder=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">📁 '+esc(f.name)+'</h3></div>';
+ var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="textState.folder=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">📁 '+esc(f.name)+'</h3><button class="btn main" style="flex:0;padding:4px 10px" onclick="addLesson(\''+f.id+'\')">＋ '+T('درس','Leçon','Lesson')+'</button></div>';
  (f.lessons||[]).forEach(function(ls){
   h+='<div class="foldrow" onclick="openLesson(\''+ls.id+'\')"><span class="ic">📝</span><span class="nm">'+esc(ls.name)+'</span><span class="small">'+ls.sents.length+'</span></div>';
  });
- if(!(f.lessons||[]).length)h+='<p class="small">'+T('فارغ — حلّل نصاً واحفظه هنا','Vide','Empty')+'</p>';
+ if(!(f.lessons||[]).length)h+='<p class="small">'+T('فارغ — اضغط ＋ درس لإنشاء أول درس','Vide — crée une leçon','Empty — tap + Lesson')+'</p>';
  v.innerHTML=h;
 }
+window.addLesson=function(fid){
+ var nm=prompt(T('اسم الدرس:','Nom de la leçon :','Lesson name:'));
+ if(!nm)return;
+ var d=loadData();
+ var f=d.folders.filter(function(x){return x.id===fid})[0];
+ if(!f)return;
+ var ls={id:uid(),name:nm,sents:[],tr:'ar',created:Date.now()};
+ f.lessons=(f.lessons||[]).concat([ls]);
+ saveData(d);
+ textState.lesson=ls.id;libRender();
+};
 window.delLesson=function(id){
  var d=loadData();
  d.folders.forEach(function(f){f.lessons=(f.lessons||[]).filter(function(x){return x.id!==id})});
@@ -720,9 +731,53 @@ function renderLessonView(v){
  if(!ls){textState.lesson=null;libRender();return}
  var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="textState.lesson=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">📝 '+esc(ls.name)+'</h3></div>';
  h+='<div class="row" style="margin:6px 0;flex-wrap:wrap"><button class="btn pink" onclick="listenAllLesson(\''+ls.id+'\')">🔁 '+T('استمع','Écouter','Listen')+'</button><button class="btn" onclick="startLG(\''+ls.id+'\',\'dictee\')">🎧✍️ '+T('إملاء','Dictée','Dictation')+'</button><button class="btn" onclick="startLG(\''+ls.id+'\',\'order\')">🔀 '+T('رتب','Ordre','Order')+'</button><button class="btn" onclick="startLG(\''+ls.id+'\',\'mcq\')">🎯 '+T('ترجمة','Traduction','Translation')+'</button></div>';
+ h+='<div class="row" style="margin:6px 0"><button class="btn main" onclick="toggleAddSents()">＋ '+T('إضافة عبارات','Ajouter des phrases','Add sentences')+'</button></div>';
+ h+='<div id="addSentsBox" style="display:none"><textarea class="field" id="addSentsText" rows="4" dir="auto" placeholder="'+T('الصق عبارات هنا — كل سطر عبارة. يدعم صيغة: 🇫🇷 فرنسي 🇺🇸 إنجليزي 🇸🇾 عربي','Colle les phrases — une par ligne','Paste sentences — one per line')+'"></textarea><div class="row"><button class="btn main" onclick="addSentsToLesson(\''+ls.id+'\')">✓ '+T('أضف للدرس','Ajouter','Add')+'</button></div></div>';
  h+=sentsHtml(ls.sents,ls.tr,ls.id);
  v.innerHTML=h;
 }
+window.toggleAddSents=function(){
+ var b=document.getElementById('addSentsBox');
+ if(b)b.style.display=b.style.display==='none'?'block':'none';
+};
+window.addSentsToLesson=function(id){
+ var ta=document.getElementById('addSentsText');
+ var txt=(ta?ta.value:'').trim();
+ if(!txt){toast(T('الصق عبارات أولاً','Colle des phrases','Paste sentences first'));return}
+ var d=loadData(),ls=null;
+ d.folders.forEach(function(f){(f.lessons||[]).forEach(function(x){if(x.id===id)ls=x})});
+ if(!ls)return;
+ var lines=txt.split(/\n+/).map(function(x){return x.trim()}).filter(Boolean);
+ var added=0,plain=[];
+ lines.forEach(function(ln){
+  var m=ln.match(/🇫🇷\s*(.+?)\s*🇺🇸\s*(.+?)\s*🇸🇾\s*(.+)/);
+  if(m){ls.sents.push({src:m[1].trim(),tr:m[3].trim()+' — '+m[2].trim(),sl:'fr'});added++}
+  else if(ln.match(/🇫🇷\s*(.+?)\s*🇸🇾\s*(.+)/)){
+   var m2=ln.match(/🇫🇷\s*(.+?)\s*🇸🇾\s*(.+)/);
+   ls.sents.push({src:m2[1].trim(),tr:m2[2].trim(),sl:'fr'});added++;
+  }
+  else plain.push(ln);
+ });
+ /* plain lines: treat as French, translate to Arabic in background */
+ plain.forEach(function(ln){
+  if(!/[A-Za-zÀ-ÿ]/.test(ln))return;
+  var sn={src:ln,tr:'',sl:'fr'};
+  ls.sents.push(sn);added++;
+ });
+ saveData(d);
+ toast('✓ '+added+' '+T('عبارة أضيفت','ajoutées','added'));
+ libRender();
+ /* background translation of untranslated lines */
+ ls.sents.forEach(function(sn){
+  if(sn.tr||!sn.src)return;
+  translateText(sn.src,'auto','ar').then(function(tr){
+   if(!tr)return;
+   var d2=loadData();
+   d2.folders.forEach(function(f){(f.lessons||[]).forEach(function(x){if(x.id===id){x.sents.forEach(function(s2){if(s2.src===sn.src&&!s2.tr)s2.tr=tr})}})});
+   saveData(d2);libRender();
+  }).catch(function(){});
+ });
+};
 function sentsHtml(sents,tr,pfx){
  var h='';
  sents.forEach(function(sn,i){
@@ -733,10 +788,23 @@ function sentsHtml(sents,tr,pfx){
    '<button class="iconbtn" onclick="loopLine(\'sn'+(pfx||'')+i+'\',this.dataset.t,\''+sl+'\',this)" data-t="'+esc(sn.src)+'">🔁</button>'+
    '<button class="iconbtn" onclick="loopSpeakSlow(\'sns'+(pfx||'')+i+'\',this.dataset.t,\''+sl+'\',this)" data-t="'+esc(sn.src)+'">🐢</button>'+
    '<button class="iconbtn" onclick="openTrain(this.dataset.t,\''+sl+'\')" data-t="'+esc(sn.src)+'">🎤</button>'+
+   '<button class="iconbtn" onclick="copySentText(this.dataset.t,this)" data-t="'+esc(sn.src)+'">📋</button>'+
    '</div></div>';
  });
  return h;
 }
+window.copySentText=function(t,btn){
+ function done(){toast('✓ '+T('نُسخ','Copié','Copied'))}
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(t).then(done).catch(function(){fallback()});
+ }else fallback();
+ function fallback(){
+  var ta=document.createElement('textarea');
+  ta.value=t;document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');done()}catch(e){toast(T('تعذر النسخ','Échec','Copy failed'))}
+  document.body.removeChild(ta);
+ }
+};
 window.analyzePaste=function(){
  var box=document.getElementById('pastebox');
  var text=(box?box.value:'').trim();
