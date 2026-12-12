@@ -737,6 +737,7 @@ function sentsHtml(sents,tr,pfx){
    (sn.tr?'<div class="trg" dir="auto">'+esc(sn.tr)+'</div>':'')+
    '<div class="row" style="margin-top:7px">'+
    '<button class="iconbtn" onclick="loopLine(\'sn'+(pfx||'')+i+'\',this.dataset.t,\''+sl+'\',this)" data-t="'+esc(sn.src)+'">🔁</button>'+
+   '<button class="iconbtn" onclick="loopSpeakSlow(\'sns'+(pfx||'')+i+'\',this.dataset.t,\''+sl+'\',this)" data-t="'+esc(sn.src)+'">🐢</button>'+
    '<button class="iconbtn" onclick="openTrain(this.dataset.t,\''+sl+'\')" data-t="'+esc(sn.src)+'">🎤</button>'+
    '</div></div>';
  });
