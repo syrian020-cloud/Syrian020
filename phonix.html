@@ -709,7 +709,8 @@ function renderFolderView(v){
  '<div id="importBox" style="display:none"><div class="row" style="align-items:center;margin:4px 0"><span class="small" style="flex:1">'+T('الصق دروساً بصيغة النموذج — كل ### درس يصبح درساً مستقلاً','Colle des leçons au format modèle','Paste lessons in template format')+'</span><button class="iconbtn" onclick="copyTemplate(this)">📋 '+T('نموذج','modèle','template')+'</button><button class="iconbtn" onclick="showTemplate(this)">👁</button><button class="iconbtn" onclick="copyQuizTemplate(this)">📋🎯</button><button class="iconbtn" onclick="showQuizTemplate(this)">👁🎯</button></div><textarea class="field" id="importText" rows="6" dir="auto" placeholder="### الدرس 1: ..."></textarea><div class="row" style="margin-top:4px"><button class="btn main" onclick="importLessons(\''+f.id+'\')">✓ '+T('استيراد الدروس','Importer','Import lessons')+'</button></div></div>';
  h+='<div class="tilegrid">';
  (f.lessons||[]).forEach(function(ls){
-  h+='<div class="tile" onclick="openLesson(\''+ls.id+'\')"><button class="tdot" onclick="dotMenu(event,\'lesson\',\''+ls.id+'\')">⋮</button><span class="tic">📝</span><span class="tnm">'+esc(ls.name)+'</span><div class="tcnt">'+ls.sents.length+' '+T('عبارة','phrases','sentences')+'</div></div>';
+  var cnt=ls.quiz?((ls.questions||[]).length+' '+T('سؤال','questions','questions')):(ls.sents.length+' '+T('عبارة','phrases','sentences'));
+  h+='<div class="tile" onclick="openLesson(\''+ls.id+'\')"><button class="tdot" onclick="dotMenu(event,\'lesson\',\''+ls.id+'\')">⋮</button><span class="tic">'+(ls.quiz?'🎯':'📝')+'</span><span class="tnm">'+esc(ls.name)+'</span><div class="tcnt">'+cnt+'</div></div>';
  });
  h+='</div>';
  if(!(f.lessons||[]).length)h+='<p class="small">'+T('فارغ — اضغط ＋ درس لإنشاء أول درس','Vide — crée une leçon','Empty — tap + Lesson')+'</p>';
