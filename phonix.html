@@ -519,35 +519,50 @@ function normalizeWordDetail(j,word){
  }
  return out;
 }
+function wpAiError(status,body){
+ var e=new Error('AI failed');e.status=status||0;body=String(body||'');
+ var m=body.match(/(?:wait|Retry after)\s*(?:about\s*)?(\d+)\s*(?:seconds|second|s)/i)||body.match(/1 reply every\s*(\d+)\s*seconds/i);
+ if(m)e.retrySeconds=parseInt(m[1],10);
+ else if(status===402||status===429)e.retrySeconds=45;
+ return e;
+}
 async function postJsonWP(url,payload){
- var plug=phonixPlugin();
+ var plug=phonixPlugin(),firstErr=null;
  if(plug&&typeof plug.postJson==='function'){
   try{
    var rr=await plug.postJson({url:url,body:JSON.stringify(payload)});
    if(rr&&rr.status<400)return JSON.parse(rr.body||'{}');
-   throw new Error('AI failed');
-  }catch(e){throw e}
+   firstErr=wpAiError(rr&&rr.status,rr&&rr.body);
+  }catch(e){firstErr=e}
  }
- var res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
- if(!res.ok)throw new Error('AI failed');
- return res.json();
+ try{
+  var res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  if(res.ok)return res.json();
+  var txt=await res.text().catch(function(){return ''});
+  throw wpAiError(res.status,txt);
+ }catch(e){
+  if(firstErr&&(firstErr.retrySeconds||!e.retrySeconds))throw firstErr;
+  throw e;
+ }
 }
 async function getTextWP(url){
- var plug=phonixPlugin();
+ var plug=phonixPlugin(),firstErr=null;
  if(plug&&typeof plug.getText==='function'){
   try{
    var rr=await plug.getText({url:url});
    if(rr&&rr.status<400)return rr.body||'';
-  }catch(e){}
+   firstErr=wpAiError(rr&&rr.status,rr&&rr.body);
+  }catch(e){firstErr=e}
  }
- var res=await fetch(url);
- if(!res.ok)throw new Error('AI failed');
- return res.text();
-}
-function wpCacheKey(word,lang){
- var x=(lang||'fr')+'|'+String(word||'').toLowerCase(),h=0;
- for(var i=0;i<x.length;i++)h=((h<<5)-h+x.charCodeAt(i))|0;
- return 'phonix_worddetail_v1_'+h+'_'+x.length;
+ try{
+  var res=await fetch(url);
+  if(res.ok)return res.text();
+  var txt=await res.text().catch(function(){return ''});
+  throw wpAiError(res.status,txt);
+ }catch(e){
+  if(firstErr&&(firstErr.retrySeconds||!e.retrySeconds))throw firstErr;
+  throw e;
+ }
 }
 function cacheWordDetail(word,lang,data){
  try{localStorage.setItem(wpCacheKey(word,lang),JSON.stringify(data))}catch(e){}
@@ -555,20 +570,34 @@ function cacheWordDetail(word,lang,data){
 function cachedWordDetail(word,lang){
  try{var x=localStorage.getItem(wpCacheKey(word,lang));return x?JSON.parse(x):null}catch(e){return null}
 }
+function waitWP(ms){return new Promise(function(r){setTimeout(r,ms)})}
+async function fallbackWordDetail(word,lang){
+ var fr=word,ar='',en='';
+ try{
+  if(lang==='ar'){ar=word;fr=await translateText(word,'ar','fr')||word;en=await translateText(word,'ar','en')||''}
+  else if(lang==='en'){en=word;fr=await translateText(word,'en','fr')||word;ar=await translateText(word,'en','ar')||''}
+  else{fr=word;ar=await translateText(word,'fr','ar')||'';en=await translateText(word,'fr','en')||''}
+ }catch(e){}
+ var tri={fr:fr,ar:ar,en:en};
+ return {word:tri,type:T('ترجمة مؤقتة','Traduction temporaire','Temporary translation'),meaning:tri,notes:[{fr:'Connexion AI instable : voici une traduction temporaire.',ar:'اتصال الذكاء الصناعي غير مستقر الآن، وهذه ترجمة مؤقتة. أعد المحاولة لاحقاً للحصول على العبارات والتصريف الكامل.',en:'The AI connection is unstable, so this is a temporary translation. Retry later for full phrases and conjugation.'}],phrases:[tri],conjugations:[],fallback:true};
+}
 async function generateWordDetailAI(word,lang){
  var cached=cachedWordDetail(word,lang);
  if(cached&&cached.word)return cached;
  var shape='{"word":{"fr":"","ar":"","en":""},"type":"","meaning":{"fr":"","ar":"","en":""},"notes":[{"fr":"","ar":"","en":""}],"phrases":[{"fr":"","ar":"","en":""}],"conjugations":[{"tense":"présent","items":[{"form":"","phrase":{"fr":"","ar":"","en":""}}]}]}';
- var rules='Create a practical French-learning card for the selected word, expression, or full phrase "'+word+'". Return ONLY valid JSON in exactly this shape: '+shape+'. ar must be natural Syrian colloquial Arabic. en is English. fr is natural French used in France. Include 6 very common daily-life phrases used in France. Include useful notes for gender/plural/register when relevant. If the selected text is exactly one verb or one verb infinitive, include exactly 3 tenses: présent, passé composé, futur proche, each with 3 common conjugated forms and one short daily phrase per form. If it is a longer expression or not a verb, use conjugations: [] and focus on explaining the whole selected text. Never mix languages in one field. Probable language: '+(lang||'auto')+'.';
+ var rules='Create a practical French-learning card for the selected word, expression, or full phrase "'+word+'". Return ONLY valid JSON in exactly this shape: '+shape+'. ar must be natural Syrian colloquial Arabic. en is English. fr is natural French used in France. Include 6 very common daily-life phrases used in France. Include useful notes for gender/plural/register when relevant. If the selected text is exactly one verb form or verb infinitive, identify its infinitive and include exactly 3 tenses: présent, passé composé, futur proche, each with 3 common conjugated forms and one short daily phrase per form. If a word can be both a noun and a verb, explain both uses and still include the verb conjugations. If it is a longer expression or not a verb, use conjugations: [] and focus on explaining the whole selected text. Never mix languages in one field. Probable language: '+(lang||'auto')+'. Request id: '+Date.now()+'-'+Math.floor(Math.random()*999999)+'.';
  var err=null;
- try{
-  var getUrl='https://text.pollinations.ai/'+encodeURIComponent(rules);
-  if(getUrl.length<7000){
-   var text=await getTextWP(getUrl);
-   var out=normalizeWordDetail(JSON.parse(extractJsonTextWP(text)),word);
-   if(out.phrases.length||wpHasTri(out.meaning)){cacheWordDetail(word,lang,out);return out}
-  }
- }catch(e){err=e}
+ for(var attempt=0;attempt<3;attempt++){
+  try{
+   var getUrl='https://text.pollinations.ai/'+encodeURIComponent(rules+(attempt?' Retry '+attempt:''));
+   if(getUrl.length<7000){
+    var text=await getTextWP(getUrl);
+    var out=normalizeWordDetail(JSON.parse(extractJsonTextWP(text)),word);
+    if(out.phrases.length||wpHasTri(out.meaning)){cacheWordDetail(word,lang,out);return out}
+   }
+  }catch(e){err=e}
+  if(attempt<2){var waitMs=err&&err.retrySeconds?(err.retrySeconds+1)*1000:1200*(attempt+1);await waitWP(Math.min(waitMs,47000))}
+ }
  try{
   var system=rules;
   var user='النص المحدد: '+word+'\nلغة النص غالباً: '+(lang||'auto');
@@ -576,9 +605,9 @@ async function generateWordDetailAI(word,lang){
   var data=await postJsonWP('https://text.pollinations.ai/openai',payload);
   var content=data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
   var out2=normalizeWordDetail(JSON.parse(extractJsonTextWP(content)),word);
-  cacheWordDetail(word,lang,out2);
-  return out2;
- }catch(e){throw err||e}
+  if(out2.phrases.length||wpHasTri(out2.meaning)){cacheWordDetail(word,lang,out2);return out2}
+ }catch(e){err=err||e}
+ return fallbackWordDetail(word,lang);
 }
 function wpLangLine(text,lang,key){
  if(!text)return '';
@@ -612,12 +641,12 @@ function renderWordPage(){
  var pg=document.createElement('div');pg.id='wordpage';pg.className='wordpage';
  var h='<div class="wphead"><button class="hdrbtn" onclick="closeWordPage()">‹</button><div class="wpword"><small>'+T('صفحة التحديد','Page de sélection','Selection page')+'</small><b>'+esc(st.word)+'</b></div><button class="hdrbtn" title="LOOP" onclick="loopLine(\'wpword\',this.dataset.t,\''+st.lang+'\',this)" data-t="'+esc(st.word)+'">🔁</button><button class="hdrbtn" title="Google Clipart" data-word="'+esc(st.word)+'" onclick="openWordClipart(this.dataset.word)">🖼</button></div>';
  if(st.loading){
-  h+='<div class="wpsec wpmissing"><div class="wpspin"></div><div>'+T('يولّد كل شيء حول النص المحدد…','Génération autour du texte sélectionné…','Generating everything about the selected text…')+'</div><div class="small" style="margin-top:6px">'+T('المعنى، العبارات، التصريف','Sens, phrases, conjugaison','Meaning, phrases, conjugation')+'</div></div>';
+  h+='<div class="wpsec wpmissing"><div class="wpspin"></div><div>'+T('يولّد كل شيء حول النص المحدد…','Génération autour du texte sélectionné…','Generating everything about the selected text…')+'</div><div class="small" style="margin-top:6px">'+T('المعنى، العبارات، التصريف — قد يستغرق حتى دقيقة عند ازدحام الخدمة المجانية','Sens, phrases, conjugaison — peut prendre une minute si le service gratuit est occupé','Meaning, phrases, conjugation — may take a minute when the free service is busy')+'</div></div>';
  }else if(st.error){
   h+='<div class="wpsec wpmissing">'+esc(st.error)+'<div style="margin-top:12px"><button class="btn main" onclick="retryWordDetail()">↻ '+T('إعادة المحاولة','Réessayer','Retry')+'</button></div></div>';
  }else if(st.data){
   var d=st.data;
-  h+='<div class="wpsec"><h3>📖 '+T('المعنى','Sens','Meaning')+'</h3><div class="row" style="margin-bottom:8px"><button class="btn" data-word="'+esc(st.word)+'" onclick="openWordClipart(this.dataset.word)">🖼 '+T('بحث Google Clipart عن الكلمة','Recherche Google Clipart','Search Google Clipart')+'</button></div>'+wpTriplet(d.word,'wm')+(wpHasTri(d.meaning)?'<div style="height:8px"></div>'+wpTriplet(d.meaning,'wd'):'')+(d.type?'<div class="small" style="margin-top:7px">'+esc(d.type)+'</div>':'')+'</div>';
+  h+='<div class="wpsec"><h3>📖 '+T('المعنى','Sens','Meaning')+'</h3><div class="row" style="margin-bottom:8px"><button class="btn" data-word="'+esc(st.word)+'" onclick="openWordClipart(this.dataset.word)">🖼 '+T('بحث Google Clipart عن الكلمة','Recherche Google Clipart','Search Google Clipart')+'</button></div>'+wpTriplet(d.word,'wm')+(wpHasTri(d.meaning)?'<div style="height:8px"></div>'+wpTriplet(d.meaning,'wd'):'')+(d.type?'<div class="small" style="margin-top:7px">'+esc(d.type)+'</div>':'')+(d.fallback?'<div class="small" style="margin-top:6px;color:#fbbf24">'+T('وضع مؤقت بسبب ضعف الاتصال بالذكاء','Mode temporaire — connexion AI faible','Temporary mode — weak AI connection')+'</div>':'')+'</div>';
   if(d.notes&&d.notes.length)h+='<div class="wpsec"><h3>💡 '+T('ملاحظات مهمة','Remarques utiles','Useful notes')+'</h3>'+d.notes.map(function(x,i){return '<div class="wpphrase">'+wpTriplet(x,'wn'+i)+'</div>'}).join('')+'</div>';
   h+='<div class="wpsec"><h3>💬 '+T('عبارات شائعة في فرنسا','Phrases courantes en France','Common phrases in France')+'</h3>'+(d.phrases.length?d.phrases.map(function(x,i){return '<div class="wpphrase">'+wpTriplet(x,'wp'+i)+'</div>'}).join(''):'<div class="small">'+T('لا توجد عبارات','Aucune phrase','No phrases')+'</div>')+'</div>';
   if(d.conjugations&&d.conjugations.length){
