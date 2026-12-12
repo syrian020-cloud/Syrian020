@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>دروس مهنية — Leçons pro</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#273549;--text-primary:#f1f5f9;--text2:#94a3b8;--accent:#38bdf8;--gold:#fbbf24;--green:#34d399;--red:#f87171;--line:#334155}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--text-primary)}
+body.rtl{direction:rtl}
+body.ltr{direction:ltr}
+header{padding:12px 14px;display:flex;align-items:center;gap:10px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+header h1{font-size:1rem;margin:0;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtn{background:var(--card2);border:1px solid var(--line);color:var(--text-primary);border-radius:10px;padding:7px 12px;font-size:.95rem;cursor:pointer;font-family:inherit}
+main{padding:14px;max-width:640px;margin:0 auto}
+.folder{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px;cursor:pointer;display:flex;align-items:center;gap:14px}
+.folder:active{background:var(--card2)}
+.folder .em{font-size:2rem}
+.folder .nm{font-size:1.1rem;font-weight:700}
+.folder .sub{font-size:.85rem;color:var(--text2)}
+.lesson{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;cursor:pointer}
+.lesson:active{background:var(--card2)}
+.lesson .lt{font-size:1.05rem;font-weight:700;margin-bottom:4px}
+.lesson .ls{font-size:.85rem;color:var(--text2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.ar-t{font-size:1rem;line-height:1.8}
+.fr-t{direction:ltr;text-align:left;font-size:.95rem;color:#c4b5fd;line-height:1.6}
+.en-t{direction:ltr;text-align:left;font-size:.85rem;color:var(--text2);line-height:1.5}
+
+
+.react-overlay{position:fixed;inset:0;pointer-events:none;z-index:90;display:flex;align-items:center;justify-content:center}
+.react-overlay .big{font-size:5.5rem;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}
+@keyframes clapPop{0%{transform:scale(.2) rotate(-15deg);opacity:0}15%{transform:scale(1.3) rotate(8deg);opacity:1}30%{transform:scale(.95) rotate(-6deg)}45%{transform:scale(1.15) rotate(5deg)}60%{transform:scale(1)}88%{transform:scale(1.05);opacity:1}100%{transform:scale(1.5);opacity:0}}
+@keyframes clapL{0%,100%{transform:translateX(0) rotate(0)}50%{transform:translateX(18px) rotate(10deg)}}
+@keyframes clapR{0%,100%{transform:translateX(0) rotate(0)}50%{transform:translateX(-18px) rotate(-10deg)}}
+@keyframes cryShake{0%{transform:scale(.3);opacity:0}20%{transform:scale(1.15);opacity:1}30%{transform:translateX(-7px)}45%{transform:translateX(7px)}60%{transform:translateX(-5px)}75%{transform:translateX(5px)}90%{transform:translateX(0)}100%{transform:scale(1.4);opacity:0}}
+@keyframes tearFall{0%{transform:translateY(0);opacity:1}100%{transform:translateY(90px);opacity:0}}
+@keyframes confettiFall{0%{transform:translateY(-30px) rotate(0);opacity:1}100%{transform:translateY(120px) rotate(320deg);opacity:0}}
+.clap-wrap{animation:clapPop 2s ease-out forwards;display:flex;align-items:center}
+.clap-wrap .hand-l{display:inline-block;animation:clapL .32s ease-in-out 4}
+.clap-wrap .hand-r{display:inline-block;animation:clapR .32s ease-in-out 4;transform:scaleX(-1)}
+.clap-confetti{position:absolute;font-size:1.6rem;animation:confettiFall 1.4s ease-in forwards}
+.cry-wrap{animation:cryShake 2s ease-out forwards;position:relative}
+.cry-tear{position:absolute;font-size:1.8rem;animation:tearFall 1s ease-in infinite}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:640px;padding:18px;max-height:85vh;overflow-y:auto}
+.modal h2{font-size:1.05rem;margin:0 0 12px}
+.msec{margin-bottom:16px}
+.msec .mt{font-size:.9rem;font-weight:700;margin-bottom:8px;color:var(--gold)}
+.mrow{display:flex;gap:8px;flex-wrap:wrap}
+.mbtn{background:var(--card2);border:2px solid var(--line);color:var(--text-primary);border-radius:10px;padding:9px 14px;font-size:.9rem;cursor:pointer;font-family:inherit}
+.mbtn.on{border-color:var(--accent);background:#164e63}
+.mclose{width:100%;padding:12px;font-size:1rem;margin-top:6px}
+table.conv{border-collapse:collapse;width:100%;direction:ltr;margin:10px 0}
+table.conv th{background:var(--card2);border:2px solid var(--line);padding:8px 4px;font-size:1rem;width:14.28%}
+table.conv td{border:1px solid var(--line);height:38px;text-align:center;font-size:1.2rem;font-weight:700;position:relative;background:#f8fafc;color:#0f172a;padding:0;transition:box-shadow .15s}
+table.conv td.sel{box-shadow:inset 0 0 0 3px var(--accent);background:#bae6fd}
+table.conv td .cm{position:absolute;bottom:-5px;right:3px;font-size:2.3rem;color:#dc2626;font-weight:900;line-height:1}
+table.conv td .cmu{color:#d97706;font-size:2.5rem;text-shadow:0 0 3px #fff}
+.demo-note{font-size:.8rem;color:var(--text2);text-align:center;margin-top:4px}
+table.mini{border-collapse:collapse;width:100%;direction:ltr;margin:8px 0 2px}
+table.mini th{background:var(--card2);border:1px solid var(--line);padding:3px 2px;font-size:.72rem;font-weight:600;color:var(--text2)}
+table.mini td{border:1px solid var(--line);height:24px;text-align:center;font-size:.95rem;font-weight:700;position:relative;background:#f8fafc;color:#0f172a;padding:0}
+table.mini td .cm{position:absolute;bottom:-5px;right:2px;font-size:1.9rem;color:#dc2626;font-weight:900;line-height:1}
+.ex-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.ex-q{font-size:1.05rem;font-weight:700;color:var(--gold);direction:ltr;text-align:left}
+.expl{margin-top:8px;font-size:.85rem;line-height:1.7}
+.spk{background:none;border:none;font-size:1.1rem;cursor:pointer;vertical-align:middle}
+.fl{cursor:pointer;font-size:1.05rem;padding:2px 4px;border-radius:6px;background:var(--card2)}
+.fl:active{background:var(--accent)}
+.qbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:.9rem;color:var(--text2)}
+.qtext{font-size:1.35rem;font-weight:800;text-align:center;margin:14px 0;direction:ltr;color:var(--gold)}
+.keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.key{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:1.3rem;font-weight:700;color:var(--text-primary);cursor:pointer;text-align:center;font-family:inherit}
+.key:active{background:var(--accent);color:#082f49}
+.key.action{background:#164e63;font-size:1rem}
+.key.help{background:#422006;font-size:1rem;color:var(--gold)}
+.key.go{background:#065f46;font-size:1.05rem;grid-column:span 4;padding:14px}
+.fb{border-radius:12px;padding:12px;margin-top:12px;font-size:.95rem;line-height:1.7;display:none}
+.fb.ok{display:block;background:#064e3b;border:1px solid var(--green)}
+.fb.bad{display:block;background:#4c0519;border:1px solid var(--red)}
+.fb.warn{display:block;background:#451a03;border:1px solid var(--gold)}
+.fb.helpb{display:block;background:#0c4a6e;border:1px solid var(--accent)}
+.bigbtn{width:100%;padding:14px;border-radius:14px;border:none;font-size:1.05rem;font-weight:700;font-family:inherit;cursor:pointer;margin-top:10px}
+.bigbtn.next{background:var(--accent);color:#082f49}
+.bigbtn.ghost{background:var(--card2);color:var(--text-primary)}
+.scorebox{text-align:center;padding:30px 10px}
+.scorebox .sc{font-size:3rem;font-weight:900;color:var(--gold)}
+.divider{border:none;border-top:1px solid var(--line);margin:14px 0}
+.unit-explain{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.u-chip{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:.8rem;direction:ltr}
+.sum-item{background:var(--card2);border-radius:10px;padding:10px;margin-top:8px;font-size:.9rem;direction:ltr;text-align:left}
+.diff-tag{font-size:.7rem;background:var(--card2);border-radius:6px;padding:2px 6px;color:var(--text2)}
+
+#fabConvBtn{position:fixed;bottom:20px;left:20px;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:2px solid #fef3c7;font-size:22px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45);z-index:9998;display:flex;align-items:center;justify-content:center;transition:transform .2s}
+#fabConvBtn:active{transform:scale(.92)}
+.conv-modal{position:fixed;bottom:82px;left:16px;right:16px;max-width:420px;margin:0 auto;background:#1c2436;color:#f1f5f9;border:1px solid #33415c;border-radius:18px;padding:14px;box-shadow:0 12px 35px rgba(0,0,0,.65);z-index:9999;display:none}
+.conv-modal.open{display:block;animation:popUp .2s ease-out}
+@keyframes popUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.conv-modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.conv-close-btn{background:#252f45;color:#f1f5f9;border:1px solid #33415c;border-radius:8px;padding:4px 10px;cursor:pointer;font-weight:bold}
+.conv-tabs{display:flex;gap:6px;margin-bottom:10px}
+.conv-tab{flex:1;padding:7px 4px;background:#252f45;color:#94a3b8;border:1px solid #33415c;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer}
+.conv-tab.active{background:#38bdf8;color:#0f172a;border-color:#38bdf8}
+.conv-grid-wrap{background:#252f45;padding:8px;border-radius:12px;margin-bottom:10px}
+.conv-floating-table{width:100%;border-collapse:collapse;text-align:center}
+.conv-floating-table th{background:#2f3b54;color:#f8fafc;font-size:13px;padding:6px 2px;border:1px solid #475569}
+.conv-floating-table td{background:#fff;color:#0f172a;height:38px;width:14.28%;font-size:16px;font-weight:800;border:1px solid #94a3b8;cursor:pointer;user-select:none}
+.conv-floating-table td.selected-cell{outline:3px solid #f59e0b;background:#fef3c7}
+.conv-floating-table td .comma-red{color:#dc2626}
+.conv-hint-bar{text-align:center;font-size:12px;color:#94a3b8;margin-top:6px}
+.conv-keypad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.conv-keypad button{background:#252f45;color:#f1f5f9;border:1px solid #33415c;border-radius:8px;padding:10px 0;font-size:16px;font-weight:bold;cursor:pointer}
+.conv-keypad button:active{background:#38bdf8;color:#0f172a}
+.conv-keypad .key-del{background:#1e3a5f;color:#38bdf8}
+.conv-keypad .key-clear{grid-column:span 6;background:rgba(239,68,68,.15);color:#fca5a5;border-color:rgba(239,68,68,.4);font-size:14px;padding:8px}
+.conv-footer-note{text-align:center;font-size:11px;color:#94a3b8;margin-top:8px}
+
+</style>
+</head>
+<body class="rtl">
+<header>
+  <button class="hbtn" id="backBtn" style="visibility:hidden" onclick="goBack()">→</button>
+  <h1 id="hdr"></h1>
+  <button class="hbtn" id="muteBtn" onclick="toggleMute()">🔊</button>
+  <button class="hbtn" onclick="openSettings()" id="langBtn">🇸🇾</button>
+  <button class="hbtn" onclick="goHome()">🏠</button>
+</header>
+<main id="root"></main>
+<div class="react-overlay" id="reactOverlay" style="display:none"></div>
+<div class="modal-overlay" id="settingsModal" style="display:none" onclick="if(event.target===this)closeSettings()">
+  <div class="modal">
+    <h2 id="setTitle">⚙️</h2>
+    <div class="msec">
+      <div class="mt" id="setLangT"></div>
+      <div class="mrow">
+        <button class="mbtn" id="lng-ar" onclick="setLang('ar')">🇸🇾 العربية</button>
+        <button class="mbtn" id="lng-fr" onclick="setLang('fr')">🇫🇷 Français</button>
+        <button class="mbtn" id="lng-en" onclick="setLang('en')">🇺🇸 English</button>
+      </div>
+    </div>
+    <div class="msec">
+      <div class="mt" id="setVoiceT"></div>
+      <div id="voiceRows"></div>
+    </div>
+    <button class="mbtn mclose" id="setClose" onclick="closeSettings()">✔</button>
+  </div>
+</div>
+
+<script src="edge-tts.js"></script>
+<script src="data/capdata.js?v=1796405359"></script>
+<script src="calc.js"></script>
+<script src="time.js"></script>
+<script src="prop.js?v=1796405359"></script>
+<script src="capx.js?v=1796405359"></script>
+<script src="month1.js?v=1"></script>
+<script src="month2.js?v=1"></script>
+<script src="month3.js?v=1"></script>
+<script src="month4.js?v=1"></script>
+<script src="month5.js?v=1"></script>
+<script src="month6.js?v=1"></script>
+<script src="production.js?v=1"></script>
+<script src="ravoux.js?v=1"></script>
+<script src="grafce.js?v=1"></script>
+<script src="jq100.js?v=1"></script>
+<script src="jq200.js?v=1"></script>
+<script src="recy23.js?v=1"></script>
+<script src="exam4.js?v=1"></script>
+<script src="recytp.js?v=1"></script>
+<script src="recypal.js?v=1"></script>
+<script src="lesson39.js?v=1"></script>
+<script src="lesson16.js?v=1"></script>
+<script src="pharma.js?v=1"></script>
+<script src="lotquiz.js?v=1"></script>
+<script src="prodextra.js?v=1"></script>
+<script>
+const R = document.getElementById('root');
+/* ---------- language ---------- */
+const LANGS = ['ar','fr','en'];
+let LANG = localStorage.getItem('caplang') || 'ar';
+const STR = {
+  homeTitle: {ar:'🎓 دروس مهنية', fr:'🎓 Leçons pro', en:'🎓 Pro lessons'},
+  mathFolder: {ar:'الرياضيات — Mathématiques', fr:'Mathématiques', en:'Mathematics'},
+  lessonsAvail: {ar:'دروس متاحة — اضغط للدخول', fr:'leçons disponibles', en:'lessons available'},
+  capLesson: {ar:'وحدات السعة', fr:'Les unités de capacité', en:'Units of capacity'},
+  lenLesson: {ar:'وحدات الطول', fr:'Les unités de longueur', en:'Units of length'},
+  massLesson:{ar:'وحدات الكتلة', fr:'Les unités de masse', en:'Units of mass'},
+  theory: {ar:'الدرس', fr:'Leçon', en:'Lesson'},
+  theorySub: {ar:'جدول التحويل والشرح الكامل', fr:'Tableau de conversion et explications', en:'Conversion table and full explanation'},
+  examples: {ar:'100 مثال', fr:'100 exemples', en:'100 examples'},
+  examplesSub:{ar:'مع الشرح بثلاث لغات', fr:'avec explication trilingue', en:'with trilingual explanation'},
+  exercise: {ar:'التمارين', fr:'Exercices', en:'Exercises'},
+  exSub: {ar:'ضع الأرقام والفاصلة في الجدول وتحقق', fr:'Place les chiffres et la virgule, puis vérifie', en:'Place digits and decimal point, then check'},
+  convertInstr:{ar:'حوّل هذه السعة إلى الوحدة المطلوبة:', fr:'Convertir cette mesure dans l\'unité demandée :', en:'Convert this measurement to the requested unit:'},
+  tapHint: {ar:'📍 اضغط على خلية ثم اكتب من لوحة المفاتيح — الفاصلة توضع في عمود الوحدة المطلوبة', fr:'📍 Touche une case puis tape au clavier — la virgule se met dans la colonne de l\'unité demandée', en:'📍 Tap a cell then type on the keypad — the decimal point goes in the target unit column'},
+  check: {ar:'✔ تحقق', fr:'✔ Vérifier', en:'✔ Check'},
+  clear: {ar:'مسح', fr:'Effacer', en:'Clear'},
+  help: {ar:'💡 مساعدة', fr:'💡 Aide', en:'💡 Help'},
+  question: {ar:'سؤال', fr:'Question', en:'Question'},
+  points: {ar:'النقاط', fr:'Points', en:'Score'},
+  next: {ar:'التالي', fr:'Suivant', en:'Next'},
+  result: {ar:'النتيجة', fr:'Résultat', en:'Result'},
+  correct: {ar:'صحيح!', fr:'Correct !', en:'Correct!'},
+  wrong: {ar:'خطأ', fr:'Faux', en:'Wrong'},
+  writeFirst:{ar:'✍️ ضع الأرقام في الجدول أولاً', fr:'✍️ Écris d\'abord les chiffres dans le tableau', en:'✍️ Write the digits in the table first'},
+  commaNote:{ar:'💡 ملاحظة: الفاصلة توضع عادة في عمود الوحدة المطلوبة', fr:'💡 Note : la virgule se place dans la colonne de l\'unité demandée', en:'💡 Note: the decimal point goes in the target unit column'},
+  tipLabel: {ar:'💡 نصيحة', fr:'💡 Astuce', en:'💡 Tip'},
+  correctIs:{ar:'الصحيح', fr:'La bonne réponse', en:'The correct answer'},
+  replay: {ar:'🔄 جولة جديدة', fr:'🔄 Rejouer', en:'🔄 Play again'},
+  reviewEx: {ar:'📝 راجع الأمثلة', fr:'📝 Revoir les exemples', en:'📝 Review examples'},
+  perfect: {ar:'مذهل! تحويل مثالي 🏆', fr:'Parfait ! 🏆', en:'Perfect! 🏆'},
+  great: {ar:'ممتاز! 🌟', fr:'Très bien ! 🌟', en:'Very good! 🌟'},
+  good: {ar:'جيد، واصل التدرب 💪', fr:'Bien, continue ! 💪', en:'Good, keep going! 💪'},
+  review: {ar:'راجع الدرس ثم أعد المحاولة 📖', fr:'Revois la leçon ! 📖', en:'Review the lesson! 📖'},
+  errReport:{ar:'📋 تقرير الأخطاء — راجع هذه التحويلات:', fr:'📋 Rapport d\'erreurs — revois ces conversions :', en:'📋 Error report — review these conversions:'},
+  noErrors: {ar:'بلا أخطاء — عمل نظيف! ✨', fr:'Sans erreur — travail parfait ! ✨', en:'No errors — clean work! ✨'},
+};
+function T(k){ return (STR[k] && STR[k][LANG]) || (STR[k] && STR[k].ar) || k; }
+
+var VOICES_CFG = {
+  fr: [
+    {id:'fr-FR-DeniseNeural', label:'Denise ♀'},
+    {id:'fr-FR-HenriNeural', label:'Henri ♂'}
+  ],
+  ar: [
+    {id:'ar-SY-AmanyNeural', label:'أماني ♀'},
+    {id:'ar-SY-LaithNeural', label:'ليث ♂'}
+  ],
+  en: [
+    {id:'en-US-JennyNeural', label:'Jenny ♀ US'},
+    {id:'en-US-GuyNeural', label:'Guy ♂ US'},
+    {id:'en-GB-SoniaNeural', label:'Sonia ♀ UK'}
+  ]
+};
+var VOICE_SAMPLE = {fr:'Bonjour, bienvenue !', ar:'مرحباً بك في الدروس المهنية', en:'Hello, welcome!'};
+function getVoicePrefs(){
+  try{ return JSON.parse(localStorage.getItem('capvoices')||'{}'); }catch(e){ return {}; }
+}
+function applyVoicePrefs(){
+  if(!window.EdgeTTS) return;
+  var p = getVoicePrefs();
+  ['fr','ar','en'].forEach(function(l){ if(p[l]) EdgeTTS.voices[l] = p[l]; });
+}
+function setVoicePref(lang, vid){
+  var p = getVoicePrefs(); p[lang] = vid;
+  try{ localStorage.setItem('capvoices', JSON.stringify(p)); }catch(e){}
+  applyVoicePrefs();
+  if(window.EdgeTTS) EdgeTTS.play(VOICE_SAMPLE[lang], lang).catch(function(){});
+  renderVoiceRows();
+}
+function renderVoiceRows(){
+  var p = getVoicePrefs();
+  var cur = {};
+  ['fr','ar','en'].forEach(function(l){ cur[l] = p[l] || (window.EdgeTTS ? EdgeTTS.voices[l] : ''); });
+  var flags = {fr:'🇫🇷', ar:'🇸🇾', en:'🇬🇧'};
+  var html = '';
+  ['fr','ar','en'].forEach(function(l){
+    html += '<div class="mrow" style="margin-bottom:8px;align-items:center"><span style="font-size:1.1rem">' + flags[l] + '</span>';
+    VOICES_CFG[l].forEach(function(v){
+      var on = cur[l] === v.id ? ' on' : '';
+      html += '<button class="mbtn' + on + '" onclick="setVoicePref(\''+l+'\',\''+v.id+'\')">🔊 ' + v.label + '</button>';
+    });
+    html += '</div>';
+  });
+  document.getElementById('voiceRows').innerHTML = html;
+}
+function openSettings(){
+  applyVoicePrefs();
+  var st = document.getElementById('setTitle');
+  st.textContent = {ar:'⚙️ إعدادات اللغة والصوت', fr:'⚙️ Langue et voix', en:'⚙️ Language & voice'}[LANG];
+  document.getElementById('setLangT').textContent = {ar:'لغة الواجهة', fr:"Langue de l'interface", en:'Interface language'}[LANG];
+  document.getElementById('setVoiceT').textContent = {ar:'الأصوات (اضغط للتجربة والاختيار)', fr:'Voix (toucher pour écouter et choisir)', en:'Voices (tap to hear and choose)'}[LANG];
+  document.getElementById('setClose').textContent = {ar:'✔ إغلاق', fr:'✔ Fermer', en:'✔ Close'}[LANG];
+  ['ar','fr','en'].forEach(function(l){
+    document.getElementById('lng-'+l).className = 'mbtn' + (LANG===l?' on':'');
+  });
+  renderVoiceRows();
+  document.getElementById('settingsModal').style.display = 'flex';
+}
+function closeSettings(){
+  document.getElementById('settingsModal').style.display = 'none';
+}
+function setLang(l){
+  LANG = l;
+  try{ localStorage.setItem('caplang', l); }catch(e){}
+  applyLang();
+  openSettings();
+}
+
+function cycleLang(){
+  const i = LANGS.indexOf(LANG);
+  LANG = LANGS[(i+1)%LANGS.length];
+  localStorage.setItem('caplang', LANG);
+  applyLang();
+  // re-render current view
+  const cur = navStack[navStack.length-1];
+  if(cur){ cur.fn(...cur.args); } else viewFolders();
+}
+function applyLang(){
+  document.body.className = LANG==='ar' ? 'rtl' : 'ltr';
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = LANG==='ar' ? 'rtl' : 'ltr';
+  document.getElementById('langBtn').textContent = LANG==='ar'?'🇸🇾':LANG==='fr'?'🇫🇷':'🇺🇸';
+  if(navStack.length===0) setHomeHdr();
+}
+
+/* ---------- sound effects ---------- */
+let MUTED = localStorage.getItem('capmute') === '1';
+let audioCtx = null;
+function ac(){
+  if(!audioCtx){ try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  return audioCtx;
+}
+function tone(freq, t0, dur, type, vol){
+  const ctx = ac(); if(!ctx || MUTED) return;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type || 'sine'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, ctx.currentTime + t0);
+  g.gain.exponentialRampToValueAtTime(vol || 0.25, ctx.currentTime + t0 + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t0 + dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(ctx.currentTime + t0); o.stop(ctx.currentTime + t0 + dur + 0.05);
+}
+
+function reactCorrect(){
+  sndClap();
+  const ov = document.getElementById('reactOverlay');
+  if(!ov) return;
+  let confetti = '';
+  const em = ['🎉','⭐','✨','🎊'];
+  for(let i=0;i<10;i++){
+    const x = 8+Math.random()*84, d = Math.random()*0.5, e = em[i%em.length];
+    confetti += '<span class="clap-confetti" style="left:'+x+'%;top:30%;animation-delay:'+d.toFixed(2)+'s">'+e+'</span>';
+  }
+  ov.innerHTML = '<div class="clap-wrap big"><span class="hand-l">👏</span><span class="hand-r">👏</span></div>'+confetti;
+  ov.style.display = 'flex';
+  clearTimeout(ov._t);
+  ov._t = setTimeout(()=>{ ov.style.display='none'; ov.innerHTML=''; }, 2000);
+}
+function reactWrong(){
+  sndCry();
+  const ov = document.getElementById('reactOverlay');
+  if(!ov) return;
+  ov.innerHTML = '<div class="cry-wrap big">😭<span class="cry-tear" style="left:18%;top:55%">💧</span><span class="cry-tear" style="right:18%;top:55%;animation-delay:.3s">💧</span></div>';
+  ov.style.display = 'flex';
+  clearTimeout(ov._t);
+  ov._t = setTimeout(()=>{ ov.style.display='none'; ov.innerHTML=''; }, 2000);
+}
+
+
+function noiseBurst(t0, dur, freq, vol){
+  const ctx = ac(); if(!ctx || MUTED) return;
+  const len = Math.floor(ctx.sampleRate * dur);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for(let i=0;i<len;i++){ d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 2); }
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  const bp = ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value = freq; bp.Q.value = 1.2;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(vol, ctx.currentTime + t0);
+  src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+  src.start(ctx.currentTime + t0);
+}
+function sndClap(){
+  // a small crowd clapping: several crisp noise bursts with jitter
+  noiseBurst(0,    0.06, 1800, 0.5);
+  noiseBurst(0.16, 0.05, 1500, 0.4);
+  noiseBurst(0.30, 0.07, 2000, 0.55);
+  noiseBurst(0.47, 0.05, 1600, 0.4);
+  noiseBurst(0.62, 0.06, 1900, 0.5);
+  noiseBurst(0.80, 0.05, 1500, 0.35);
+  noiseBurst(0.95, 0.08, 2200, 0.5);
+  noiseBurst(1.15, 0.06, 1700, 0.4);
+  noiseBurst(1.32, 0.07, 2000, 0.45);
+  noiseBurst(0.05, 0.04, 1300, 0.25);
+  noiseBurst(0.55, 0.04, 1400, 0.25);
+  noiseBurst(1.05, 0.04, 1350, 0.25);
+}
+function sndCry(){
+  // descending wail with vibrato, twice
+  const ctx = ac(); if(!ctx || MUTED) return;
+  [0, 0.75].forEach(t0=>{
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    const lfo = ctx.createOscillator(), lg = ctx.createGain();
+    lfo.frequency.value = 7; lg.gain.value = 18;
+    lfo.connect(lg); lg.connect(o.frequency);
+    o.type = 'sine';
+    o.frequency.setValueAtTime(620, ctx.currentTime + t0);
+    o.frequency.exponentialRampToValueAtTime(330, ctx.currentTime + t0 + 0.55);
+    g.gain.setValueAtTime(0.0001, ctx.currentTime + t0);
+    g.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + t0 + 0.06);
+    g.gain.setValueAtTime(0.16, ctx.currentTime + t0 + 0.4);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t0 + 0.62);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(ctx.currentTime + t0); o.stop(ctx.currentTime + t0 + 0.65);
+    lfo.start(ctx.currentTime + t0); lfo.stop(ctx.currentTime + t0 + 0.65);
+  });
+}
+
+function sndCorrect(){ tone(523.25, 0, 0.18); tone(659.25, 0.13, 0.18); tone(783.99, 0.26, 0.35, 'sine', 0.3); }
+function sndWrong(){ tone(220, 0, 0.25, 'sawtooth', 0.12); tone(174.61, 0.18, 0.4, 'sawtooth', 0.12); }
+function sndWarn(){ tone(392, 0, 0.15); tone(392, 0.2, 0.2); }
+function toggleMute(){
+  MUTED = !MUTED;
+  localStorage.setItem('capmute', MUTED ? '1' : '0');
+  applyVoicePrefs();
+document.getElementById('muteBtn').textContent = MUTED ? '🔇' : '🔊';
+  if(!MUTED) sndCorrect();
+}
+var __speakQ = Promise.resolve();
+function speak(text, lang){
+  if(!window.EdgeTTS) return;
+  __speakQ = __speakQ.then(function(){
+    return EdgeTTS.play(text, lang||'fr').catch(function(){});
+  });
+}
+function speakExLang(tk, i, lang){
+  const ex = tb(tk).examples[i];
+  speak(ex.expl[lang], lang);
+}
+function speakTheoryDemo(tk, lang){
+  const ex = tb(tk).examples[0];
+  speak(ex.expl[lang], lang);
+}
+function show(html){ R.innerHTML = html; window.scrollTo(0,0); }
+
+/* ---------- android hardware back button ---------- */
+document.addEventListener('deviceready', function(){
+  try{
+    if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App && !window.__capBackBound){
+      window.__capBackBound = true;
+      Capacitor.Plugins.App.addListener('backButton', function(){
+        if(navStack.length>0){ goBack(); }
+        else { Capacitor.Plugins.App.exitApp(); }
+      });
+    }
+  }catch(e){}
+});
+// fallback if deviceready already fired before this script ran
+setTimeout(function(){
+  try{
+    if(window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App && !window.__capBackBound){
+      window.__capBackBound = true;
+      Capacitor.Plugins.App.addListener('backButton', function(){
+        if(navStack.length>0){ goBack(); }
+        else { Capacitor.Plugins.App.exitApp(); }
+      });
+    }
+  }catch(e){}
+}, 1500);
+
+let navStack = [];
+function homeHdrHtml(){
+  return '<span style="display:inline-flex;align-items:center;gap:10px">'
+   + '<a href="https://t.me/MohammadHaj123" style="display:inline-flex;align-items:center;gap:5px;text-decoration:none" title="Telegram @MohammadHaj123">'
+   + '<svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#229ED9"/><path fill="#fff" d="M17.9 7.1l-2 9.4c-.15.66-.55.82-1.1.5l-3.05-2.24-1.47 1.41c-.16.16-.3.3-.62.3l.22-3.1 5.66-5.12c.25-.22-.05-.34-.38-.13l-7 4.4-3-1c-.65-.2-.67-.65.14-.96l11.7-4.52c.55-.2 1.03.13.85 1.06z"/></svg>'
+   + '<span style="font-size:.62rem;color:var(--text2,#9aa);font-weight:600">Telegram</span></a>'
+   + '</span>';
+}
+function setHomeHdr(){ document.getElementById('hdr').innerHTML = homeHdrHtml(); }
+function goHome(){ navStack=[]; document.getElementById('backBtn').style.visibility='hidden'; setHomeHdr(); viewFolders(); }
+function goBack(){ navStack.pop(); const cur = navStack[navStack.length-1]; if(!cur){ goHome(); return; } cur.fn(...cur.args); if(navStack.length<=0) document.getElementById('backBtn').style.visibility='hidden'; }
+function fabVis(v){
+  const f = document.getElementById('fabConvBtn');
+  if(f) f.style.display = v ? 'flex' : 'none';
+  if(!v){
+    const m = document.getElementById('convFloatingModal');
+    if(m) m.classList.remove('open');
+  }
+}
+function nav(fn,args,title){ navStack.push({fn,args}); document.getElementById('backBtn').style.visibility='visible'; document.getElementById('hdr').textContent = title; fn(...args); }
+
+/* ---------- tables meta ---------- */
+const TABLES = {
+  capacite: { emoji:'🥤', key:'capLesson', base:'L' },
+  longueur: { emoji:'📏', key:'lenLesson', base:'m' },
+  masse:    { emoji:'⚖️', key:'massLesson', base:'g' },
+};
+function tb(tk){ return CAP_DATA[tk]; }
+function upow(tk){ const o={}; tb(tk).units.forEach((u,i)=>o[u]=3-i); return o; }
+
+/* ---------- views ---------- */
+function viewFolders(){ fabVis(false);
+  viewLessons();
+}
+function viewLessons(){ fabVis(false);
+  const calcCard = `<div class="lesson" style="border-color:var(--gold)" onclick="nav(viewCalcHub,[],'🧮 ${LANG==='ar'?'الآلة الحاسبة':LANG==='fr'?'Calculatrice':'Calculator'}')">
+   <div class="lt">🧮 ${LANG==='ar'?'الآلة الحاسبة':LANG==='fr'?'Calculatrice':'Calculator'}</div>
+   <div class="ls">${LANG==='ar'?'علمية • معادلات • هندسة • تحويل وحدات':LANG==='fr'?'Scientifique • équations • géométrie • conversions':'Scientific • equations • geometry • conversions'}</div>
+  </div>`;
+  show(calcCard + Object.keys(TABLES).map(tk=>{
+    const t = TABLES[tk];
+    return `<div class="lesson" onclick="nav(viewLessonMenu,['${tk}'],'${t.emoji} ${T(t.key)}')">
+     <div class="lt">${t.emoji} ${T(t.key)}</div>
+     <div class="ls">${tb(tk).units.join(' • ')} — ${tb(tk).examples.length} ${LANG==='ar'?'مثال':'ex.'} + ${T('exercise')}</div>
+   </div>`;
+  }).join('') + `<div class="lesson" onclick="nav(viewTimeMenu,[],'⏱️ ${LANG==='ar'?'وحدات الزمن':LANG==='fr'?'Les unités de temps':'Time units'}')">
+     <div class="lt">⏱️ ${LANG==='ar'?'وحدات الزمن':LANG==='fr'?'Les unités de temps':'Time units'}</div>
+     <div class="ls">j • h • min • s — ${LANG==='ar'?'نظام ستيني':LANG==='fr'?'système sexagésimal':'sexagesimal system'}</div>
+   </div>` + `<div class="lesson" onclick="nav(viewPropMenu,[],'📊 ${LANG==='ar'?'التناسبية':LANG==='fr'?'Proportionnalité':'Proportionality'}')">
+     <div class="lt">📊 ${LANG==='ar'?'التناسبية':LANG==='fr'?'Proportionnalité':'Proportionality'}</div>
+     <div class="ls">${LANG==='ar'?'معامل • ضرب تبادلي • نسب مئوية • سرعة':LANG==='fr'?'coefficient • produit en croix • pourcentages • vitesse':'coefficient • cross product • percentages • speed'}</div>
+   </div>` + `<div class="lesson" onclick="nav(viewM1Menu,[],'📐')">
+     <div class="lt">📐 ${LANG==='ar'?'أساسيات الحساب':LANG==='fr'?'Calcul de base':'Basic calculation'}</div>
+     <div class="ls">${LANG==='ar'?'أعداد • كسور • أولويات • تقريب':LANG==='fr'?'nombres • fractions • priorités • arrondis':'numbers • fractions • priorities • rounding'}</div>
+   </div>` + `<div class="lesson" onclick="nav(viewM2Menu,[],'⚖️')">
+     <div class="lt">⚖️ ${LANG==='ar'?'التناسبية والنسب المئوية':LANG==='fr'?'Proportionnalité et pourcentages':'Proportionality and percentages'}</div>
+     <div class="ls">${LANG==='ar'?'ضرب تبادلي • رابع مجهول • معامل ضرب • سرعة':LANG==='fr'?'produit en croix • quatrième • coefficient • vitesse':'cross product • fourth proportional • multiplier • speed'}</div>
+   </div>` + `<div class="lesson" onclick="nav(viewM3Menu,[],'𝑓')">
+     <div class="lt">𝑓 ${LANG==='ar'?'الدوال والرسوم البيانية':LANG==='fr'?'Fonctions et graphiques':'Functions and graphs'}</div>
+     <div class="ls">${LANG==='ar'?'خطية • تآلفية • جداول • معادلات':LANG==='fr'?'linéaire • affine • tableaux • équations':'linear • affine • tables • equations'}</div>
+   </div>` + `<div class="lesson" onclick="nav(viewM4Menu,[],'📐')">
+     <div class="lt">📐 ${LANG==='ar'?'الهندسة والقياسات':LANG==='fr'?'Géométrie et mesures':'Geometry and measures'}</div>
+     <div class="ls">${LANG==='ar'?'محيط • مساحة • حجم • فيثاغورس':LANG==='fr'?'périmètre • aire • volume • Pythagore':'perimeter • area • volume • Pythagoras'}</div>
+   </div>` + `<div class="lesson" onclick="nav(viewM5Menu,[],'📊')">
+     <div class="lt">📊 ${LANG==='ar'?'الإحصاء والاحتمالات':LANG==='fr'?'Statistiques et probabilités':'Statistics and probability'}</div>
+     <div class="ls">${LANG==='ar'?'متوسط • وسيط • مخططات • احتمالات':LANG==='fr'?'moyenne • médiane • diagrammes • probabilités':'mean • median • charts • probability'}</div>
+   </div>` + `<div class="lesson" onclick="nav(viewM6Menu,[],'🏭')">
+     <div class="lt">🏭 ${LANG==='ar'?'مسائل الإنتاج الصناعي':LANG==='fr'?'Production industrielle':'Industrial production'}</div>
+     <div class="ls">${LANG==='ar'?'مردودية • مخزون • معدلات':LANG==='fr'?'rendement • stocks • taux':'yield • stock • rates'}</div>
+   </div>`);
+}
+function viewLessonMenu(tk){ fabVis(true);
+  const t = TABLES[tk];
+  show(`
+   <div class="lesson" onclick="nav(viewTheory,['${tk}'],'📖 ${T(t.key)}')">
+     <div class="lt">📖 ${T('theory')}</div><div class="ls">${T('theorySub')} — ${tb(tk).units.length} ${LANG==='ar'?'وحدات':LANG==='fr'?'unités':'units'}</div>
+   </div>
+   <div class="lesson" onclick="nav(viewExamples,['${tk}'],'📝 ${T(t.key)}')">
+     <div class="lt">📝 ${tb(tk).examples.length} ${LANG==='ar'?'مثال':LANG==='fr'?'exemples':'examples'}</div><div class="ls">${T('examplesSub')} — ${tb(tk).examples.length}×3 ${LANG==='ar'?'لغات':LANG==='fr'?'langues':'languages'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startExercise,['${tk}'],'✏️ ${T(t.key)}')">
+     <div class="lt">✏️ ${T('exercise')}</div><div class="ls">${T('exSub')} — 10 ${LANG==='ar'?`أسئلة في الجولة من بنك ${tb(tk).examples.length} تحويلاً`:LANG==='fr'?`questions par série, banque de ${tb(tk).examples.length} conversions`:`questions per round, bank of ${tb(tk).examples.length} conversions`}</div>
+   </div>
+   <div class="lesson" onclick="nav(startMatch,['${tk}'],'🔗')">
+     <div class="lt">🔗 ${LANG==='ar'?'التوصيل':LANG==='fr'?'Relier':'Matching'}</div><div class="ls">${LANG==='ar'?'صِل كل قياس بما يساويه — 6 أزواج في الجولة':LANG==='fr'?'Relie les mesures équivalentes — 6 paires par série':'Match equivalent measures — 6 pairs per round'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startSheetD,[],'🧮')">
+     <div class="lt">🧮 ${LANG==='ar'?'الحساب بالتحويل':LANG==='fr'?'Calculer avec les conversions':'Calculate with conversions'}</div><div class="ls">${LANG==='ar'?'مسائل أسعار خطوة بخطوة — 30 مسألة':LANG==='fr'?'Problèmes de prix étape par étape — 30 problèmes':'Step-by-step price problems — 30 problems'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startCapQuiz,['prix'],'📝')">
+     <div class="lt">📝 ${LANG==='ar'?'اختبار الأسعار':LANG==='fr'?'Quiz Calculer un prix':'Price quiz'}</div><div class="ls">${LANG==='ar'?'اختبار شامل — 6 أسئلة بثلاثة مستويات مع تلميحات':LANG==='fr'?'Quiz d’examen — 6 questions en 3 niveaux avec indices':'Exam quiz — 6 questions in 3 levels with hints'}</div>
+   </div>
+   ${tk==='masse' ? `
+   <div class="lesson" onclick="nav(startCapQuiz,['masse'],'🎯')">
+     <div class="lt">🎯 ${LANG==='ar'?'اختبر نفسك':LANG==='fr'?'Teste-toi':'Test yourself'}</div><div class="ls">${LANG==='ar'?'اختبار شامل — 6 أسئلة اختيار من متعدد':LANG==='fr'?'Quiz d’examen — 6 questions QCM':'Exam quiz — 6 MCQ questions'}</div>
+   </div>` : ''}
+   ${tk==='capacite' ? `
+   <div class="lesson" onclick="nav(startCapContainers,[],'🥛')">
+     <div class="lt">🥛 ${LANG==='ar'?'الأوعية الحقيقية':LANG==='fr'?'Les récipients':'Real containers'}</div><div class="ls">${LANG==='ar'?'اختر السعة المناسبة لكل وعاء':LANG==='fr'?'Choisis la capacité adaptée':'Choose the right capacity'} — 6 ${LANG==='ar'?'أوعية':LANG==='fr'?'récipients':'containers'}</div>
+   </div>
+   <div class="lesson" onclick="nav(viewCapVocab,[],'📇')">
+     <div class="lt">📇 ${LANG==='ar'?'المفردات':LANG==='fr'?'Vocabulaire':'Vocabulary'}</div><div class="ls">${LANG==='ar'?'29 كلمة أساسية في الدرس':LANG==='fr'?'29 mots clés du cours':'29 key lesson words'}</div>
+   </div>
+   <div class="lesson" onclick="nav(startCapQuiz,['capacite'],'🎯')">
+     <div class="lt">🎯 ${LANG==='ar'?'اختبر نفسك':LANG==='fr'?'Teste-toi':'Test yourself'}</div><div class="ls">${LANG==='ar'?'اختبار شامل — 5 أسئلة اختيار من متعدد':LANG==='fr'?'Quiz d’examen — 5 questions QCM':'Exam quiz — 5 MCQ questions'}</div>
+   </div>` : ''}`);
+}
+
+/* ---------- theory ---------- */
+function hasNonZeroBelow(grid, commaPow){
+  if(!grid) return false;
+  return Object.keys(grid).some(k=> +k < commaPow && +grid[k] !== 0);
+}
+function arExplHTML(ar){
+  // leading isolate block = the equation → own LTR line; strip stray trailing period;
+  // every remaining isolated latin/digit run becomes a real dir=ltr span
+  const m = ar.match(/^\u2066([^\u2069]*)\u2069\s*/);
+  let rest = ar, eq = '';
+  if(m){ eq = m[1]; rest = ar.slice(m[0].length); }
+  rest = rest.replace(/\s*\.\s*$/, '');
+  rest = rest.replace(/\u2066([^\u2069]*)\u2069/g, '<span dir="ltr" style="unicode-bidi:isolate;display:inline-block">$1</span>');
+  const eqHtml = eq ? '<div dir="ltr" style="text-align:left;font-weight:600;margin-bottom:2px">'+eq+'</div>' : '';
+  return eqHtml + '<div>'+rest+'</div>';
+}
+function miniTableHTML(tk, grid, commaPow){
+  const UP = upow(tk);
+  let ths='', tds='';
+  tb(tk).units.forEach(u=>{
+    ths += `<th>${u}</th>`;
+    const p = UP[u];
+    const d = grid && grid[p] !== undefined ? grid[p] : '';
+    const cm = (commaPow===p && hasNonZeroBelow(grid, commaPow)) ? '<span class="cm">,</span>' : '';
+    tds += `<td>${d}${cm}</td>`;
+  });
+  return `<table class="mini"><tr>${ths}</tr><tr>${tds}</tr></table>`;
+}
+function convTableHTML(tk, grid, commaPow){
+  const UP = upow(tk);
+  let ths='', tds='';
+  tb(tk).units.forEach(u=>{
+    ths += `<th>${u}</th>`;
+    const p = UP[u];
+    const d = grid && grid[p] !== undefined ? grid[p] : '';
+    const cm = (commaPow===p && hasNonZeroBelow(grid, commaPow)) ? '<span class="cm">,</span>' : '';
+    tds += `<td>${d}${cm}</td>`;
+  });
+  return `<table class="conv"><tr>${ths}</tr><tr>${tds}</tr></table>`;
+}
+function viewTheory(tk){ fabVis(true);
+  const UP = upow(tk);
+  const t = TABLES[tk];
+  const demo = tb(tk).examples[0];
+  const grid = {}; Object.keys(demo.grid).forEach(k=>grid[+k]=demo.grid[k]);
+  const base = t.base;
+  const unitsLine = tb(tk).units.map(u=>`<span class="u-chip"><b>${u}</b> = ${tb(tk).unames[u][LANG]}</span>`).join('');
+  const theory = {
+    ar: `<b>${t.emoji} ${T(t.key)}</b><br>وحدة القياس الأساسية هي <b>${tb(tk).unames[base].ar} (${base})</b>. كل عمود في الجدول يساوي عشرة أضعاف الذي على يمينه.<br><br><b>📐 القاعدة الذهبية:</b><br>1️⃣ نضع رقم الوحدات في عمود الوحدة المعطاة، والفاصلة بعده مباشرة.<br>2️⃣ نكتب باقي الأرقام في الأعمدة المجاورة.<br>3️⃣ للتحويل: ننقل الفاصلة حتى عمود الوحدة المطلوبة ونملأ الفراغات بأصفار.<br>4️⃣ نقرأ النتيجة!`,
+    fr: `<b>${t.emoji} ${t.key==='capLesson'?'Les unités de capacité':t.key==='lenLesson'?'Les unités de longueur':'Les unités de masse'}</b><br>L'unité de base est le <b>${tb(tk).unames[base].fr} (${base})</b>. Chaque colonne vaut dix fois celle à sa droite.<br><br><b>📐 La règle d'or :</b><br>1️⃣ On place le chiffre des unités dans la colonne de l'unité donnée, la virgule juste après.<br>2️⃣ On écrit les autres chiffres dans les colonnes voisines.<br>3️⃣ Pour convertir : on déplace la virgule jusqu'à la colonne demandée, en complétant avec des zéros.<br>4️⃣ On lit le résultat !`,
+    en: `<b>${t.emoji} ${t.key==='capLesson'?'Units of capacity':t.key==='lenLesson'?'Units of length':'Units of mass'}</b><br>The base unit is the <b>${tb(tk).unames[base].en} (${base})</b>. Each column is worth ten times the one to its right.<br><br><b>📐 The golden rule:</b><br>1️⃣ Place the units digit in the column of the given unit, decimal point right after.<br>2️⃣ Write the other digits in the neighboring columns.<br>3️⃣ To convert: move the decimal point to the target column, filling gaps with zeros.<br>4️⃣ Read the result!`
+  };
+  const baseU = tb(tk).unames[base];
+  show(`
+   <div class="card"><div class="ar-t">${theory[LANG]}</div></div>
+   <div class="card">
+     <div class="ar-t" style="font-size:.92rem"><b>📋 ${LANG==='ar'?'خطوات استخدام جدول التحويل':LANG==='fr'?'Utiliser un tableau de conversion':'Using a conversion table'}</b><br>
+     <b>1️⃣</b> ${LANG==='ar'?'اكتب الأرقام في الأعمدة الابتدائية المناسبة.':LANG==='fr'?'Écrire les chiffres dans les colonnes initiales.':'Write the digits in the starting columns.'}<br>
+     <b>2️⃣</b> ${LANG==='ar'?'أضف أصفاراً حتى تصل إلى العمود النهائي المطلوب.':LANG==='fr'?'Rajouter des zéros jusqu’à la colonne de fin.':'Add zeros until you reach the target column.'}<br>
+     <b>3️⃣</b> ${LANG==='ar'?'إذا لزم الأمر، أضف فاصلة عشرية في العمود النهائي.':LANG==='fr'?'Si besoin, ajouter une virgule dans la colonne de fin.':'If necessary, add a decimal point in the final column.'}<br>
+     <span style="color:var(--text2);font-size:.85rem">${LANG==='ar'?'كل انتقال خانة واحدة إلى اليمين = × 10، وإلى اليسار = ÷ 10.':LANG==='fr'?'Chaque déplacement d’une colonne vers la droite = × 10, vers la gauche = ÷ 10.':'One column right = × 10, one column left = ÷ 10.'}</span>
+     </div>
+   </div>
+
+   <div class="card">
+     <div class="unit-explain">${unitsLine}</div>
+     ${convTableHTML(tk,null,null)}
+     <div class="demo-note">${tb(tk).units.map(u=>`${u} ${tb(tk).unames[u][LANG]}`).join(' • ')}</div>
+   </div>
+   <div class="card">
+     <div class="ar-t"><b>${LANG==='ar'?'مثال محلول':LANG==='fr'?'Exemple résolu':'Solved example'}: ${demo.pb} = ${demo.ans} ${demo.dstUnit}</b> <button class="spk" onclick="speakEx('${tk}',0)">🔊</button></div>
+     ${convTableHTML(tk, grid, UP[demo.dstUnit])}
+     <div class="ar-t" style="font-size:.9rem"><span class="fl" onclick="speakTheoryDemo('${tk}',LANG)">${({ar:"🇸🇾 ",fr:"🇫🇷 ",en:"🇬🇧 "})[LANG]}</span> ${demo.expl[LANG]}</div>
+     <hr class="divider">
+     <div class="ar-t" style="font-size:.9rem"><b>${LANG==='ar'?'علاقات مهمة':LANG==='fr'?'À retenir':'Key facts'}:</b><br>
+     1 ${base} = 10 ${tb(tk).units[4]} = 100 ${tb(tk).units[5]} = 1000 ${tb(tk).units[6]}<br>
+     1 ${tb(tk).units[2]} = 10 ${base} • 1 ${tb(tk).units[1]} = 100 ${base} • 1 ${tb(tk).units[0]} = 1000 ${base}</div>
+   </div>`);
+}
+
+/* ---------- examples ---------- */
+function viewExamples(tk){ fabVis(true);
+  const t = TABLES[tk];
+  let html = `<div class="card" style="font-size:.85rem;color:var(--text2)">📝 ${tb(tk).examples.length} ${LANG==='ar'?'مثالاً':LANG==='fr'?'exemples':'examples'} — 🔊</div>`;
+  tb(tk).examples.forEach((ex,i)=>{
+    const g = {}; Object.keys(ex.grid).forEach(k=>g[+k]=ex.grid[k]);
+    const UP2 = upow(tk);
+    html += `<div class="ex-item">
+      <div class="ex-q" dir="ltr">${i+1}. ${ex.pb} = <span style="color:var(--green)">${ex.ans} ${ex.dstUnit}</span>
+        <button class="spk" onclick="speakEx('${tk}',${i})">🔊</button></div>
+      ${miniTableHTML(tk, g, UP2[ex.dstUnit])}
+      <div class="expl">
+        <div class="fr-t"><span class="fl" onclick="speakExLang('${tk}',${i},'fr')">🇫🇷</span> ${ex.expl.fr}</div>
+        <div class="ar-l" style="font-size:.85rem;line-height:1.7"><span class="fl" onclick="speakExLang('${tk}',${i},'ar')">🇸🇾</span> ${LANG==='ar'||true ? arExplHTML(ex.expl.ar) : ex.expl.ar}</div>
+        <div class="en-t"><span class="fl" onclick="speakExLang('${tk}',${i},'en')">🇬🇧</span> ${ex.expl.en}</div>
+      </div>
+    </div>`;
+  });
+  show(html);
+}
+function speakEx(tk,i){
+  const ex = tb(tk).examples[i];
+  speak(ex.expl.fr.split('. Méthode')[0].replace(/(\d),(\d)/g,'$1 virgule $2'));
+}
+
+/* ---------- smart table exercise ---------- */
+let exState = null;
+function startExercise(tk){ fabVis(true);
+  const sorted = [...tb(tk).examples].sort((a,b)=>a.diff-b.diff);
+  // progressive difficulty: one random question per decile of the difficulty range
+  const qs = [];
+  for(let d=0; d<10; d++){
+    const lo = Math.floor(d*sorted.length/10), hi = Math.floor((d+1)*sorted.length/10);
+    const slice = sorted.slice(lo, hi);
+    qs.push(slice[Math.floor(Math.random()*slice.length)]);
+  }
+  exState = {tk, qs, idx:0, score:0, grid:{}, comma:null, sel:null, answered:false, results:[], showHelp:false};
+  renderEx();
+}
+function exGrid(){
+  const tk = exState.tk, UP = upow(tk);
+  let ths='', tds='';
+  tb(tk).units.forEach(u=>{
+    ths += `<th>${u}</th>`;
+    const p = UP[u];
+    const d = exState.grid[p] !== undefined ? exState.grid[p] : '';
+    const cm = (exState.comma===p) ? '<span class="cm cmu">,</span>' : '';
+    const sel = (exState.sel===p) ? ' sel' : '';
+    tds += `<td class="${sel?'sel':''}" onclick="tapCell(${p})">${d}${cm}</td>`;
+  });
+  return `<table class="conv"><tr>${ths}</tr><tr>${tds}</tr></table>`;
+}
+function jumpHelp(q){
+  const src = q.srcUnit, dst = q.dstUnit;
+  const UP = upow(exState.tk);
+  const diff = UP[src] - UP[dst];
+  const absd = Math.abs(diff);
+  if(diff > 0){
+    return {
+      ar: `الانتقال من ${src} إلى ${dst}: نتحرك نحو اليمين ${absd} ${absd===1?'عموداً':'أعمدة'} — أي نضرب في ${Math.pow(10,absd)} (نضيف ${absd} ${absd===1?'صفراً':'أصفاراً'} أو ننقل الفاصلة يميناً).`,
+      fr: `De ${src} vers ${dst} : on se déplace de ${absd} colonne(s) vers la droite — on multiplie par ${Math.pow(10,absd)} (virgule déplacée à droite).`,
+      en: `From ${src} to ${dst}: move ${absd} column(s) right — multiply by ${Math.pow(10,absd)} (decimal point moves right).`
+    };
+  }
+  return {
+    ar: `الانتقال من ${src} إلى ${dst}: نتحرك نحو اليسار ${absd} ${absd===1?'عموداً':'أعمدة'} — أي نقسم على ${Math.pow(10,absd)} (ننقل الفاصلة يساراً).`,
+    fr: `De ${src} vers ${dst} : on se déplace de ${absd} colonne(s) vers la gauche — on divise par ${Math.pow(10,absd)} (virgule déplacée à gauche).`,
+    en: `From ${src} to ${dst}: move ${absd} column(s) left — divide by ${Math.pow(10,absd)} (decimal point moves left).`
+  };
+}
+function renderEx(){
+  const s = exState;
+  const q = s.qs[s.idx];
+  let fb = '';
+  if(s.fb){ fb = `<div class="fb ${s.fbCls}">${s.fb}</div>`; }
+  let helpHtml = '';
+  if(s.showHelp){
+    const h = jumpHelp(q);
+    helpHtml = `<div class="fb helpb">💡 ${h[LANG]}<br><span style="font-size:.85rem;color:var(--text2)">${h[LANG==='ar'?'fr':LANG==='fr'?'en':'ar']}</span></div>`;
+  }
+  show(`
+   <div class="qbar"><span>${T('question')} ${s.idx+1} / ${s.qs.length}</span><span>${T('points')}: ${s.score}</span></div>
+   <div class="card">
+     <div style="text-align:center;font-size:.9rem;color:var(--text2);direction:ltr">${T('convertInstr')}</div>
+     <div class="qtext">${q.pb} = …… ${q.dstUnit} <span class="diff-tag">${'★'.repeat(Math.min(3,Math.max(1,q.diff-1)))}</span></div>
+     <div style="font-size:.85rem;text-align:center;color:var(--text2)">${T('tapHint')} <b>${q.dstUnit}</b></div>
+     ${exGrid()}
+     <div class="keypad">
+       ${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" onclick="typeDigit(${n})">${n}</button>`).join('')}
+       <button class="key" onclick="typeDigit(0)">0</button>
+       <button class="key" onclick="typeComma()">,</button>
+       <button class="key action" onclick="eraseCell()">⌫</button>
+       <button class="key action" onclick="clearGrid()">${T('clear')}</button>
+       <button class="key help" style="grid-column:span 2" onclick="toggleHelp()">${T('help')}</button>
+       <button class="key go" style="grid-column:span 2" onclick="checkAnswer()">${T('check')}</button>
+     </div>
+     ${helpHtml}
+     ${fb}
+     ${s.answered ? `<button class="bigbtn next" onclick="nextQ()">${s.idx+1 < s.qs.length ? T('next') : T('result')}</button>` : ''}
+   </div>`);
+}
+function speakQ(){
+  const s = exState; if(!s) return;
+  const q = s.qs[s.idx];
+  speak(q.expl[LANG], LANG);
+}
+function toggleHelp(){ exState.showHelp = !exState.showHelp; renderEx(); }
+function tapCell(p){ if(exState.answered) return; exState.sel = p; renderEx(); }
+function typeDigit(n){
+  const s = exState; if(s.answered) return;
+  if(s.sel===null){ s.sel = 0; }
+  s.grid[s.sel] = n;
+  const next = s.sel - 1;
+  s.sel = (next >= -3) ? next : null;
+  renderEx();
+}
+function typeComma(){
+  const s = exState; if(s.answered || s.sel===null) return;
+  s.comma = (s.comma === s.sel) ? null : s.sel;
+  renderEx();
+}
+function eraseCell(){
+  const s = exState; if(s.answered || s.sel===null) return;
+  delete s.grid[s.sel];
+  if(s.comma===s.sel) s.comma = null;
+  renderEx();
+}
+function clearGrid(){ const s=exState; if(s.answered)return; s.grid={}; s.comma=null; s.sel=null; renderEx(); }
+function checkAnswer(){
+  const s = exState; if(s.answered) return;
+  const tk = s.tk, UP = upow(tk);
+  const q = s.qs[s.idx];
+  const corr = {}; Object.keys(q.grid).forEach(k=>corr[+k]=+q.grid[k]);
+  const corrComma = UP[q.dstUnit];
+  let userVal = 0, anyDigit = false;
+  Object.keys(s.grid).forEach(k=>{ userVal += s.grid[k] * Math.pow(10,+k); anyDigit = true; });
+  const numOk = Math.abs(userVal - q.liters) < 1e-9 && anyDigit;
+  const isInt = Math.abs(q.target - Math.round(q.target)) < 1e-9;
+  const commaOk = isInt || s.comma === corrComma;
+  const targetHasDigit = s.grid[corrComma] !== undefined;
+  const ansLine = `${q.pb} = <b dir="ltr" style="unicode-bidi:isolate;display:inline-block">${q.ans} ${q.dstUnit}</b>`;
+  if(!anyDigit){
+    s.fb = T('writeFirst'); s.fbCls='warn';
+  } else if(numOk && targetHasDigit && commaOk){
+    s.score++; s.answered = true;
+    s.results.push({q, ok:true});
+    s.fb = `✅ <b>${T('correct')}</b><br>${ansLine}<br><span style="font-size:.85rem"><span class="fl" onclick="speakQ()">${({ar:'🇸🇾 ',fr:'🇫🇷 ',en:'🇬🇧 '})[LANG]}</span> ${LANG==='ar' ? arExplHTML(q.expl.ar) : q.expl[LANG]}</span>`;
+    s.fbCls='ok';
+    reactCorrect();
+  } else if(numOk && targetHasDigit && s.comma === null && !isInt){
+    // correct digits, comma not placed → accepted with pedagogical note
+    s.score++; s.answered = true;
+    s.results.push({q, ok:true, note:'comma'});
+    s.comma = isInt ? null : corrComma;
+    s.fb = `✅ <b>${T('correct')}</b> ${ansLine}<br><span style="font-size:.85rem">${T('commaNote')} <b>${q.dstUnit}</b> — ${LANG==='ar'?'عرضناها لك في الجدول':LANG==='fr'?'on l\'affiche dans le tableau':'shown in the table'}</span>`;
+    s.fbCls='ok';
+    reactCorrect();
+  } else if(numOk && targetHasDigit && !commaOk){
+    // correct digits but comma deliberately in the wrong column → warning, no point
+    s.answered = true;
+    s.results.push({q, ok:false, why:'comma'});
+    const wc = {ar:`الأرقام صحيحة لكن الفاصلة في العمود الخطأ — يجب أن تكون في عمود <b>${q.dstUnit}</b>.`,
+                fr:`Les chiffres sont bons mais la virgule est dans la mauvaise colonne — elle doit être dans <b>${q.dstUnit}</b>.`,
+                en:`The digits are correct but the decimal point is in the wrong column — it must be in <b>${q.dstUnit}</b>.`};
+    s.fb = `⚠️ ${wc[LANG]}<br>${ansLine}`;
+    s.fbCls='warn';
+    sndWarn();
+    s.comma = isInt ? null : corrComma;
+  } else if(numOk && !targetHasDigit){
+    s.answered = true;
+    s.results.push({q, ok:false, why:'zero'});
+    const w = {ar:`القيمة صحيحة لكن يجب كتابة صفر في عمود <b>${q.dstUnit}</b> مع الفاصلة — la valeur est bonne mais il faut un zéro dans la colonne <b>${q.dstUnit}</b>.`,
+               fr:`La valeur est bonne mais il faut écrire un zéro dans la colonne <b>${q.dstUnit}</b> avec la virgule.`,
+               en:`The value is correct but you must write a zero in the <b>${q.dstUnit}</b> column with the decimal point.`};
+    s.fb = `⚠️ ${w[LANG]}<br>${ansLine}`;
+    s.fbCls='warn';
+    sndWarn();
+  } else {
+    s.answered = true;
+    s.results.push({q, ok:false, why:'digits'});
+    const tip = {ar:`ضع رقم الوحدات في عمود ${q.srcUnit} ثم انقل الفاصلة إلى عمود ${q.dstUnit} واملأ بالأصفار.`,
+                 fr:`Place le chiffre des unités dans la colonne ${q.srcUnit}, puis déplace la virgule vers ${q.dstUnit} en complétant avec des zéros.`,
+                 en:`Place the units digit in the ${q.srcUnit} column, then move the decimal point to ${q.dstUnit}, filling with zeros.`};
+    s.fb = `❌ ${T('wrong')}<br>${T('correctIs')}: ${ansLine}<br><span style="font-size:.85rem">${T('tipLabel')}: ${tip[LANG]}</span>`;
+    s.fbCls='bad';
+    reactWrong();
+    s.grid = {...corr};
+    s.comma = isInt ? null : corrComma;
+  }
+  renderEx();
+}
+function nextQ(){
+  const s = exState;
+  if(s.idx+1 >= s.qs.length){ renderScore(); return; }
+  s.idx++; s.grid={}; s.comma=null; s.sel=null; s.answered=false; s.fb=null; s.showHelp=false;
+  renderEx();
+}
+function renderScore(){
+  const s = exState;
+  const pct = Math.round(s.score/s.qs.length*100);
+  let msg;
+  if(pct===100) msg=T('perfect');
+  else if(pct>=80) msg=T('great');
+  else if(pct>=50) msg=T('good');
+  else msg=T('review');
+  const errs = s.results.filter(r=>!r.ok);
+  const commas = s.results.filter(r=>r.ok && r.note==='comma');
+  let report = '';
+  if(errs.length){
+    report = `<div class="card" style="text-align:${LANG==='ar'?'right':'left'}"><b>${T('errReport')}</b>` +
+      errs.map(r=>`<div class="sum-item">${r.q.pb} = <b style="color:var(--green)">${r.q.ans} ${r.q.dstUnit}</b></div>`).join('') + `</div>`;
+  } else if(s.results.length){
+    report = `<div class="card" style="text-align:center;color:var(--green)">${T('noErrors')}</div>`;
+  }
+  if(commas.length && !errs.length){
+    report += `<div class="card" style="font-size:.85rem;color:var(--gold)">💡 ${T('commaNote')} (${commas.length})</div>`;
+  }
+  show(`
+   <div class="card scorebox">
+     <div class="sc">${s.score} / ${s.qs.length}</div>
+     <div style="font-size:1.1rem;margin:10px 0">${msg}</div>
+   </div>
+   ${report}
+   <button class="bigbtn next" onclick="startExercise('${s.tk}')">${T('replay')}</button>
+   <button class="bigbtn ghost" onclick="nav(viewExamples,['${s.tk}'],'📝')">${T('reviewEx')}</button>`);
+}
+applyLang();
+applyVoicePrefs();
+document.getElementById('muteBtn').textContent = MUTED ? '🔇' : '🔊';
+viewFolders();
+</script>
+
+<!-- floating conversion table widget -->
+<button id="fabConvBtn" onclick="toggleConvModal()" title="جدول التحويل / Tableau de conversion">📊</button>
+<div id="convFloatingModal" class="conv-modal" dir="rtl">
+  <div class="conv-modal-header">
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="font-weight:bold;font-size:15px" id="convModalTitle">📊 جدول التحويل</span>
+      <button class="conv-close-btn" onclick="toggleConvHelp()" id="convHelpBtn">💡</button>
+    </div>
+    <button class="conv-close-btn" onclick="toggleConvModal()">✕</button>
+  </div>
+  <div class="conv-tabs">
+    <button class="conv-tab active" data-type="masse" onclick="setConvType('masse')" id="tabMass">الكتلة</button>
+    <button class="conv-tab" data-type="capacite" onclick="setConvType('capacite')" id="tabCap">السعة</button>
+    <button class="conv-tab" data-type="longueur" onclick="setConvType('longueur')" id="tabLen">الطول</button>
+  </div>
+  <div class="conv-grid-wrap" dir="ltr">
+    <table class="conv-floating-table" id="floatingConvTable"></table>
+    <div class="conv-hint-bar">← ÷ 10 &nbsp;•&nbsp; × 10 →</div>
+  </div>
+  <div id="convHelpPanel" style="display:none;background:#252f45;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12.5px;line-height:1.8;max-height:260px;overflow-y:auto"></div>
+  <div class="conv-keypad" dir="ltr">
+    <button onclick="pressConvKey('1')">1</button>
+    <button onclick="pressConvKey('2')">2</button>
+    <button onclick="pressConvKey('3')">3</button>
+    <button onclick="pressConvKey('4')">4</button>
+    <button onclick="pressConvKey('5')">5</button>
+    <button onclick="pressConvKey('6')">6</button>
+    <button onclick="pressConvKey('7')">7</button>
+    <button onclick="pressConvKey('8')">8</button>
+    <button onclick="pressConvKey('9')">9</button>
+    <button onclick="pressConvKey(',')">,</button>
+    <button onclick="pressConvKey('0')">0</button>
+    <button class="key-del" onclick="backspaceConvCell()">⌫</button>
+    <button class="key-clear" onclick="clearAllConvCells()" id="btnClearAll">مسح الكل</button>
+  </div>
+  <div class="conv-footer-note" id="convSavedNote">💾 يتم حفظ الأرقام تلقائياً</div>
+</div>
+
+<script>
+const CONV_UNITS_W = {
+  masse: ["kg","hg","dag","g","dg","cg","mg"],
+  capacite: ["kL","hL","daL","L","dL","cL","mL"],
+  longueur: ["km","hm","dam","m","dm","cm","mm"]
+};
+let convState;
+try { convState = JSON.parse(localStorage.getItem("cap_conv_widget_v1")); } catch(e) { convState = null; }
+if(!convState || !convState.data) convState = {
+  type: "capacite", selectedIdx: 3,
+  data: { masse: ["","","","","","",""], capacite: ["","","","","","",""], longueur: ["","","","","","",""] }
+};
+function saveConvState(){ try{ localStorage.setItem("cap_conv_widget_v1", JSON.stringify(convState)); }catch(e){} }
+  function convHelpHTML(){
+  if(LANG==='fr') return `<b>💡 Comment bien utiliser le tableau de conversion ?</b><br>
+   <b>1️⃣ Choisissez le type de mesure en haut :</b> Masse pour les poids et produits, Capacité pour les liquides, Longueur pour les mesures.<br>
+   <b>2️⃣ Placez le nombre dans le tableau :</b> touchez une case puis saisissez au pavé numérique. Sans virgule : le dernier chiffre de droite dans la colonne de l'unité donnée. Avec virgule : le chiffre juste avant la virgule dans l'unité donnée, puis la touche (,).<br>
+   <b>3️⃣ Lisez le résultat :</b> vers une unité plus grande (÷ 10 par colonne) : virgule dans la colonne cible et zéros si besoin. Vers une plus petite (× 10) : complétez avec des zéros jusqu'à la cible.<br>
+   <b>4️⃣ Sauvegarde :</b> vos chiffres sont enregistrés automatiquement. « Tout effacer » avant un nouvel exercice.<br>
+   ✅ Convertir vers plus grand → nombre plus petit ; vers plus petit → nombre plus grand.`;
+  if(LANG==='en') return `<b>💡 How to use the conversion table?</b><br>
+   <b>1️⃣ Choose the measurement type at the top:</b> Mass for weights, Capacity for liquids, Length for distances.<br>
+   <b>2️⃣ Place the number in the table:</b> tap a cell then type on the keypad. No decimal: the rightmost digit goes in the given unit column. With decimal: the digit just before the point goes in the given unit column, then use the (,) key.<br>
+   <b>3️⃣ Read the result:</b> toward a bigger unit (÷ 10 per column): decimal in the target column, add zeros if needed. Toward a smaller unit (× 10): fill with zeros up to the target.<br>
+   <b>4️⃣ Saving:</b> digits are saved automatically. "Clear all" before a new exercise.<br>
+   ✅ Converting to bigger → smaller number; to smaller → bigger number.`;
+  return `<b>💡 كيف أستخدم جدول التحويل بذكاء؟</b><br>
+   <b>1️⃣ اختر نوع القياس من الأعلى:</b> الكتلة للوزن والمنتجات الغذائية، السعة للسوائل والزيوت، الطول للمسافات والأبعاد.<br>
+   <b>2️⃣ اكتب العدد في الجدول:</b> اضغط الخلية المناسبة ثم اكتب من لوحة الأرقام. بدون فاصلة: ضع آخر رقم من اليمين في خانة الوحدة الأصلية. بفاصلة: ضع الرقم الذي يسبق الفاصلة في خانة الوحدة الأصلية واستخدم زر الفاصلة (,).<br>
+   <b>3️⃣ اقرأ النتيجة بالوحدة المطلوبة:</b> نحو وحدة أكبر (يساراً <bdi>÷ 10</bdi> لكل خانة): ضع الفاصلة في خانة الوحدة المطلوبة وأضف أصفاراً عند الحاجة. نحو وحدة أصغر (يميناً <bdi>× 10</bdi> لكل خانة): أكمل بالأصفار حتى الخانة المطلوبة.<br>
+   <b>4️⃣ الحفظ والمسح:</b> تُحفظ أرقامك تلقائياً حتى بعد إغلاق الجدول، واضغط «مسح الكل» قبل مسألة جديدة.<br>
+   ✅ تحقق سريع: التحويل لوحدة أكبر ← العدد يصغر، ولوحدة أصغر ← العدد يكبر.`;
+}
+function toggleConvHelp(){
+  const p = document.getElementById('convHelpPanel');
+  if(!p) return;
+  if(p.style.display==='none'){ p.innerHTML = convHelpHTML(); p.style.display='block'; }
+  else p.style.display='none';
+}
+function toggleConvModal(){
+  document.getElementById("convFloatingModal").classList.toggle("open");
+  renderFloatingTable();
+
+}
+function setConvType(type){
+  convState.type = type;
+  convState.selectedIdx = 3;
+  saveConvState();
+  renderFloatingTable();
+}
+function selectConvCell(idx){
+  convState.selectedIdx = idx;
+  saveConvState();
+  renderFloatingTable();
+}
+function pressConvKey(key){
+  const arr = convState.data[convState.type];
+  const idx = convState.selectedIdx;
+  if(key === ","){
+    if(!arr[idx].includes(",")) arr[idx] = (arr[idx] || "0") + ",";
+  } else {
+    arr[idx] = arr[idx].endsWith(",") ? arr[idx] + key : key;
+    if(idx < 6) convState.selectedIdx = idx + 1;
+  }
+  if(typeof tone==='function') tone(660, 0, 0.03, 'sine', 0.05);
+  saveConvState();
+  renderFloatingTable();
+}
+function backspaceConvCell(){
+  const arr = convState.data[convState.type];
+  const idx = convState.selectedIdx;
+  if(arr[idx]) arr[idx] = arr[idx].slice(0,-1);
+  else if(idx > 0){ convState.selectedIdx = idx - 1; arr[convState.selectedIdx] = ""; }
+  saveConvState();
+  renderFloatingTable();
+}
+function clearAllConvCells(){
+  convState.data[convState.type] = ["","","","","","",""];
+  convState.selectedIdx = 3;
+  saveConvState();
+  renderFloatingTable();
+}
+function renderFloatingTable(){
+  const isAr = (typeof LANG==='undefined' || LANG==='ar');
+  document.getElementById("convModalTitle").textContent = isAr ? "📊 جدول التحويل" : (LANG==='fr'?"📊 Tableau de conversion":"📊 Conversion table");
+  document.getElementById("tabMass").textContent = isAr ? "الكتلة" : (LANG==='fr'?"Masse":"Mass");
+  document.getElementById("tabCap").textContent = isAr ? "السعة" : (LANG==='fr'?"Capacité":"Capacity");
+  document.getElementById("tabLen").textContent = isAr ? "الطول" : (LANG==='fr'?"Longueur":"Length");
+  document.getElementById("btnClearAll").textContent = isAr ? "مسح الكل" : (LANG==='fr'?"Tout effacer":"Clear all");
+  document.getElementById("convSavedNote").textContent = isAr ? "💾 يتم حفظ الأرقام تلقائياً حتى عند إغلاق الجدول" : (LANG==='fr'?"💾 Chiffres enregistrés automatiquement":"💾 Digits saved automatically");
+  document.querySelectorAll(".conv-tab").forEach(btn=>{ btn.classList.toggle("active", btn.dataset.type===convState.type); });
+  const units = CONV_UNITS_W[convState.type];
+  const values = convState.data[convState.type];
+  const headerHtml = units.map(u=>`<th>${u}</th>`).join("");
+  const cellsHtml = values.map((val,i)=>{
+    const formatted = String(val).replace(",", '<span class="comma-red">,</span>');
+    const selClass = i===convState.selectedIdx ? "selected-cell" : "";
+    return `<td class="${selClass}" onclick="selectConvCell(${i})">${formatted}</td>`;
+  }).join("");
+  document.getElementById("floatingConvTable").innerHTML = `<tr>${headerHtml}</tr><tr>${cellsHtml}</tr>`;
+}
+renderFloatingTable();
+</script>
+</body>
+</html>

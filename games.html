@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ألعاب اللغة — Jeux de langue</title>
+<link rel="manifest" href="manifest-games.json">
+<style>
+  :root {
+    --bg-primary: #0b0f1f;
+    --bg-secondary: rgba(255,255,255,0.06);
+    --bg-tertiary: rgba(255,255,255,0.1);
+    --text-primary: #f8f7ff;
+    --text-secondary: #a3a3c2;
+    --accent: #8b5cf6;
+    --accent-2: #f43f5e;
+    --accent-hover: #7c3aed;
+    --danger: #f43f5e;
+    --success: #22d3aa;
+    --gold: #fbbf24;
+    --border: rgba(255,255,255,0.09);
+    --radius: 24px;
+    --radius-sm: 16px;
+    --shadow: 0 24px 60px rgba(0,0,0,0.45);
+    --shadow-sm: 0 8px 22px rgba(0,0,0,0.22);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans Arabic", "Noto Sans", sans-serif;
+    background-color: var(--bg-primary);
+    background-image: radial-gradient(ellipse 85% 55% at 50% -25%, rgba(139,92,246,0.16), transparent 70%), radial-gradient(ellipse 60% 40% at 100% 0%, rgba(244,63,94,0.06), transparent 60%);
+    color: var(--text-primary);
+    min-height: 100vh;
+  }
+  .fr-text { direction: ltr; text-align: left; font-size: 1.15rem; line-height: 1.6; }
+  .ar-text { direction: rtl; text-align: right; color: var(--text-secondary); font-size: 0.95rem; }
+  .en-text { direction: ltr; text-align: left; color: var(--text-secondary); font-size: 0.85rem; opacity: 0.8; font-style: italic; }
+
+  header {
+    padding: 18px 16px 8px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  header h1 { font-size: 1.35rem; margin: 0; flex: 1; text-align: center; }
+  .back-btn {
+    background: var(--bg-secondary); border: 1px solid var(--border); color: var(--text-primary);
+    border-radius: 50%; width: 42px; height: 42px; font-size: 1.2rem; cursor: pointer; flex-shrink: 0;
+  }
+  .hidden { display: none !important; }
+
+  /* Level picker */
+  .level-row { display: flex; gap: 8px; justify-content: center; padding: 8px 16px 4px; }
+  .level-btn {
+    padding: 8px 22px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--bg-secondary); color: var(--text-secondary); font-size: 1rem; font-weight: 700; cursor: pointer;
+  }
+  .level-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+  /* Home grid */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; }
+  .card {
+    background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 14px; cursor: pointer; text-align: center; box-shadow: var(--shadow-sm);
+    transition: transform 0.12s ease, background 0.12s;
+  }
+  .card:active { transform: scale(0.96); background: var(--bg-tertiary); }
+  .card .emoji { font-size: 2rem; display: block; margin-bottom: 8px; }
+  .card .gname { font-weight: 700; font-size: 0.95rem; display: block; }
+  .card .gfr { color: var(--accent); font-size: 0.8rem; display: block; margin-top: 3px; direction: ltr; }
+
+  /* Game container */
+  #game-view { padding: 8px 16px 90px; }
+  .scorebar {
+    display: flex; justify-content: space-between; align-items: center; padding: 8px 4px 14px;
+    color: var(--gold); font-weight: 700; font-size: 1rem;
+  }
+  .panel {
+    background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow-sm);
+  }
+  .speak-btn {
+    background: var(--accent); color: white; border: none; border-radius: 50%;
+    width: 40px; height: 40px; font-size: 1.05rem; cursor: pointer; flex-shrink: 0;
+  }
+  .speak-btn:active { background: var(--accent-hover); }
+  .loop-btn { background: #6b5ce7; }
+  .loop-btn.looping { background: var(--gold) !important; animation: looppulse 1.1s infinite; }
+  .loop-inline { vertical-align: middle; }
+  @keyframes looppulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.14); } }
+  .row { display: flex; align-items: flex-start; gap: 10px; }
+  .row .grow { flex: 1; }
+  .choice-btn {
+    display: block; width: 100%; text-align: left; direction: ltr;
+    background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    color: var(--text-primary); padding: 14px 16px; margin-bottom: 10px; font-size: 1.02rem; cursor: pointer;
+    font-family: inherit; line-height: 1.45;
+  }
+  .choice-btn:active { background: var(--bg-tertiary); }
+  .choice-btn .sub { display: block; font-size: 0.82rem; color: var(--text-secondary); margin-top: 4px; direction: rtl; text-align: right; }
+  .choice-btn.correct { border-color: var(--success); background: rgba(34,211,170,0.12); }
+  .choice-btn.wrong { border-color: var(--danger); background: rgba(244,63,94,0.12); }
+  .big-btn {
+    display: block; width: 100%; padding: 15px; border-radius: var(--radius-sm); border: none;
+    background: var(--accent); color: white; font-size: 1.1rem; font-weight: 700; cursor: pointer; margin-top: 8px;
+    font-family: inherit;
+  }
+  .big-btn:active { background: var(--accent-hover); }
+  .big-btn.secondary { background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border); }
+  .feedback { padding: 12px 14px; border-radius: var(--radius-sm); margin-bottom: 12px; font-size: 0.95rem; line-height: 1.5; }
+  .feedback.good { background: rgba(34,211,170,0.14); border: 1px solid var(--success); }
+  .feedback.bad { background: rgba(244,63,94,0.14); border: 1px solid var(--danger); }
+  .suspect-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .suspect-card {
+    background: var(--bg-secondary); border: 2px solid var(--border); border-radius: var(--radius-sm);
+    padding: 12px; cursor: pointer; font-size: 0.9rem;
+  }
+  .suspect-card .sname { font-weight: 800; font-size: 1.05rem; margin-bottom: 5px; direction: ltr; text-align: left; }
+  .suspect-card.correct { border-color: var(--success); background: rgba(34,211,170,0.14); }
+  .suspect-card.wrong { border-color: var(--danger); background: rgba(244,63,94,0.14); }
+  .sattr { direction: ltr; text-align: left; color: var(--text-secondary); line-height: 1.5; }
+  .num-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+  .num-btn {
+    background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    color: var(--text-primary); font-size: 1.3rem; font-weight: 700; padding: 16px; cursor: pointer; font-family: inherit;
+  }
+  .num-btn.correct { border-color: var(--success); background: rgba(34,211,170,0.14); }
+  .num-btn.wrong { border-color: var(--danger); background: rgba(244,63,94,0.14); }
+  .items-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .item-btn {
+    background: var(--bg-secondary); border: 2px solid var(--border); border-radius: var(--radius-sm);
+    color: var(--text-primary); padding: 12px; cursor: pointer; font-size: 0.98rem; font-family: inherit; line-height: 1.4;
+  }
+  .item-btn.selected { border-color: var(--accent); background: rgba(139,92,246,0.15); }
+  .item-btn.correct { border-color: var(--success); background: rgba(34,211,170,0.14); }
+  .item-btn.wrong { border-color: var(--danger); background: rgba(244,63,94,0.14); }
+  .item-btn .sub { display: block; color: var(--text-secondary); font-size: 0.8rem; }
+  .sit-card { background: var(--panel); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; margin-bottom: 10px; overflow: hidden; }
+  .sit-card .sit-head { display: flex; align-items: center; gap: 8px; padding: 7px 12px; font-weight: 700; font-size: 0.92rem;
+    background: linear-gradient(90deg, rgba(139,92,246,0.28), rgba(251,191,36,0.12)); border-bottom: 1px solid rgba(255,255,255,0.07); }
+  .sit-card .sit-body { padding: 9px 12px; }
+  /* Falling words */
+  #fall-area { position: relative; height: 55vh; min-height: 340px; overflow: hidden; border-radius: var(--radius); background: var(--bg-secondary); border: 1px solid var(--border); }
+  .fall-word {
+    position: absolute; padding: 8px 18px; border-radius: 999px; background: var(--accent);
+    color: white; font-weight: 700; font-size: 1.1rem; white-space: nowrap; direction: ltr;
+    box-shadow: 0 4px 18px rgba(139,92,246,0.45);
+  }
+  .fall-word.danger { background: var(--accent-2); }
+  #fall-ground { position: absolute; bottom: 0; left: 0; right: 0; height: 4px; background: var(--danger); opacity: 0.6; }
+  .lives { color: var(--danger); letter-spacing: 3px; }
+  .intro-text { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; padding: 0 6px 12px; text-align: center; }
+  footer {
+    position: fixed; bottom: 0; left: 0; right: 0; padding: 10px 16px 14px;
+    background: linear-gradient(transparent, var(--bg-primary) 40%); text-align: center; pointer-events: none;
+  }
+  footer .tip { color: var(--text-secondary); font-size: 0.78rem; }
+  .toggle-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .mini-btn {
+    padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); font-size: 0.82rem;
+    background: var(--bg-secondary); color: var(--text-secondary); cursor: pointer; font-family: inherit;
+  }
+  .mini-btn.active { background: var(--accent); color: white; }
+</style>
+</head>
+<body>
+
+<header>
+  <button class="back-btn hidden" id="back-btn" onclick="goHome()">→</button>
+  <h1 id="app-title">🎮 ألعاب اللغة الفرنسية</h1>
+  <button class="back-btn" id="looppair-btn" style="font-size:0.8rem;min-width:52px" onclick="cycleLoopPair()" title="loop pair">🇫🇷🔁🇸🇾</button>
+  <button class="back-btn" style="font-size:0.95rem" onclick="openVoiceSettings()" title="⚙️">⚙️</button>
+  <button class="back-btn" style="font-size:0.95rem" onclick="cycleUILang()" title="🌐">🌐</button>
+</header>
+
+<div class="level-row" id="level-row">
+  <button class="level-btn active" data-level="A1" onclick="setLevel('A1')">A1</button>
+  <button class="level-btn" data-level="A2" onclick="setLevel('A2')">A2</button>
+  <button class="level-btn" data-level="B1" onclick="setLevel('B1')">B1</button>
+</div>
+
+
+<div id="stats-bar" style="text-align:center;padding:6px 16px 0;color:var(--text-secondary);font-size:0.85rem"></div>
+
+<div class="grid" id="home-grid"></div>
+<div id="game-view" class="hidden"></div>
+
+<footer><span class="tip">FR • AR • EN — اختر لعبة واستمتع 🇫🇷</span></footer>
+
+<div id="voice-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:99;align-items:center;justify-content:center;padding:18px">
+  <div style="background:var(--panel,#1e2233);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:86vh;overflow-y:auto">
+    <div id="voice-modal-body"></div>
+  </div>
+</div>
+
+<script src="edge-tts.js"></script>
+<script src="data/gamesdata.js"></script>
+<script src="games-content.js"></script>
+<script>
+/* ================= Core helpers ================= */
+const $ = s => document.querySelector(s);
+let LEVEL = 'A1';
+let cleanupFns = [];
+
+function cleanup() {
+  cleanupFns.forEach(fn => { try { fn(); } catch(e){} });
+  cleanupFns = [];
+  stopLoop();
+  stopSpeechAudio();
+}
+function onCleanup(fn) { cleanupFns.push(fn); }
+
+/* ---- loop pronunciation: repeat a sentence until tapped again ---- */
+let loopTimer = null, loopBtn = null;
+function stopLoop() {
+  const wasLooping = !!loopBtn;
+  if (loopTimer) { clearTimeout(loopTimer); loopTimer = null; }
+  if (loopBtn) { loopBtn.classList.remove('looping'); loopBtn = null; }
+  if (wasLooping) stopSpeechAudio();
+}
+/* loop language pair: ordered pair of languages the loop alternates between */
+const LOOP_PAIRS = ['fr-ar','ar-fr','fr-en','en-fr','ar-en','en-ar'];
+const PAIR_FLAGS = { fr: '🇫🇷', ar: '🇸🇾', en: '🇬🇧' };
+let LOOP_PAIR = 'fr-ar';
+try { LOOP_PAIR = localStorage.getItem('games-looppair') || 'fr-ar'; } catch(e){}
+function paintLoopPairBtn() {
+  const b = document.getElementById('looppair-btn');
+  if (!b) return;
+  const parts = LOOP_PAIR.split('-');
+  b.textContent = PAIR_FLAGS[parts[0]] + '🔁' + PAIR_FLAGS[parts[1]];
+}
+function cycleLoopPair() {
+  const i = LOOP_PAIRS.indexOf(LOOP_PAIR);
+  LOOP_PAIR = LOOP_PAIRS[(i + 1) % LOOP_PAIRS.length];
+  try { localStorage.setItem('games-looppair', LOOP_PAIR); } catch(e){}
+  paintLoopPairBtn();
+
+}
+function toggleLoop(btn, txt, texts) {
+  if (!txt && !texts) return;
+  if (loopBtn === btn) { stopLoop(); return; }
+  stopLoop();
+  loopBtn = btn;
+  btn.classList.add('looping');
+  const pair = LOOP_PAIR.split('-');
+  let step = 0;
+  const again = () => {
+    if (loopBtn !== btn || !btn.isConnected) { stopLoop(); return; }
+    let cur = txt || '', lang = 'fr';
+    if (texts) {
+      lang = pair[step % 2];
+      cur = texts[lang] || texts.fr || texts.ar || texts.en || '';
+      if (!cur) { lang = pair[0]; cur = texts[lang] || ''; }
+    }
+    if (cur) speak(cur, 0.92, lang);
+    step++;
+    loopTimer = setTimeout(again, 1700 + cur.length * 95);
+  };
+  again();
+}
+paintLoopPairBtn();
+document.addEventListener('click', e => {
+  const lb = e.target.closest('.loop-btn');
+  if (!lb) return;
+  e.stopPropagation();
+  e.preventDefault();
+  const host = lb.closest('.choice-btn, .item-btn');
+  if (host) {
+    const frEl = host.querySelector('.fr-text');
+    let txt = frEl ? frEl.textContent.trim() : '';
+    if (!txt) {
+      for (const node of host.childNodes) {
+        if (node.nodeType === 3 && node.textContent.trim()) { txt = node.textContent.trim(); break; }
+      }
+    }
+    if (txt) speak(txt) , toggleLoop(lb, txt);
+    return;
+  }
+  const row = lb.closest('.row');
+  const fr = row && row.querySelector('.fr-text');
+  let sib = lb.previousElementSibling;
+  if (!sib || !sib.classList || !sib.classList.contains('speak-btn')) sib = null;
+  const tagged = sib && sib.dataset ? sib.dataset.txt : '';
+  let texts = null;
+  if (row) {
+    const scope = row.querySelector('.grow') || row;
+    const frEl = scope.querySelector('.fr-text'), arEl = scope.querySelector('.ar-text'), enEl = scope.querySelector('.en-text');
+    if (frEl || arEl || enEl) {
+      texts = {
+        fr: frEl ? frEl.textContent.trim() : '',
+        ar: arEl ? arEl.textContent.trim() : '',
+        en: enEl ? enEl.textContent.trim() : ''
+      };
+    }
+  }
+  if (!texts && tagged) texts = null;
+  toggleLoop(lb, texts ? null : (tagged || (fr ? fr.textContent.trim() : (window._lastSpeak || ''))), texts);
+}, true);
+new MutationObserver(muts => {
+  muts.forEach(m => m.addedNodes.forEach(n => {
+    if (!n.querySelectorAll) return;
+    const btns = [];
+    if (n.matches && n.matches('.speak-btn')) btns.push(n);
+    n.querySelectorAll('.speak-btn').forEach(b => btns.push(b));
+    const hosts = [];
+    if (n.matches && n.matches('.choice-btn, .item-btn')) hosts.push(n);
+    n.querySelectorAll('.choice-btn, .item-btn').forEach(b => hosts.push(b));
+    hosts.forEach(b => {
+      if (b.dataset.loopdone) return;
+      b.dataset.loopdone = '1';
+      const lb = document.createElement('span');
+      lb.className = 'loop-btn loop-inline';
+      lb.textContent = '🔁';
+      lb.style.cssText = 'margin-inline-start:8px;font-size:0.85rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#6b5ce7;flex:none;';
+      b.appendChild(lb);
+    });
+    btns.forEach(b => {
+      if (b.dataset.loopdone || b.classList.contains('loop-btn')) return;
+      b.dataset.loopdone = '1';
+      const lb = document.createElement('button');
+      lb.dataset.loopdone = '1';
+      lb.className = 'speak-btn loop-btn';
+      lb.title = 'loop';
+      lb.textContent = '🔁';
+      lb.style.cssText = b.style.cssText;
+      lb.style.marginInlineStart = '4px';
+      b.after(lb);
+    });
+  }));
+}).observe(document.body, { childList: true, subtree: true });
+
+/* ---------- small card images (free, via Openverse) — toggleable ---------- */
+function cardImagesOn() {
+  try { return localStorage.getItem('games-card-images') === '1'; } catch(e){ return false; }
+}
+function setCardImages(on) {
+  try { localStorage.setItem('games-card-images', on ? '1' : '0'); } catch(e){}
+}
+const _imgCache = {};
+try { Object.assign(_imgCache, JSON.parse(localStorage.getItem('games-img-cache') || '{}')); } catch(e){}
+function saveImgCache() {
+  try {
+    const keys = Object.keys(_imgCache);
+    if (keys.length > 400) delete _imgCache[keys[0]];
+    localStorage.setItem('games-img-cache', JSON.stringify(_imgCache));
+  } catch(e){}
+}
+function fetchCardImage(query, cb) {
+  const key = query.toLowerCase().trim();
+  if (key in _imgCache) { cb(_imgCache[key]); return; }
+  fetch('https://api.openverse.org/v1/images/?q=' + encodeURIComponent(key) + '&page_size=1')
+    .then(r => r.json())
+    .then(d => {
+      const u = d && d.results && d.results[0] ? (d.results[0].thumbnail || d.results[0].url) : '';
+      _imgCache[key] = u || null;
+      saveImgCache();
+      cb(_imgCache[key]);
+    })
+    .catch(() => { _imgCache[key] = null; cb(null); });
+}
+function decorateCardImages(rootEl) {
+  if (!cardImagesOn()) return;
+  const rows = (rootEl || document.body).querySelectorAll('.row');
+  rows.forEach(row => {
+    if (row.querySelector('.card-img-thumb') || row.dataset.imgtried) return;
+    const frEl = row.querySelector('.fr-text');
+    if (!frEl) return;
+    const txt = frEl.textContent.trim();
+    if (!txt || txt.length > 60) return;
+    row.dataset.imgtried = '1';
+    const words = txt.replace(/^(le|la|les|un|une|des|l'|je|tu|il|elle|nous|vous|ils|elles)\s+/i, '').split(/\s+/);
+    const q = words.slice(0, 3).join(' ');
+    fetchCardImage(q, url => {
+      if (!url || !row.isConnected) return;
+      if (row.querySelector('.card-img-thumb')) return;
+      const im = document.createElement('img');
+      im.className = 'card-img-thumb';
+      im.src = url;
+      im.loading = 'lazy';
+      im.style.cssText = 'width:46px;height:46px;object-fit:cover;border-radius:8px;margin-inline-end:8px;flex:none;border:1px solid #444';
+      im.onerror = () => im.remove();
+      const grow = row.querySelector('.grow');
+      if (grow) row.insertBefore(im, grow); else row.insertBefore(im, row.firstChild);
+    });
+  });
+}
+new MutationObserver(muts => {
+  if (!cardImagesOn()) return;
+  let need = false;
+  muts.forEach(m => { if (m.addedNodes.length) need = true; });
+  if (need) { clearTimeout(window._imgDecoT); window._imgDecoT = setTimeout(() => decorateCardImages(document.body), 350); }
+}).observe(document.body, { childList: true, subtree: true });
+document.addEventListener('DOMContentLoaded', () => { if (cardImagesOn()) decorateCardImages(document.body); });
+
+/* Native Capacitor TextToSpeech in the APK (speechSynthesis is unreliable in Android WebView),
+   Web Speech API fallback in the browser. */
+function nativeTTS() {
+  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) return window.Capacitor.Plugins.TextToSpeech;
+  if (window.Capacitor && window.Capacitor.registerPlugin) {
+    window.Capacitor.Plugins = window.Capacitor.Plugins || {};
+    try {
+      window.Capacitor.Plugins.TextToSpeech = window.Capacitor.registerPlugin('TextToSpeech');
+      return window.Capacitor.Plugins.TextToSpeech;
+    } catch(e) { return null; }
+  }
+  return null;
+}
+function stopSpeechAudio() {
+  if (window.EdgeTTS) { try { EdgeTTS.stop(); } catch(e){} }
+  const tts = nativeTTS();
+  if (tts) { try { tts.stop(); } catch(e){} }
+  if (window.speechSynthesis) speechSynthesis.cancel();
+}
+function speakWeb(text, rate, lang) {
+  if (!window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = TTS_LANGS[lang] || 'fr-FR';
+  u.rate = rate || 0.92;
+  speechSynthesis.speak(u);
+}
+const TTS_LANGS = { fr: 'fr-FR', ar: 'ar-SA', en: 'en-US' };
+function speakNativeFallback(text, rate, lang) {
+  const code = TTS_LANGS[lang] || 'fr-FR';
+  const tts = nativeTTS();
+  if (tts) {
+    tts.speak({ text: text, lang: code, rate: rate || 0.92, queueStrategy: 1 })
+      .catch(function(){ speakWeb(text, rate, lang); });
+    return;
+  }
+  speakWeb(text, rate, lang);
+}
+function deviceVoiceOn(lang) {
+  try {
+    const d = JSON.parse(localStorage.getItem('games_device_voices') || '{}');
+    return !!d[lang];
+  } catch(e){ return false; }
+}
+function setDeviceVoice(lang, on) {
+  let d = {};
+  try { d = JSON.parse(localStorage.getItem('games_device_voices') || '{}'); } catch(e){}
+  d[lang] = on;
+  try { localStorage.setItem('games_device_voices', JSON.stringify(d)); } catch(e){}
+}
+function speak(text, rate, lang) {
+  lang = lang || 'fr';
+  window._lastSpeak = text;
+  stopSpeechAudio();
+  if (deviceVoiceOn(lang)) { speakNativeFallback(text, rate, lang); return; }
+  if (window.EdgeTTS && EdgeTTS.supported()) {
+    EdgeTTS.stop();
+    var prevRate = EdgeTTS.rates[lang];
+    if (typeof rate === 'number') EdgeTTS.rates[lang] = (Math.round((rate - 1) * 100) >= 0 ? '+' : '') + Math.round((rate - 1) * 100) + '%';
+    EdgeTTS.play(text, lang).catch(function(e){ if (e && e.stopped) return; speakNativeFallback(text, rate, lang); });
+    EdgeTTS.rates[lang] = prevRate;
+    return;
+  }
+  speakNativeFallback(text, rate, lang);
+}
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function pick(arr, n) { return shuffle(arr).slice(0, n); }
+function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function tri(t, showEn) {
+  return `<div class="fr-text">${t.fr}</div><div class="ar-text">${t.ar}</div>` + (showEn ? `<div class="en-text">${t.en}</div>` : '');
+}
+
+/* ---------- UI language ---------- */
+let UILANG = 'ar';
+try { UILANG = localStorage.getItem('games-uilang') || 'ar'; } catch(e){}
+const UI = {
+  appTitle:   { ar: '🎮 ألعاب اللغة الفرنسية', fr: '🎮 Jeux de langue française', en: '🎮 French Language Games' },
+  footerTip:  { ar: 'FR • AR • EN — اختر لعبة واستمتع 🇫🇷', fr: 'FR • AR • EN — choisissez un jeu et amusez-vous 🇫🇷', en: 'FR • AR • EN — pick a game and have fun 🇫🇷' },
+  libStats:   { ar: '📚 المكتبة: ', fr: '📚 Bibliothèque : ', en: '📚 Library: ' },
+  wordsPhrases:{ ar: ' كلمة وعبارة', fr: ' mots et phrases', en: ' words and phrases' },
+  wordUnit:   { ar: ' كلمة', fr: ' mots', en: ' words' },
+  phraseUnit: { ar: ' عبارة', fr: ' phrases', en: ' phrases' },
+  xpLabel:    { ar: '🏆 إجاباتك الصحيحة: ', fr: '🏆 Bonnes réponses : ', en: '🏆 Correct answers: ' },
+  yourScore:  { ar: 'نتيجتك:', fr: 'Votre score :', en: 'Your score:' },
+  playAgain:  { ar: '🔄 العب مجدداً', fr: '🔄 Rejouer', en: '🔄 Play again' },
+  replay:     { ar: '🔄 العب مرة أخرى', fr: '🔄 Rejouer', en: '🔄 Play again' },
+  next:       { ar: 'التالي ▶', fr: 'Suivant ▶', en: 'Next ▶' },
+  catAll:     { ar: 'الكل', fr: 'Tout', en: 'All' },
+  catVie:     { ar: 'الحياة اليومية', fr: 'Vie quotidienne', en: 'Daily life' },
+  catFt:      { ar: 'فرانس ترافاي', fr: 'France Travail', en: 'France Travail' },
+  catCaf:     { ar: 'الكاف CAF', fr: 'La CAF', en: 'CAF' },
+  folders:    { ar: '📁 المجلدات', fr: '📁 Dossiers', en: '📁 Folders' },
+  vocabSec:   { ar: '🔤 المفردات', fr: '🔤 Vocabulaire', en: '🔤 Vocabulary' },
+  totalLbl:   { ar: 'المجموع', fr: 'Total', en: 'Total' },
+  catSante:   { ar: '🏥 الصحة', fr: '🏥 Santé', en: '🏥 Health' },
+  catLogement: { ar: '🏠 السكن', fr: '🏠 Logement', en: '🏠 Housing' },
+  catPrefecture: { ar: '🛂 المحافظة والإقامة', fr: '🛂 Préfecture', en: '🛂 Prefecture' },
+  catBanque:  { ar: '🏦 البنك', fr: '🏦 Banque', en: '🏦 Bank' },
+  catTransport: { ar: '🚌 المواصلات', fr: '🚌 Transports', en: '🚌 Transport' },
+  catEcole:   { ar: '🎓 المدرسة', fr: '🎓 École', en: '🎓 School' },
+  catArnaques: { ar: '🚨 الاحتيال والنصب', fr: '🚨 Arnaques', en: '🚨 Scams' },
+  catPolice:  { ar: '⚖️ الشرطة والعدالة', fr: '⚖️ Police et justice', en: '⚖️ Police and justice' },
+  catTelecom: { ar: '📱 الهاتف والإنترنت', fr: '📱 Téléphone et internet', en: '📱 Phone and internet' },
+  catResto:   { ar: '🍽️ المطعم والمقهى', fr: '🍽️ Restaurant et café', en: '🍽️ Restaurant and café' },
+  catShopping:{ ar: '🛒 التسوق والمحلات', fr: '🛒 Shopping et magasins', en: '🛒 Shopping and stores' },
+  catPharmacie:{ ar: '💊 الصيدلية والأسنان', fr: '💊 Pharmacie et dents', en: '💊 Pharmacy and dental' },
+  catTravail: { ar: '💼 العمل والراتب', fr: '💼 Travail et salaire', en: '💼 Work and salary' },
+  catCulture: { ar: '🎨 الثقافة والترفيه', fr: '🎨 Culture et loisirs', en: '🎨 Culture and leisure' },
+  catCitoyennete: { ar: '🗳️ المواطنة والاندماج', fr: '🗳️ Citoyenneté', en: '🗳️ Citizenship' },
+  catVoyage:  { ar: '✈️ السفر والمطار', fr: '✈️ Voyage et aéroport', en: '✈️ Travel and airport' },
+  catCourrier:{ ar: '📄 الرسائل الرسمية', fr: '📄 Courriers officiels', en: '📄 Official letters' },
+  noCatContent: { ar: 'لا يوجد محتوى في هذا القسم لهذا المستوى بعد', fr: 'Pas encore de contenu dans cette catégorie à ce niveau', en: 'No content in this category at this level yet' },
+  playAllCat: { ar: '📚 العب بكل المحتوى', fr: '📚 Jouer avec tout le contenu', en: '📚 Play with all content' },
+  sentSec:    { ar: '💬 الجمل والمواقف', fr: '💬 Phrases et situations', en: '💬 Sentences and situations' },
+  backFolders:{ ar: '↩ كل المجلدات', fr: '↩ Tous les dossiers', en: '↩ All folders' },
+  playCat:    { ar: '🎮 العب بهذا القسم فقط', fr: '🎮 Jouer avec cette catégorie', en: '🎮 Play with this category only' },
+  playAll:    { ar: '📚 العب بكل المحتوى', fr: '📚 Jouer avec tout le contenu', en: '📚 Play with all content' },
+  filterOn:   { ar: '🎯 الألعاب الآن على قسم: ', fr: '🎯 Jeux filtrés sur : ', en: '🎯 Games filtered on: ' },
+  exitConfirm:{ ar: 'هل تريد الخروج من التطبيق؟', fr: 'Voulez-vous quitter l\'application ?', en: 'Do you want to exit the app?' },
+  home:       { ar: '🏠 القائمة', fr: '🏠 Menu', en: '🏠 Menu' },
+  startStory: { ar: '▶ ابدأ القصة', fr: '▶ Commencer', en: '▶ Start the story' },
+  whatYouSay: { ar: 'ماذا تقول؟ — Que dites-vous ?', fr: 'Que dites-vous ?', en: 'What do you say?' },
+  storyWin:   { ar: '🏆 نجحت! أكملت القصة بنجاح', fr: '🏆 Bravo ! Vous avez terminé l\'histoire', en: '🏆 You did it! Story completed' },
+  storyLose:  { ar: '💥 انتهت القصة بشكل سيئ... حاول طريقاً آخر!', fr: '💥 Mauvaise fin... essayez un autre chemin !', en: '💥 Bad ending... try another path!' },
+  casesOver:  { ar: '🏁 انتهت التحقيقات!', fr: '🏁 Enquêtes terminées !', en: '🏁 Investigations over!' },
+  clues:      { ar: '📋 الأدلة — Les indices :', fr: '📋 Les indices :', en: '📋 The clues:' },
+  whoGuilty:  { ar: 'من المذنب؟ — Qui est le coupable ?', fr: 'Qui est le coupable ?', en: 'Who is the culprit?' },
+  perfectNe:  { ar: '🏆 تفاوض مثالي!', fr: '🏆 Négociation parfaite !', en: '🏆 Perfect negotiation!' },
+  scenOver:   { ar: '✅ انتهى السيناريو', fr: '✅ Scénario terminé', en: '✅ Scenario finished' },
+  anotherScen:{ ar: '🔄 سيناريو آخر', fr: '🔄 Autre scénario', en: '🔄 Another scenario' },
+  yourReply:  { ar: 'ردّك — Votre réponse :', fr: 'Votre réponse :', en: 'Your reply:' },
+  greatReply: { ar: '✅ رد ممتاز!', fr: '✅ Excellente réponse !', en: '✅ Great reply!' },
+  notBest:    { ar: '❌ ليس الرد الأفضل.', fr: '❌ Pas la meilleure réponse.', en: '❌ Not the best reply.' },
+  roundsOver: { ar: '🏁 انتهت الجولات!', fr: '🏁 Manches terminées !', en: '🏁 Rounds over!' },
+  theAnswer:  { ar: 'الجواب — La réponse :', fr: 'La réponse :', en: 'The answer:' },
+  whatQuestion:{ ar: 'ما كان السؤال؟ — Quelle était la question ?', fr: 'Quelle était la question ?', en: 'What was the question?' },
+  meaningWanted:{ ar: 'المعنى المطلوب — Le sens voulu :', fr: 'Le sens voulu :', en: 'The intended meaning:' },
+  whichCorrect:{ ar: 'أي جملة صحيحة؟ — Quelle phrase est correcte ?', fr: 'Quelle phrase est correcte ?', en: 'Which sentence is correct?' },
+  marketOver: { ar: '🏁 انتهى السوق!', fr: '🏁 Marché terminé !', en: '🏁 Market closed!' },
+  listenPrice:{ ar: 'استمع للسعر واختر الرقم الصحيح', fr: 'Écoutez le prix et choisissez le bon chiffre', en: 'Listen to the price and pick the right number' },
+  sellerSays: { ar: 'البائع يقول السعر — كم يجب أن تدفع؟', fr: 'Le vendeur dit le prix — combien devez-vous payer ?', en: 'The seller says the price — how much should you pay?' },
+  listenDesc: { ar: 'استمع للوصف جيداً — ثم اضغط «جاهز» وحدّد الأشياء المذكورة', fr: 'Écoutez bien la description — puis appuyez sur « Prêt » et sélectionnez les objets mentionnés', en: 'Listen carefully — then press "Ready" and select the mentioned items' },
+  ready:      { ar: '✋ جاهز — اختبر ذاكرتي', fr: '✋ Prêt — tester ma mémoire', en: '✋ Ready — test my memory' },
+  whichItems: { ar: 'ما هي الأشياء المذكورة؟ (اختر ', fr: 'Quels objets ont été mentionnés ? (choisissez-en ', en: 'Which items were mentioned? (pick ' },
+  check:      { ar: 'تحقّق — Vérifier', fr: 'Vérifier', en: 'Check' },
+  memoryGreat:{ ar: '✅ ذاكرة ممتازة! كل الأشياء صحيحة', fr: '✅ Excellente mémoire ! Tous les objets sont corrects', en: '✅ Great memory! All items correct' },
+  youFound:   { ar: '❌ وجدت ', fr: '❌ Vous en avez trouvé ', en: '❌ You found ' },
+  ofWord:     { ar: ' من ', fr: ' sur ', en: ' out of ' },
+  truthIs:    { ar: '. الصحيح: ', fr: '. Les vrais objets : ', en: '. Correct: ' },
+  nextRound:  { ar: '⬅ الجولة التالية', fr: '⬅ Manche suivante', en: '⬅ Next round' },
+  gameOver:   { ar: '🏁 انتهت اللعبة!', fr: '🏁 Partie terminée !', en: '🏁 Game over!' },
+  youSaved:   { ar: 'أنقذت ', fr: 'Vous avez sauvé ', en: 'You saved ' },
+  wordsTail:  { ar: ' كلمة!', fr: ' mots !', en: ' words!' }
+};
+function T(key) { const e = UI[key]; return e ? (e[UILANG] || e.ar) : key; }
+function cycleUILang() {
+  setTimeout(applyCatLabels, 0);
+  const order = ['ar', 'fr', 'en'];
+  UILANG = order[(order.indexOf(UILANG) + 1) % order.length];
+  try { localStorage.setItem('games-uilang', UILANG); } catch(e){}
+  document.documentElement.lang = UILANG;
+  document.documentElement.dir = UILANG === 'ar' ? 'rtl' : 'ltr';
+  $('#app-title').textContent = T('appTitle');
+  const ft = document.querySelector('footer .tip');
+  if (ft) ft.textContent = T('footerTip');
+  renderHome();
+  if ($('#home-grid').classList.contains('hidden') && window._currentGame) startGame(window._currentGame);
+}
+
+function getXP() { try { return +localStorage.getItem('games-xp') || 0; } catch(e) { return 0; } }
+function addXP() {
+  const x = getXP() + 1;
+  try { localStorage.setItem('games-xp', x); } catch(e){}
+  return x;
+}
+function libCounts() {
+  const d = window.GAMES_DATA || { vocab: {}, sentences: {} };
+  let v = 0, s = 0;
+  ['A1','A2','B1'].forEach(lv => {
+    v += (d.vocab[lv] || []).length;
+    s += (d.sentences[lv] || []).length;
+  });
+  return { v, s, total: v + s };
+}
+
+function setLevel(lv) {
+  const changed = lv !== LEVEL;
+  LEVEL = lv;
+  document.querySelectorAll('.level-btn').forEach(b => b.classList.toggle('active', b.dataset.level === lv));
+  try { localStorage.setItem('games-level', lv); } catch(e){}
+  if (changed && window._currentGame && document.getElementById('home-grid').classList.contains('hidden')) {
+    startGame(window._currentGame);
+  }
+}
+try { const s = localStorage.getItem('games-level'); if (s) setLevel(s); } catch(e){}
+
+/* ---------- content categories ---------- */
+let CAT = 'all';
+function setCat(c) {
+  const changed = c !== CAT;
+  CAT = c;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === c));
+  try { localStorage.setItem('games-cat', c); } catch(e){}
+  applyCatLabels();
+  const catGames = ['fall', 'error', 'story', 'nego', 'inverse', 'market', 'scene'];
+  if (changed && catGames.includes(window._currentGame) && document.getElementById('home-grid').classList.contains('hidden')) {
+    startGame(window._currentGame);
+  }
+}
+function applyCatLabels() {
+  const map = { all: 'catAll', vie: 'catVie', ft: 'catFt', caf: 'catCaf', sante: 'catSante', logement: 'catLogement', prefecture: 'catPrefecture', banque: 'catBanque', transport: 'catTransport', ecole: 'catEcole', arnaques: 'catArnaques', police: 'catPolice', telecom: 'catTelecom', resto: 'catResto', shopping: 'catShopping', pharmacie: 'catPharmacie', travail: 'catTravail', culture: 'catCulture', citoyennete: 'catCitoyennete', voyage: 'catVoyage', courrier: 'catCourrier' };
+  document.querySelectorAll('[data-catlabel]').forEach(el => { el.textContent = T(map[el.dataset.catlabel]); });
+}
+function catFilter(arr) {
+  if (!arr) return arr;
+  const tagged = arr.filter(e => e && typeof e === 'object' && e.cat);
+  if (!tagged.length || CAT === 'all') return arr;
+  return arr.filter(e => e && typeof e === 'object' && e.cat === CAT);
+}
+function vocabPool() { return catFilter(GAMES_DATA.vocab[LEVEL]); }
+function sentPool() { return catFilter(GAMES_DATA.sentences[LEVEL]); }
+
+// Classify authored content (stories, negotiations, inverse QA) into categories
+function contentCat(txt) {
+  if (/retourner un produit|échanger|ticket de caisse|cabine d'essayage|soldes|remise en main propre/i.test(txt)) return 'shopping';
+  if (/commissariat|déposer plainte|gendarmerie|procès-verbal|garde à vue|tribunal|\bamende\b/i.test(txt)) return 'police';
+  if (/forfait|opérateur|carte SIM|\bbox\b|internet mobile|fibre optique/i.test(txt)) return 'telecom';
+  if (/restaurant|serveur|l'addition|carte des plats|réserver une table|café crème/i.test(txt)) return 'resto';
+  if (/pharmacie|médicament|ordonnance|comprimé|dentiste/i.test(txt)) return 'pharmacie';
+  if (/France Travail|Pôle emploi|conseiller France|actualisation|inscription.*travail|allocations chômage/i.test(txt)) return 'ft';
+  if (/\bCAF\b/.test(txt) || /allocataire|APL|RSA|prime d'activité|trop-perçu|guichet de la CAF|courrier de la CAF|Pajemploi|prestation/i.test(txt)) return 'caf';
+  if (/bulletin de paie|licenciement|congés payés|préavis|CDI|CDD|SMIC|prud'hommes|rupture conventionnelle|entretien annuel|arrêt maladie/i.test(txt)) return 'travail';
+  if (/bibliothèque|médiathèque|cinéma|musée|concert|théâtre|randonnée|fête des voisins|conservatoire/i.test(txt)) return 'culture';
+  if (/recommandé|accusé de réception|formule de politesse|mise en demeure|courrier|recours gracieux|lettre de motivation|objet:|ci-joint/i.test(txt)) return 'courrier';
+  if (/billet d'avion|embarquement|aéroport|valise|vol direct|escale|douane|hôtel|visa de retour|bagage/i.test(txt)) return 'voyage';
+  if (/naturalisation|bénévolat|association|élections|vote|laïcité|République|service civique|journées du patrimoine/i.test(txt)) return 'citoyennete';
+  if (/arnaque|escroc|frauduleu|escroquerie|code confidentiel|faux conseiller|usurpation|hameçonnage|ping call|faux livreur|fausse amende|faux gain|faux investissement|raccroch|\b33700\b|mot de passe au téléphone|inconnu demande|opposition immédiatement|ne clique pas/i.test(txt)) return 'arnaques';
+  return 'vie';
+}
+function contentFilter(arr, txtGetter) {
+  if (CAT === 'all') return arr;
+  return arr.filter(x => contentCat(txtGetter(x)) === CAT);
+}
+function noCatContent(root) {
+  root.innerHTML = `<div class="panel" style="text-align:center;padding:20px">${T('noCatContent')}</div>
+    <button class="big-btn" onclick="setCat('all');startGame(window._currentGame)">${T('playAllCat')}</button>
+    <button class="big-btn secondary" onclick="goHome()">${T('home')}</button>`;
+}
+try { const c = localStorage.getItem('games-cat'); if (c) CAT = c; } catch(e){}
+
+/* ================= Navigation ================= */
+const GAMES = [
+  { id: 'lessons',  emoji: '📁', ar: 'الدروس',            fr: 'Leçons', en: 'Lessons' },
+  { id: 'story',    emoji: '📖', ar: 'القصة المتفرعة',   fr: 'Histoire interactive', en: 'Branching story' },
+  { id: 'detective',emoji: '🕵️', ar: 'التحقيق الجنائي',  fr: "L'enquête", en: 'The investigation' },
+  { id: 'nego',     emoji: '🤝', ar: 'المفاوضات',         fr: 'La négociation', en: 'Negotiation' },
+  { id: 'inverse',  emoji: '🔄', ar: 'السؤال العكسي',     fr: 'Question inversée', en: 'Reverse question' },
+  { id: 'error',    emoji: '🔍', ar: 'الخطأ الدقيق',      fr: "L'erreur subtile", en: 'Subtle error' },
+  { id: 'market',   emoji: '💶', ar: 'السوق والأرقام',    fr: 'Le marché', en: 'The market' },
+  { id: 'scene',    emoji: '🧠', ar: 'ذاكرة المشهد',      fr: 'Mémoire de scène', en: 'Scene memory' },
+  { id: 'fall',     emoji: '🎯', ar: 'إنقاذ الكلمات',     fr: 'Sauve les mots', en: 'Save the words' }
+];
+const INTROS = {
+  lessons:  { ar: 'مجلدات الدروس: اختر مجلداً وراجع كلماته وجمله مع النطق — مستواك الحالي.', fr: 'Dossiers de leçons : choisissez un dossier et révisez son contenu avec la prononciation.', en: 'Lesson folders: pick a folder and review its content with audio.' },
+  story:    { ar: 'اقرأ القصة واختر الرد الصحيح لتكمل — اختيار خاطئ يغيّر نهايتك!', fr: 'Lisez l\'histoire et choisissez la bonne réponse — un mauvais choix change votre fin !', en: 'Read the story and pick the right reply — a wrong choice changes your ending!' },
+  detective:{ ar: 'اقرأ الأدلة بالفرنسية واكتشف من هو المذنب!', fr: 'Lisez les indices en français et trouvez le coupable !', en: 'Read the clues in French and find the culprit!' },
+  nego:     { ar: 'تفاوض في مواقف حقيقية من الحياة في فرنسا — اختر الرد الأفضل.', fr: 'Négociez dans des situations réelles de la vie en France — choisissez la meilleure réponse.', en: 'Negotiate real-life situations in France — pick the best reply.' },
+  inverse:  { ar: 'نعطيك الجواب — هل تستطيع تخمين السؤال؟', fr: 'Nous vous donnons la réponse — pouvez-vous deviner la question ?', en: 'We give you the answer — can you guess the question?' },
+  error:    { ar: 'جملتان شبه متطابقتين — أيهما صحيحة؟ انتبه للفروق الدقيقة!', fr: 'Deux phrases presque identiques — laquelle est correcte ? Attention aux différences subtiles !', en: 'Two near-identical sentences — which is correct? Watch for subtle differences!' },
+  market:   { ar: 'استمع للأسعار بالفرنسية واختر الرقم الصحيح — تدرّب على الأرقام!', fr: 'Écoutez les prix en français et choisissez le bon chiffre — entraînez-vous avec les nombres !', en: 'Listen to prices in French and pick the right number — practice numbers!' },
+  scene:    { ar: 'استمع لوصف مشهد، ثم تذكّر الأشياء التي ذُكرت فيه.', fr: 'Écoutez la description d\'une scène, puis rappelez-vous les objets mentionnés.', en: 'Listen to a scene description, then recall the mentioned items.' },
+  fall:     { ar: 'كلمات تسقط من الأعلى — اختر الترجمة الصحيحة قبل أن تصل للأسفل!', fr: 'Des mots tombent — choisissez la bonne traduction avant qu\'ils n\'atteignent le bas !', en: 'Words fall from the top — pick the correct translation before they hit the ground!' }
+};
+const GAME_FNS = {};
+
+/* ================= Voice settings (Edge voices FR/AR/EN) ================= */
+const EDGE_VOICE_OPTIONS = {
+  fr: [['fr-FR-DeniseNeural','Denise · FR · F'],['fr-FR-HenriNeural','Henri · FR · M'],['fr-FR-EloiseNeural','Eloise · FR · F'],['fr-CA-SylvieNeural','Sylvie · CA · F'],['fr-CA-JeanNeural','Jean · CA · M'],['fr-CA-ThierryNeural','Thierry · CA · M'],['fr-BE-CharlineNeural','Charline · BE · F'],['fr-BE-GerardNeural','Gerard · BE · M'],['fr-CH-ArianeNeural','Ariane · CH · F'],['fr-CH-FabriceNeural','Fabrice · CH · M']],
+  ar: [['ar-SY-AmanyNeural','Amany · SY · F'],['ar-SY-LaithNeural','Laith · SY · M'],['ar-EG-SalmaNeural','Salma · EG · F'],['ar-EG-ShakirNeural','Shakir · EG · M'],['ar-SA-ZariyahNeural','Zariyah · SA · F'],['ar-SA-HamedNeural','Hamed · SA · M'],['ar-LB-LaylaNeural','Layla · LB · F'],['ar-LB-RamiNeural','Rami · LB · M'],['ar-JO-SanaNeural','Sana · JO · F'],['ar-JO-TaimNeural','Taim · JO · M'],['ar-AE-FatimaNeural','Fatima · AE · F'],['ar-AE-HamdanNeural','Hamdan · AE · M'],['ar-MA-MounaNeural','Mouna · MA · F'],['ar-MA-JamalNeural','Jamal · MA · M'],['ar-DZ-AminaNeural','Amina · DZ · F'],['ar-DZ-IsmaelNeural','Ismael · DZ · M'],['ar-TN-ReemNeural','Reem · TN · F'],['ar-TN-HediNeural','Hedi · TN · M']],
+  en: [['en-US-JennyNeural','Jenny · US · F'],['en-US-GuyNeural','Guy · US · M'],['en-US-AriaNeural','Aria · US · F'],['en-US-ChristopherNeural','Christopher · US · M'],['en-GB-SoniaNeural','Sonia · GB · F'],['en-GB-RyanNeural','Ryan · GB · M'],['en-GB-LibbyNeural','Libby · GB · F'],['en-AU-NatashaNeural','Natasha · AU · F'],['en-AU-WilliamNeural','William · AU · M'],['en-CA-ClaraNeural','Clara · CA · F'],['en-CA-LiamNeural','Liam · CA · M'],['en-IN-NeerjaNeural','Neerja · IN · F']]
+};
+const EDGE_SAMPLES = { fr: 'Bonjour, comment allez-vous ?', ar: 'مرحباً، كيف حالك؟', en: 'Hello, how are you?' };
+function loadVoicePrefs() {
+  if (!window.EdgeTTS) return;
+  try {
+    const saved = JSON.parse(localStorage.getItem('games_edge_voices') || '{}');
+    Object.keys(EDGE_VOICE_OPTIONS).forEach(l => {
+      if (saved[l] && EDGE_VOICE_OPTIONS[l].some(v => v[0] === saved[l])) EdgeTTS.voices[l] = saved[l];
+    });
+  } catch(e){}
+}
+function saveVoicePrefs() {
+  try { localStorage.setItem('games_edge_voices', JSON.stringify({ fr: EdgeTTS.voices.fr, ar: EdgeTTS.voices.ar, en: EdgeTTS.voices.en })); } catch(e){}
+}
+function openVoiceSettings() {
+  loadVoicePrefs();
+  const L = { fr: { ar: '🇫🇷 صوت الفرنسية', fr: '🇫🇷 Voix française', en: '🇫🇷 French voice' },
+              ar: { ar: '🇸🇾 صوت العربية', fr: '🇸🇾 Voix arabe', en: '🇸🇾 Arabic voice' },
+              en: { ar: '🇬🇧 صوت الإنجليزية', fr: '🇬🇧 Voix anglaise', en: '🇬🇧 English voice' } };
+  const edgeOn = !window.EdgeTTS || EdgeTTS.enabled();
+  const enLbl = { ar: 'تفعيل أصوات Edge عبر الإنترنت (أجود)', fr: 'Activer les voix Edge en ligne (meilleure qualité)', en: 'Enable online Edge voices (best quality)' }[UILANG] || '';
+  let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <b style="font-size:1.05rem">${{ ar:'⚙️ إعدادات الأصوات', fr:'⚙️ Réglages des voix', en:'⚙️ Voice settings' }[UILANG]}</b>
+    <button class="back-btn" onclick="closeVoiceSettings()">✕</button></div>
+    <label style="display:flex;gap:8px;align-items:center;margin-bottom:14px;font-size:0.92rem"><input type="checkbox" id="edge-enabled-cb" ${edgeOn ? 'checked' : ''}> ${enLbl}</label>`;
+  ['fr','ar','en'].forEach(l => {
+    html += `<div style="margin-bottom:12px"><label style="font-size:0.9rem;display:block;margin-bottom:4px">${L[l][UILANG] || L[l].ar}</label>
+      <div style="display:flex;gap:6px"><select class="ctl" id="edge-voice-${l}" style="flex:1;min-width:0;padding:8px;border-radius:8px;background:var(--bg,#12152a);color:var(--text-primary,#eee);border:1px solid #444"><option value="__device__" ${deviceVoiceOn(l) ? 'selected' : ''}>📱 ${{ ar:'صوت الجهاز (يعمل بلا إنترنت)', fr:'Voix de l\'appareil (hors ligne)', en:'Device voice (offline)' }[UILANG]}</option>${EDGE_VOICE_OPTIONS[l].map(v => `<option value="${v[0]}" ${!deviceVoiceOn(l) && window.EdgeTTS && EdgeTTS.voices[l] === v[0] ? 'selected' : ''}>${v[1]}</option>`).join('')}</select>
+      <button class="speak-btn" style="width:38px;height:38px" onclick="previewVoice('${l}')">▶</button></div></div>`;
+  });
+  const imgOn = cardImagesOn();
+  const imgLbl = { ar:'🖼️ صور صغيرة داخل البطاقات (تحتاج إنترنت — صور مجانية)', fr:'🖼️ Petites images dans les cartes (internet requis — images libres)', en:'🖼️ Small images in cards (internet needed — free images)' }[UILANG];
+  html += `<label style="display:flex;gap:8px;align-items:center;margin:10px 0 4px;font-size:0.92rem;border-top:1px solid #444;padding-top:12px"><input type="checkbox" id="card-images-cb" ${imgOn ? 'checked' : ''}> ${imgLbl}</label>`;
+  html += `<div style="font-size:0.78rem;opacity:0.6;margin-top:6px">${{ ar:'الأصوات تحتاج إنترنت. عند انقطاعه يستخدم التطبيق صوت الجهاز.', fr:"Les voix nécessitent internet. Hors ligne, l'application utilise la voix de l'appareil.", en:'Voices need internet. Offline, the app uses the device voice.' }[UILANG]}</div>`;
+  $('#voice-modal-body').innerHTML = html;
+  $('#edge-enabled-cb').onchange = function() {
+    if (!window.EdgeTTS) return;
+    EdgeTTS.setEnabled(this.checked);
+    if (!this.checked) stopSpeechAudio();
+  };
+  $('#card-images-cb').onchange = function() {
+    setCardImages(this.checked);
+    if (this.checked) decorateCardImages(document.body);
+    else document.querySelectorAll('.card-img-thumb').forEach(im => im.remove());
+  };
+  ['fr','ar','en'].forEach(l => {
+    $('#edge-voice-' + l).onchange = function() {
+      if (this.value === '__device__') {
+        setDeviceVoice(l, true);
+      } else {
+        setDeviceVoice(l, false);
+        if (window.EdgeTTS) EdgeTTS.voices[l] = this.value;
+        saveVoicePrefs();
+      }
+      stopSpeechAudio();
+    };
+  });
+  $('#voice-modal').style.display = 'flex';
+}
+function closeVoiceSettings() { $('#voice-modal').style.display = 'none'; }
+function previewVoice(l) {
+  loadVoicePrefs();
+  stopSpeechAudio();
+  if (deviceVoiceOn(l) || !window.EdgeTTS || !EdgeTTS.supported()) { speakNativeFallback(EDGE_SAMPLES[l], 0.92, l); return; }
+  EdgeTTS.play(EDGE_SAMPLES[l], l).catch(function(e){ if (e && e.stopped) return; speakNativeFallback(EDGE_SAMPLES[l], 0.92, l); });
+}
+loadVoicePrefs();
+
+function renderHome() {
+  const c = libCounts();
+  const sb = $('#stats-bar');
+  if (sb) {
+    const LBLKEYS = { ft:'catFt', caf:'catCaf', vie:'catVie', sante:'catSante', logement:'catLogement', prefecture:'catPrefecture', banque:'catBanque', transport:'catTransport', ecole:'catEcole', arnaques:'catArnaques', police:'catPolice', telecom:'catTelecom', resto:'catResto', shopping:'catShopping', pharmacie:'catPharmacie', travail:'catTravail', culture:'catCulture', citoyennete:'catCitoyennete', voyage:'catVoyage', courrier:'catCourrier' };
+    const fnote = CAT !== 'all' ? ` &nbsp;•&nbsp; <span style="color:var(--gold)">${T('filterOn')}${T(LBLKEYS[CAT] || 'catVie')}</span>` : '';
+    sb.innerHTML = `${T('libStats')}<b style="color:var(--text-primary)">${c.total}</b>${T('wordsPhrases')} (${c.v}${T('wordUnit')} + ${c.s}${T('phraseUnit')}) &nbsp;•&nbsp; ${T('xpLabel')}<b style="color:var(--gold)">${getXP()}</b>${fnote} &nbsp;•&nbsp; <span style="opacity:0.5;font-size:0.8em">v17</span>`;
+  }
+  const grid = $('#home-grid');
+  grid.innerHTML = GAMES.map(g =>
+    `<div class="card" onclick="startGame('${g.id}')"><span class="emoji">${g.emoji}</span><span class="gname">${UILANG === 'ar' ? g.ar : (UILANG === 'en' ? (g.en || g.fr) : g.fr)}</span><span class="gfr">${UILANG === 'fr' ? g.ar : g.fr}</span></div>`
+  ).join('');
+}
+function startGame(id, arg) {
+  window._currentGame = id;
+  window._customBack = null;
+  cleanup();
+  $('#home-grid').classList.add('hidden');
+  $('#back-btn').classList.remove('hidden');
+  const gv = $('#game-view');
+  gv.classList.remove('hidden');
+  const g = GAMES.find(x => x.id === id);
+  $('#app-title').textContent = g.emoji + ' ' + (UILANG === 'ar' ? g.ar : (UILANG === 'en' ? (g.en || g.fr) : g.fr));
+  gv.innerHTML = `<div class="intro-text">${INTROS[id][UILANG] || INTROS[id].ar}</div><div id="game-root"></div>`;
+  GAME_FNS[id]($('#game-root'), arg);
+  gv.scrollIntoView();
+}
+function goHome() {
+  renderHome();
+  cleanup();
+  $('#game-view').classList.add('hidden');
+  $('#home-grid').classList.remove('hidden');
+  $('#back-btn').classList.add('hidden');
+  $('#app-title').textContent = T('appTitle');
+}
+
+function scorebar() {
+  return `<div class="scorebar"><span id="g-score">⭐ 0</span><span id="g-extra"></span><span id="g-round"></span></div>`;
+}
+function showNextBtn(parent, fn) {
+  const b = document.createElement('button');
+  b.className = 'big-btn';
+  b.style.marginTop = '14px';
+  b.textContent = T('next');
+  b.onclick = () => { b.remove(); fn(); };
+  parent.appendChild(b);
+  b.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+/* ================= 0. Lessons browser ================= */
+GAME_FNS.lessons = function(root) {
+  let inFolder = false;
+  window._customBack = () => {
+    if (inFolder) { showFolders(); return true; }
+    return false;
+  };
+  const CATS = [
+    { id: 'ft',  emoji: '💼', key: 'catFt' },
+    { id: 'caf', emoji: '👨‍👧', key: 'catCaf' },
+    { id: 'sante', emoji: '🏥', key: 'catSante' },
+    { id: 'logement', emoji: '🏠', key: 'catLogement' },
+    { id: 'prefecture', emoji: '🛂', key: 'catPrefecture' },
+    { id: 'banque', emoji: '🏦', key: 'catBanque' },
+    { id: 'transport', emoji: '🚌', key: 'catTransport' },
+    { id: 'ecole', emoji: '🎓', key: 'catEcole' },
+    { id: 'arnaques', emoji: '🚨', key: 'catArnaques' },
+    { id: 'police', emoji: '⚖️', key: 'catPolice' },
+    { id: 'telecom', emoji: '📱', key: 'catTelecom' },
+    { id: 'resto', emoji: '🍽️', key: 'catResto' },
+    { id: 'shopping', emoji: '🛒', key: 'catShopping' },
+    { id: 'pharmacie', emoji: '💊', key: 'catPharmacie' },
+    { id: 'travail', emoji: '💼', key: 'catTravail' },
+    { id: 'culture', emoji: '🎨', key: 'catCulture' },
+    { id: 'citoyennete', emoji: '🗳️', key: 'catCitoyennete' },
+    { id: 'voyage', emoji: '✈️', key: 'catVoyage' },
+    { id: 'courrier', emoji: '📄', key: 'catCourrier' },
+    { id: 'vie', emoji: '🌞', key: 'catVie' }
+  ];
+  function countFor(cat, lvl) {
+    const v = (GAMES_DATA.vocab[lvl] || []).filter(e => e && e.cat === cat).length;
+    const s = (GAMES_DATA.sentences[lvl] || []).filter(e => e && e.cat === cat).length;
+    return { v, s };
+  }
+  function countAllLevels(cat) {
+    return ['A1','A2','B1'].map(lv => ({ lv, ...countFor(cat, lv) }));
+  }
+  function showFolders() {
+    inFolder = false;
+    const filterNote = CAT !== 'all' ? `<div class="panel" style="border-color:var(--gold);margin-bottom:10px;font-size:0.9rem">${T('filterOn')}<b>${T(CAT === 'ft' ? 'catFt' : CAT === 'caf' ? 'catCaf' : 'catVie')}</b></div>` : '';
+    root.innerHTML = `<div style="font-weight:700;margin-bottom:10px">${T('folders')} — ${LEVEL}</div>${filterNote}<div id="flist"></div>
+      <button class="big-btn" id="playall" style="margin-top:14px">${T('playAll')}</button>`;
+    $('#playall').onclick = () => { setCat('all'); goHome(); };
+    const fl = $('#flist');
+    CATS.forEach(c => {
+      const key = c.key;
+      const rows = countAllLevels(c.id);
+      const total = rows.reduce((a, r) => a + r.v + r.s, 0);
+      const detail = rows.map(r => `<div style="display:flex;justify-content:space-between;gap:10px;font-size:0.8rem;color:${r.lv === LEVEL ? 'var(--gold)' : 'var(--text-secondary)'};${r.lv === LEVEL ? 'font-weight:700' : ''}"><span>${r.lv}</span><span>${r.v + r.s}</span></div>`).join('') + `<div style="display:flex;justify-content:space-between;gap:10px;font-size:0.82rem;border-top:1px solid rgba(255,255,255,0.1);margin-top:3px;padding-top:3px;font-weight:700"><span>${T('totalLbl')}</span><span>${total}</span></div>`;
+      const card = document.createElement('div');
+      card.className = 'panel';
+      card.style.cssText = 'cursor:pointer;margin-bottom:10px;display:flex;align-items:center;gap:12px';
+      card.innerHTML = `<span style="font-size:2rem">📁</span><div class="grow"><div style="font-weight:700;font-size:1.05rem">${c.emoji} ${T(key)}</div>${detail}</div><span style="font-size:1.3rem;color:var(--text-secondary)">‹</span>`;
+      card.onclick = () => showFolder(c.id, key);
+      fl.appendChild(card);
+    });
+  }
+  const TOPICS = [
+    [/je vous appelle de|nous vous contactons de|opération suspecte|votre compte va être|amende impayée|colis n'a pas pu|tirage au sort/i, '📞', { ar: 'مكالمة المحتال', fr: "Appel de l'arnaqueur", en: 'Scammer call' }],
+    [/je ne communique|je vais raccrocher|je ne donne pas|je vais vérifier|je préfère vérifier|je ne clique pas|je ne paie rien|je ne paie jamais|numéro officiel|site officiel/i, '🛡️', { ar: 'الرد الصحيح للحماية', fr: 'Bonne réponse', en: 'Correct response' }],
+    [/arnaque|fraude|frauduleux|usurpation|hameçonnage|phishing/i, '🚨', { ar: 'الاحتيال والنصب', fr: 'Arnaque', en: 'Scam' }],
+    [/\bAPL\b|\blogement\b|\bloyer\b|propriétaire|\bchambre\b|\bstudio\b/i, '🏠', { ar: 'مساعدة السكن', fr: 'Aide au logement', en: 'Housing benefit' }],
+    [/\bRSA\b|revenu de solidarité|contrat d'engagement|revenus?\b|salaires?\b|bulletins? de salaire|chiffre d'affaires|abattement/i, '💶', { ar: 'دخل التضامن والعمل', fr: 'RSA et revenus', en: 'RSA and income' }],
+    [/prime d'activité/i, '⭐', { ar: 'علاوة النشاط', fr: "Prime d'activité", en: 'Activity bonus' }],
+    [/trimestr|déclar|forfait logement|actualisation/i, '📝', { ar: 'التصريح', fr: 'Déclaration', en: 'Declaration' }],
+    [/rendez-vous|guichet|file d'attente|\bticket\b|\bconseiller\b|\bconseillère\b|\baccueil\b/i, '🗓️', { ar: 'الموعد والاستقبال', fr: 'Rendez-vous et accueil', en: 'Appointment and reception' }],
+    [/\bbanque\b|\bRIB\b|virement|versement|paiement|\bpayé|\bpayer\b|mensualisation|carte bancaire/i, '🏦', { ar: 'الدفع والحساب البنكي', fr: 'Paiement et compte', en: 'Payment and account' }],
+    [/pension alimentaire|\bpension\b|\bdivorce\b|séparé|\bex-conjoint|\bex-mari|résidence alternée|garde partagée|belle-mère/i, '⚖️', { ar: 'النفقة والانفصال', fr: 'Pension et séparation', en: 'Child support and separation' }],
+    [/crèche|\bnounou\b|garde d.enfant|Pajemploi|assistante maternelle|libre choix|congé parental|mode de garde/i, '🧒', { ar: 'رعاية الأطفال', fr: "Garde d'enfants", en: 'Childcare' }],
+    [/trop-perçu|dettes?\b|rembours|échéancier|\bsaisie\b|recouvrement|huissier|prescription|remise gracieuse/i, '💳', { ar: 'الديون والاسترداد', fr: 'Dettes et remboursement', en: 'Debt and recovery' }],
+    [/\brecours\b|contest|tribunal|commission|\bdécision\b|rejet|refus|\bradiation\b|motivé/i, '📜', { ar: 'الطعن والقرارات', fr: 'Recours et décisions', en: 'Appeals and decisions' }],
+    [/contrôleur|\bvisite\b|\bcontrôle\b|\bmensonge\b|\benquête\b/i, '🔍', { ar: 'المراقبة', fr: 'Contrôle', en: 'Inspection' }],
+    [/séjour|récépissé|préfecture|réfugié|\basile\b|étrangers?\b|immigration/i, '🛂', { ar: 'الإقامة', fr: 'Titre de séjour', en: 'Residence permit' }],
+    [/handicap|\bAEEH\b|\bAAH\b|invalide/i, '♿', { ar: 'الإعاقة', fr: 'Handicap', en: 'Disability' }],
+    [/\bemploi\b|travaille|\btravail\b|employeur|\bformation\b|chômage|auto-entrepreneur|\bmétier\b|\bjob\b/i, '💼', { ar: 'العمل', fr: 'Travail', en: 'Work' }],
+    [/impôt|imposition|\btaxes?\b|crédit d.impôt/i, '🧾', { ar: 'الضرائب', fr: 'Impôts', en: 'Taxes' }],
+    [/rentrée scolaire|scolarité|collège|école|fournitures|étudiant|\bbourse\b/i, '🎒', { ar: 'المدرسة', fr: 'École', en: 'School' }],
+    [/courrier|\blettre\b|\bSMS\b|notification|recommandé/i, '✉️', { ar: 'المراسلات', fr: 'Courrier', en: 'Correspondence' }],
+    [/déménag|adresse|département|domicile|colocat|hébergé/i, '📦', { ar: 'السكن والانتقال', fr: 'Déménagement', en: 'Moving' }],
+    [/mot de passe|compte en ligne|\bsite\b|application|\binternet\b|simulateur/i, '📱', { ar: 'الحساب الإلكتروني', fr: 'Compte en ligne', en: 'Online account' }],
+    [/quotient|calcul|montant|droits?\b|simulation|composition du foyer/i, '🧮', { ar: 'الحساب والحقوق', fr: 'Calcul des droits', en: 'Rights calculation' }],
+    [/naissance|\bbébé\b|grossesse|enceinte|allocations familiales|\benfants?\b|\bfille\b|\bfils\b|parent isolé|majoration/i, '👶', { ar: 'العائلة والأطفال', fr: 'Famille et enfants', en: 'Family and children' }],
+    [/médecin|ordonnance|pharmacie|hôpital|urgences|mutuelle|\bCPAM\b|carte Vitale|rembours|maladie|diabète|vaccin|dentiste|fièvre|\btoux\b|\bradio\b|analyse de sang|\bAAH\b|\bPCH\b|\bMDPH\b|téléconsultation|\bsanté\b|fibromyalgie|invalidité/i, '🏥', { ar: 'الصحة والعلاج', fr: 'Santé et soins', en: 'Health and care' }],
+    [/\bloyer\b|\bbail\b|propriétaire|locataire|état des lieux|dépôt de garantie|colocation|\bHLM\b|expulsion|copropriété|\bsyndic\b|quittance|chauffage|\bhumidité\b|\bvoisin\b|\bascenseur\b|\bparking\b|compteur|\bfacture\b|immobilier|préavis/i, '🏠', { ar: 'السكن والإيجار', fr: 'Logement et loyer', en: 'Housing and rent' }],
+    [/titre de séjour|préfecture|\bvisa\b|\bOFII\b|\bOFPRA\b|naturalisation|récépissé|carte de résident|\basile\b|regroupement familial|\bOQTF\b|\bDublin\b|passeport|consulat|timbres fiscaux|\bANEF\b|\bDCEM\b/i, '🛂', { ar: 'الإقامة والأوراق', fr: 'Séjour et papiers', en: 'Residence and papers' }],
+    [/\bbanque\b|\bcompte\b|carte bancaire|\bRIB\b|\bIBAN\b|virement|prélèvement|découvert|\bagios\b|crédit|\blivret\b|assurance vie|héritage|donation|chèque|distributeur|\bcode secret\b|phishing|opposition|tutelle|curatelle/i, '🏦', { ar: 'البنك والمال', fr: 'Banque et argent', en: 'Bank and money' }],
+    [/\bmétro\b|\bbus\b|\btrain\b|\bSNCF\b|\bNavigo\b|ticket|\babonnement\b|contrôleur|\bamende\b|gare|\bTGV\b|\bTER\b|covoiturage|vélo|grève|\bvignette\b|\bpermis\b|voiture|autoroute|parking relais|ceinture|trottinette|\bRATP\b/i, '🚌', { ar: 'المواصلات والسفر', fr: 'Transports et voyages', en: 'Transport and travel' }],
+    [/école|collège|lycée|maîtresse|cantine|cartable|devoirs|\bbrevet\b|\bParcoursup\b|\bCROUS\b|inscription scolaire|\bAESH\b|\bULIS\b|harcèlement|redoublement|orientation|bourse|apprentissage|\bcycle\b|vacances scolaires|rentrée/i, '🎓', { ar: 'المدرسة والتعليم', fr: 'École et études', en: 'School and studies' }],
+    [/\bCAF\b|allocataire|\bdossier\b|\bpapiers?\b|documents?|formulaire|justificatif/i, '🏛️', { ar: 'ملف الكاف', fr: 'Dossier CAF', en: 'CAF file' }]
+  ];
+  function topicFor(fr, cat) {
+    for (const [rx, emoji, t] of TOPICS) {
+      if (rx.test(fr)) return { emoji, t };
+    }
+    const FB = {
+      caf: { ar: 'موقف في الكاف', fr: 'Situation à la CAF', en: 'CAF situation' },
+      ft: { ar: 'موقف في فرانس ترافاي', fr: 'Situation à France Travail', en: 'France Travail situation' },
+      sante: { ar: 'موقف صحي', fr: 'Situation de santé', en: 'Health situation' },
+      logement: { ar: 'موقف في السكن', fr: 'Situation de logement', en: 'Housing situation' },
+      prefecture: { ar: 'موقف في المحافظة', fr: 'Situation à la préfecture', en: 'Prefecture situation' },
+      banque: { ar: 'موقف في البنك', fr: 'Situation à la banque', en: 'Bank situation' },
+      transport: { ar: 'موقف في المواصلات', fr: 'Situation de transport', en: 'Transport situation' },
+      ecole: { ar: 'موقف في المدرسة', fr: "Situation à l'école", en: 'School situation' },
+      arnaques: { ar: 'موقف احتيال', fr: "Situation d'arnaque", en: 'Scam situation' },
+      police: { ar: 'موقف مع الشرطة والعدالة', fr: 'Situation de police ou justice', en: 'Police or justice situation' },
+      telecom: { ar: 'موقف في الهاتف والإنترنت', fr: 'Situation télécom', en: 'Telecom situation' },
+      resto: { ar: 'موقف في المطعم', fr: 'Situation au restaurant', en: 'Restaurant situation' },
+      shopping: { ar: 'موقف في التسوق', fr: 'Situation de magasin', en: 'Shopping situation' },
+      pharmacie: { ar: 'موقف في الصيدلية', fr: 'Situation à la pharmacie', en: 'Pharmacy situation' },
+      travail: { ar: 'موقف في العمل', fr: 'Situation au travail', en: 'Work situation' },
+      culture: { ar: 'موقف ثقافي وترفيهي', fr: 'Situation de culture ou loisirs', en: 'Culture or leisure situation' },
+      citoyennete: { ar: 'موقف مواطنة واندماج', fr: 'Situation de citoyenneté', en: 'Citizenship situation' },
+      voyage: { ar: 'موقف في السفر', fr: 'Situation de voyage', en: 'Travel situation' },
+      courrier: { ar: 'مراسلة رسمية', fr: 'Courrier officiel', en: 'Official letter' },
+      vie: { ar: 'موقف يومي', fr: 'Situation quotidienne', en: 'Everyday situation' }
+    };
+    const fallback = FB[cat] || FB.vie;
+    return { emoji: '💬', t: fallback };
+  }
+  function sitCard(e, cat) {
+    const tp = topicFor(e.fr, cat);
+    const title = tp.t[UILANG] || tp.t.ar;
+    const esc = s => JSON.stringify(s).replace(/"/g, '&quot;');
+    return `<div class="sit-card"><div class="sit-head">${tp.emoji} ${title}</div><div class="sit-body"><div class="row"><div class="grow"><div class="fr-text" style="font-size:1rem">${e.fr}</div><div class="ar-text" style="cursor:pointer" title="🔊" onclick="speak(${esc(e.ar)},0.92,'ar')">${e.ar}</div><div class="en-text" style="cursor:pointer" title="🔊" onclick="speak(${esc(e.en || e.fr)},0.92,'en')">${e.en || ''}</div></div>
+      <button class="speak-btn" style="width:36px;height:36px;font-size:0.95rem" onclick="speak(${esc(e.fr)})">🔊</button></div></div></div>`;
+  }
+  function rowItem(e) {
+    const esc = s => JSON.stringify(s).replace(/"/g, '&quot;');
+    return `<div class="row" style="margin-bottom:8px"><div class="grow"><div class="fr-text" style="font-size:1rem">${e.fr}</div><div class="ar-text" style="cursor:pointer" title="🔊" onclick="speak(${esc(e.ar)},0.92,'ar')">${e.ar}</div><div class="en-text" style="cursor:pointer" title="🔊" onclick="speak(${esc(e.en || e.fr)},0.92,'en')">${e.en || ''}</div></div>
+      <button class="speak-btn" style="width:36px;height:36px;font-size:0.95rem" onclick="speak(${esc(e.fr)})">🔊</button></div>`;
+  }
+  function showFolder(cat, key) {
+    inFolder = true;
+    const vocab = (GAMES_DATA.vocab[LEVEL] || []).filter(e => e && e.cat === cat);
+    const sents = (GAMES_DATA.sentences[LEVEL] || []).filter(e => e && e.cat === cat);
+    root.innerHTML = `
+      <button class="big-btn secondary" id="bk" style="margin-bottom:12px">${T('backFolders')}</button>
+      <button class="big-btn" id="playcat" style="margin-bottom:12px">${T('playCat')}</button>
+      <div style="font-weight:700;font-size:1.1rem;margin-bottom:10px">📁 ${T(key)} — ${LEVEL}</div>
+      <div class="panel" style="margin-bottom:14px"><div style="font-weight:700;margin-bottom:8px">${T('vocabSec')} (${vocab.length})</div>${vocab.map(rowItem).join('')}</div>
+      <div style="margin-top:14px"><div style="font-weight:700;margin-bottom:8px">${T('sentSec')} (${sents.length})</div>${sents.map(e => sitCard(e, cat)).join('')}</div>`;
+    $('#bk').onclick = showFolders;
+    $('#playcat').onclick = () => { setCat(cat); goHome(); };
+    root.scrollIntoView();
+  }
+  showFolders();
+};
+
+/* ================= 1. Branching story ================= */
+GAME_FNS.story = function(root, storyIdx) {
+  const arr = contentFilter(GAMES_CONTENT.stories[LEVEL], s => s.title.fr);
+  if (!arr.length) { noCatContent(root); return; }
+  const idx = typeof storyIdx === 'number' ? storyIdx % arr.length : Math.floor(Math.random() * arr.length);
+  const story = arr[idx];
+  function showNode(id) {
+    const node = story.nodes[id];
+    if (!node) return;
+    if (node.end) {
+      root.innerHTML = scorebar() + `<div class="panel"><div class="row"><div class="grow">${tri(node, true)}</div>
+        <button class="speak-btn" onclick="speak(${JSON.stringify(node.fr).replace(/"/g,'&quot;')})">🔊</button></div></div>
+        <div class="feedback ${node.end==='win'?'good':'bad'}">${node.end==='win' ? T('storyWin') : T('storyLose')}</div>
+        <button class="big-btn" onclick="startGame('story', ${idx})">${T('replay')}</button>
+        <button class="big-btn secondary" onclick="goHome()">${T('home')}</button>`;
+      if (node.end === 'win') speak(node.fr);
+      return;
+    }
+    root.innerHTML = `<div class="panel"><div class="row"><div class="grow">${tri(node, true)}</div>
+      <button class="speak-btn" id="spk">🔊</button></div></div>
+      <div style="font-weight:700;margin-bottom:8px">${T('whatYouSay')}</div>
+      <div id="choices"></div>`;
+    $('#spk').onclick = () => speak(node.fr);
+    const ch = $('#choices');
+    shuffle(node.choices).forEach(c => {
+      const b = document.createElement('button');
+      b.className = 'choice-btn';
+      b.innerHTML = `${c.fr}<span class="sub">${c.ar}</span>`;
+      b.onclick = () => {
+        speak(c.fr);
+        document.querySelectorAll('.choice-btn').forEach(x => x.disabled = true);
+        b.classList.add(c.ok ? 'correct' : 'wrong');
+        if (c.ok) addXP();
+        showNextBtn(root, () => showNode(c.next));
+      };
+      ch.appendChild(b);
+    });
+    speak(node.fr);
+  }
+  root.innerHTML = `<button class="big-btn" id="start-story">${T('startStory')}</button>`;
+  $('#start-story').onclick = () => showNode(story.start);
+};
+
+/* ================= 2. Detective ================= */
+GAME_FNS.detective = function(root) {
+  const D = GAMES_CONTENT.detective;
+  let score = 0, round = 0, totalRounds = 5;
+  function newCase() {
+    round++;
+    if (round > totalRounds) {
+      root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.1rem">${T('casesOver')}<br>${T('yourScore')} <b style="color:var(--gold)">${score} / ${totalRounds}</b></div>
+        <button class="big-btn" onclick="startGame('detective')">${T('playAgain')}</button>
+        <button class="big-btn secondary" onclick="goHome()">${T('home')}</button>`;
+      return;
+    }
+    const attrKeys = LEVEL === 'A1' ? ['hair','jacket'] : LEVEL === 'A2' ? ['hair','jacket','transport'] : ['hair','jacket','transport','object'];
+    const names = pick(D.names, 4);
+    const suspects = names.map(n => {
+      const s = { name: n };
+      attrKeys.forEach(k => { s[k] = rand(D.attrs[k].values); });
+      return s;
+    });
+    // ensure uniqueness-ish: culprit index random; make sure each innocent differs from culprit in >=1 attr
+    const ci = Math.floor(Math.random() * 4);
+    const culprit = suspects[ci];
+    suspects.forEach((s, i) => {
+      if (i === ci) return;
+      let guard = 0;
+      while (attrKeys.every(k => s[k].fr === culprit[k].fr) && guard++ < 20) {
+        const k = rand(attrKeys);
+        s[k] = rand(D.attrs[k].values.filter(v => v.fr !== culprit[k].fr));
+      }
+    });
+    const crime = rand(D.crimeScenes);
+    // clues: one per attr, all about the culprit
+    const clueTemplates = {
+      A1: k => `Le coupable a ${D.attrs[k].label.fr} ${culprit[k].fr}.`,
+      A2: k => `Un témoin a vu que le coupable avait ${D.attrs[k].label.fr} ${culprit[k].fr}.`,
+      B1: k => `Selon un témoin, la personne recherchée avait ${D.attrs[k].label.fr} ${culprit[k].fr}.`
+    };
+    // fix article phrasing per attr type
+    function clueText(k) {
+      if (k === 'hair') return LEVEL==='A1' ? `Le coupable a les cheveux ${culprit.hair.fr}.` : `Un témoin affirme que le coupable a les cheveux ${culprit.hair.fr}.`;
+      if (k === 'jacket') return LEVEL==='A1' ? `Le coupable porte une veste ${culprit.jacket.fr}.` : `Selon un témoin, le coupable portait une veste ${culprit.jacket.fr}.`;
+      if (k === 'transport') return `Le coupable est parti ${culprit.transport.fr}.`;
+      return `Le coupable avait ${culprit.object.fr} avec lui.`;
+    }
+    const clues = attrKeys.map(clueText);
+    root.innerHTML = scorebar() + `
+      <div class="panel"><div class="fr-text" style="font-weight:700">🚨 ${crime.fr}</div><div class="ar-text">${crime.ar}</div></div>
+      <div class="panel"><div style="font-weight:700;margin-bottom:8px">${T('clues')}</div>
+        ${clues.map((c,i) => `<div class="row" style="margin-bottom:6px"><div class="grow fr-text" style="font-size:0.98rem">${i+1}. ${c}</div><button class="speak-btn" style="width:32px;height:32px;font-size:0.85rem" data-clue="${i}">🔊</button></div>`).join('')}
+      </div>
+      <div style="font-weight:700;margin-bottom:8px">${T('whoGuilty')}</div>
+      <div class="suspect-grid" id="sgrid"></div>`;
+    $('#g-score').textContent = '⭐ ' + score;
+    $('#g-round').textContent = `${round} / ${totalRounds}`;
+    root.querySelectorAll('[data-clue]').forEach(b => b.onclick = () => speak(clues[+b.dataset.clue]));
+    const grid = $('#sgrid');
+    suspects.forEach((s, i) => {
+      const card = document.createElement('div');
+      card.className = 'suspect-card';
+      card.innerHTML = `<div class="sname">👤 ${s.name}</div>` + attrKeys.map(k => {
+        let txt;
+        if (k === 'hair') txt = `cheveux ${s.hair.fr}`;
+        else if (k === 'jacket') txt = `veste ${s.jacket.fr}`;
+        else if (k === 'transport') txt = s.transport.fr;
+        else txt = s.object.fr;
+        return `<div class="sattr">• ${txt} <span style="opacity:0.7">(${s[k].ar})</span></div>`;
+      }).join('');
+      card.onclick = () => {
+        if (i === ci) {
+          if (document.querySelector('.suspect-card.correct')) return;
+          card.classList.add('correct');
+          score++; addXP();
+          speak(`Bravo ! ${s.name} est le coupable !`);
+          document.querySelectorAll('.suspect-card').forEach(x => x.style.pointerEvents = 'none');
+          showNextBtn(root, newCase);
+        } else {
+          card.classList.add('wrong');
+          card.style.pointerEvents = 'none';
+          speak(`Non, ce n'est pas ${s.name}.`);
+        }
+        $('#g-score').textContent = '⭐ ' + score;
+      };
+      grid.appendChild(card);
+    });
+  }
+  newCase();
+};
+
+/* ================= 3. Negotiation ================= */
+GAME_FNS.nego = function(root) {
+  const scenarios = contentFilter(GAMES_CONTENT.negotiations[LEVEL], s => s.title.fr + ' ' + (s.goal && s.goal.fr || ''));
+  if (!scenarios.length) { noCatContent(root); return; }
+  const sc = rand(scenarios);
+  let step = 0, score = 0;
+  function render() {
+    if (step >= sc.steps.length) {
+      const perfect = score === sc.steps.length;
+      root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.05rem">
+        ${perfect ? T('perfectNe') : T('scenOver')}<br>${T('yourScore')} <b style="color:var(--gold)">${score} / ${sc.steps.length}</b></div>
+        <button class="big-btn" onclick="startGame('nego')">${T('anotherScen')}</button>
+        <button class="big-btn secondary" onclick="goHome()">${T('home')}</button>`;
+      return;
+    }
+    const st = sc.steps[step];
+    root.innerHTML = scorebar() + `
+      <div class="panel" style="border-color:var(--accent)"><div class="fr-text" style="font-weight:700">🎯 ${sc.goal.fr}</div><div class="ar-text">${sc.goal.ar}</div></div>
+      <div class="panel"><div class="row"><div class="grow">${tri(st, true)}</div><button class="speak-btn" id="spk">🔊</button></div></div>
+      <div style="font-weight:700;margin-bottom:8px">${T('yourReply')}</div>
+      <div id="opts"></div><div id="fb"></div>`;
+    $('#g-score').textContent = '⭐ ' + score;
+    $('#g-round').textContent = `${step+1} / ${sc.steps.length}`;
+    $('#spk').onclick = () => speak(st.fr);
+    speak(st.fr);
+    const opts = $('#opts');
+    shuffle(st.options).forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'choice-btn';
+      b.innerHTML = `${o.fr}<span class="sub">${o.ar}</span>`;
+      b.onclick = () => {
+        if (document.querySelector('.choice-btn.correct')) return;
+        speak(o.fr);
+        if (o.ok) {
+          b.classList.add('correct');
+          score++; addXP();
+          $('#g-score').textContent = '⭐ ' + score;
+          $('#fb').innerHTML = `<div class="feedback good">${T('greatReply')}</div>`;
+        } else {
+          b.classList.add('wrong');
+          const why = o.why ? `<div class="en-text" style="direction:rtl;font-style:normal">${o.why.ar}</div>` : '';
+          $('#fb').innerHTML = `<div class="feedback bad">${T('notBest')} ${why}</div>`;
+          document.querySelectorAll('#opts .choice-btn').forEach(x => { if (x !== b) x.disabled = true; });
+          showNextBtn(root, () => { step++; render(); });
+          return;
+        }
+        showNextBtn(root, () => { step++; render(); });
+      };
+      opts.appendChild(b);
+    });
+  }
+  render();
+};
+
+/* ================= 4. Inverse questions ================= */
+GAME_FNS.inverse = function(root) {
+  const allPairs = GAMES_CONTENT.inverseQA[LEVEL];
+  const pairs = shuffle(contentFilter(allPairs, p => (p.q && p.q.fr || '') + ' ' + (p.a && p.a.fr || '') + ' ' + (p.fr || '')));
+  if (!pairs.length) { noCatContent(root); return; }
+  let idx = 0, score = 0, total = Math.min(8, pairs.length);
+  function round() {
+    if (idx >= total) {
+      root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.05rem">${T('roundsOver')}<br>${T('yourScore')} <b style="color:var(--gold)">${score} / ${total}</b></div>
+        <button class="big-btn" onclick="startGame('inverse')">${T('playAgain')}</button>
+        <button class="big-btn secondary" onclick="goHome()">${T('home')}</button>`;
+      return;
+    }
+    const p = pairs[idx];
+    const others = shuffle(allPairs.filter(x => x !== p)).slice(0, 2);
+    const options = shuffle([p, ...others]);
+    root.innerHTML = scorebar() + `
+      <div style="font-weight:700;margin-bottom:8px">${T('theAnswer')}</div>
+      <div class="panel"><div class="row"><div class="grow">${tri(p.a, true)}</div><button class="speak-btn" id="spk">🔊</button></div></div>
+      <div style="font-weight:700;margin-bottom:8px">${T('whatQuestion')}</div>
+      <div id="opts"></div>`;
+    $('#g-score').textContent = '⭐ ' + score;
+    $('#g-round').textContent = `${idx+1} / ${total}`;
+    $('#spk').onclick = () => speak(p.a.fr);
+    speak(p.a.fr);
+    const opts = $('#opts');
+    options.forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'choice-btn';
+      b.innerHTML = `${o.q.fr}<span class="sub">${o.q.ar}</span>`;
+      b.onclick = () => {
+        if (document.querySelector('.choice-btn.correct')) return;
+        const correct = o === p;
+        b.classList.add(correct ? 'correct' : 'wrong');
+        if (!correct) {
+          // show correct
+          [...opts.children].forEach((x, xi) => { if (options[xi] === p) x.classList.add('correct'); });
+        } else {
+          score++; addXP();
+          $('#g-score').textContent = '⭐ ' + score;
+        }
+        speak(o.q.fr);
+        document.querySelectorAll('#opts .choice-btn').forEach(x => x.disabled = true);
+        idx++;
+        showNextBtn(root, round);
+      };
+      opts.appendChild(b);
+    });
+  }
+  round();
+};
+
+/* ================= 5. Subtle error ================= */
+GAME_FNS.error = function(root) {
+  const SWAPS = [
+    ['et','est'], ['a','à'], ['ou','où'], ['ce','se'], ['son','sont'],
+    ['il','elle'], ['un','une'], ['le','la'], ['sur','sous']
+  ];
+  const sents = sentPool();
+  if (!sents.length) { noCatContent(root); return; }
+  let score = 0, idx = 0, total = Math.min(8, sents.length);
+  let pool = shuffle(sents);
+  function makeRound() {
+    // find a sentence with a swappable token
+    for (let tries = 0; tries < 80; tries++) {
+      if (!pool.length) pool = shuffle(sents);
+      const s = pool.pop();
+      const tokens = s.fr.split(/\s+/);
+      for (const [x, y] of shuffle(SWAPS)) {
+        const rx = new RegExp('^' + x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '[,.!?;:]?$', 'i');
+        const ti = tokens.findIndex(t => rx.test(t));
+        if (ti >= 0) {
+          const orig = tokens[ti];
+          const wrongTok = orig.replace(new RegExp('^' + x, 'i'), y);
+          const wrong = tokens.slice();
+          wrong[ti] = wrongTok;
+          return { s, correct: s.fr, wrong: wrong.join(' '), pair: [x, y] };
+        }
+      }
+    }
+    return null;
+  }
+  function round() {
+    if (idx >= total) {
+      root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.05rem">${T('roundsOver')}<br>${T('yourScore')} <b style="color:var(--gold)">${score} / ${total}</b></div>
+        <button class="big-btn" onclick="startGame('error')">${T('playAgain')}</button>
+        <button class="big-btn secondary" onclick="goHome()">${T('home')}</button>`;
+      return;
+    }
+    const r = makeRound();
+    if (!r) { idx++; round(); return; }
+    const correctFirst = Math.random() < 0.5;
+    const variants = correctFirst ? [r.correct, r.wrong] : [r.wrong, r.correct];
+    root.innerHTML = scorebar() + `
+      <div style="font-weight:700;margin-bottom:8px">${T('meaningWanted')}</div>
+      <div class="panel"><div class="ar-text" style="font-size:1.05rem">${r.s.ar}</div><div class="en-text">${r.s.en}</div></div>
+      <div style="font-weight:700;margin-bottom:8px">${T('whichCorrect')}</div>
+      <div id="opts"></div>`;
+    $('#g-score').textContent = '⭐ ' + score;
+    $('#g-round').textContent = `${idx+1} / ${total}`;
+    const opts = $('#opts');
+    variants.forEach((v, vi) => {
+      const isCorrect = (vi === 0) === correctFirst;
+      const b = document.createElement('button');
+      b.className = 'choice-btn';
+      b.style.fontSize = '1.1rem';
+      b.textContent = v;
+      b.onclick = () => {
+        if (document.querySelector('.choice-btn.correct')) return;
+        b.classList.add(isCorrect ? 'correct' : 'wrong');
+        if (!isCorrect) {
+          [...opts.children].forEach((x, xi) => { if ((xi === 0) === correctFirst) x.classList.add('correct'); });
+        } else {
+          score++; addXP();
+          $('#g-score').textContent = '⭐ ' + score;
+        }
+        speak(r.correct);
+        document.querySelectorAll('#opts .choice-btn').forEach(x => x.disabled = true);
+        idx++;
+        showNextBtn(root, round);
+      };
+      opts.appendChild(b);
+    });
+  }
+  round();
+};
+
+/* ================= 6. Market / numbers ================= */
+function frNumber(n) {
+  const U = ['zéro','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix','onze','douze','treize','quatorze','quinze','seize'];
+  const T = { 20:'vingt', 30:'trente', 40:'quarante', 50:'cinquante', 60:'soixante' };
+  if (n < 17) return U[n];
+  if (n < 20) return 'dix-' + U[n - 10];
+  function below100(x) {
+    if (x < 17) return U[x];
+    if (x < 20) return 'dix-' + U[x - 10];
+    if (x < 70) {
+      const t = Math.floor(x / 10) * 10, r = x % 10;
+      if (r === 0) return T[t];
+      if (r === 1) return T[t] + ' et un';
+      return T[t] + '-' + U[r];
+    }
+    if (x < 80) { // 70-79
+      const r = x - 60;
+      if (r === 11) return 'soixante et onze';
+      return 'soixante-' + frNumber(r);
+    }
+    if (x < 100) { // 80-99
+      const r = x - 80;
+      if (r === 0) return 'quatre-vingts';
+      return 'quatre-vingt-' + frNumber(r);
+    }
+  }
+  if (n < 100) return below100(n);
+  const h = Math.floor(n / 100), rest = n % 100;
+  let s = h === 1 ? 'cent' : U[h] + ' cent';
+  if (rest === 0) return h > 1 ? s + 's' : s;
+  return s + ' ' + below100(rest);
+}
+function priceText(euros) {
+  const e = Math.floor(euros), c = Math.round((euros - e) * 100);
+  if (c === 0) return frNumber(e) + (e === 1 ? ' euro' : ' euros');
+  return frNumber(e) + (e === 1 ? ' euro ' : ' euros ') + frNumber(c);
+}
+GAME_FNS.market = function(root) {
+  let score = 0, idx = 0, total = 8;
+  function genPrice() {
+    if (LEVEL === 'A1') return Math.floor(Math.random() * 20) + 1 + (Math.random() < 0.5 ? 0 : 0.5);
+    if (LEVEL === 'A2') return Math.floor(Math.random() * 60) + 1 + rand([0, 0.5, 0.9, 0.25]);
+    return Math.floor(Math.random() * 200) + 1 + rand([0, 0.3, 0.5, 0.75, 0.99]);
+  }
+  function fmt(p) { return p.toFixed(2).replace('.', ',') + ' €'; }
+  function round() {
+    if (idx >= total) {
+      root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.05rem">${T('marketOver')}<br>${T('yourScore')} <b style="color:var(--gold)">${score} / ${total}</b></div>
+        <button class="big-btn" onclick="startGame('market')">${T('playAgain')}</button>
+        <button class="big-btn secondary" onclick="goHome()">${T('home')}</button>`;
+      return;
+    }
+    const price = genPrice();
+    const opts = new Set([price]);
+    let guard = 0;
+    while (opts.size < 4 && guard++ < 60) {
+      const delta = rand([-10, -5, -2, -1, -0.5, 0.5, 1, 2, 5, 10]);
+      const alt = Math.max(0.5, +(price + delta).toFixed(2));
+      opts.add(alt);
+    }
+    const options = shuffle([...opts]);
+    const intro = LEVEL === 'A1' ? T('listenPrice') : rand([T('listenPrice'), T('sellerSays')]);
+    root.innerHTML = scorebar() + `
+      <div class="panel" style="text-align:center">
+        <div style="margin-bottom:10px">${intro}</div>
+        <button class="speak-btn" style="width:64px;height:64px;font-size:1.6rem" id="hear">🔊</button>
+        <div class="ar-text" style="margin-top:8px">« Combien ça coûte ? »</div>
+      </div>
+      <div class="num-grid" id="ngrid"></div>`;
+    $('#g-score').textContent = '⭐ ' + score;
+    $('#g-round').textContent = `${idx+1} / ${total}`;
+    const roundText = "Ça fait " + priceText(price);
+    $('#hear').dataset.txt = roundText;
+    const sayIt = () => speak(roundText, 0.85);
+    $('#hear').onclick = sayIt;
+    setTimeout(sayIt, 300);
+    const grid = $('#ngrid');
+    options.forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'num-btn';
+      b.textContent = fmt(o);
+      b.onclick = () => {
+        if (document.querySelector('.num-btn.correct')) return;
+        const good = Math.abs(o - price) < 0.001;
+        b.classList.add(good ? 'correct' : 'wrong');
+        if (!good) {
+          [...grid.children].forEach((x, xi) => { if (Math.abs(options[xi] - price) < 0.001) x.classList.add('correct'); });
+        } else {
+          score++; addXP();
+          $('#g-score').textContent = '⭐ ' + score;
+        }
+        document.querySelectorAll('.num-btn').forEach(x => x.disabled = true);
+        idx++;
+        showNextBtn(root, round);
+      };
+      grid.appendChild(b);
+    });
+  }
+  round();
+};
+
+/* ================= 7. Scene memory ================= */
+GAME_FNS.scene = function(root) {
+  const items = GAMES_CONTENT.sceneItems, places = GAMES_CONTENT.scenePlaces;
+  let score = 0, roundIdx = 0, total = 4;
+  function round() {
+    if (roundIdx >= total) {
+      root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.05rem">${T('roundsOver')}<br>${T('yourScore')} <b style="color:var(--gold)">${score} / ${total}</b></div>
+        <button class="big-btn" onclick="startGame('scene')">${T('playAgain')}</button>
+        <button class="big-btn secondary" onclick="goHome()">${T('home')}</button>`;
+      return;
+    }
+    const nItems = LEVEL === 'A1' ? 3 : LEVEL === 'A2' ? 4 : 5;
+    const chosen = pick(items, nItems);
+    const placePool = pick(places, nItems);
+    const descParts = chosen.map((it, i) => {
+      const p = placePool[i];
+      return `Il y a ${it.fr} ${p.fr}.`;
+    });
+    const descFr = "Dans la pièce... " + descParts.join(' ');
+    const descAr = "في الغرفة... " + chosen.map((it, i) => `هناك ${it.ar} ${placePool[i].ar}`).join('، ');
+    const distractors = pick(items.filter(x => !chosen.includes(x)), Math.min(8 - nItems, items.length - nItems));
+    const grid = shuffle([...chosen, ...distractors]);
+    root.innerHTML = scorebar() + `
+      <div class="panel" style="text-align:center">
+        <div style="margin-bottom:8px">${T('listenDesc')}</div>
+        <button class="speak-btn" style="width:64px;height:64px;font-size:1.6rem" id="hear">🔊</button>
+        <div id="desc-text" class="hidden" style="margin-top:10px"><div class="fr-text">${descFr}</div><div class="ar-text">${descAr}</div></div>
+      </div>
+      <button class="big-btn" id="ready">${T('ready')}</button>
+      <div id="quiz" class="hidden" style="margin-top:12px">
+        <div style="font-weight:700;margin-bottom:8px">${T('whichItems')}${nItems})</div>
+        <div class="items-grid" id="igrid"></div>
+        <button class="big-btn" id="check" style="margin-top:12px">${T('check')}</button>
+      </div>`;
+    $('#g-score').textContent = '⭐ ' + score;
+    $('#g-round').textContent = `${roundIdx+1} / ${total}`;
+    $('#hear').dataset.txt = descFr;
+    const sayIt = () => speak(descFr, 0.82);
+    $('#hear').onclick = sayIt;
+    setTimeout(sayIt, 400);
+    $('#ready').onclick = () => {
+      $('#quiz').classList.remove('hidden');
+      $('#desc-text').classList.remove('hidden');
+      $('#ready').classList.add('hidden');
+    };
+    const igrid = $('#igrid');
+    const selected = new Set();
+    grid.forEach(it => {
+      const b = document.createElement('button');
+      b.className = 'item-btn';
+      b.innerHTML = `<span class="fr-text" style="font-size:1rem">${it.fr}</span><span class="sub">${it.ar}</span>`;
+      b.onclick = () => {
+        if (b.disabled) return;
+        if (selected.has(it)) { selected.delete(it); b.classList.remove('selected'); }
+        else { selected.add(it); b.classList.add('selected'); }
+      };
+      igrid.appendChild(b);
+    });
+    $('#check').onclick = () => {
+      let correctCount = 0;
+      [...igrid.children].forEach((b, i) => {
+        const it = grid[i];
+        b.disabled = true;
+        const inScene = chosen.includes(it);
+        const wasSelected = selected.has(it);
+        if (inScene && wasSelected) { b.classList.add('correct'); correctCount++; }
+        else if (inScene && !wasSelected) { b.classList.add('correct'); b.style.opacity = '0.55'; }
+        else if (!inScene && wasSelected) { b.classList.add('wrong'); }
+      });
+      const win = correctCount === nItems && [...selected].every(x => chosen.includes(x));
+      if (win) { score++; addXP(); $('#g-score').textContent = '⭐ ' + score; }
+      $('#check').remove();
+      const fb = document.createElement('div');
+      fb.className = 'feedback ' + (win ? 'good' : 'bad');
+      fb.style.marginTop = '12px';
+      fb.innerHTML = win ? T('memoryGreat') : `${T('youFound')}${correctCount}${T('ofWord')}${nItems}${T('truthIs')}${chosen.map(x => x.ar).join('، ')}`;
+      $('#quiz').appendChild(fb);
+      roundIdx++;
+      const nb = document.createElement('button');
+      nb.className = 'big-btn';
+      nb.textContent = T('nextRound');
+      nb.onclick = round;
+      $('#quiz').appendChild(nb);
+    };
+  }
+  round();
+};
+
+/* ================= 8. Falling words ================= */
+GAME_FNS.fall = function(root) {
+  const words = vocabPool();
+  if (!words.length) { noCatContent(root); return; }
+  let score = 0, lives = 3, running = true, current = null, animId = null, spawnTimer = null;
+  root.innerHTML = scorebar() + `
+    <div id="fall-area"><div id="fall-ground"></div></div>
+    <div class="num-grid" style="grid-template-columns:1fr 1fr 1fr;margin-top:10px" id="answers"></div>`;
+  const area = $('#fall-area'), ans = $('#answers');
+  function setLives() { $('#g-extra').innerHTML = '<span class="lives">' + '❤'.repeat(lives) + '</span>'; }
+  function endGame() {
+    running = false;
+    cancelAnimationFrame(animId);
+    clearTimeout(spawnTimer);
+    root.innerHTML = scorebar() + `<div class="panel" style="text-align:center;font-size:1.1rem">${T('gameOver')}<br>${T('youSaved')}<b style="color:var(--gold)">${score}</b>${T('wordsTail')}</div>
+      <button class="big-btn" onclick="startGame('fall')">${T('playAgain')}</button>
+      <button class="big-btn secondary" onclick="goHome()">${T('home')}</button>`;
+    $('#g-score').textContent = '⭐ ' + score;
+  }
+  onCleanup(() => { running = false; cancelAnimationFrame(animId); clearTimeout(spawnTimer); });
+  function spawn() {
+    if (!running) return;
+    if (current) { current.missed = true; }
+    const word = rand(words);
+    const seen = new Set([word.ar]);
+    const distract = [];
+    for (const w of shuffle(words)) {
+      if (w.fr !== word.fr && !seen.has(w.ar)) { distract.push(w); seen.add(w.ar); }
+      if (distract.length === 2) break;
+    }
+    const options = shuffle([word, ...distract]);
+    const el = document.createElement('div');
+    el.className = 'fall-word';
+    el.textContent = word.fr;
+    const maxX = Math.max(0, area.clientWidth - 160);
+    el.style.left = (20 + Math.random() * maxX * 0.7) + 'px';
+    el.style.top = '-40px';
+    area.appendChild(el);
+    speak(word.fr, 1.0);
+    current = { word, el, y: -40, speed: 0.55 + score * 0.045 + (LEVEL === 'A1' ? 0 : LEVEL === 'A2' ? 0.2 : 0.4) };
+    ans.innerHTML = '';
+    options.forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'num-btn';
+      b.style.fontSize = '0.95rem';
+      b.style.padding = '12px 6px';
+      b.textContent = o.ar.length > 22 ? o.ar.slice(0, 22) + '…' : o.ar;
+      b.onclick = () => {
+        if (!current) return;
+        if (o.fr === current.word.fr) {
+          score++; addXP();
+          $('#g-score').textContent = '⭐ ' + score;
+          current.el.remove();
+          current = null;
+          ans.innerHTML = '';
+        } else {
+          b.classList.add('wrong');
+          b.disabled = true;
+          lives--;
+          setLives();
+          if (lives <= 0) endGame();
+        }
+      };
+      ans.appendChild(b);
+    });
+  }
+  function tick() {
+    if (!running) return;
+    if (current) {
+      current.y += current.speed;
+      current.el.style.top = current.y + 'px';
+      const bottom = area.clientHeight - 50;
+      if (current.y > bottom - 30) current.el.classList.add('danger');
+      if (current.y >= bottom) {
+        current.el.remove();
+        if (!current.missed) {
+          lives--;
+          setLives();
+          if (lives <= 0) { endGame(); return; }
+        }
+        current = null;
+        ans.innerHTML = '';
+        spawnTimer = setTimeout(() => { spawnTimer = null; spawn(); }, 600);
+      }
+    } else if (!spawnTimer) {
+      spawnTimer = setTimeout(() => { spawnTimer = null; spawn(); }, 300);
+    }
+    animId = requestAnimationFrame(tick);
+  }
+  setLives();
+  $('#g-score').textContent = '⭐ 0';
+  spawn();
+  tick();
+};
+
+document.documentElement.lang = UILANG;
+document.documentElement.dir = UILANG === 'ar' ? 'rtl' : 'ltr';
+$('#app-title').textContent = T('appTitle');
+document.querySelector('footer .tip').textContent = T('footerTip');
+setCat(CAT);
+renderHome();
+
+/* Android hardware back button: step back inside the app, confirm before exit */
+(function() {
+  try {
+    const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    if (!capApp || !capApp.addListener) return;
+    capApp.addListener('backButton', () => {
+      const vm = document.getElementById('voice-modal');
+      if (vm && vm.style.display !== 'none') { closeVoiceSettings(); return; }
+      if (typeof window._customBack === 'function' && window._customBack()) return;
+      const inGame = document.getElementById('home-grid').classList.contains('hidden');
+      if (inGame) { goHome(); return; }
+      if (confirm(T('exitConfirm'))) {
+        if (capApp.exitApp) capApp.exitApp();
+      }
+    });
+  } catch(e) {}
+})();
+</script>
+</body>
+</html>
