@@ -696,7 +696,11 @@ window.delFolder=function(id){
  saveData(d);libRender();
 };
 window.openFolder=function(id){textState.folder=id;libRender()};
-window.libRender=function(){var act=document.querySelector('.view.on');if(act&&act.id==='v-memo')renderMemo();else renderTexts()};
+window.libRender=function(){
+ stopAll();
+ ['drawpad','lgpadfull'].forEach(function(id){var o=document.getElementById(id);if(o)o.remove()});
+ var act=document.querySelector('.view.on');if(act&&act.id==='v-memo')renderMemo();else renderTexts()
+};
 function renderFolderView(v){
  var d=loadData();
  var f=d.folders.filter(function(x){return x.id===textState.folder})[0];
@@ -734,8 +738,7 @@ function renderLessonView(v){
  if(!ls){textState.lesson=null;libRender();return}
  var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="textState.lesson=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">📝 '+esc(ls.name)+'</h3><button class="iconbtn" style="flex:0" onclick="dotMenu(event,\'lesson\',\''+ls.id+'\')">⋮</button></div>';
  h+='<div class="row" style="margin:6px 0;flex-wrap:wrap"><button class="btn pink" onclick="listenAllLesson(\''+ls.id+'\')">🔁 '+T('استمع','Écouter','Listen')+'</button><button class="btn" onclick="startLG(\''+ls.id+'\',\'dictee\')">🎧✍️ '+T('إملاء','Dictée','Dictation')+'</button><button class="btn" onclick="startLG(\''+ls.id+'\',\'order\')">🔀 '+T('رتب','Ordre','Order')+'</button><button class="btn" onclick="startLG(\''+ls.id+'\',\'mcq\')">🎯 '+T('ترجمة','Traduction','Translation')+'</button></div>';
- h+='<div class="row" style="margin:6px 0"><button class="btn main" onclick="toggleAddSents()">＋ '+T('إضافة عبارات','Ajouter des phrases','Add sentences')+'</button></div>';
- h+='<div id="addSentsBox" style="display:none"><div class="row" style="align-items:center;margin-bottom:4px"><span class="small" style="flex:1">'+T('نموذج: 🇫🇷 fr 🇺🇸 en 🇸🇾 ar','Format : 🇫🇷🇺🇸🇸🇾','Format: 🇫🇷🇺🇸🇸🇾')+'</span><button class="iconbtn" onclick="copyTemplate(this)">📋 '+T('نموذج','modèle','template')+'</button><button class="iconbtn" onclick="showTemplate(this)">👁</button></div><textarea class="field" id="addSentsText" rows="4" dir="auto" placeholder="'+T('الصق عبارات هنا — كل سطر عبارة. يدعم صيغة: 🇫🇷 فرنسي 🇺🇸 إنجليزي 🇸🇾 عربي','Colle les phrases — une par ligne','Paste sentences — one per line')+'"></textarea><div class="row"><button class="btn main" onclick="addSentsToLesson(\''+ls.id+'\')">✓ '+T('أضف للدرس','Ajouter','Add')+'</button></div></div>';
+ h+='<div class="row" style="margin:6px 0"><button class="btn main" onclick="openAddSents(\''+ls.id+'\')">＋ '+T('إضافة عبارات','Ajouter des phrases','Add sentences')+'</button></div>';
  h+=sentsHtml(ls.sents,ls.tr,ls.id);
  v.innerHTML=h;
 }
@@ -818,6 +821,12 @@ window.toggleAddSents=function(){
  var b=document.getElementById('addSentsBox');
  if(b)b.style.display=b.style.display==='none'?'block':'none';
 };
+window.openAddSents=function(id){
+ openSheet('<h3 style="margin:2px 0 8px">＋ '+T('إضافة عبارات','Ajouter des phrases','Add sentences')+'</h3>'+
+ '<div class="row" style="align-items:center;margin-bottom:4px"><span class="small" style="flex:1">'+T('نموذج: 🇫🇷 fr 🇺🇸 en 🇸🇾 ar','Format : 🇫🇷🇺🇸🇸🇾','Format: 🇫🇷🇺🇸🇸🇾')+'</span><button class="iconbtn" onclick="copyTemplate(this)">📋 '+T('نموذج','modèle','template')+'</button><button class="iconbtn" onclick="showTemplate(this)">👁</button></div>'+
+ '<textarea class="field" id="addSentsText" rows="6" dir="auto" placeholder="'+T('الصق عبارات هنا — كل سطر عبارة','Colle les phrases','Paste sentences')+'"></textarea>'+
+ '<div class="row" style="margin-top:8px"><button class="btn main" onclick="addSentsToLesson(\''+id+'\')">✓ '+T('أضف للدرس','Ajouter','Add')+'</button></div>');
+};
 window.addSentsToLesson=function(id){
  var ta=document.getElementById('addSentsText');
  var txt=(ta?ta.value:'').trim();
@@ -832,6 +841,7 @@ window.addSentsToLesson=function(id){
  });
  if(!added){toast(T('لم أجد عبارات — استعمل النموذج','Aucune phrase','No sentences found'));return}
  saveData(d);
+ closeSheet();
  toast('✓ '+added+' '+T('أضيفت','ajoutées','added'));
  libRender();
  /* background translation of untranslated lines */
