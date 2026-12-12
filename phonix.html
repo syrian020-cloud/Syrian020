@@ -1035,6 +1035,7 @@ function renderLessonView(v){
  var d=loadData(),ls=null,fname='';
  d.folders.forEach(function(f){(f.lessons||[]).forEach(function(x){if(x.id===textState.lesson){ls=x;fname=f.name}})});
  if(!ls){textState.lesson=null;libRender();return}
+ if(ls.quiz&&(ls.questions||[]).some(function(q){return q.inferCorrect}))setTimeout(function(){correctQuizLessonAnswers(ls.id)},100);
  var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="textState.lesson=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">📝 '+esc(ls.name)+'</h3><button class="iconbtn" style="flex:0" onclick="dotMenu(event,\'lesson\',\''+ls.id+'\')">⋮</button></div>';
  if(ls.quiz){
   h+='<div class="row" style="margin:6px 0"><button class="btn pink" style="flex:1" onclick="startQuiz(\''+ls.id+'\')">🎯 '+T('العب الاختبار','Jouer au quiz','Play quiz')+' — '+(ls.questions||[]).length+' '+T('سؤال','questions','questions')+'</button></div>';
@@ -1051,13 +1052,15 @@ function renderLessonView(v){
      '<span class="flagloop" style="flex:0;cursor:pointer;font-size:1.05rem;padding:1px 3px;border-radius:7px" onclick="loopLine(\'q'+ls.id+qi+lang+'\',this.dataset.t,\''+lang+'\',this)" data-t="'+esc(txt)+'">'+(lang==='fr'?'🇫🇷':lang==='en'?'🇺🇸':'🇸🇾')+'</span>'+
      '<span style="flex:1">'+body+'</span></div>';
    }
-   var cor=(q.answers||[]).filter(function(a){return a.correct})[0];
    var out='<div class="sent"><div style="font-weight:800;color:#f87171;margin:4px 0 2px">❓</div>'+
     qline(q.q.fr,'fr')+qline(q.q.en,'en')+qline(q.q.ar,'ar');
    if(q.img)out+='<img src="'+esc(q.img)+'" onclick="zoomImg(this.src)" style="width:100%;border-radius:10px;margin:6px 0;cursor:zoom-in;background:#fff" loading="lazy" onerror="this.style.display=\'none\'">';
-   if(cor){
-    out+='<div class="small" style="color:var(--mint);font-weight:700;margin:5px 0 1px">✓ '+T('الإجابة الصحيحة','Bonne réponse','Correct answer')+'</div>'+
-     qline(cor.t.fr,'fr')+qline(cor.t.en,'en')+qline(cor.t.ar,'ar');
+   if((q.answers||[]).length){
+    out+='<div class="small" style="font-weight:800;margin:7px 0 2px">'+T('الخيارات','Les choix','Choices')+'</div>';
+    (q.answers||[]).forEach(function(a,ai){
+     out+='<div style="margin:6px 0;padding:6px;border:1px solid '+(a.correct?'#22c55e66':'var(--line)')+';border-radius:10px;background:'+(a.correct?'#16a34a14':'transparent')+'"><div class="small" style="font-weight:800;color:'+(a.correct?'var(--mint)':'#93c5fd')+'">'+(a.correct?'✓':'•')+' '+(ai+1)+'</div>'+
+      qline(a.t.fr,'fr')+qline(a.t.en,'en')+qline(a.t.ar,'ar')+'</div>';
+    });
    }
    return out+'</div>';
   }).join('');
@@ -1114,7 +1117,7 @@ window.correctQuizLessonAnswers=function(id){
  var d=loadData(),ls=null;
  d.folders.forEach(function(f){(f.lessons||[]).forEach(function(x){if(x.id===id)ls=x})});
  if(!ls)return;
- inferRichQuizAnswers(ls).then(function(changed){if(changed)saveData(d)}).catch(function(){});
+ inferRichQuizAnswers(ls).then(function(changed){if(changed){saveData(d);if(textState.lesson===id)libRender()}}).catch(function(){});
 };
 
 window.parseLessonsText=function(txt){
