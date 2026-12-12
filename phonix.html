@@ -706,7 +706,7 @@ function renderFolderView(v){
  var f=d.folders.filter(function(x){return x.id===textState.folder})[0];
  if(!f){textState.folder=null;libRender();return}
  var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="textState.folder=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">📁 '+esc(f.name)+'</h3><button class="btn main" style="flex:0;padding:4px 10px" onclick="addLesson(\''+f.id+'\')">＋ '+T('درس','Leçon','Lesson')+'</button><button class="btn" style="flex:0;padding:4px 10px" onclick="toggleImportBox()">📥 '+T('لصق','Coller','Paste')+'</button></div>'+
- '<div id="importBox" style="display:none"><div class="row" style="align-items:center;margin:4px 0"><span class="small" style="flex:1">'+T('الصق دروساً بصيغة النموذج — كل ### درس يصبح درساً مستقلاً','Colle des leçons au format modèle','Paste lessons in template format')+'</span><button class="iconbtn" onclick="copyTemplate(this)">📋 '+T('نموذج','modèle','template')+'</button><button class="iconbtn" onclick="showTemplate(this)">👁</button></div><textarea class="field" id="importText" rows="6" dir="auto" placeholder="### الدرس 1: ..."></textarea><div class="row" style="margin-top:4px"><button class="btn main" onclick="importLessons(\''+f.id+'\')">✓ '+T('استيراد الدروس','Importer','Import lessons')+'</button></div></div>';
+ '<div id="importBox" style="display:none"><div class="row" style="align-items:center;margin:4px 0"><span class="small" style="flex:1">'+T('الصق دروساً بصيغة النموذج — كل ### درس يصبح درساً مستقلاً','Colle des leçons au format modèle','Paste lessons in template format')+'</span><button class="iconbtn" onclick="copyTemplate(this)">📋 '+T('نموذج','modèle','template')+'</button><button class="iconbtn" onclick="showTemplate(this)">👁</button><button class="iconbtn" onclick="copyQuizTemplate(this)">📋🎯</button><button class="iconbtn" onclick="showQuizTemplate(this)">👁🎯</button></div><textarea class="field" id="importText" rows="6" dir="auto" placeholder="### الدرس 1: ..."></textarea><div class="row" style="margin-top:4px"><button class="btn main" onclick="importLessons(\''+f.id+'\')">✓ '+T('استيراد الدروس','Importer','Import lessons')+'</button></div></div>';
  h+='<div class="tilegrid">';
  (f.lessons||[]).forEach(function(ls){
   h+='<div class="tile" onclick="openLesson(\''+ls.id+'\')"><button class="tdot" onclick="dotMenu(event,\'lesson\',\''+ls.id+'\')">⋮</button><span class="tic">📝</span><span class="tnm">'+esc(ls.name)+'</span><div class="tcnt">'+ls.sents.length+' '+T('عبارة','phrases','sentences')+'</div></div>';
@@ -737,9 +737,21 @@ function renderLessonView(v){
  d.folders.forEach(function(f){(f.lessons||[]).forEach(function(x){if(x.id===textState.lesson){ls=x;fname=f.name}})});
  if(!ls){textState.lesson=null;libRender();return}
  var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="textState.lesson=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">📝 '+esc(ls.name)+'</h3><button class="iconbtn" style="flex:0" onclick="dotMenu(event,\'lesson\',\''+ls.id+'\')">⋮</button></div>';
+ if(ls.quiz){
+  h+='<div class="row" style="margin:6px 0"><button class="btn pink" style="flex:1" onclick="startQuiz(\''+ls.id+'\')">🎯 '+T('العب الاختبار','Jouer au quiz','Play quiz')+' — '+(ls.questions||[]).length+' '+T('سؤال','questions','questions')+'</button></div>';
+ }else{
  h+='<div class="row" style="margin:6px 0;flex-wrap:wrap"><button class="btn pink" onclick="listenAllLesson(\''+ls.id+'\')">🔁 '+T('استمع','Écouter','Listen')+'</button><button class="btn" onclick="startLG(\''+ls.id+'\',\'dictee\')">🎧✍️ '+T('إملاء','Dictée','Dictation')+'</button><button class="btn" onclick="startLG(\''+ls.id+'\',\'order\')">🔀 '+T('رتب','Ordre','Order')+'</button><button class="btn" onclick="startLG(\''+ls.id+'\',\'mcq\')">🎯 '+T('ترجمة','Traduction','Translation')+'</button></div>';
+ }
  h+='<div class="row" style="margin:6px 0"><button class="btn main" onclick="openAddSents(\''+ls.id+'\')">＋ '+T('إضافة عبارات','Ajouter des phrases','Add sentences')+'</button></div>';
- h+=sentsHtml(ls.sents,ls.tr,ls.id);
+ if(ls.quiz){
+  h+=(ls.questions||[]).map(function(q,qi){
+   var ui=uiLang();
+   var qt=q.q[ui]||q.q.fr||q.q.ar||'';
+   return '<div class="sent"><div class="langline" dir="auto" style="margin:3px 0"><span style="flex:0">❓</span><span style="flex:1">'+esc(qt)+'</span></div></div>';
+  }).join('');
+ }else{
+  h+=sentsHtml(ls.sents,ls.tr,ls.id);
+ }
  v.innerHTML=h;
 }
 /* parse pasted lessons: splits on ### headers, flag triplets per line */
@@ -823,7 +835,7 @@ window.toggleAddSents=function(){
 };
 window.openAddSents=function(id){
  openSheet('<h3 style="margin:2px 0 8px">＋ '+T('إضافة عبارات','Ajouter des phrases','Add sentences')+'</h3>'+
- '<div class="row" style="align-items:center;margin-bottom:4px"><span class="small" style="flex:1">'+T('نموذج: 🇫🇷 fr 🇺🇸 en 🇸🇾 ar','Format : 🇫🇷🇺🇸🇸🇾','Format: 🇫🇷🇺🇸🇸🇾')+'</span><button class="iconbtn" onclick="copyTemplate(this)">📋 '+T('نموذج','modèle','template')+'</button><button class="iconbtn" onclick="showTemplate(this)">👁</button></div>'+
+ '<div class="row" style="align-items:center;margin-bottom:4px"><span class="small" style="flex:1">'+T('نموذج: 🇫🇷 fr 🇺🇸 en 🇸🇾 ar','Format : 🇫🇷🇺🇸🇸🇾','Format: 🇫🇷🇺🇸🇸🇾')+'</span><button class="iconbtn" onclick="copyTemplate(this)">📋 '+T('نموذج','modèle','template')+'</button><button class="iconbtn" onclick="showTemplate(this)">👁</button><button class="iconbtn" onclick="copyQuizTemplate(this)">📋🎯</button><button class="iconbtn" onclick="showQuizTemplate(this)">👁🎯</button></div>'+
  '<textarea class="field" id="addSentsText" rows="6" dir="auto" placeholder="'+T('الصق عبارات هنا — كل سطر عبارة','Colle les phrases','Paste sentences')+'"></textarea>'+
  '<div class="row" style="margin-top:8px"><button class="btn main" onclick="addSentsToLesson(\''+id+'\')">✓ '+T('أضف للدرس','Ajouter','Add')+'</button></div>');
 };
@@ -933,6 +945,18 @@ window.deleteItem=function(kind,id){
  toast('✓ '+T('حُذف','Supprimé','Deleted'));
 };
 window.TEMPLATE_TEXT='### الدرس 1: العنوان هنا\n\n### 1. اسم الموقف الأول\n\n🇫🇷  🇺🇸  🇸🇾 \n\n🇫🇷  🇺🇸  🇸🇾 \n\n### 2. اسم الموقف الثاني\n\n🇫🇷  🇺🇸  🇸🇾 \n\n🇫🇷  🇺🇸  🇸🇾 \n';
+window.QUIZ_TEMPLATE='### اختبار 1: عنوان الاختبار\n\n؟ 🇫🇷 Question en français ? 🇺🇸 Question in English? 🇸🇾 السؤال بالعربية؟\n\n✓ 🇫🇷 Bonne réponse 🇺🇸 Correct answer 🇸🇾 الإجابة الصحيحة\n\n× 🇫🇷 Mauvaise réponse 🇺🇸 Wrong answer 🇸🇾 إجابة خاطئة\n\n× 🇫🇷 Autre mauvaise 🇺🇸 Another wrong 🇸🇾 خاطئة أخرى\n\n؟ 🇫🇷 Deuxième question ? 🇺🇸 Second question? 🇸🇾 السؤال الثاني؟\n\n✓ الإجابة الصحيحة\n\n× خاطئة\n\n× خاطئة\n';
+window.copyQuizTemplate=function(btn){copySentText(QUIZ_TEMPLATE,btn)};
+window.showQuizTemplate=function(btn){
+ var ex=document.getElementById('tplView');
+ if(ex){ex.remove();return}
+ var d=document.createElement('pre');
+ d.id='tplView';
+ d.dir='auto';
+ d.style.cssText='white-space:pre-wrap;background:#0e1230;border:1px solid #8b5cf655;border-radius:10px;padding:10px;font-size:.82rem;margin:4px 0;color:#c4b5fd;user-select:text';
+ d.textContent=QUIZ_TEMPLATE;
+ btn.parentNode.parentNode.insertBefore(d,btn.parentNode.nextSibling);
+};
 window.showTemplate=function(btn){
  var ex=document.getElementById('tplView');
  if(ex){ex.remove();return}
@@ -2723,10 +2747,69 @@ window.lgCheckMcq=function(btn,val){
 };
 window.renderLG=renderLG;
 
+/* ===== trilingual quiz game ===== */
+var quizState=null;
+window.startQuiz=function(id){
+ var ls=lgFindLesson(id);
+ if(!ls||!ls.questions||!ls.questions.length)return;
+ var pool=ls.questions.filter(function(q){return q.answers.some(function(a){return a.correct})&&q.answers.length>1});
+ if(!pool.length){toast(T('لا أسئلة صالحة','Pas de questions','No valid questions'));return}
+ quizState={ls:ls,pool:pool,idx:0,score:0};
+ renderQuiz();
+};
+function quizTxt(t){var ui=uiLang();return (t&&(t[ui]||t.fr||t.ar||t.en))||''}
+function renderQuiz(){
+ var v=lgContainer();
+ var g=quizState;
+ if(!g){libRender();return}
+ var total=g.pool.length;
+ if(g.idx>=total){
+  var pc=Math.round(g.score/total*100);
+  var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="quizState=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">🏁 '+T('النتيجة','Résultat','Result')+'</h3></div>';
+  h+='<div class="card" style="text-align:center;padding:20px"><div style="font-size:2rem">'+(pc>=80?'🏆':pc>=50?'👍':'📚')+'</div><div style="font-size:1.4rem;font-weight:800">'+g.score+' / '+total+'</div><div class="bar" style="margin:10px 0"><i style="width:'+pc+'%"></i></div><div class="row" style="margin-top:10px"><button class="btn main" onclick="startQuiz(\''+g.ls.id+'\')">🔄 '+T('من جديد','Rejouer','Again')+'</button><button class="btn" onclick="quizState=null;libRender()">📖 '+T('للدرس','Leçon','Lesson')+'</button></div></div>';
+  v.innerHTML=h;return;
+ }
+ var q=g.pool[g.idx];
+ if(!q._shuffled){
+  q._shuffled=q.answers.map(function(a){return a}).sort(function(){return Math.random()-0.5});
+ }
+ var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="quizState=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">🎯 '+esc(g.ls.name)+'</h3></div>'+
+ '<div class="small" style="text-align:center">'+(g.idx+1)+' / '+total+' — ⭐ '+g.score+'</div><div class="bar" style="margin:6px 0"><i style="width:'+Math.round(g.idx/total*100)+'%"></i></div>';
+ h+='<div class="card" style="padding:14px"><div dir="auto" style="font-size:1.1rem;font-weight:700;text-align:center;margin:8px 0">'+esc(quizTxt(q.q))+'</div>';
+ q._shuffled.forEach(function(a,ai){
+  h+='<button class="btn" style="display:block;width:100%;margin:6px 0;text-align:center" dir="auto" onclick="quizPick(this,'+ai+')">'+esc(quizTxt(a.t))+'</button>';
+ });
+ h+='<div id="quizfeed" style="min-height:24px;text-align:center;margin-top:6px"></div></div>';
+ v.innerHTML=h;
+}
+window.quizPick=function(btn,ai){
+ var g=quizState;if(!g)return;
+ var q=g.pool[g.idx];
+ var a=q._shuffled[ai];
+ var ok=!!a.correct;
+ toneFx(ok);
+ if(ok){
+  g.score++;
+  btn.style.borderColor='var(--mint)';btn.style.color='var(--mint)';
+  var feed=document.getElementById('quizfeed');
+  if(feed)feed.innerHTML='<span style="color:var(--mint);font-weight:700">✓ '+T('صحيح!','Correct !','Correct!')+'</span>';
+  setTimeout(function(){g.idx++;renderQuiz()},800);
+ }else{
+  btn.style.borderColor='#f87171';btn.style.color='#f87171';
+  btn.disabled=true;
+  var cor=q._shuffled.filter(function(x){return x.correct})[0];
+  var feed=document.getElementById('quizfeed');
+  if(feed)feed.innerHTML='<span style="color:#f87171;font-weight:700">✗ '+T('خطأ — الصحيح:','Faux — correcte :','Wrong — correct:')+' '+esc(quizTxt(cor?cor.t:{}))+'</span>';
+  setTimeout(function(){g.idx++;renderQuiz()},1800);
+ }
+};
+window.renderQuiz=renderQuiz;
+
 /* ===== android hardware back ===== */
 window.phonixBack=function(){
  try{
   stopAll();
+  if(window.quizState){quizState=null;libRender();return true}
   if(window.lgState){lgState=null;libRender();return true}
   if(textState.lesson){textState.lesson=null;libRender();return true}
   if(textState.folder){textState.folder=null;libRender();return true}
