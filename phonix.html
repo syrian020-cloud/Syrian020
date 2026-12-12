@@ -756,17 +756,23 @@ window.parseLessonsText=function(txt){
   var ln=raw.trim();
   if(!ln)return;
   var hd=ln.match(/^#{2,4}\s*(.+)/);
+  var numhd=!hd&&ln.match(/^(\d+)\\?\.\s+(.{2,60})$/, '');
+  function pushSec(title){
+   title=title.replace(/\\/g,'').trim().slice(0,80);
+   if(cur)cur.sents.push({sec:title});
+   else{cur={name:'',sents:[{sec:title}]};lessons.push(cur)}
+  }
   if(hd){
-   var title=hd[1].replace(/\\/g,'').trim().slice(0,80);
+   var title=hd[1].replace(/\\/g,'').trim();
    if(/الدرس/.test(title)||!lessons.length&&!cur){
-    cur={name:title,sents:[]};
+    cur={name:title.slice(0,80),sents:[]};
     lessons.push(cur);
-   }else if(cur){
-    cur.sents.push({sec:title});
-   }else{
-    cur={name:'',sents:[{sec:title}]};
-    lessons.push(cur);
-   }
+   }else pushSec(title);
+   return;
+  }
+  /* plain numbered Arabic headings like "4. عبارات المجاملة" — no flags, no latin */
+  if(numhd&&!/🇫🇷|🇺🇸|🇸🇾/.test(ln)&&/[\u0600-\u06FF]/.test(numhd[2])&&!/[A-Za-zÀ-ÿ]/.test(numhd[2])){
+   pushSec(numhd[1]+'. '+numhd[2]);
    return;
   }
   var m=ln.match(/🇫🇷\s*(.+?)\s*🇺🇸\s*(.+?)\s*🇸🇾\s*(.+)/);
@@ -833,7 +839,13 @@ window.addSentsToLesson=function(id){
    var m2=ln.match(/🇫🇷\s*(.+?)\s*🇸🇾\s*(.+)/);
    ls.sents.push({src:m2[1].trim(),tr:m2[2].trim(),sl:'fr'});added++;
   }
-  else plain.push(ln);
+  else{
+   var nh=ln.match(/^(\d+)\\?\.\s+(.{2,60})$/);
+   if(nh&&!/🇫🇷|🇺🇸|🇸🇾/.test(ln)&&/[\u0600-\u06FF]/.test(nh[2])&&!/[A-Za-zÀ-ÿ]/.test(nh[2])){
+    ls.sents.push({sec:nh[1]+'. '+nh[2].replace(/\\/g,'').trim()});added++;
+   }
+   else plain.push(ln);
+  }
  });
  /* plain lines: treat as French, translate to Arabic in background */
  plain.forEach(function(ln){
