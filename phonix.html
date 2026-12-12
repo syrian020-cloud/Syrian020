@@ -47,6 +47,15 @@ textarea.field{min-height:130px;resize:vertical;line-height:1.7;unicode-bidi:pla
 .sheet.show{display:block}
 .sheet h3{margin:2px 0 5px;font-size:1.05rem}
 .toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#1e293bf0;border:1px solid var(--line);border-radius:12px;padding:9px 16px;font-size:.85rem;z-index:200;display:none;max-width:88vw;text-align:center}
+/* word detail page */
+.wordpage{position:fixed;inset:0;z-index:180;background:var(--bg);overflow:auto;padding:0 12px 92px;animation:wpin .18s ease-out}
+@keyframes wpin{from{opacity:.4;transform:translateY(10px)}to{opacity:1;transform:none}}
+.wphead{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;margin:0 -12px 10px;padding:10px 12px;background:#060b18f2;backdrop-filter:blur(9px);border-bottom:1px solid var(--line)}
+.wphead .wpword{flex:1;min-width:0}.wphead .wpword b{display:block;font-size:1.35rem;color:#7dd3fc;line-height:1.25}.wphead .wpword small{color:var(--muted);font-size:.72rem}
+.wpsec{background:#101828;border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0}
+.wpsec h3{margin:0 0 8px;font-size:1rem;color:#c4b5fd}.wpphrase{border:1px solid #ffffff14;background:#0d1526;border-radius:13px;padding:9px;margin:8px 0}.wpform{border-top:1px dashed #ffffff18;margin-top:8px;padding-top:8px}.wpform b{color:#86efac}.wptense{color:#7dd3fc;font-weight:900;margin:9px 0 3px}.wpmissing{padding:24px;text-align:center;color:var(--muted)}.wpspin{width:38px;height:38px;margin:18px auto;border-radius:50%;border:4px solid #ffffff14;border-top-color:var(--mint);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
 /* scoring */
 .scorering{width:96px;height:96px;margin:8px auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.7rem;font-weight:900;position:relative;background:#ffffff0a}
 .scorering::before{content:'';position:absolute;inset:-4px;border-radius:50%;padding:4px;background:conic-gradient(var(--ringcol,#22c55e) calc(var(--pct,0)*1%),rgba(255,255,255,.08) 0);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
@@ -477,6 +486,163 @@ window.tapWord=function(el,ev){
   wordLoop();
  },410);
 };
+
+
+/* ---------- selected word detail page ---------- */
+var wordDetailState=null,wordDetailSeq=0,wordSelectTimer=null;
+function phonixPlugin(){try{return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.EdgeTTS}catch(e){return null}}
+function extractJsonTextWP(x){x=String(x||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();var a=x.indexOf('{'),b=x.lastIndexOf('}');return a>=0&&b>a?x.slice(a,b+1):x}
+function wpTri(x){x=x||{};return {fr:String(x.fr||'').trim(),ar:String(x.ar||'').trim(),en:String(x.en||'').trim()}}
+function wpHasTri(x){return x&&(x.fr||x.ar||x.en)}
+function normalizeWordDetail(j,word){
+ j=j||{};
+ function list(a,n){
+  if(a&&!Array.isArray(a)&&typeof a==='object')a=[a];
+  return Array.isArray(a)?a.map(wpTri).filter(wpHasTri).slice(0,n||20):[];
+ }
+ var typ=j.type;
+ if(typ&&typeof typ==='object')typ=typ.fr||typ.en||typ.ar||'';
+ var out={word:wpTri(j.word),type:String(typ||'').trim(),meaning:wpTri(j.meaning),notes:list(j.notes,6),phrases:list(j.phrases,8),conjugations:[]};
+ if(!out.word.fr)out.word.fr=word;
+ function addTense(tense,items){
+  items=(items||[]).slice(0,6).map(function(x){return {form:String((x&&x.form)||'').trim(),phrase:wpTri(x&&x.phrase)}}).filter(function(x){return x.form||wpHasTri(x.phrase)});
+  if(items.length)out.conjugations.push({tense:String(tense||'').trim()||T('زمن','Temps','Tense'),items:items});
+ }
+ if(Array.isArray(j.conjugations)){
+  j.conjugations.slice(0,4).forEach(function(t){addTense(t&&t.tense,t&&t.items)});
+ }else if(j.conjugations&&typeof j.conjugations==='object'){
+  Object.keys(j.conjugations).slice(0,4).forEach(function(k){
+   var v=j.conjugations[k];
+   if(Array.isArray(v))addTense(k,v);
+   else if(v&&typeof v==='object')addTense(k,[{form:v.fr||v.form||'',phrase:wpTri(v)}]);
+  });
+ }
+ return out;
+}
+async function postJsonWP(url,payload){
+ var plug=phonixPlugin();
+ if(plug&&typeof plug.postJson==='function'){
+  try{
+   var rr=await plug.postJson({url:url,body:JSON.stringify(payload)});
+   if(rr&&rr.status<400)return JSON.parse(rr.body||'{}');
+   throw new Error('AI failed');
+  }catch(e){throw e}
+ }
+ var res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+ if(!res.ok)throw new Error('AI failed');
+ return res.json();
+}
+async function getTextWP(url){
+ var plug=phonixPlugin();
+ if(plug&&typeof plug.getText==='function'){
+  try{
+   var rr=await plug.getText({url:url});
+   if(rr&&rr.status<400)return rr.body||'';
+  }catch(e){}
+ }
+ var res=await fetch(url);
+ if(!res.ok)throw new Error('AI failed');
+ return res.text();
+}
+function cacheWordDetail(word,lang,data){
+ try{localStorage.setItem('phonix_worddetail_v1_'+(lang||'fr')+'_'+word.toLowerCase(),JSON.stringify(data))}catch(e){}
+}
+function cachedWordDetail(word,lang){
+ try{var x=localStorage.getItem('phonix_worddetail_v1_'+(lang||'fr')+'_'+word.toLowerCase());return x?JSON.parse(x):null}catch(e){return null}
+}
+async function generateWordDetailAI(word,lang){
+ var cached=cachedWordDetail(word,lang);
+ if(cached&&cached.word)return cached;
+ var shape='{"word":{"fr":"","ar":"","en":""},"type":"","meaning":{"fr":"","ar":"","en":""},"notes":[{"fr":"","ar":"","en":""}],"phrases":[{"fr":"","ar":"","en":""}],"conjugations":[{"tense":"présent","items":[{"form":"","phrase":{"fr":"","ar":"","en":""}}]}]}';
+ var rules='Create a practical French-learning card for the selected word "'+word+'". Return ONLY valid JSON in exactly this shape: '+shape+'. ar must be natural Syrian colloquial Arabic. en is English. fr is natural French used in France. Include 6 very common daily-life phrases used in France. Include useful notes for gender/plural/register when relevant. If the word is a verb include exactly 3 tenses: présent, passé composé, futur proche, each with 3 common conjugated forms and one short daily phrase per form. If not a verb use conjugations: []. Never mix languages in one field. Probable language: '+(lang||'auto')+'.';
+ var err=null;
+ try{
+  var text=await getTextWP('https://text.pollinations.ai/'+encodeURIComponent(rules));
+  var out=normalizeWordDetail(JSON.parse(extractJsonTextWP(text)),word);
+  if(out.phrases.length||wpHasTri(out.meaning)){cacheWordDetail(word,lang,out);return out}
+ }catch(e){err=e}
+ try{
+  var system=rules;
+  var user='الكلمة المحددة: '+word+'\nلغة الكلمة غالباً: '+(lang||'auto');
+  var payload={model:'openai',jsonMode:true,temperature:0.25,messages:[{role:'system',content:system},{role:'user',content:user}]};
+  var data=await postJsonWP('https://text.pollinations.ai/openai',payload);
+  var content=data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+  var out2=normalizeWordDetail(JSON.parse(extractJsonTextWP(content)),word);
+  cacheWordDetail(word,lang,out2);
+  return out2;
+ }catch(e){throw err||e}
+}
+function wpLangLine(text,lang,key){
+ if(!text)return '';
+ var fl=lang==='fr'?'🇫🇷':lang==='ar'?'🇸🇾':'🇺🇸';
+ return '<div class="langline" dir="auto" style="display:flex;align-items:flex-start;gap:7px;margin:3px 0"><span class="flagloop" style="flex:0;cursor:pointer;font-size:1.05rem;padding:1px 3px;border-radius:7px" title="loop" onclick="loopLine(\''+key+'\',this.dataset.t,\''+lang+'\',this)" data-t="'+esc(text)+'">'+fl+'</span><span style="flex:1">'+wordSpans(text,key,lang)+'</span></div>';
+}
+function wpTriplet(x,key){
+ return wpLangLine(x.fr,'fr',key+'f')+wpLangLine(x.en,'en',key+'e')+wpLangLine(x.ar,'ar',key+'a');
+}
+window.openWordClipart=function(word){window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent((word||'')+' clipart'),'_blank')};
+window.openWordPage=function(word,lang){
+ word=String(word||'').trim().replace(/^[\s.,;:!?؟،«»"“”'’‘()\[\]{}…_-]+|[\s.,;:!?؟،«»"“”'’‘()\[\]{}…_-]+$/g,'');
+ if(!word)return;
+ stopAll();
+ wordDetailState={word:word,lang:lang||detectLang(word),loading:true,error:'',data:null};
+ renderWordPage();
+ var seq=++wordDetailSeq;
+ generateWordDetailAI(word,wordDetailState.lang).then(function(data){
+  if(seq!==wordDetailSeq||!wordDetailState)return;
+  wordDetailState.data=data;wordDetailState.loading=false;renderWordPage();
+ }).catch(function(e){
+  if(seq!==wordDetailSeq||!wordDetailState)return;
+  wordDetailState.loading=false;wordDetailState.error=T('تعذر توليد التفاصيل الآن. تحقق من الإنترنت ثم أعد المحاولة.','Impossible de générer maintenant. Vérifie Internet puis réessaie.','Could not generate details now. Check internet and retry.');renderWordPage();
+ });
+};
+window.closeWordPage=function(){stopAll();wordDetailSeq++;wordDetailState=null;var x=document.getElementById('wordpage');if(x)x.remove()};
+window.retryWordDetail=function(){if(wordDetailState)openWordPage(wordDetailState.word,wordDetailState.lang)};
+function renderWordPage(){
+ var old=document.getElementById('wordpage');if(old)old.remove();
+ var st=wordDetailState;if(!st)return;
+ var pg=document.createElement('div');pg.id='wordpage';pg.className='wordpage';
+ var h='<div class="wphead"><button class="hdrbtn" onclick="closeWordPage()">‹</button><div class="wpword"><small>'+T('صفحة الكلمة','Page du mot','Word page')+'</small><b>'+esc(st.word)+'</b></div><button class="hdrbtn" title="LOOP" onclick="loopLine(\'wpword\',this.dataset.t,\''+st.lang+'\',this)" data-t="'+esc(st.word)+'">🔁</button><button class="hdrbtn" title="Google Clipart" data-word="'+esc(st.word)+'" onclick="openWordClipart(this.dataset.word)">🖼</button></div>';
+ if(st.loading){
+  h+='<div class="wpsec wpmissing"><div class="wpspin"></div><div>'+T('يولّد كل شيء حول الكلمة…','Génération de tout autour du mot…','Generating everything about the word…')+'</div><div class="small" style="margin-top:6px">'+T('المعنى، العبارات، التصريف','Sens, phrases, conjugaison','Meaning, phrases, conjugation')+'</div></div>';
+ }else if(st.error){
+  h+='<div class="wpsec wpmissing">'+esc(st.error)+'<div style="margin-top:12px"><button class="btn main" onclick="retryWordDetail()">↻ '+T('إعادة المحاولة','Réessayer','Retry')+'</button></div></div>';
+ }else if(st.data){
+  var d=st.data;
+  h+='<div class="wpsec"><h3>📖 '+T('المعنى','Sens','Meaning')+'</h3><div class="row" style="margin-bottom:8px"><button class="btn" data-word="'+esc(st.word)+'" onclick="openWordClipart(this.dataset.word)">🖼 '+T('بحث Google Clipart عن الكلمة','Recherche Google Clipart','Search Google Clipart')+'</button></div>'+wpTriplet(d.word,'wm')+(wpHasTri(d.meaning)?'<div style="height:8px"></div>'+wpTriplet(d.meaning,'wd'):'')+(d.type?'<div class="small" style="margin-top:7px">'+esc(d.type)+'</div>':'')+'</div>';
+  if(d.notes&&d.notes.length)h+='<div class="wpsec"><h3>💡 '+T('ملاحظات مهمة','Remarques utiles','Useful notes')+'</h3>'+d.notes.map(function(x,i){return '<div class="wpphrase">'+wpTriplet(x,'wn'+i)+'</div>'}).join('')+'</div>';
+  h+='<div class="wpsec"><h3>💬 '+T('عبارات شائعة في فرنسا','Phrases courantes en France','Common phrases in France')+'</h3>'+(d.phrases.length?d.phrases.map(function(x,i){return '<div class="wpphrase">'+wpTriplet(x,'wp'+i)+'</div>'}).join(''):'<div class="small">'+T('لا توجد عبارات','Aucune phrase','No phrases')+'</div>')+'</div>';
+  if(d.conjugations&&d.conjugations.length){
+   h+='<div class="wpsec"><h3>🔀 '+T('التصريف بالأزمنة الشائعة','Conjugaison aux temps courants','Conjugation in common tenses')+'</h3>';
+   d.conjugations.forEach(function(t,ti){
+    h+='<div class="wptense">'+esc(t.tense)+'</div>'+t.items.map(function(x,ii){return '<div class="wpform"><b>'+esc(x.form)+'</b>'+wpTriplet(x.phrase,'wc'+ti+'_'+ii)+'</div>'}).join('');
+   });
+   h+='</div>';
+  }else{
+   h+='<div class="wpsec"><h3>🔀 '+T('التصريف','Conjugaison','Conjugation')+'</h3><div class="small">'+T('هذه الكلمة ليست فعلاً أو لا تحتاج تصريفاً.','Ce mot n’est pas un verbe ou n’a pas de conjugaison.','This word is not a verb or has no conjugation.')+'</div></div>';
+  }
+ }
+ pg.innerHTML=h;
+ document.body.appendChild(pg);
+}
+function validSelectedWord(x){
+ x=String(x||'').trim();
+ return x.length>0&&x.length<42&&/^[\p{L}\p{N}]+(?:[’'\-][\p{L}\p{N}]+)?$/u.test(x);
+}
+document.addEventListener('selectionchange',function(){
+ clearTimeout(wordSelectTimer);
+ wordSelectTimer=setTimeout(function(){
+  try{
+   if(document.getElementById('wordpage'))return;
+   var sel=window.getSelection(),txt=sel?String(sel.toString()).trim():'';
+   if(!validSelectedWord(txt))return;
+   var node=sel.anchorNode,el=node&&(node.nodeType===1?node:node.parentElement);
+   if(el&&el.closest&&el.closest('textarea,input,.wordpage'))return;
+   sel.removeAllRanges();
+   openWordPage(txt,detectLang(txt));
+  }catch(e){}
+ },650);
+});
 
 /* ---------- pronunciation scoring ---------- */
 function normT(s){return (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[ً-ٰٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim()}
@@ -2964,6 +3130,7 @@ window.renderQuiz=renderQuiz;
 window.phonixBack=function(){
  try{
   stopAll();
+  if(document.getElementById('wordpage')){closeWordPage();return true}
   if(window.quizState){quizState=null;libRender();return true}
   if(window.lgState){lgState=null;libRender();return true}
   if(textState.lesson){textState.lesson=null;libRender();return true}

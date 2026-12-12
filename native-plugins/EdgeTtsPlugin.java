@@ -29,8 +29,10 @@ import java.util.List;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
+import okhttp3.RequestBody;
 import okhttp3.Response;
 import okhttp3.WebSocket;
 import okhttp3.WebSocketListener;
@@ -127,6 +129,69 @@ public class EdgeTtsPlugin extends Plugin {
     public void stop(PluginCall call) {
         stopPlayer(true);
         call.resolve();
+    }
+
+    /** Read-only native HTTP bridge for trusted text/image generation APIs. */
+    private static boolean isAllowedApiUrl(String url) {
+        try {
+            String host = new java.net.URL(url).getHost();
+            return "text.pollinations.ai".equals(host)
+                    || "api.openverse.org".equals(host)
+                    || "api.mymemory.translated.net".equals(host);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    @PluginMethod
+    public void postJson(PluginCall call) {
+        final String url = call.getString("url");
+        final String body = call.getString("body", "{}");
+        if (url == null || !url.startsWith("https://") || !isAllowedApiUrl(url)) {
+            call.reject("missing or insecure url");
+            return;
+        }
+        new Thread(() -> {
+            try {
+                Request req = new Request.Builder().url(url)
+                        .post(RequestBody.create(body, MediaType.get("application/json; charset=utf-8")))
+                        .header("Content-Type", "application/json")
+                        .header("User-Agent", "Phonix/1.0 Android")
+                        .build();
+                try (Response resp = client.newCall(req).execute()) {
+                    JSObject out = new JSObject();
+                    out.put("status", resp.code());
+                    out.put("body", resp.body() != null ? resp.body().string() : "");
+                    call.resolve(out);
+                }
+            } catch (Exception e) {
+                call.reject("post failed: " + e.getMessage(), e);
+            }
+        }).start();
+    }
+
+    @PluginMethod
+    public void getText(PluginCall call) {
+        final String url = call.getString("url");
+        if (url == null || !url.startsWith("https://") || !isAllowedApiUrl(url)) {
+            call.reject("missing or insecure url");
+            return;
+        }
+        new Thread(() -> {
+            try {
+                Request req = new Request.Builder().url(url)
+                        .header("User-Agent", "Phonix/1.0 Android")
+                        .build();
+                try (Response resp = client.newCall(req).execute()) {
+                    JSObject out = new JSObject();
+                    out.put("status", resp.code());
+                    out.put("body", resp.body() != null ? resp.body().string() : "");
+                    call.resolve(out);
+                }
+            } catch (Exception e) {
+                call.reject("get failed: " + e.getMessage(), e);
+            }
+        }).start();
     }
 
     private void cleanupPlayer() {
