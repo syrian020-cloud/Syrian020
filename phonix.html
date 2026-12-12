@@ -702,7 +702,8 @@ function renderFolderView(v){
  var d=loadData();
  var f=d.folders.filter(function(x){return x.id===textState.folder})[0];
  if(!f){textState.folder=null;libRender();return}
- var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="textState.folder=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">📁 '+esc(f.name)+'</h3><button class="btn main" style="flex:0;padding:4px 10px" onclick="addLesson(\''+f.id+'\')">＋ '+T('درس','Leçon','Lesson')+'</button></div>';
+ var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="textState.folder=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">📁 '+esc(f.name)+'</h3><button class="btn main" style="flex:0;padding:4px 10px" onclick="addLesson(\''+f.id+'\')">＋ '+T('درس','Leçon','Lesson')+'</button><button class="btn" style="flex:0;padding:4px 10px" onclick="toggleImportBox()">📥 '+T('لصق','Coller','Paste')+'</button></div>'+
+ '<div id="importBox" style="display:none"><div class="row" style="align-items:center;margin:4px 0"><span class="small" style="flex:1">'+T('الصق دروساً بصيغة النموذج — كل ### درس يصبح درساً مستقلاً','Colle des leçons au format modèle','Paste lessons in template format')+'</span><button class="iconbtn" onclick="copyTemplate(this)">📋 '+T('نموذج','modèle','template')+'</button></div><textarea class="field" id="importText" rows="6" dir="auto" placeholder="### الدرس 1: ..."></textarea><div class="row" style="margin-top:4px"><button class="btn main" onclick="importLessons(\''+f.id+'\')">✓ '+T('استيراد الدروس','Importer','Import lessons')+'</button></div></div>';
  h+='<div class="tilegrid">';
  (f.lessons||[]).forEach(function(ls){
   h+='<div class="tile" onclick="openLesson(\''+ls.id+'\')"><button class="tdot" onclick="dotMenu(event,\'lesson\',\''+ls.id+'\')">⋮</button><span class="tic">📝</span><span class="tnm">'+esc(ls.name)+'</span><div class="tcnt">'+ls.sents.length+' '+T('عبارة','phrases','sentences')+'</div></div>';
@@ -739,6 +740,67 @@ function renderLessonView(v){
  h+=sentsHtml(ls.sents,ls.tr,ls.id);
  v.innerHTML=h;
 }
+/* parse pasted lessons: splits on ### headers, flag triplets per line */
+window.parseLessonsText=function(txt){
+ var lessons=[];
+ var cur=null;
+ function ensure(){
+  if(!cur){cur={name:'',sents:[]};lessons.push(cur)}
+  return cur;
+ }
+ txt.split(/\n/).forEach(function(raw){
+  var ln=raw.trim();
+  if(!ln)return;
+  var hd=ln.match(/^#{2,4}\s*(.+)/);
+  if(hd){
+   cur={name:hd[1].replace(/\\/g,'').trim().slice(0,80),sents:[]};
+   lessons.push(cur);
+   return;
+  }
+  var m=ln.match(/🇫🇷\s*(.+?)\s*🇺🇸\s*(.+?)\s*🇸🇾\s*(.+)/);
+  if(m){ensure().sents.push({src:m[1].trim(),tr:m[3].trim()+' — '+m[2].trim(),sl:'fr'});return}
+  var m2=ln.match(/🇫🇷\s*(.+?)\s*🇸🇾\s*(.+)/);
+  if(m2){ensure().sents.push({src:m2[1].trim(),tr:m2[2].trim(),sl:'fr'});return}
+  if(/^[!#|]/.test(ln)||/^https?:/.test(ln))return;
+  if(/[A-Za-zÀ-ÿ]/.test(ln)&&!/[\u0600-\u06FF]/.test(ln))ensure().sents.push({src:ln,tr:'',sl:'fr'});
+ });
+ return lessons.filter(function(l){return l.sents.length});
+};
+window.toggleImportBox=function(){
+ var b=document.getElementById('importBox');
+ if(b)b.style.display=b.style.display==='none'?'block':'none';
+};
+window.importLessons=function(fid){
+ var ta=document.getElementById('importText');
+ var txt=(ta?ta.value:'').trim();
+ if(!txt){toast(T('الصق دروساً أولاً','Colle des leçons','Paste lessons first'));return}
+ var parsed=parseLessonsText(txt);
+ if(!parsed.length){toast(T('لم أجد عبارات — استعمل النموذج','Aucune phrase','No sentences found'));return}
+ var d=loadData();
+ var f=d.folders.filter(function(x){return x.id===fid})[0];
+ if(!f)return;
+ var n=0;
+ parsed.forEach(function(pl,i){
+  var nm=pl.name||(T('درس','Leçon','Lesson')+' '+((f.lessons||[]).length+i+1));
+  f.lessons=(f.lessons||[]).concat([{id:uid(),name:nm,sents:pl.sents,tr:'ar',created:Date.now()}]);
+  n++;
+ });
+ saveData(d);
+ toast('✓ '+n+' '+T('درس أضيف','ajoutées','imported'));
+ libRender();
+ /* background translation for untranslated lines */
+ parsed.forEach(function(pl){
+  pl.sents.forEach(function(sn){
+   if(sn.tr||!sn.src)return;
+   translateText(sn.src,'auto','ar').then(function(tr){
+    if(!tr)return;
+    var d2=loadData();
+    d2.folders.forEach(function(ff){(ff.lessons||[]).forEach(function(x){x.sents.forEach(function(s2){if(s2.src===sn.src&&!s2.tr)s2.tr=tr})})});
+    saveData(d2);
+   }).catch(function(){});
+  });
+ });
+};
 window.toggleAddSents=function(){
  var b=document.getElementById('addSentsBox');
  if(b)b.style.display=b.style.display==='none'?'block':'none';
@@ -841,7 +903,7 @@ window.deleteItem=function(kind,id){
  toast('✓ '+T('حُذف','Supprimé','Deleted'));
 };
 window.copyTemplate=function(btn){
- copySentText('🇫🇷 \u00a0🇺🇸 \u00a0🇸🇾 \u00a0'.replace(/\u00a0/g,' '),btn);
+ copySentText('### الدرس 1: \n\n🇫🇷  🇺🇸  🇸🇾 \n\n🇫🇷  🇺🇸  🇸🇾 \n\n🇫🇷  🇺🇸  🇸🇾 \n',btn);
 };
 window.copySentText=function(t,btn){
  function done(){toast('✓ '+T('نُسخ','Copié','Copied'))}
