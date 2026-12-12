@@ -1637,13 +1637,88 @@ function memoDue(d){
  d.items.forEach(function(it){if((it.next||0)<=now)n++});
  return n;
 }
+/* export / import the whole lesson library as JSON text */
+window.exportAllLib=function(){
+ var d=loadData();
+ var out={v:1,app:'phonix-lib',folders:(d.folders||[]).map(function(f){
+  return {name:f.name,lessons:(f.lessons||[]).map(function(l){
+   return {name:l.name,sents:(l.sents||[]).map(function(s){
+    var o={};
+    if(s.sec)o.sec=s.sec;
+    else{o.src=s.src;if(s.tr)o.tr=s.tr;if(s.sl)o.sl=s.sl}
+    return o;
+   })};
+  })};
+ })};
+ var txt=JSON.stringify(out);
+ function fallbackCopy(){copySentText(txt);toast('✓ '+T('نُسخ — احفظه في ملاحظات أو أرسله لنفسك','Copié — garde-le','Copied — keep it safe'))}
+ if(navigator.share){
+  try{
+   var r=navigator.share({title:'Phonix library',text:txt});
+   if(r&&r.catch)r.catch(function(e){if(e&&(e.name==='AbortError'))return;fallbackCopy()});
+   return;
+  }catch(e){}
+ }
+ fallbackCopy();
+};
+window.importAllLib=function(){
+ openSheet('<h3 style="margin:2px 0 8px">📥 '+T('استيراد المكتبة','Importer la bibliothèque','Import library')+'</h3>'+
+ '<p class="small">'+T('الصق نص التصدير — تُضاف المجلدات والدروس الناقصة دون حذف أي شيء','Colle le texte exporté','Paste the exported text — nothing is deleted')+'</p>'+
+ '<textarea class="field" id="impAllText" rows="7" dir="auto" placeholder="{\"v\":1,...}"></textarea>'+
+ '<div class="row" style="margin-top:8px"><button class="btn main" onclick="doImportAll()">✓ '+T('استيراد','Importer','Import')+'</button></div>');
+};
+window.doImportAll=function(){
+ var ta=document.getElementById('impAllText');
+ var txt=(ta?ta.value:'').trim();
+ if(!txt){toast(T('الصق النص أولاً','Colle le texte','Paste the text first'));return}
+ var obj=null;
+ try{obj=JSON.parse(txt)}catch(e){}
+ if(!obj||!obj.folders||!obj.folders.length){toast(T('نص غير صالح','Texte invalide','Invalid text'));return}
+ var d=loadData();
+ d.folders=d.folders||[];
+ var addF=0,addL=0,addS=0;
+ obj.folders.forEach(function(of){
+  if(!of||!of.name)return;
+  var ex=null;
+  d.folders.forEach(function(f){if(f.name===of.name)ex=f});
+  var newLessons=(of.lessons||[]).map(function(ol){
+   return {id:uid(),name:ol.name||T('درس','Leçon','Lesson'),tr:'ar',created:Date.now(),sents:(ol.sents||[]).map(function(s){
+    if(s.sec)return{sec:s.sec};
+    return{src:s.src||'',tr:s.tr||'',sl:s.sl||'fr'};
+   }).filter(function(s){return s.sec||s.src})};
+  });
+  if(!ex){
+   d.folders.push({id:uid(),name:of.name,lessons:newLessons});
+   addF++;addL+=newLessons.length;
+  }else{
+   ex.lessons=ex.lessons||[];
+   newLessons.forEach(function(nl){
+    var exL=null;
+    ex.lessons.forEach(function(l){if(l.name===nl.name)exL=l});
+    if(!exL){ex.lessons.push(nl);addL++}
+    else{
+     var have={};
+     exL.sents.forEach(function(s){if(s.src)have[s.src]=1;if(s.sec)have['#'+s.sec]=1});
+     nl.sents.forEach(function(s){
+      var k=s.sec?'#'+s.sec:s.src;
+      if(!have[k]){exL.sents.push(s);addS++}
+     });
+    }
+   });
+  }
+ });
+ saveData(d);
+ closeSheet();
+ libRender();
+ toast('✓ '+T('استُورد:','Importé :','Imported:')+' '+addF+' '+T('مجلد','dossiers','folders')+' / '+addL+' '+T('درس','leçons','lessons')+' / '+addS+' '+T('عبارة','phrases','sentences'));
+};
 function renderMemo(){
  var v=$('#v-memo');
  if(textState.lesson){renderLessonView(v);return}
  if(textState.folder){renderFolderView(v);return}
  var d=loadData();
  var h='<div class="card" style="text-align:center;padding:12px"><div style="font-size:1.5rem">📚</div><b>'+T('مكتبة الدروس','Bibliothèque','Lesson library')+'</b><div class="small" style="margin-top:3px">'+T('مجلدات ودروس جاهزة — اضغط للاستماع والتدريب','Dossiers et leçons prêts','Ready folders and lessons')+'</div></div>';
- h+='<div class="card"><div class="row"><h3 style="margin:0;flex:1">📂 '+T('المجلدات','Dossiers','Folders')+'</h3><button class="btn" style="flex:0" onclick="addFolder()">＋</button></div>';
+ h+='<div class="card"><div class="row" style="align-items:center"><h3 style="margin:0;flex:1">📂 '+T('المجلدات','Dossiers','Folders')+'</h3><button class="iconbtn" title="export" onclick="exportAllLib()">📤</button><button class="iconbtn" title="import" onclick="importAllLib()">📥</button><button class="btn" style="flex:0" onclick="addFolder()">＋</button></div>';
  if(!d.folders.length)h+='<p class="small">'+T('لا مجلدات بعد','Aucun dossier','No folders yet')+'</p>';
  h+='<div class="tilegrid">';
  d.folders.forEach(function(f){
