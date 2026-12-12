@@ -445,28 +445,17 @@ window.tapWord=function(el,ev){
   var run=++playback.run;playback.loopKey=null;
   el.classList.add('on');
   var letters=w.split('').filter(function(ch){return /[\p{L}\p{N}]/u.test(ch)});
-  var names=letters.map(function(c){return (window.FR_LNAMES&&FR_LNAMES[c.toLowerCase()])||c});
   activeStatus('🔤 '+letters.join(' '));
-  /* prewarm all letter audio in parallel so the rhythm is even */
-  if(window.EdgeTTS&&EdgeTTS.audio)names.forEach(function(t){try{EdgeTTS.audio(t,'fr').catch(function(){})}catch(e){}});
-  var li=0;
-  function spNext(){
+  /* one utterance: spaced commas make Edge read correct French letter names with clear pauses (zeek-style) */
+  var spellTxt=letters.join(' , ');
+  var pr=window.EdgeTTS?EdgeTTS.play(spellTxt,'fr'):Promise.resolve();
+  Promise.resolve(pr).catch(function(){}).then(function(){
    if(run!==playback.run)return;
-   if(li>=names.length){
-    setTimeout(function(){
-     if(run!==playback.run)return;
-     speakText(w,lang).then(function(){el.classList.remove('on')});
-    },420);
-    return;
-   }
-   var txt=names[li++];
-   var pr=window.EdgeTTS?EdgeTTS.play(txt,'fr'):Promise.resolve();
-   Promise.resolve(pr).catch(function(){}).then(function(){
+   setTimeout(function(){
     if(run!==playback.run)return;
-    setTimeout(spNext,520);
-   });
-  }
-  spNext();
+    speakText(w,lang).then(function(){el.classList.remove('on')});
+   },500);
+  });
   return;
  }
  /* single tap (after delay to detect double): loop the word */
