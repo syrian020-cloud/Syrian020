@@ -745,9 +745,20 @@ function renderLessonView(v){
  h+='<div class="row" style="margin:6px 0"><button class="btn main" onclick="openAddSents(\''+ls.id+'\')">＋ '+T('إضافة عبارات','Ajouter des phrases','Add sentences')+'</button></div>';
  if(ls.quiz){
   h+=(ls.questions||[]).map(function(q,qi){
-   var ui=uiLang();
-   var qt=q.q[ui]||q.q.fr||q.q.ar||'';
-   return '<div class="sent"><div class="langline" dir="auto" style="margin:3px 0"><span style="flex:0">❓</span><span style="flex:1">'+esc(qt)+'</span></div></div>';
+   function qline(txt,lang){
+    if(!txt)return '';
+    return '<div class="langline" dir="auto" style="display:flex;align-items:flex-start;gap:7px;margin:3px 0">'+
+     '<span class="flagloop" style="flex:0;cursor:pointer;font-size:1.05rem;padding:1px 3px;border-radius:7px" onclick="loopLine(\'q'+ls.id+qi+lang+'\',this.dataset.t,\''+lang+'\',this)" data-t="'+esc(txt)+'">'+(lang==='fr'?'🇫🇷':lang==='en'?'🇺🇸':'🇸🇾')+'</span>'+
+     '<span style="flex:1">'+esc(txt)+'</span></div>';
+   }
+   var cor=(q.answers||[]).filter(function(a){return a.correct})[0];
+   var out='<div class="sent"><div style="font-weight:800;color:#f87171;margin:4px 0 2px">❓</div>'+
+    qline(q.q.fr,'fr')+qline(q.q.en,'en')+qline(q.q.ar,'ar');
+   if(cor){
+    out+='<div class="small" style="color:var(--mint);font-weight:700;margin:5px 0 1px">✓ '+T('الإجابة الصحيحة','Bonne réponse','Correct answer')+'</div>'+
+     qline(cor.t.fr,'fr')+qline(cor.t.en,'en')+qline(cor.t.ar,'ar');
+   }
+   return out+'</div>';
   }).join('');
  }else{
   h+=sentsHtml(ls.sents,ls.tr,ls.id);
@@ -2801,7 +2812,8 @@ function renderQuiz(){
  }
  var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="quizState=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">🎯 '+esc(g.ls.name)+'</h3></div>'+
  '<div class="small" style="text-align:center">'+(g.idx+1)+' / '+total+' — ⭐ '+g.score+'</div><div class="bar" style="margin:6px 0"><i style="width:'+Math.round(g.idx/total*100)+'%"></i></div>';
- h+='<div class="card" style="padding:14px"><div dir="auto" style="font-size:1.1rem;font-weight:700;text-align:center;margin:8px 0">'+esc(quizTxt(q.q))+'</div>';
+ var qloop=q.q.fr||quizTxt(q.q);
+ h+='<div class="card" style="padding:14px"><div class="row" style="justify-content:center;margin:4px 0"><button class="btn pink" onclick="loopSpeak(\'qzloop\','+jsq(qloop)+',\'fr\')">🇫🇷🔁</button><button class="btn" onclick="speakText('+jsq(qloop)+',\'fr\')">🔊</button><button class="btn" onclick="speakSlowText('+jsq(qloop)+',\'fr\')">🐢</button></div><div dir="auto" style="font-size:1.1rem;font-weight:700;text-align:center;margin:8px 0">'+esc(quizTxt(q.q))+'</div>';
  q._shuffled.forEach(function(a,ai){
   h+='<button class="btn" style="display:block;width:100%;margin:6px 0;text-align:center" dir="auto" onclick="quizPick(this,'+ai+')">'+esc(quizTxt(a.t))+'</button>';
  });
