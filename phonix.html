@@ -707,7 +707,7 @@ function renderFolderView(v){
  var f=d.folders.filter(function(x){return x.id===textState.folder})[0];
  if(!f){textState.folder=null;libRender();return}
  var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="textState.folder=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">📁 '+esc(f.name)+'</h3><button class="btn main" style="flex:0;padding:4px 10px" onclick="addLesson(\''+f.id+'\')">＋ '+T('درس','Leçon','Lesson')+'</button><button class="btn" style="flex:0;padding:4px 10px" onclick="toggleImportBox()">📥 '+T('لصق','Coller','Paste')+'</button></div>'+
- '<div id="importBox" style="display:none"><div class="row" style="align-items:center;margin:4px 0"><span class="small" style="flex:1">'+T('الصق دروساً بصيغة النموذج — كل ### درس يصبح درساً مستقلاً','Colle des leçons au format modèle','Paste lessons in template format')+'</span><button class="iconbtn" onclick="copyTemplate(this)">📋 '+T('نموذج','modèle','template')+'</button></div><textarea class="field" id="importText" rows="6" dir="auto" placeholder="### الدرس 1: ..."></textarea><div class="row" style="margin-top:4px"><button class="btn main" onclick="importLessons(\''+f.id+'\')">✓ '+T('استيراد الدروس','Importer','Import lessons')+'</button></div></div>';
+ '<div id="importBox" style="display:none"><div class="row" style="align-items:center;margin:4px 0"><span class="small" style="flex:1">'+T('الصق دروساً بصيغة النموذج — كل ### درس يصبح درساً مستقلاً','Colle des leçons au format modèle','Paste lessons in template format')+'</span><button class="iconbtn" onclick="copyTemplate(this)">📋 '+T('نموذج','modèle','template')+'</button><button class="iconbtn" onclick="showTemplate(this)">👁</button></div><textarea class="field" id="importText" rows="6" dir="auto" placeholder="### الدرس 1: ..."></textarea><div class="row" style="margin-top:4px"><button class="btn main" onclick="importLessons(\''+f.id+'\')">✓ '+T('استيراد الدروس','Importer','Import lessons')+'</button></div></div>';
  h+='<div class="tilegrid">';
  (f.lessons||[]).forEach(function(ls){
   h+='<div class="tile" onclick="openLesson(\''+ls.id+'\')"><button class="tdot" onclick="dotMenu(event,\'lesson\',\''+ls.id+'\')">⋮</button><span class="tic">📝</span><span class="tnm">'+esc(ls.name)+'</span><div class="tcnt">'+ls.sents.length+' '+T('عبارة','phrases','sentences')+'</div></div>';
@@ -740,7 +740,7 @@ function renderLessonView(v){
  var h='<div class="row" style="align-items:center"><button class="iconbtn" onclick="textState.lesson=null;libRender()">‹</button><h3 style="flex:1;margin:4px 0">📝 '+esc(ls.name)+'</h3><button class="iconbtn" style="flex:0" onclick="dotMenu(event,\'lesson\',\''+ls.id+'\')">⋮</button></div>';
  h+='<div class="row" style="margin:6px 0;flex-wrap:wrap"><button class="btn pink" onclick="listenAllLesson(\''+ls.id+'\')">🔁 '+T('استمع','Écouter','Listen')+'</button><button class="btn" onclick="startLG(\''+ls.id+'\',\'dictee\')">🎧✍️ '+T('إملاء','Dictée','Dictation')+'</button><button class="btn" onclick="startLG(\''+ls.id+'\',\'order\')">🔀 '+T('رتب','Ordre','Order')+'</button><button class="btn" onclick="startLG(\''+ls.id+'\',\'mcq\')">🎯 '+T('ترجمة','Traduction','Translation')+'</button></div>';
  h+='<div class="row" style="margin:6px 0"><button class="btn main" onclick="toggleAddSents()">＋ '+T('إضافة عبارات','Ajouter des phrases','Add sentences')+'</button></div>';
- h+='<div id="addSentsBox" style="display:none"><div class="row" style="align-items:center;margin-bottom:4px"><span class="small" style="flex:1">'+T('نموذج: 🇫🇷 fr 🇺🇸 en 🇸🇾 ar','Format : 🇫🇷🇺🇸🇸🇾','Format: 🇫🇷🇺🇸🇸🇾')+'</span><button class="iconbtn" onclick="copyTemplate(this)">📋 '+T('نموذج','modèle','template')+'</button></div><textarea class="field" id="addSentsText" rows="4" dir="auto" placeholder="'+T('الصق عبارات هنا — كل سطر عبارة. يدعم صيغة: 🇫🇷 فرنسي 🇺🇸 إنجليزي 🇸🇾 عربي','Colle les phrases — une par ligne','Paste sentences — one per line')+'"></textarea><div class="row"><button class="btn main" onclick="addSentsToLesson(\''+ls.id+'\')">✓ '+T('أضف للدرس','Ajouter','Add')+'</button></div></div>';
+ h+='<div id="addSentsBox" style="display:none"><div class="row" style="align-items:center;margin-bottom:4px"><span class="small" style="flex:1">'+T('نموذج: 🇫🇷 fr 🇺🇸 en 🇸🇾 ar','Format : 🇫🇷🇺🇸🇸🇾','Format: 🇫🇷🇺🇸🇸🇾')+'</span><button class="iconbtn" onclick="copyTemplate(this)">📋 '+T('نموذج','modèle','template')+'</button><button class="iconbtn" onclick="showTemplate(this)">👁</button></div><textarea class="field" id="addSentsText" rows="4" dir="auto" placeholder="'+T('الصق عبارات هنا — كل سطر عبارة. يدعم صيغة: 🇫🇷 فرنسي 🇺🇸 إنجليزي 🇸🇾 عربي','Colle les phrases — une par ligne','Paste sentences — one per line')+'"></textarea><div class="row"><button class="btn main" onclick="addSentsToLesson(\''+ls.id+'\')">✓ '+T('أضف للدرس','Ajouter','Add')+'</button></div></div>';
  h+=sentsHtml(ls.sents,ls.tr,ls.id);
  v.innerHTML=h;
 }
@@ -830,35 +830,18 @@ window.addSentsToLesson=function(id){
  var d=loadData(),ls=null;
  d.folders.forEach(function(f){(f.lessons||[]).forEach(function(x){if(x.id===id)ls=x})});
  if(!ls)return;
- var lines=txt.split(/\n+/).map(function(x){return x.trim()}).filter(Boolean);
- var added=0,plain=[];
- lines.forEach(function(ln){
-  var m=ln.match(/🇫🇷\s*(.+?)\s*🇺🇸\s*(.+?)\s*🇸🇾\s*(.+)/);
-  if(m){ls.sents.push({src:m[1].trim(),tr:m[3].trim()+' — '+m[2].trim(),sl:'fr'});added++}
-  else if(ln.match(/🇫🇷\s*(.+?)\s*🇸🇾\s*(.+)/)){
-   var m2=ln.match(/🇫🇷\s*(.+?)\s*🇸🇾\s*(.+)/);
-   ls.sents.push({src:m2[1].trim(),tr:m2[2].trim(),sl:'fr'});added++;
-  }
-  else{
-   var nh=ln.match(/^(\d+)\\?\.\s+(.{2,60})$/);
-   if(nh&&!/🇫🇷|🇺🇸|🇸🇾/.test(ln)&&/[\u0600-\u06FF]/.test(nh[2])&&!/[A-Za-zÀ-ÿ]/.test(nh[2])){
-    ls.sents.push({sec:nh[1]+'. '+nh[2].replace(/\\/g,'').trim()});added++;
-   }
-   else plain.push(ln);
-  }
+ var parsed=parseLessonsText(txt);
+ var added=0;
+ parsed.forEach(function(pl){
+  pl.sents.forEach(function(sn){ls.sents.push(sn);added++});
  });
- /* plain lines: treat as French, translate to Arabic in background */
- plain.forEach(function(ln){
-  if(!/[A-Za-zÀ-ÿ]/.test(ln))return;
-  var sn={src:ln,tr:'',sl:'fr'};
-  ls.sents.push(sn);added++;
- });
+ if(!added){toast(T('لم أجد عبارات — استعمل النموذج','Aucune phrase','No sentences found'));return}
  saveData(d);
- toast('✓ '+added+' '+T('عبارة أضيفت','ajoutées','added'));
+ toast('✓ '+added+' '+T('أضيفت','ajoutées','added'));
  libRender();
  /* background translation of untranslated lines */
  ls.sents.forEach(function(sn){
-  if(sn.tr||!sn.src)return;
+  if(!sn.src||sn.tr)return;
   translateText(sn.src,'auto','ar').then(function(tr){
    if(!tr)return;
    var d2=loadData();
@@ -944,8 +927,19 @@ window.deleteItem=function(kind,id){
  saveData(d);libRender();
  toast('✓ '+T('حُذف','Supprimé','Deleted'));
 };
+window.TEMPLATE_TEXT='### الدرس 1: العنوان هنا\n\n### 1. اسم الموقف الأول\n\n🇫🇷  🇺🇸  🇸🇾 \n\n🇫🇷  🇺🇸  🇸🇾 \n\n### 2. اسم الموقف الثاني\n\n🇫🇷  🇺🇸  🇸🇾 \n\n🇫🇷  🇺🇸  🇸🇾 \n';
+window.showTemplate=function(btn){
+ var ex=document.getElementById('tplView');
+ if(ex){ex.remove();return}
+ var d=document.createElement('pre');
+ d.id='tplView';
+ d.dir='auto';
+ d.style.cssText='white-space:pre-wrap;background:#0e1230;border:1px solid #8b5cf655;border-radius:10px;padding:10px;font-size:.82rem;margin:4px 0;color:#c4b5fd;user-select:text';
+ d.textContent=TEMPLATE_TEXT;
+ btn.parentNode.parentNode.insertBefore(d,btn.parentNode.nextSibling);
+};
 window.copyTemplate=function(btn){
- copySentText('### الدرس 1: العنوان هنا\n\n### 1. اسم الموقف الأول\n\n🇫🇷  🇺🇸  🇸🇾 \n\n🇫🇷  🇺🇸  🇸🇾 \n\n### 2. اسم الموقف الثاني\n\n🇫🇷  🇺🇸  🇸🇾 \n\n🇫🇷  🇺🇸  🇸🇾 \n',btn);
+ copySentText(TEMPLATE_TEXT,btn);
 };
 window.copySentText=function(t,btn){
  function done(){toast('✓ '+T('نُسخ','Copié','Copied'))}
