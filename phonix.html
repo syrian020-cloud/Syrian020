@@ -544,26 +544,34 @@ async function getTextWP(url){
  if(!res.ok)throw new Error('AI failed');
  return res.text();
 }
+function wpCacheKey(word,lang){
+ var x=(lang||'fr')+'|'+String(word||'').toLowerCase(),h=0;
+ for(var i=0;i<x.length;i++)h=((h<<5)-h+x.charCodeAt(i))|0;
+ return 'phonix_worddetail_v1_'+h+'_'+x.length;
+}
 function cacheWordDetail(word,lang,data){
- try{localStorage.setItem('phonix_worddetail_v1_'+(lang||'fr')+'_'+word.toLowerCase(),JSON.stringify(data))}catch(e){}
+ try{localStorage.setItem(wpCacheKey(word,lang),JSON.stringify(data))}catch(e){}
 }
 function cachedWordDetail(word,lang){
- try{var x=localStorage.getItem('phonix_worddetail_v1_'+(lang||'fr')+'_'+word.toLowerCase());return x?JSON.parse(x):null}catch(e){return null}
+ try{var x=localStorage.getItem(wpCacheKey(word,lang));return x?JSON.parse(x):null}catch(e){return null}
 }
 async function generateWordDetailAI(word,lang){
  var cached=cachedWordDetail(word,lang);
  if(cached&&cached.word)return cached;
  var shape='{"word":{"fr":"","ar":"","en":""},"type":"","meaning":{"fr":"","ar":"","en":""},"notes":[{"fr":"","ar":"","en":""}],"phrases":[{"fr":"","ar":"","en":""}],"conjugations":[{"tense":"présent","items":[{"form":"","phrase":{"fr":"","ar":"","en":""}}]}]}';
- var rules='Create a practical French-learning card for the selected word "'+word+'". Return ONLY valid JSON in exactly this shape: '+shape+'. ar must be natural Syrian colloquial Arabic. en is English. fr is natural French used in France. Include 6 very common daily-life phrases used in France. Include useful notes for gender/plural/register when relevant. If the word is a verb include exactly 3 tenses: présent, passé composé, futur proche, each with 3 common conjugated forms and one short daily phrase per form. If not a verb use conjugations: []. Never mix languages in one field. Probable language: '+(lang||'auto')+'.';
+ var rules='Create a practical French-learning card for the selected word, expression, or full phrase "'+word+'". Return ONLY valid JSON in exactly this shape: '+shape+'. ar must be natural Syrian colloquial Arabic. en is English. fr is natural French used in France. Include 6 very common daily-life phrases used in France. Include useful notes for gender/plural/register when relevant. If the selected text is exactly one verb or one verb infinitive, include exactly 3 tenses: présent, passé composé, futur proche, each with 3 common conjugated forms and one short daily phrase per form. If it is a longer expression or not a verb, use conjugations: [] and focus on explaining the whole selected text. Never mix languages in one field. Probable language: '+(lang||'auto')+'.';
  var err=null;
  try{
-  var text=await getTextWP('https://text.pollinations.ai/'+encodeURIComponent(rules));
-  var out=normalizeWordDetail(JSON.parse(extractJsonTextWP(text)),word);
-  if(out.phrases.length||wpHasTri(out.meaning)){cacheWordDetail(word,lang,out);return out}
+  var getUrl='https://text.pollinations.ai/'+encodeURIComponent(rules);
+  if(getUrl.length<7000){
+   var text=await getTextWP(getUrl);
+   var out=normalizeWordDetail(JSON.parse(extractJsonTextWP(text)),word);
+   if(out.phrases.length||wpHasTri(out.meaning)){cacheWordDetail(word,lang,out);return out}
+  }
  }catch(e){err=e}
  try{
   var system=rules;
-  var user='الكلمة المحددة: '+word+'\nلغة الكلمة غالباً: '+(lang||'auto');
+  var user='النص المحدد: '+word+'\nلغة النص غالباً: '+(lang||'auto');
   var payload={model:'openai',jsonMode:true,temperature:0.25,messages:[{role:'system',content:system},{role:'user',content:user}]};
   var data=await postJsonWP('https://text.pollinations.ai/openai',payload);
   var content=data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
@@ -582,7 +590,7 @@ function wpTriplet(x,key){
 }
 window.openWordClipart=function(word){window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent((word||'')+' clipart'),'_blank')};
 window.openWordPage=function(word,lang){
- word=String(word||'').trim().replace(/^[\s.,;:!?؟،«»"“”'’‘()\[\]{}…_-]+|[\s.,;:!?؟،«»"“”'’‘()\[\]{}…_-]+$/g,'');
+ word=String(word||'').replace(/\s+/g,' ').trim().replace(/^[\s.,;:!?؟،«»"“”'’‘()\[\]{}…_-]+|[\s.,;:!?؟،«»"“”'’‘()\[\]{}…_-]+$/g,'');
  if(!word)return;
  stopAll();
  wordDetailState={word:word,lang:lang||detectLang(word),loading:true,error:'',data:null};
@@ -602,9 +610,9 @@ function renderWordPage(){
  var old=document.getElementById('wordpage');if(old)old.remove();
  var st=wordDetailState;if(!st)return;
  var pg=document.createElement('div');pg.id='wordpage';pg.className='wordpage';
- var h='<div class="wphead"><button class="hdrbtn" onclick="closeWordPage()">‹</button><div class="wpword"><small>'+T('صفحة الكلمة','Page du mot','Word page')+'</small><b>'+esc(st.word)+'</b></div><button class="hdrbtn" title="LOOP" onclick="loopLine(\'wpword\',this.dataset.t,\''+st.lang+'\',this)" data-t="'+esc(st.word)+'">🔁</button><button class="hdrbtn" title="Google Clipart" data-word="'+esc(st.word)+'" onclick="openWordClipart(this.dataset.word)">🖼</button></div>';
+ var h='<div class="wphead"><button class="hdrbtn" onclick="closeWordPage()">‹</button><div class="wpword"><small>'+T('صفحة التحديد','Page de sélection','Selection page')+'</small><b>'+esc(st.word)+'</b></div><button class="hdrbtn" title="LOOP" onclick="loopLine(\'wpword\',this.dataset.t,\''+st.lang+'\',this)" data-t="'+esc(st.word)+'">🔁</button><button class="hdrbtn" title="Google Clipart" data-word="'+esc(st.word)+'" onclick="openWordClipart(this.dataset.word)">🖼</button></div>';
  if(st.loading){
-  h+='<div class="wpsec wpmissing"><div class="wpspin"></div><div>'+T('يولّد كل شيء حول الكلمة…','Génération de tout autour du mot…','Generating everything about the word…')+'</div><div class="small" style="margin-top:6px">'+T('المعنى، العبارات، التصريف','Sens, phrases, conjugaison','Meaning, phrases, conjugation')+'</div></div>';
+  h+='<div class="wpsec wpmissing"><div class="wpspin"></div><div>'+T('يولّد كل شيء حول النص المحدد…','Génération autour du texte sélectionné…','Generating everything about the selected text…')+'</div><div class="small" style="margin-top:6px">'+T('المعنى، العبارات، التصريف','Sens, phrases, conjugaison','Meaning, phrases, conjugation')+'</div></div>';
  }else if(st.error){
   h+='<div class="wpsec wpmissing">'+esc(st.error)+'<div style="margin-top:12px"><button class="btn main" onclick="retryWordDetail()">↻ '+T('إعادة المحاولة','Réessayer','Retry')+'</button></div></div>';
  }else if(st.data){
@@ -626,8 +634,8 @@ function renderWordPage(){
  document.body.appendChild(pg);
 }
 function validSelectedWord(x){
- x=String(x||'').trim();
- return x.length>0&&x.length<42&&/^[\p{L}\p{N}]+(?:[’'\-][\p{L}\p{N}]+)?$/u.test(x);
+ x=String(x||'').replace(/\s+/g,' ').trim();
+ return x.length>0;
 }
 document.addEventListener('selectionchange',function(){
  clearTimeout(wordSelectTimer);
