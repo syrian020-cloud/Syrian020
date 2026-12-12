@@ -455,9 +455,10 @@ window.tapWord=function(el,ev){
     return;
    }
    var txt=seq[li++];
-   speakText(txt,'fr').then(function(){
+   var pr=window.EdgeTTS?EdgeTTS.play(txt,'fr',null,-20):Promise.resolve();
+   Promise.resolve(pr).catch(function(){}).then(function(){
     if(run!==playback.run)return;
-    setTimeout(spNext,110);
+    setTimeout(spNext,280);
    });
   }
   spNext();
@@ -2315,7 +2316,7 @@ function wTapWord(el,ev){
  },360)};
 }
 window._wspellT=null;
-window.FR_LNAMES={a:'a',b:'bé',c:'cé',d:'dé',e:'e',f:'effe',g:'jé',h:'ache',i:'i',j:'ji',k:'ka',l:'elle',m:'emme',n:'enne',o:'o',p:'pé',q:'qu',r:'aire',s:'esse',t:'té',u:'u',v:'vé',w:'double vé',x:'ixe',y:'i grec',z:'zède','à':'a accent grave','â':'a accent circonflexe','é':'e accent aigu','è':'e accent grave','ê':'e accent circonflexe','ë':'e tréma','î':'i accent circonflexe','ï':'i tréma','ô':'o accent circonflexe','ù':'u accent grave','û':'u accent circonflexe','ü':'u tréma','ç':'c cédille','æ':'æ','œ':'œ'};
+window.FR_LNAMES={a:'a',b:'bé',c:'cé',d:'dé',e:'e',f:'effe',g:'gé',h:'ache',i:'i',j:'ji',k:'ka',l:'elle',m:'emme',n:'enne',o:'o',p:'pé',q:'cu',r:'erre',s:'esse',t:'té',u:'u',v:'vé',w:'double vé',x:'ixe',y:'i grec',z:'zède','à':'a','â':'a','é':'é','è':'è','ê':'é','ë':'é','î':'i','ï':'i','ô':'o','ù':'u','û':'u','ü':'u','ç':'cé','æ':'é','œ':'é'};
 window.wSpellAloud=function(i,btn,useNames){
  var w=(window.VOCAB_DATA||[])[i];
  if(!w)return;
