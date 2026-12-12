@@ -2817,7 +2817,10 @@ function renderQuiz(){
  var qloop=q.q.fr||quizTxt(q.q);
  h+='<div class="card" style="padding:14px"><div class="row" style="justify-content:center;margin:4px 0"><button class="btn pink" onclick="loopSpeak(\'qzloop\','+jsq(qloop)+',\'fr\')">🇫🇷🔁</button><button class="btn" onclick="speakText('+jsq(qloop)+',\'fr\')">🔊</button><button class="btn" onclick="speakSlowText('+jsq(qloop)+',\'fr\')">🐢</button></div><div dir="auto" style="font-size:1.1rem;font-weight:700;text-align:center;margin:8px 0">'+esc(quizTxt(q.q))+'</div>';
  q._shuffled.forEach(function(a,ai){
-  h+='<button class="btn" style="display:block;width:100%;margin:6px 0;text-align:center" dir="auto" onclick="quizPick(this,'+ai+')">'+esc(quizTxt(a.t))+'</button>';
+  var afr=(a.t&&(a.t.fr||a.t.ar||a.t.en))||'';
+  h+='<div class="row" style="align-items:center;gap:6px;margin:6px 0">'+
+   '<button class="btn" style="flex:1;text-align:center;margin:0" dir="auto" onclick="quizPick(this,'+ai+')">'+esc(quizTxt(a.t))+'</button>'+
+   '<button class="iconbtn" style="flex:0" onclick="event.stopPropagation();loopLine(\'qza'+g.idx+'_'+ai+'\',this.dataset.t,\'fr\',this)" data-t="'+esc(afr)+'">🔁</button></div>';
  });
  h+='<div id="quizfeed" style="min-height:24px;text-align:center;margin-top:6px"></div></div>';
  v.innerHTML=h;
