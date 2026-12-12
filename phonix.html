@@ -357,6 +357,11 @@ function activeStatus(m){$('#statusbar').textContent=m||''}
 
 /* playback */
 var playback={run:0,loopKey:''};
+/* one-time repair: old slow-loop bug stuck edge_rate_* at -45 in localStorage */
+if(!localStorage.getItem('phonix_ratefix1')){
+ ['fr','ar','en'].forEach(function(l){if(localStorage.getItem('edge_rate_'+l)==='-45')localStorage.removeItem('edge_rate_'+l)});
+ localStorage.setItem('phonix_ratefix1','1');
+}
 function stopAll(){if(playback._rateRestore)try{playback._rateRestore()}catch(e){}playback.run++;playback.loopKey='';if(window.EdgeTTS&&EdgeTTS.stop)try{EdgeTTS.stop()}catch(e){}$$('.wtap.on').forEach(function(x){x.classList.remove('on')});$$('.iconbtn.on').forEach(function(x){x.classList.remove('on')});activeStatus('')}
 function speakText(text,lang,run){
  return new Promise(function(res){
@@ -364,23 +369,12 @@ function speakText(text,lang,run){
   EdgeTTS.play(text,lang||'fr').then(res).catch(function(){res()});
  });
 }
-/* slow-rate speech for letter-by-letter alphabet work */
+/* slow-rate speech — explicit rate override, never touches the saved rate */
 function speakSlowText(text,lang){
  lang=lang||'fr';
- var lk='edge_rate_'+lang;
- var old=localStorage.getItem(lk);
- localStorage.setItem(lk,'-45');
- var done=false;
- function restore(){
-  if(done)return;done=true;
-  if(playback._rateRestore===restore)playback._rateRestore=null;
-  if(old==null)localStorage.removeItem(lk);else localStorage.setItem(lk,old);
- }
- if(playback._rateRestore)try{playback._rateRestore()}catch(e){}
- playback._rateRestore=restore;
  return new Promise(function(res){
-  if(!window.EdgeTTS){restore();res();return}
-  EdgeTTS.play(text,lang).then(function(){restore();res()}).catch(function(){restore();res()});
+  if(!window.EdgeTTS){res();return}
+  EdgeTTS.play(text,lang,null,-45).then(function(){res()}).catch(function(){res()});
  });
 }
 /* loop a text slowly */

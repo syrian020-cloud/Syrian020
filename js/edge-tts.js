@@ -298,11 +298,12 @@
   var TTS_LOCALE = { ar: 'ar-SA', en: 'en-US', fr: 'fr-FR', zh: 'zh-CN', pt: 'pt-BR',
     he: 'he-IL', fa: 'fa-IR', ur: 'ur-PK', sw: 'sw-TZ', id: 'id-ID', hi: 'hi-IN' };
   var curTts = false;
-  function nativeSpeak(text, lang) {
+  function nativeSpeak(text, lang, rateOvr) {
     var tp = ttsPlugin();
     if (!tp) return Promise.reject(new Error('no device TTS'));
     var loc = TTS_LOCALE[lang] || (lang || 'fr');
     var rate = Math.max(0.5, Math.min(2, api.speed || 1));
+    if (rateOvr != null) rate = Math.max(0.5, Math.min(2, rate * (1 + rateOvr / 100)));
     curTts = true;
     // speak in sentence-sized chunks so long paragraphs aren't truncated
     var parts = [];
@@ -343,16 +344,18 @@
     return 'file://' + path;
   }
 
-  function fetchAudio(text, lang, voice) {
+  function rateUse(lang, ovr) { return (ovr != null) ? ovr : rateOf(lang); }
+
+  function fetchAudio(text, lang, voice, rateOvr) {
     var p = plugin();
     if (p && !pluginDown) {
       var v = voice || voiceOf(lang);
       // Retry with the default voice — an unknown voice name fails the request
       // and shouldn't mark Edge TTS as down for the whole session.
-      var native = p.speak({ text: text, voice: v, rate: rateOf(lang), lang: localeOf(lang) })
+      var native = p.speak({ text: text, voice: v, rate: rateUse(lang, rateOvr), lang: localeOf(lang) })
         .catch(function (e) {
           if (v === DEFAULT_VOICES[lang]) throw e;
-          return p.speak({ text: text, voice: DEFAULT_VOICES[lang], rate: rateOf(lang), lang: localeOf(lang) });
+          return p.speak({ text: text, voice: DEFAULT_VOICES[lang], rate: rateUse(lang, rateOvr), lang: localeOf(lang) });
         })
         .then(function (r) { return { url: fileUrl(r.path), nativePath: r.path }; });
       // Fallback chain: when the native plugin fails (network to Microsoft
@@ -374,14 +377,14 @@
     if (i >= 0) { cacheOrder.splice(i, 1); cacheOrder.push(key); }
   }
 
-  function audio(text, lang, voice) {
+  function audio(text, lang, voice, rateOvr) {
     lang = lang || 'fr';
     voice = currentVoice(voice || voiceOf(lang));
-    var key = lang + '|' + voice + '|' + rateOf(lang) + '|' + text;
+    var key = lang + '|' + voice + '|' + rateUse(lang, rateOvr) + '|' + text;
     var hit = cache[key];
     if (hit) { touch(key); return Promise.resolve(hit); }
     if (pending[key]) return pending[key];
-    var p = fetchAudio(text, lang, voice).then(function (entry) {
+    var p = fetchAudio(text, lang, voice, rateOvr).then(function (entry) {
       cache[key] = entry;
       cacheOrder.push(key);
       while (cacheOrder.length > CACHE_MAX) {
@@ -445,16 +448,16 @@
     });
   }
 
-  function play(text, lang, voice) {
+  function play(text, lang, voice, rateOvr) {
     // the user's engine choice wins: device voice also applies while online
-    if (engine() === 'device' && ttsPlugin()) return nativeSpeak(text, lang);
+    if (engine() === 'device' && ttsPlugin()) return nativeSpeak(text, lang, rateOvr);
     // offline → straight to the device voice, no network timeouts
-    if (navigator.onLine === false && ttsPlugin()) return nativeSpeak(text, lang);
-    return audio(text, lang, voice).then(function (a) {
+    if (navigator.onLine === false && ttsPlugin()) return nativeSpeak(text, lang, rateOvr);
+    return audio(text, lang, voice, rateOvr).then(function (a) {
       return playEntry(a);
     }).catch(function (e) {
       // every online engine failed → fall back to the device voice
-      return nativeSpeak(text, lang).catch(function () { api.down = true; throw e; });
+      return nativeSpeak(text, lang, rateOvr).catch(function () { api.down = true; throw e; });
     });
   }
 
