@@ -440,28 +440,21 @@ window.tapWord=function(el,ev){
  var last=el._lastTap||0;
  el._lastTap=now;
  if(now-last<400){
-  /* double tap: spell letter names, then say the word once */
+  /* double tap: spell the letters zeek-style — one natural utterance "a c c e n t" — then say the word once */
   stopAll();
   var run=++playback.run;playback.loopKey=null;
   el.classList.add('on');
   var letters=w.split('').filter(function(ch){return /[\p{L}\p{N}]/u.test(ch)});
-  var seq=letters.map(function(c){return (window.FR_LNAMES&&FR_LNAMES[c.toLowerCase()])||c});
-  var li=0;
-  activeStatus('🔤 '+w);
-  function spNext(){
+  var spelled=letters.join(' ');
+  activeStatus('🔤 '+spelled);
+  var pr=window.EdgeTTS?EdgeTTS.play(spelled,'fr',null,-15):Promise.resolve();
+  Promise.resolve(pr).catch(function(){}).then(function(){
    if(run!==playback.run)return;
-   if(li>=seq.length){
-    speakText(w,lang).then(function(){el.classList.remove('on')});
-    return;
-   }
-   var txt=seq[li++];
-   var pr=window.EdgeTTS?EdgeTTS.play(txt,'fr',null,-20):Promise.resolve();
-   Promise.resolve(pr).catch(function(){}).then(function(){
+   setTimeout(function(){
     if(run!==playback.run)return;
-    setTimeout(spNext,280);
-   });
-  }
-  spNext();
+    speakText(w,lang).then(function(){el.classList.remove('on')});
+   },350);
+  });
   return;
  }
  /* single tap (after delay to detect double): loop the word */
