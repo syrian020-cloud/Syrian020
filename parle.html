@@ -1112,7 +1112,7 @@ function renderVidSubs(){
     var mainFlag=sg.flag||'🇫🇷';
     var mainLang=trLangOf(mainFlag);
     rows+='<div style="display:flex;align-items:flex-start;gap:6px">'+
-     '<button class="flagbtn" onclick="event.stopPropagation();flagLoop(this,this.dataset.t,this.dataset.l)" data-t="'+esc(sg.text)+'" data-l="'+mainLang+'">'+mainFlag+'</button>'+
+     '<button class="flagbtn" onclick="event.stopPropagation();flagLoop(this,this.dataset.t,this.dataset.l)" data-t="'+esc(sg.text)+'" data-l="'+mainLang+'">'+esc(mainFlag)+'</button>'+
      '<span dir="auto" style="flex:1;font-size:.92rem;line-height:1.5;min-width:0;word-wrap:break-word;overflow-wrap:anywhere">'+esc(sg.text)+'</span></div>';
     /* translation rows: each flag loops its own language */
     if(sg.tr){
@@ -1123,7 +1123,7 @@ function renderVidSubs(){
         var lang=trLangOf(flag);
         var clean=tl.replace(/^[🇫🇷🇸🇾🇺🇸🇬🇧🇩🇪🇪🇸🇮🇹🇹🇷🇷🇺🇵🇹\u200d\ufe0f]+\s*/u,'');
         rows+='<div style="display:flex;align-items:flex-start;gap:6px;margin-top:3px">'+
-         '<button class="flagbtn" onclick="event.stopPropagation();flagLoop(this,this.dataset.t,this.dataset.l)" data-t="'+esc(clean)+'" data-l="'+lang+'">'+flag+'</button>'+
+         '<button class="flagbtn" onclick="event.stopPropagation();flagLoop(this,this.dataset.t,this.dataset.l)" data-t="'+esc(clean)+'" data-l="'+lang+'">'+esc(flag)+'</button>'+
          '<span dir="auto" style="flex:1;color:#7dd3fc;font-size:.85rem;line-height:1.5;min-width:0;word-wrap:break-word;overflow-wrap:anywhere">'+esc(clean)+'</span></div>';
       });
     }
