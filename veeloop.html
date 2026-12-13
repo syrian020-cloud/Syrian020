@@ -2194,7 +2194,7 @@ function remapLessonNotes(oldLesson,newLesson){
  var oldLines=allLines(oldLesson),newLines=allLines(newLesson),used={},kept={},sameCount=oldLines.length===newLines.length;
  function fp(line){return lineLangs(line).slice().sort().map(function(l){return line[l]}).map(norm).join('|')}
  function fpFull(line){return norm(line.speaker)+'|'+fp(line)}
- function take(nl,match){used[match.id]=1;if(db.notes[match.id])kept[nl.id]=db.notes[match.id]}
+ function take(nl,match){used[match.id]=1;if(db.notes[match.id])kept[nl.id]=db.notes[match.id];if(match.t!=null)nl.t=match.t}
  newLines.forEach(function(nl,i){
   var match=null,key=fpFull(nl);
   for(var j=0;j<oldLines.length;j++)if(!used[oldLines[j].id]&&fpFull(oldLines[j])===key){match=oldLines[j];break}
@@ -2225,7 +2225,7 @@ function lessonSheet(existing){
   var typed=readCharEditors(),raw=$('#raw').value.trim(),name=$('#lessonName').value.trim();
   if(!raw){toast('الصق المحادثة أولاً');return}
   var nl=makeLesson(raw,name,typed,folderId);
-  if(existing){nl.id=existing.id;nl.created=existing.created;remapLessonNotes(existing,nl);db.lessons=db.lessons.map(function(x){return x.id===existing.id?nl:x});state.lessonId=nl.id}
+  if(existing){nl.id=existing.id;nl.created=existing.created;if(existing.vpath)nl.vpath=existing.vpath;if(existing.vmime)nl.vmime=existing.vmime;remapLessonNotes(existing,nl);db.lessons=db.lessons.map(function(x){return x.id===existing.id?nl:x});state.lessonId=nl.id}
   else{db.lessons.push(nl);state.lessonId=nl.id}
   if(!save())return;closeSheet();state.view='lesson';render();toast('انحفظت المحادثة');
   if(pendingVid)attachVideo(nl,pendingVid);
