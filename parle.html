@@ -496,14 +496,19 @@ window.saveLesson=function(editFid, editLid){
   var fid=$('newlfolder').value;
   var lg=$('newllang').value;
   var d=loadData();
+  var oldLesson=null;
   if(editFid && editLid){
     var ef=findFolder(d,editFid);
-    if(ef) ef.lessons=ef.lessons.filter(function(l){return l.id!==editLid});
+    if(ef){
+      oldLesson=ef.lessons.filter(function(l){return l.id===editLid})[0]||null;
+      ef.lessons=ef.lessons.filter(function(l){return l.id!==editLid});
+    }
   }
   var nm=($('newlname').value||'').trim();
   if(!nm) nm=t.split(/\s+/).slice(0,4).join(' ');
+  var nl=Object.assign({},oldLesson||{},{id:editLid||('l'+Date.now()),name:nm,text:t,lang:lg});
   d.folders.forEach(function(f){
-    if(f.id===fid) f.lessons.push({id:editLid||('l'+Date.now()), name:nm, text:t, lang:lg});
+    if(f.id===fid) f.lessons.push(nl);
   });
   saveData(d);
   closeSheet();
