@@ -286,8 +286,10 @@ function renderPlay(){
   play={idx:idx,item:item,attempts:0,revealed:false,done:false,mode:'kb',wrongTries:0};
   var inCh=Math.floor(idx/CH_SIZE);
   var h='<div class="backbar"><button class="iconbtn" onclick="go(\''+(view.params.daily?'home':'chapter')+(view.params.daily?'':'\',{ch:'+inCh+'}')+'\')">‹</button>'
-   +'<div class="t">'+t.sentence+' '+(idx+1)+'</div>'
-   +(view.params.daily?'<span class="chip" style="margin:0 0 0 auto">'+t.daily+'</span>':'')
+   +'<button class="iconbtn" onclick="navSent(-1)"'+(idx===0?' disabled style="opacity:.3"':'')+'>⏮</button>'
+   +'<div class="t" style="flex:1;text-align:center">'+t.sentence+' '+(idx+1)+'</div>'
+   +'<button class="iconbtn" onclick="navSent(1)"'+(idx>=DATA.length-1?' disabled style="opacity:.3"':'')+'>⏭</button>'
+   +(view.params.daily?'<span class="chip" style="margin:0">'+t.daily+'</span>':'')
    +'</div>';
   h+='<div class="card">';
   h+='<div style="display:flex;gap:8px;margin-bottom:10px">'
@@ -427,6 +429,12 @@ function checkAnswer(){
   }
 }
 window.checkAnswer=checkAnswer;
+function navSent(d){
+  var ni=play.idx+d;
+  if(ni<0||ni>=DATA.length)return;
+  go('play',{idx:ni,daily:view.params.daily});
+}
+window.navSent=navSent;
 function nextIdx(){
   var c=Math.floor(play.idx/CH_SIZE);
   var end=Math.min((c+1)*CH_SIZE,DATA.length);
