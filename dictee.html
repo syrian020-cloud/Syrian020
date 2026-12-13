@@ -134,13 +134,7 @@ function bumpStreak(){
   st.lastDay=t;save();
 }
 function totalStars(){var n=0;for(var k in st.stars)n+=st.stars[k];return n}
-function chUnlocked(ci){
-  if(ci===0)return true;
-  for(var i=(ci-1)*CH_SIZE;i<Math.min(ci*CH_SIZE,DATA.length);i++){
-    if(!st.stars[i])return false;
-  }
-  return true;
-}
+function chUnlocked(ci){return true}
 
 // ---------- audio helpers ----------
 var loopKey=null, loopTimer=null;
