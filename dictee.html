@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Dictée+ — إملاء فرنسي</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+ --bg:#060b18;--card:#111827;--card2:#1a2332;--line:#26314a;--txt:#eef2ff;--dim:#8b96b0;
+ --gold:#f5c518;--mint:#34d399;--red:#f87171;--blue:#60a5fa;--purp:#a78bfa;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-size:16px;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea{font-family:inherit}
+#app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:80px}
+.topbar{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,#0d1526,#060b18);padding:12px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.applogo{font-size:22px;font-weight:800;letter-spacing:.5px}
+.applogo span{color:var(--gold)}
+.stat{display:flex;align-items:center;gap:3px;font-size:13px;font-weight:700;padding:4px 8px;background:var(--card);border-radius:20px;border:1px solid var(--line)}
+.langbtns{margin-inline-start:auto;display:flex;gap:4px}
+.langb{font-size:11px;font-weight:700;padding:4px 7px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+.langb.on{background:var(--gold);color:#111;border-color:var(--gold)}
+.screen{padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.bigbtn{display:block;width:100%;padding:14px;border-radius:14px;font-size:17px;font-weight:700;text-align:center;border:none}
+.bigbtn.gold{background:linear-gradient(135deg,#f5c518,#eab308);color:#1a1400}
+.bigbtn.blue{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff}
+.bigbtn.mint{background:linear-gradient(135deg,#34d399,#10b981);color:#031b12}
+.bigbtn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.bigbtn:disabled{opacity:.45;cursor:not-allowed}
+.iconbtn{width:42px;height:42px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:19px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.iconbtn.live{border-color:var(--gold);box-shadow:0 0 0 2px rgba(245,197,24,.35)}
+h2.sec{font-size:17px;font-weight:800;margin:18px 0 10px;color:var(--dim)}
+.chaptergrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.chapter{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center;position:relative}
+.chapter .num{font-size:20px;font-weight:800}
+.chapter .lbl{font-size:10px;color:var(--dim);margin-top:2px}
+.chapter .stars{font-size:10px;color:var(--gold);margin-top:4px;min-height:13px}
+.chapter.locked{opacity:.38}
+.chapter .lockic{position:absolute;top:6px;inset-inline-end:8px;font-size:11px}
+.srow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px;width:100%;text-align:start}
+.srow .idx{width:26px;height:26px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none}
+.srow .txt{flex:1;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .st{font-size:11px;color:var(--gold);flex:none}
+.backbar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.backbar .t{font-weight:800;font-size:16px}
+#dtInput{width:100%;background:var(--card2);border:1.5px solid var(--line);border-radius:12px;padding:12px;color:var(--txt);font-size:19px;direction:ltr;text-align:left;min-height:56px;resize:none}
+#dtInput:focus{outline:none;border-color:var(--gold)}
+.taprow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.resultline{direction:ltr;text-align:left;font-size:20px;line-height:1.9;padding:10px;border-radius:12px;background:var(--card2);word-break:break-word}
+.resultline .ok{color:var(--mint)}
+.resultline .bad{color:var(--red);text-decoration:underline wavy var(--red) 2px}
+.resultline .miss{color:var(--red);opacity:.65}
+.wordplay{direction:ltr;text-align:left;font-size:20px;line-height:2}
+.wordplay span{cursor:pointer;padding:2px 1px;border-radius:4px}
+.wordplay span:active{background:rgba(245,197,24,.25)}
+.trans{color:var(--dim);font-size:14px;margin-top:6px}
+.starshow{font-size:34px;text-align:center;letter-spacing:6px;margin:8px 0}
+.padwrap{background:#fdfbf5;border-radius:12px;overflow:hidden;position:relative;border:2px solid var(--line)}
+canvas{display:block;touch-action:none}
+.fullscr{position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;flex-direction:column;padding:10px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0f172a;border:1px solid var(--line);padding:10px 18px;border-radius:12px;font-size:14px;z-index:2000;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:88vw;text-align:center}
+.prog{height:8px;background:var(--card2);border-radius:99px;overflow:hidden;margin:6px 0 2px}
+.prog>i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#fde047);border-radius:99px}
+.xpinfo{font-size:12px;color:var(--dim)}
+.daycard{background:linear-gradient(135deg,#1e293b,#111827);border:1px solid var(--gold)}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(245,197,24,.15);color:var(--gold);margin-bottom:8px}
+.btnrow{display:flex;gap:8px;margin-top:12px}
+.btnrow .bigbtn{margin:0}
+.hint{font-size:12px;color:var(--dim);margin-top:8px;line-height:1.6}
+.dotgrid{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.dotgrid i{width:10px;height:10px;border-radius:50%;background:var(--card2);border:1px solid var(--line)}
+.dotgrid i.s1{background:#92400e}.dotgrid i.s2{background:#a1a1aa}.dotgrid i.s3{background:var(--gold)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="js/edge-tts.js"></script>
+<script src="data/dictee.js"></script>
+<script>
+'use strict';
+var DATA = window.DICTEE_DATA || [];
+var CH_SIZE = 20;
+var NCH = Math.ceil(DATA.length / CH_SIZE);
+
+// ---------- i18n ----------
+var UI = {
+ ar:{home:'الرئيسية',daily:'🗓 جملة اليوم',dailySub:'جملة جديدة كل يوم — لا تكسر السلسلة!',chapters:'المستويات',chapter:'المستوى',sentences:'جملة',sentence:'الجملة',
+   listen:'استمع جيداً ثم اكتب ما تسمعه',check:'✓ تحقق',correct:'أحسنت! إجابة صحيحة',wrong:'ليست صحيحة بعد — قارن الأخطاء',tryAgain:'حاول مجدداً',next:'التالي ←',
+   reveal:'كشف الجملة',writeHere:'اكتب هنا ما تسمعه...',attempt:'المحاولة',xp:'نقطة',streak:'يوم متتالي',stars:'نجوم',complete:'اكتمل',locked:'أكمل المستوى السابق لفتحه',
+   pad:'✍️ لوح الكتابة اليدوية',keyboard:'⌨️ الكيبورد',backToList:'القائمة',leveldone:'المستوى اكتمل! 🎉',tapword:'اضغط كلمة = نطق · ضغطتان = تهجئة',
+   strictNote:'التصحيح صارم: الحركات والأحرف الكبيرة وعلامات الترقيم مطلوبة',dailydone:'أنجزت جملة اليوم! عُد غداً 🌟',totalStars:'مجموع النجوم',progress:'التقدم'},
+ fr:{home:'Accueil',daily:'🗓 Phrase du jour',dailySub:'Une nouvelle phrase chaque jour — ne brise pas la série !',chapters:'Niveaux',chapter:'Niveau',sentences:'phrases',sentence:'Phrase',
+   listen:'Écoute bien puis écris ce que tu entends',check:'✓ Vérifier',correct:'Bravo ! Réponse exacte',wrong:'Pas encore correct — compare les erreurs',tryAgain:'Réessayer',next:'Suivant →',
+   reveal:'Révéler la phrase',writeHere:'Écris ici ce que tu entends...',attempt:'Essai',xp:'XP',streak:'jours de suite',stars:'étoiles',complete:'terminé',locked:'Termine le niveau précédent',
+   pad:'✍️ Écriture manuscrite',keyboard:'⌨️ Clavier',backToList:'Liste',leveldone:'Niveau terminé ! 🎉',tapword:'1 toucher = prononcer · 2 = épeler',
+   strictNote:'Correction stricte : accents, majuscules et ponctuation exigés',dailydone:'Phrase du jour faite ! À demain 🌟',totalStars:'Total étoiles',progress:'Progrès'},
+ en:{home:'Home',daily:'🗓 Sentence of the day',dailySub:'A new sentence every day — don\'t break the streak!',chapters:'Levels',chapter:'Level',sentences:'sentences',sentence:'Sentence',
+   listen:'Listen carefully then write what you hear',check:'✓ Check',correct:'Well done! Exact answer',wrong:'Not correct yet — compare the mistakes',tryAgain:'Try again',next:'Next →',
+   reveal:'Reveal sentence',writeHere:'Write here what you hear...',attempt:'Attempt',xp:'XP',streak:'day streak',stars:'stars',complete:'done',locked:'Finish the previous level to unlock',
+   pad:'✍️ Handwriting pad',keyboard:'⌨️ Keyboard',backToList:'List',leveldone:'Level complete! 🎉',tapword:'1 tap = speak · 2 taps = spell',
+   strictNote:'Strict correction: accents, capitals and punctuation required',dailydone:'Daily sentence done! See you tomorrow 🌟',totalStars:'Total stars',progress:'Progress'}
+};
+function T(){return UI[st.lang]||UI.ar}
+
+// ---------- state ----------
+var st = load();
+function load(){
+  try{var s=JSON.parse(localStorage.getItem('dictee_prog')||'{}');}catch(e){s={}}
+  if(!s.lang)s.lang='ar';
+  if(!s.stars)s.stars={};
+  if(!s.xp)s.xp=0;
+  if(!s.streak)s.streak=0;
+  if(!s.lastDay)s.lastDay='';
+  if(!s.dailyDone)s.dailyDone='';
+  return s;
+}
+function save(){localStorage.setItem('dictee_prog',JSON.stringify(st))}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function dailyIdx(){
+  var d=new Date();
+  var seed=d.getFullYear()*372+d.getMonth()*31+d.getDate();
+  return seed%DATA.length;
+}
+function bumpStreak(){
+  var t=todayStr();
+  if(st.lastDay===t)return;
+  var y=new Date();y.setDate(y.getDate()-1);
+  var ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();
+  st.streak=(st.lastDay===ys)?st.streak+1:1;
+  st.lastDay=t;save();
+}
+function totalStars(){var n=0;for(var k in st.stars)n+=st.stars[k];return n}
+function chUnlocked(ci){
+  if(ci===0)return true;
+  for(var i=(ci-1)*CH_SIZE;i<Math.min(ci*CH_SIZE,DATA.length);i++){
+    if(!st.stars[i])return false;
+  }
+  return true;
+}
+
+// ---------- audio helpers ----------
+var loopKey=null, loopTimer=null;
+function stopLoop(){
+  if(loopTimer){clearTimeout(loopTimer);loopTimer=null}
+  loopKey=null;
+  if(window.EdgeTTS)EdgeTTS.stop();
+  document.querySelectorAll('.iconbtn.live').forEach(function(b){b.classList.remove('live')});
+}
+function loopSpeak(key,text,rate){
+  stopLoop();
+  loopKey=key;
+  var btn=document.querySelector('[data-loop="'+key+'"]');
+  if(btn)btn.classList.add('live');
+  var go=function(){
+    if(loopKey!==key)return;
+    var p=window.EdgeTTS?(rate?playRate(text,rate):EdgeTTS.play(text,'fr')):Promise.resolve();
+    Promise.resolve(p).then(function(){
+      if(loopKey===key)loopTimer=setTimeout(go,700);
+    }).catch(function(){if(loopKey===key)loopTimer=setTimeout(go,1500)});
+  };
+  go();
+}
+function playRate(text,rate){
+  // slow playback: insert pauses between words via punctuation for a slower feel
+  if(window.EdgeTTS&&EdgeTTS.rates){var old=EdgeTTS.rates.fr;EdgeTTS.rates.fr='-40%';
+    var p=EdgeTTS.play(text,'fr');p.finally?p.finally(function(){EdgeTTS.rates.fr=old}):setTimeout(function(){EdgeTTS.rates.fr=old},8000);
+    return p;}
+  return EdgeTTS.play(text,'fr');
+}
+function toggleLoop(key,text,rate){
+  if(loopKey===key){stopLoop()}else{loopSpeak(key,text,rate)}
+}
+
+// word tap: 1 tap = speak loop once, 2 taps = spelling
+var tapTimers={};
+function tapWord(el,w){
+  var k=w;
+  if(tapTimers[k]){
+    clearTimeout(tapTimers[k]);tapTimers[k]=null;
+    stopLoop();
+    var letters=w.split('');
+    var spellTxt=letters.join(' , ');
+    var pr=window.EdgeTTS?EdgeTTS.play(spellTxt,'fr'):Promise.resolve();
+    Promise.resolve(pr).then(function(){setTimeout(function(){if(window.EdgeTTS)EdgeTTS.play(w,'fr')},400)});
+  }else{
+    tapTimers[k]=setTimeout(function(){
+      tapTimers[k]=null;
+      stopLoop();
+      if(window.EdgeTTS)EdgeTTS.play(w,'fr');
+    },320);
+  }
+}
+function wordSpans(text){
+  return text.split(/(\s+)/).map(function(part){
+    if(/^\s+$/.test(part)||part==='')return part;
+    var safe=part.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    var w=part.replace(/['’\.,;:!?»«()"]/g,'');
+    if(!w)return safe;
+    return '<span onclick="tapWord(this,\''+w.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')">'+safe+'</span>';
+  }).join('');
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function toast(msg){
+  var old=document.getElementById('toast');if(old)old.remove();
+  var d=document.createElement('div');d.id='toast';d.className='toast';d.textContent=msg;
+  document.body.appendChild(d);
+  setTimeout(function(){d.remove()},2600);
+}
+
+// ---------- nav ----------
+var view={screen:'home'};
+function go(sc,params){stopLoop();view={screen:sc,params:params||{}};render()}
+function phonixBack(){
+  if(document.getElementById('padfull')){closePadFull();return true}
+  if(view.screen==='play'){go(view.params&&view.params.daily?'home':'chapter',{ch:view.params?Math.floor(view.params.idx/CH_SIZE):0});return true}
+  if(view.screen==='chapter'){go('home');return true}
+  return false;
+}
+window.phonixBack=phonixBack;window.dicteeBack=phonixBack;
+
+function render(){
+  var h='<div class="topbar"><div class="applogo">Dictée<span>+</span></div>'
+   +'<div class="stat">🔥 '+st.streak+'</div>'
+   +'<div class="stat">⭐ '+totalStars()+'</div>'
+   +'<div class="langbtns">'
+   +['ar','fr','en'].map(function(l){return '<button class="langb'+(st.lang===l?' on':'')+'" onclick="setLang(\''+l+'\')">'+l.toUpperCase()+'</button>'}).join('')
+   +'</div></div><div class="screen" id="scr"></div>';
+  document.getElementById('app').innerHTML=h;
+  if(view.screen==='home')renderHome();
+  else if(view.screen==='chapter')renderChapter();
+  else if(view.screen==='play')renderPlay();
+}
+function setLang(l){st.lang=l;save();document.documentElement.dir=(l==='ar'?'rtl':'ltr');render()}
+window.setLang=setLang;
+
+// ---------- home ----------
+function renderHome(){
+  var t=T();
+  var di=dailyIdx();
+  var doneToday=st.dailyDone===todayStr();
+  var done=Object.keys(st.stars).length;
+  var pct=Math.round(done/DATA.length*100);
+  var h='';
+  h+='<div class="card daycard"><span class="chip">'+t.daily+'</span>';
+  h+='<div style="font-size:14px;color:var(--dim);margin-bottom:10px">'+t.dailySub+'</div>';
+  if(doneToday){h+='<div style="color:var(--mint);font-weight:700;margin-bottom:10px">✓ '+t.dailydone+'</div>'}
+  h+='<button class="bigbtn gold" onclick="go(\'play\',{idx:'+di+',daily:true})">▶ '+(doneToday?t.next+' — ':'')+t.sentence+' '+(di+1)+'</button></div>';
+  h+='<div class="card"><div style="display:flex;justify-content:space-between;font-size:13px"><span>'+t.progress+'</span><span>'+done+' / '+DATA.length+'</span></div>';
+  h+='<div class="prog"><i style="width:'+pct+'%"></i></div>';
+  h+='<div class="xpinfo">'+t.totalStars+': '+totalStars()+' ⭐ · '+t.xp+': '+st.xp+' · 🔥 '+st.streak+' '+t.streak+'</div></div>';
+  h+='<h2 class="sec">'+t.chapters+'</h2><div class="chaptergrid">';
+  for(var c=0;c<NCH;c++){
+    var un=chUnlocked(c);
+    var ssum=0,sdone=0;
+    for(var i=c*CH_SIZE;i<Math.min((c+1)*CH_SIZE,DATA.length);i++){if(st.stars[i]){ssum+=st.stars[i];sdone++}}
+    var full=sdone===Math.min(CH_SIZE,DATA.length-c*CH_SIZE);
+    h+='<button class="chapter'+(un?'':' locked')+(full?' done':'')+'" onclick="'+(un?('go(\'chapter\',{ch:'+c+'})'):('toast(\''+t.locked.replace(/'/g,"\\'")+'\')'))+'">'
+      +(un?'':'<span class="lockic">🔒</span>')
+      +'<div class="num">'+(c+1)+'</div><div class="lbl">'+t.chapter+'</div>'
+      +'<div class="stars">'+(full?'✅':(sdone?sdone+'/20':'·'))+'</div></button>';
+  }
+  h+='</div>';
+  document.getElementById('scr').innerHTML=h;
+}
+
+// ---------- chapter ----------
+function renderChapter(){
+  var t=T();
+  var c=view.params.ch;
+  var h='<div class="backbar"><button class="iconbtn" onclick="go(\'home\')">‹</button><div class="t">'+t.chapter+' '+(c+1)+'</div></div>';
+  for(var i=c*CH_SIZE;i<Math.min((c+1)*CH_SIZE,DATA.length);i++){
+    var s=st.stars[i]||0;
+    var fr=DATA[i].fr;
+    h+='<button class="srow" onclick="go(\'play\',{idx:'+i+'})"><span class="idx">'+(i+1)+'</span>'
+      +'<span class="txt">'+(s?esc(fr):'· · · · · · · ·')+'</span>'
+      +'<span class="st">'+(s?'⭐'.repeat(s):(s===0&&st['att'+i]?'✍':'·'))+'</span></button>';
+  }
+  document.getElementById('scr').innerHTML=h;
+}
+
+// ---------- play ----------
+var play={};
+function renderPlay(){
+  var t=T();
+  var idx=view.params.idx;
+  var item=DATA[idx];
+  play={idx:idx,item:item,attempts:0,revealed:false,done:false,mode:'kb',wrongTries:0};
+  var inCh=Math.floor(idx/CH_SIZE);
+  var h='<div class="backbar"><button class="iconbtn" onclick="go(\''+(view.params.daily?'home':'chapter')+(view.params.daily?'':'\',{ch:'+inCh+'}')+'\')">‹</button>'
+   +'<div class="t">'+t.sentence+' '+(idx+1)+'</div>'
+   +(view.params.daily?'<span class="chip" style="margin:0 0 0 auto">'+t.daily+'</span>':'')
+   +'</div>';
+  h+='<div class="card">';
+  h+='<div style="display:flex;gap:8px;margin-bottom:10px">'
+    +'<button class="iconbtn" data-loop="main" id="btnLoop" onclick="toggleLoop(\'main\',curFr())" title="loop">🔁</button>'
+    +'<button class="iconbtn" data-loop="slow" id="btnSlow" onclick="toggleLoop(\'slow\',curFr(),1)" title="slow">🐢</button>'
+    +'<button class="iconbtn" onclick="speakOnce()">🔊</button>'
+    +'<button class="iconbtn" onclick="reveal()">👁</button>'
+    +'<button class="iconbtn" style="margin-inline-start:auto" onclick="togglePadMode()" id="btnPad">📓</button>'
+    +'</div>';
+  h+='<div class="hint">'+t.listen+'<br>'+t.strictNote+'</div>';
+  h+='<div style="margin-top:12px" id="writezone">'
+    +'<textarea id="dtInput" rows="2" placeholder="'+t.writeHere+'" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>'
+    +'</div>';
+  h+='<div id="padzone" style="display:none;margin-top:12px"><div class="padwrap"><canvas id="padcv" style="width:100%;height:170px"></canvas></div>'
+    +'<div style="display:flex;gap:8px;margin-top:8px"><button class="bigbtn ghost" style="padding:8px" onclick="clearPad()">🧽</button>'
+    +'<button class="bigbtn ghost" style="padding:8px" onclick="openPadFull()">⛶</button></div>'
+    +'<div class="hint">'+t.pad+'</div></div>';
+  h+='<div class="btnrow"><button class="bigbtn mint" id="btnCheck" onclick="checkAnswer()">'+t.check+'</button></div>';
+  h+='<div id="feedback" style="margin-top:14px"></div>';
+  h+='</div>';
+  document.getElementById('scr').innerHTML=h;
+  wirePad(document.getElementById('padcv'));
+  document.getElementById('dtInput').addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();checkAnswer()}
+  });
+  // auto loop
+  setTimeout(function(){loopSpeak('main',item.fr)},300);
+}
+function curFr(){return play.item?play.item.fr:''}
+window.curFr=curFr;
+function speakOnce(){stopLoop();if(window.EdgeTTS)EdgeTTS.play(play.item.fr,'fr')}
+window.speakOnce=speakOnce;window.toggleLoop=toggleLoop;
+
+function reveal(){
+  play.revealed=true;
+  showSolution(false);
+}
+window.reveal=reveal;
+
+function showSolution(finished){
+  var t=T();
+  var fb=document.getElementById('feedback');
+  var tr=play.item[st.lang==='ar'?'ar':st.lang==='en'?'en':'fr'];
+  var h='<div class="card" style="background:var(--card2);margin:0">';
+  h+='<div class="wordplay">'+wordSpans(play.item.fr)+'</div>';
+  h+='<div class="trans">'+esc(play.item.ar)+'</div>';
+  h+='<div class="trans" style="opacity:.75">'+esc(play.item.en)+'</div>';
+  h+='<div class="hint">'+t.tapword+'</div>';
+  if(!finished){
+    h+='<div class="btnrow"><button class="bigbtn blue" onclick="hideSolution()">'+t.tryAgain+'</button></div>';
+  }
+  h+='</div>';
+  fb.innerHTML=h;
+}
+function hideSolution(){
+  document.getElementById('feedback').innerHTML='';
+  var inp=document.getElementById('dtInput');
+  if(inp)inp.focus();
+  loopSpeak('main',play.item.fr);
+}
+window.hideSolution=hideSolution;
+
+// strict comparison with diff rendering
+function diffRender(target,given){
+  var t=[...target],g=[...given];
+  var m=t.length,n=g.length;
+  var dp=[];
+  for(var i=0;i<=m;i++){dp.push(new Array(n+1).fill(0))}
+  for(i=0;i<=m;i++)dp[i][0]=i;
+  for(var j=0;j<=n;j++)dp[0][j]=j;
+  for(i=1;i<=m;i++)for(j=1;j<=n;j++){
+    dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,t[i-1]===g[j-1]?dp[i-1][j-1]:dp[i-1][j-1]+1);
+  }
+  // backtrack — alignment ops: '=', '-', '+'
+  var ops=[];i=m;j=n;
+  while(i>0||j>0){
+    if(i>0&&j>0&&t[i-1]===g[j-1]&&dp[i][j]===dp[i-1][j-1]){ops.unshift(['=',t[i-1]]);i--;j--}
+    else if(i>0&&j>0&&dp[i][j]===dp[i-1][j-1]+1){ops.unshift(['x',t[i-1],g[j-1]]);i--;j--}
+    else if(i>0&&dp[i][j]===dp[i-1][j]+1){ops.unshift(['-',t[i-1]]);i--}
+    else{ops.unshift(['+',null,g[j-1]]);j--}
+  }
+  return ops;
+}
+
+function norm(s){return s.replace(/\s+/g,' ').trim()}
+
+function checkAnswer(){
+  if(play.done)return;
+  var t=T();
+  var inp=document.getElementById('dtInput');
+  var given=norm(inp?inp.value:'');
+  var target=norm(play.item.fr);
+  play.attempts++;
+  if(given===target){
+    play.done=true;stopLoop();
+    var stars=play.attempts===1&&!play.revealed?3:play.attempts<=2?2:1;
+    if(play.revealed)stars=Math.min(stars,1);
+    var prev=st.stars[play.idx]||0;
+    if(stars>prev){
+      st.xp+=(stars-prev)*10;
+      st.stars[play.idx]=stars;
+    }
+    bumpStreak();
+    if(view.params.daily)st.dailyDone=todayStr();
+    save();
+    var h='<div class="starshow">'+'⭐'.repeat(stars)+'<span style="opacity:.25">'+'⭐'.repeat(3-stars)+'</span></div>'
+      +'<div style="text-align:center;color:var(--mint);font-weight:700;margin-bottom:10px">'+t.correct+'</div>';
+    showSolution(true);
+    var ni=nextIdx();
+    var fb=document.getElementById('feedback');
+    fb.innerHTML=h+fb.innerHTML;
+    if(view.params.daily){
+      fb.innerHTML+='<div class="btnrow"><button class="bigbtn gold" onclick="go(\'home\')">'+t.home+'</button></div>';
+    }else{
+      fb.innerHTML+='<div class="btnrow">'
+        +'<button class="bigbtn ghost" onclick="go(\'chapter\',{ch:'+Math.floor(play.idx/CH_SIZE)+'})">'+t.backToList+'</button>'
+        +(ni!=null?'<button class="bigbtn gold" onclick="go(\'play\',{idx:'+ni+'})">'+t.next+'</button>':'<button class="bigbtn gold" onclick="go(\'chapter\',{ch:'+Math.floor(play.idx/CH_SIZE)+'})">'+t.leveldone+'</button>')
+        +'</div>';
+    }
+    document.getElementById('btnCheck').disabled=true;
+    if(window.EdgeTTS)setTimeout(function(){EdgeTTS.play(play.item.fr,'fr')},400);
+  }else{
+    play.wrongTries++;
+    var ops=diffRender(target,given);
+    var rl='<div class="resultline">';
+    ops.forEach(function(op){
+      var ch=op[1]||op[2]||'';
+      ch=esc(ch);
+      if(op[0]==='=')rl+='<span class="ok">'+ch+'</span>';
+      else if(op[0]==='-')rl+='<span class="miss">'+ch+'</span>';
+      else if(op[0]==='x')rl+='<span class="bad">'+ch+'</span>';
+      else rl+='<span class="bad">'+ch+'</span>';
+    });
+    rl+='</div>';
+    document.getElementById('feedback').innerHTML='<div style="color:var(--red);font-weight:700;margin-bottom:8px">'+t.wrong+' · '+t.attempt+' '+play.attempts+'</div>'+rl
+      +'<div class="hint">🟩 '+ (st.lang==='ar'?'صحيح':'correct')+' · 🟥 '+(st.lang==='ar'?'خطأ أو ناقص':'wrong or missing')+'</div>';
+  }
+}
+window.checkAnswer=checkAnswer;
+function nextIdx(){
+  var c=Math.floor(play.idx/CH_SIZE);
+  var end=Math.min((c+1)*CH_SIZE,DATA.length);
+  return (play.idx+1<end)?play.idx+1:null;
+}
+
+// ---------- handwriting pad ----------
+function togglePadMode(){
+  var kb=document.getElementById('writezone');
+  var pd=document.getElementById('padzone');
+  if(pd.style.display==='none'){
+    pd.style.display='block';kb.style.display='none';
+    document.getElementById('btnCheck').style.display='none';
+  }else{
+    pd.style.display='none';kb.style.display='block';
+    document.getElementById('btnCheck').style.display='block';
+  }
+}
+window.togglePadMode=togglePadMode;
+function wirePad(cv){
+  if(!cv)return;
+  var rect=function(){return cv.getBoundingClientRect()};
+  function fix(){
+    var r=cv.getBoundingClientRect();
+    if(cv.width!==r.width*2){cv.width=r.width*2;cv.height=r.height*2}
+  }
+  fix();
+  var ctx=cv.getContext('2d');
+  ctx.lineWidth=4;ctx.lineCap='round';ctx.strokeStyle='#1e1b4b';
+  var drawing=false;
+  function pos(e){
+    var r=rect();var x,y;
+    if(e.touches){x=e.touches[0].clientX-r.left;y=e.touches[0].clientY-r.top}
+    else{x=e.clientX-r.left;y=e.clientY-r.top}
+    return{x:x*2,y:y*2};
+  }
+  function start(e){drawing=true;var p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);e.preventDefault()}
+  function move(e){if(!drawing)return;var p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();e.preventDefault()}
+  function end(){drawing=false}
+  cv.addEventListener('touchstart',start,{passive:false});
+  cv.addEventListener('touchmove',move,{passive:false});
+  cv.addEventListener('touchend',end);
+  cv.addEventListener('mousedown',start);
+  cv.addEventListener('mousemove',move);
+  cv.addEventListener('mouseup',end);
+  cv.addEventListener('mouseleave',end);
+  cv._clear=function(){ctx.clearRect(0,0,cv.width,cv.height)};
+}
+function clearPad(){
+  var c=document.getElementById('padcv');if(c&&c._clear)c._clear();
+  var f=document.getElementById('padfullcv');if(f&&f._clear)f._clear();
+}
+window.clearPad=clearPad;
+function openPadFull(){
+  var ov=document.createElement('div');
+  ov.id='padfull';ov.className='fullscr';
+  ov.innerHTML='<div style="display:flex;gap:8px;margin-bottom:10px">'
+    +'<button class="iconbtn" data-loop="main" onclick="toggleLoop(\'main\',curFr())">🔁</button>'
+    +'<button class="iconbtn" data-loop="slow" onclick="toggleLoop(\'slow\',curFr(),1)">🐢</button>'
+    +'<button class="iconbtn" onclick="clearPad()">🧽</button>'
+    +'<button class="iconbtn" style="margin-inline-start:auto" onclick="closePadFull()">✕</button></div>'
+    +'<div class="padwrap" style="flex:1"><canvas id="padfullcv" style="width:100%;height:100%"></canvas></div>';
+  document.body.appendChild(ov);
+  setTimeout(function(){wirePad(document.getElementById('padfullcv'))},50);
+}
+window.openPadFull=openPadFull;
+function closePadFull(){var e=document.getElementById('padfull');if(e)e.remove()}
+window.closePadFull=closePadFull;
+
+// boot
+document.documentElement.dir=(st.lang==='ar'?'rtl':'ltr');
+render();
+</script>
+</body>
+</html>
