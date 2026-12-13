@@ -1105,6 +1105,7 @@ window.pickVideo=function(id){
 window.attachVideo=function(l,file){
  activeStatus('عم ينحفظ الفيديو…');
  var replacing=!!l.vpath,keep=window.__pvKeep||null;window.__pvKeep=null;
+ if(keep){var lids={};allLines(l).forEach(function(line){lids[line.id]=1});if(!Object.keys(keep).some(function(id){return lids[id]}))keep=null}
  vidPut(String(l.id),file).then(function(){
   l.vpath='idb';l.vmime=file.type||'video/mp4';
   if(keep)allLines(l).forEach(function(line){if(!keep[line.id])delete line.t});
