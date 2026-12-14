@@ -22,6 +22,7 @@ input,textarea{font-family:inherit}
 .stat{display:flex;align-items:center;gap:3px;font-size:13px;font-weight:700;padding:4px 8px;background:var(--card);border-radius:20px;border:1px solid var(--line)}
 .langbtns{margin-inline-start:auto;display:flex;gap:4px}
 .langb{font-size:11px;font-weight:700;padding:4px 7px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+.langb.voicebtn{font-size:14px;padding:2px 7px;border-color:var(--gold);color:var(--gold)}
 .langb.on{background:var(--gold);color:#111;border-color:var(--gold)}
 .screen{padding:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
@@ -222,6 +223,7 @@ function render(){
    +'<div class="stat">🔥 '+st.streak+'</div>'
    +'<div class="stat">⭐ '+totalStars()+'</div>'
    +'<div class="langbtns">'
+   +'<button class="langb voicebtn" onclick="openVoiceSettings()" title="Voix">\U0001F399\uFE0E</button>'
    +['ar','fr','en'].map(function(l){return '<button class="langb'+(st.lang===l?' on':'')+'" onclick="setLang(\''+l+'\')">'+l.toUpperCase()+'</button>'}).join('')
    +'</div></div><div class="screen" id="scr"></div>';
   document.getElementById('app').innerHTML=h;
@@ -230,6 +232,8 @@ function render(){
   else if(view.screen==='play')renderPlay();
 }
 function setLang(l){st.lang=l;save();document.documentElement.dir=(l==='ar'?'rtl':'ltr');render()}
+function openVoiceSettings(){if(window.EdgeTTS&&EdgeTTS.openSettings)EdgeTTS.openSettings()}
+window.openVoiceSettings=openVoiceSettings;
 window.setLang=setLang;
 
 // ---------- home ----------
