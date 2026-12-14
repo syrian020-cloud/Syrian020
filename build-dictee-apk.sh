@@ -11,7 +11,7 @@ cp dictee.html www/index.html
 cp manifest-dictee.json www/manifest.json
 cp icon-dictee-192.png icon-dictee-512.png www/
 cp js/edge-tts.js www/js/
-mkdir -p www/data && cp data/dictee.js www/data/
+mkdir -p www/data && cp data/dictee.js data/argot-examples.js www/data/
 cp fonts/*.woff2 www/fonts/
 
 GRADLE_INIT=""

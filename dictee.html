@@ -81,6 +81,7 @@ canvas{display:block;touch-action:none}
 <div id="app"></div>
 <script src="js/edge-tts.js"></script>
 <script src="data/dictee.js"></script>
+<script src="data/argot-examples.js"></script>
 <script>
 'use strict';
 var DATA = window.DICTEE_DATA || [];
@@ -91,17 +92,17 @@ var NCH = Math.ceil(DATA.length / CH_SIZE);
 var UI = {
  ar:{home:'الرئيسية',daily:'🗓 جملة اليوم',dailySub:'جملة جديدة كل يوم — لا تكسر السلسلة!',chapters:'المستويات',chapter:'المستوى',sentences:'جملة',sentence:'الجملة',
    listen:'استمع جيداً ثم اكتب ما تسمعه',check:'✓ تحقق',correct:'أحسنت! إجابة صحيحة',wrong:'ليست صحيحة بعد — قارن الأخطاء',tryAgain:'حاول مجدداً',next:'التالي ←',
-   reveal:'كشف الجملة',writeHere:'اكتب هنا ما تسمعه...',attempt:'المحاولة',xp:'نقطة',streak:'يوم متتالي',stars:'نجوم',complete:'اكتمل',locked:'أكمل المستوى السابق لفتحه',
+   reveal:'كشف الجملة',examples:'أمثلة',newEx:'🔄 مثال آخر',writeHere:'اكتب هنا ما تسمعه...',attempt:'المحاولة',xp:'نقطة',streak:'يوم متتالي',stars:'نجوم',complete:'اكتمل',locked:'أكمل المستوى السابق لفتحه',
    pad:'✍️ لوح الكتابة اليدوية',keyboard:'⌨️ الكيبورد',backToList:'القائمة',leveldone:'المستوى اكتمل! 🎉',tapword:'اضغط كلمة = نطق · ضغطتان = تهجئة',
    strictNote:'التصحيح صارم: الحركات والأحرف الكبيرة وعلامات الترقيم مطلوبة',dailydone:'أنجزت جملة اليوم! عُد غداً 🌟',totalStars:'مجموع النجوم',progress:'التقدم'},
  fr:{home:'Accueil',daily:'🗓 Phrase du jour',dailySub:'Une nouvelle phrase chaque jour — ne brise pas la série !',chapters:'Niveaux',chapter:'Niveau',sentences:'phrases',sentence:'Phrase',
    listen:'Écoute bien puis écris ce que tu entends',check:'✓ Vérifier',correct:'Bravo ! Réponse exacte',wrong:'Pas encore correct — compare les erreurs',tryAgain:'Réessayer',next:'Suivant →',
-   reveal:'Révéler la phrase',writeHere:'Écris ici ce que tu entends...',attempt:'Essai',xp:'XP',streak:'jours de suite',stars:'étoiles',complete:'terminé',locked:'Termine le niveau précédent',
+   reveal:'Révéler la phrase',examples:'Exemples',newEx:'🔄 Autre exemple',writeHere:'Écris ici ce que tu entends...',attempt:'Essai',xp:'XP',streak:'jours de suite',stars:'étoiles',complete:'terminé',locked:'Termine le niveau précédent',
    pad:'✍️ Écriture manuscrite',keyboard:'⌨️ Clavier',backToList:'Liste',leveldone:'Niveau terminé ! 🎉',tapword:'1 toucher = prononcer · 2 = épeler',
    strictNote:'Correction stricte : accents, majuscules et ponctuation exigés',dailydone:'Phrase du jour faite ! À demain 🌟',totalStars:'Total étoiles',progress:'Progrès'},
  en:{home:'Home',daily:'🗓 Sentence of the day',dailySub:'A new sentence every day — don\'t break the streak!',chapters:'Levels',chapter:'Level',sentences:'sentences',sentence:'Sentence',
    listen:'Listen carefully then write what you hear',check:'✓ Check',correct:'Well done! Exact answer',wrong:'Not correct yet — compare the mistakes',tryAgain:'Try again',next:'Next →',
-   reveal:'Reveal sentence',writeHere:'Write here what you hear...',attempt:'Attempt',xp:'XP',streak:'day streak',stars:'stars',complete:'done',locked:'Finish the previous level to unlock',
+   reveal:'Reveal sentence',examples:'Examples',newEx:'🔄 Another example',writeHere:'Write here what you hear...',attempt:'Attempt',xp:'XP',streak:'day streak',stars:'stars',complete:'done',locked:'Finish the previous level to unlock',
    pad:'✍️ Handwriting pad',keyboard:'⌨️ Keyboard',backToList:'List',leveldone:'Level complete! 🎉',tapword:'1 tap = speak · 2 taps = spell',
    strictNote:'Strict correction: accents, capitals and punctuation required',dailydone:'Daily sentence done! See you tomorrow 🌟',totalStars:'Total stars',progress:'Progress'}
 };
@@ -334,6 +335,48 @@ function reveal(){
 }
 window.reveal=reveal;
 
+var _exTermOrder=null,_exIdx={};
+function slangTermIn(text){
+  if(!window.ARGOT_EXAMPLES)return null;
+  if(!_exTermOrder){_exTermOrder=Object.keys(ARGOT_EXAMPLES).sort(function(a,b){return b.length-a.length})}
+  var low=text.toLowerCase();
+  for(var i=0;i<_exTermOrder.length;i++){
+    var term=_exTermOrder[i];
+    var rx=new RegExp('(^|[^\\w])'+term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^\\w]|$)','i');
+    if(rx.test(text))return term;
+  }
+  return null;
+}
+function examplesHtml(fr){
+  var term=slangTermIn(fr);
+  if(!term)return '';
+  var pool=ARGOT_EXAMPLES[term];
+  if(!pool||!pool.length)return '';
+  var t=T();
+  if(_exIdx[term]==null)_exIdx[term]=0;
+  var ex=pool[_exIdx[term]%pool.length];
+  var h='<div class="exbox" style="margin-top:8px;border-top:1px dashed var(--line);padding-top:8px">';
+  h+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">';
+  h+='<span style="font-size:11px;font-weight:800;color:var(--gold)">'+t.examples+' — «'+esc(term)+'»</span>';
+  if(pool.length>1)h+='<button class="iconbtn" style="width:32px;height:32px;font-size:15px" onclick="cycleExample()" title="'+t.newEx+'">🔄</button>';
+  h+='</div>';
+  h+='<div class="wordplay" style="font-size:16px">'+wordSpans(ex.fr)+'</div>';
+  h+='<div class="trans" style="font-size:12px">'+esc(ex.ar)+'</div>';
+  if(st.lang==='en')h+='<div class="trans" style="font-size:12px;opacity:.75">'+esc(ex.en)+'</div>';
+  h+='</div>';
+  return h;
+}
+function cycleExample(){
+  var term=slangTermIn(play.item.fr);
+  if(!term)return;
+  var pool=ARGOT_EXAMPLES[term];
+  _exIdx[term]=((_exIdx[term]||0)+1)%pool.length;
+  showSolution(play.done);
+  var ex=pool[_exIdx[term]];
+  stopLoop();if(window.EdgeTTS)EdgeTTS.play(ex.fr,'fr');
+}
+window.cycleExample=cycleExample;
+
 function showSolution(finished){
   var t=T();
   var fb=document.getElementById('feedback');
@@ -342,6 +385,7 @@ function showSolution(finished){
   h+='<div class="wordplay">'+wordSpans(play.item.fr)+'</div>';
   h+='<div class="trans">'+esc(play.item.ar)+'</div>';
   h+='<div class="trans" style="opacity:.75">'+esc(play.item.en)+'</div>';
+  h+=examplesHtml(play.item.fr);
   h+='<div class="hint">'+t.tapword+'</div>';
   if(!finished){
     h+='<div class="btnrow"><button class="bigbtn blue" onclick="hideSolution()">'+t.tryAgain+'</button></div>';
