@@ -146,14 +146,14 @@ function stopLoop(){
   if(window.EdgeTTS)EdgeTTS.stop();
   document.querySelectorAll('.iconbtn.live').forEach(function(b){b.classList.remove('live')});
 }
-function loopSpeak(key,text,rate){
+function loopSpeak(key,text,rate,lang){
   stopLoop();
   loopKey=key;
   var btn=document.querySelector('[data-loop="'+key+'"]');
   if(btn)btn.classList.add('live');
   var go=function(){
     if(loopKey!==key)return;
-    var p=window.EdgeTTS?(rate?playRate(text,rate):EdgeTTS.play(text,'fr')):Promise.resolve();
+    var p=window.EdgeTTS?(rate?playRate(text,rate):EdgeTTS.play(text,lang||'fr')):Promise.resolve();
     Promise.resolve(p).then(function(){
       if(loopKey===key)loopTimer=setTimeout(go,700);
     }).catch(function(){if(loopKey===key)loopTimer=setTimeout(go,1500)});
@@ -167,8 +167,8 @@ function playRate(text,rate){
     return p;}
   return EdgeTTS.play(text,'fr');
 }
-function toggleLoop(key,text,rate){
-  if(loopKey===key){stopLoop()}else{loopSpeak(key,text,rate)}
+function toggleLoop(key,text,rate,lang){
+  if(loopKey===key){stopLoop()}else{loopSpeak(key,text,rate,lang)}
 }
 
 // word tap: 1 tap = speak loop once, 2 taps = spelling
@@ -335,7 +335,7 @@ function reveal(){
 }
 window.reveal=reveal;
 
-var _exTermOrder=null,_exIdx={},_exCur=null;
+var _exTermOrder=null,_exIdx={},_exCur=null,_exCurEn=null;
 function slangTermIn(text){
   if(!window.ARGOT_EXAMPLES)return null;
   if(!_exTermOrder){_exTermOrder=Object.keys(ARGOT_EXAMPLES).sort(function(a,b){return b.length-a.length})}
@@ -364,7 +364,9 @@ function examplesHtml(fr){
   h+='<div style="display:flex;align-items:flex-start;gap:8px"><div class="wordplay" style="flex:1;font-size:16px">'+wordSpans(ex.fr)+'</div>'
    +'<button class="iconbtn loopmini" data-loop="ex" style="width:32px;height:32px;font-size:14px;flex:none" onclick="toggleLoop(\'ex\',_exCur)" title="loop">🔁</button></div>';
   h+='<div class="trans" style="font-size:12px">'+esc(ex.ar)+'</div>';
-  if(st.lang==='en')h+='<div class="trans" style="font-size:12px;opacity:.75">'+esc(ex.en)+'</div>';
+  _exCurEn=ex.en;
+  if(st.lang==='en')h+='<div style="display:flex;align-items:center;gap:8px"><div class="trans" style="font-size:12px;opacity:.75;flex:1">'+esc(ex.en)+'</div>'
+   +'<button class="iconbtn loopmini" data-loop="exen" style="width:26px;height:26px;font-size:12px;flex:none;opacity:.8" onclick="toggleLoop(\'exen\',_exCurEn,0,\'en\')" title="loop EN">🔁</button></div>';
   h+='</div>';
   return h;
 }
@@ -388,7 +390,8 @@ function showSolution(finished){
   h+='<div style="display:flex;align-items:flex-start;gap:8px"><div class="wordplay" style="flex:1">'+wordSpans(play.item.fr)+'</div>'
    +'<button class="iconbtn loopmini" data-loop="sol" style="width:32px;height:32px;font-size:14px;flex:none" onclick="toggleLoop(\'sol\',play.item.fr)" title="loop">🔁</button></div>';
   h+='<div class="trans">'+esc(play.item.ar)+'</div>';
-  h+='<div class="trans" style="opacity:.75">'+esc(play.item.en)+'</div>';
+  h+='<div style="display:flex;align-items:center;gap:8px"><div class="trans" style="opacity:.75;flex:1">'+esc(play.item.en)+'</div>'
+   +'<button class="iconbtn loopmini" data-loop="solen" style="width:26px;height:26px;font-size:12px;flex:none;opacity:.8" onclick="toggleLoop(\'solen\',play.item.en,0,\'en\')" title="loop EN">🔁</button></div>';
   h+=examplesHtml(play.item.fr);
   h+='<div class="hint">'+t.tapword+'</div>';
   if(!finished){
