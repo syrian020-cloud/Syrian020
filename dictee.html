@@ -21,8 +21,8 @@ input,textarea{font-family:inherit}
 .applogo span{color:var(--gold)}
 .stat{display:flex;align-items:center;gap:3px;font-size:13px;font-weight:700;padding:4px 8px;background:var(--card);border-radius:20px;border:1px solid var(--line)}
 .langbtns{margin-inline-start:auto;display:flex;gap:4px}
-.langb{font-size:11px;font-weight:700;padding:4px 7px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
-.langb.voicebtn{font-size:14px;padding:2px 7px;border-color:var(--gold);color:var(--gold)}
+.langb{font-size:11px;font-weight:700;padding:4px 5px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
+.langb.voicebtn{font-size:13px;padding:2px 4px;border-color:var(--gold);color:var(--gold)}
 .langb.on{background:var(--gold);color:#111;border-color:var(--gold)}
 .screen{padding:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
@@ -211,7 +211,8 @@ function toast(msg){
 var view={screen:'home'};
 function go(sc,params){stopLoop();view={screen:sc,params:params||{}};render()}
 function phonixBack(){
-  if(document.getElementById('padfull')){closePadFull();return true}
+  var ov=document.querySelector('.etts-ov');if(ov){ov.remove();return true}
+  if(document.getElementById('padfull'){closePadFull();return true}
   if(view.screen==='play'){go(view.params&&view.params.daily?'home':'chapter',{ch:view.params?Math.floor(view.params.idx/CH_SIZE):0});return true}
   if(view.screen==='chapter'){go('home');return true}
   return false;
@@ -223,7 +224,7 @@ function render(){
    +'<div class="stat">🔥 '+st.streak+'</div>'
    +'<div class="stat">⭐ '+totalStars()+'</div>'
    +'<div class="langbtns">'
-   +'<button class="langb voicebtn" onclick="openVoiceSettings()" title="Voix">\U0001F399\uFE0E</button>'
+   +'<button class="langb voicebtn" onclick="openVoiceSettings()" title="Voix">🎙︎</button>'
    +['ar','fr','en'].map(function(l){return '<button class="langb'+(st.lang===l?' on':'')+'" onclick="setLang(\''+l+'\')">'+l.toUpperCase()+'</button>'}).join('')
    +'</div></div><div class="screen" id="scr"></div>';
   document.getElementById('app').innerHTML=h;
@@ -231,8 +232,8 @@ function render(){
   else if(view.screen==='chapter')renderChapter();
   else if(view.screen==='play')renderPlay();
 }
-function setLang(l){st.lang=l;save();document.documentElement.dir=(l==='ar'?'rtl':'ltr');render()}
-function openVoiceSettings(){if(window.EdgeTTS&&EdgeTTS.openSettings)EdgeTTS.openSettings()}
+function setLang(l){st.lang=l;save();document.documentElement.lang=l;document.documentElement.dir=(l==='ar'?'rtl':'ltr');render()}
+function openVoiceSettings(){stopLoop();if(window.EdgeTTS&&EdgeTTS.openSettings)EdgeTTS.openSettings()}
 window.openVoiceSettings=openVoiceSettings;
 window.setLang=setLang;
 
