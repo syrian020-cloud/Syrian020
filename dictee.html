@@ -335,7 +335,7 @@ function reveal(){
 }
 window.reveal=reveal;
 
-var _exTermOrder=null,_exIdx={};
+var _exTermOrder=null,_exIdx={},_exCur=null;
 function slangTermIn(text){
   if(!window.ARGOT_EXAMPLES)return null;
   if(!_exTermOrder){_exTermOrder=Object.keys(ARGOT_EXAMPLES).sort(function(a,b){return b.length-a.length})}
@@ -360,7 +360,9 @@ function examplesHtml(fr){
   h+='<span style="font-size:11px;font-weight:800;color:var(--gold)">'+t.examples+' — «'+esc(term)+'»</span>';
   if(pool.length>1)h+='<button class="iconbtn" style="width:32px;height:32px;font-size:15px" onclick="cycleExample()" title="'+t.newEx+'">🔄</button>';
   h+='</div>';
-  h+='<div class="wordplay" style="font-size:16px">'+wordSpans(ex.fr)+'</div>';
+  _exCur=ex.fr;
+  h+='<div style="display:flex;align-items:flex-start;gap:8px"><div class="wordplay" style="flex:1;font-size:16px">'+wordSpans(ex.fr)+'</div>'
+   +'<button class="iconbtn loopmini" data-loop="ex" style="width:32px;height:32px;font-size:14px;flex:none" onclick="toggleLoop(\'ex\',_exCur)" title="loop">🔁</button></div>';
   h+='<div class="trans" style="font-size:12px">'+esc(ex.ar)+'</div>';
   if(st.lang==='en')h+='<div class="trans" style="font-size:12px;opacity:.75">'+esc(ex.en)+'</div>';
   h+='</div>';
@@ -371,6 +373,7 @@ function cycleExample(){
   if(!term)return;
   var pool=ARGOT_EXAMPLES[term];
   _exIdx[term]=((_exIdx[term]||0)+1)%pool.length;
+  if(loopKey==='ex')stopLoop();
   showSolution(play.done);
   var ex=pool[_exIdx[term]];
   stopLoop();if(window.EdgeTTS)EdgeTTS.play(ex.fr,'fr');
@@ -382,7 +385,8 @@ function showSolution(finished){
   var fb=document.getElementById('feedback');
   var tr=play.item[st.lang==='ar'?'ar':st.lang==='en'?'en':'fr'];
   var h='<div class="card" style="background:var(--card2);margin:0">';
-  h+='<div class="wordplay">'+wordSpans(play.item.fr)+'</div>';
+  h+='<div style="display:flex;align-items:flex-start;gap:8px"><div class="wordplay" style="flex:1">'+wordSpans(play.item.fr)+'</div>'
+   +'<button class="iconbtn loopmini" data-loop="sol" style="width:32px;height:32px;font-size:14px;flex:none" onclick="toggleLoop(\'sol\',play.item.fr)" title="loop">🔁</button></div>';
   h+='<div class="trans">'+esc(play.item.ar)+'</div>';
   h+='<div class="trans" style="opacity:.75">'+esc(play.item.en)+'</div>';
   h+=examplesHtml(play.item.fr);
@@ -394,6 +398,7 @@ function showSolution(finished){
   fb.innerHTML=h;
 }
 function hideSolution(){
+  stopLoop();
   document.getElementById('feedback').innerHTML='';
   var inp=document.getElementById('dtInput');
   if(inp)inp.focus();
