@@ -212,7 +212,7 @@ var view={screen:'home'};
 function go(sc,params){stopLoop();view={screen:sc,params:params||{}};render()}
 function phonixBack(){
   var ov=document.querySelector('.etts-ov');if(ov){ov.remove();return true}
-  if(document.getElementById('padfull'){closePadFull();return true}
+  if(document.getElementById('padfull')){closePadFull();return true}
   if(view.screen==='play'){go(view.params&&view.params.daily?'home':'chapter',{ch:view.params?Math.floor(view.params.idx/CH_SIZE):0});return true}
   if(view.screen==='chapter'){go('home');return true}
   return false;
