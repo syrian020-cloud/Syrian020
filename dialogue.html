@@ -76,7 +76,7 @@ input.keyinp{width:100%;background:var(--card2);border:1.5px solid var(--line);b
 <script>
 'use strict';
 // ---------- state ----------
-var st={lang:'ar',xp:0,streak:0,lastDay:'',done:{},scores:{}};
+var st={lang:'ar',xp:0,streak:0,lastDay:'',done:{},scores:{},custom:[]};
 try{var s=JSON.parse(localStorage.getItem('dialogue_state'));if(s)st=Object.assign(st,s)}catch(e){}
 function save(){localStorage.setItem('dialogue_state',JSON.stringify(st))}
 function todayKey(){return new Date().toISOString().slice(0,10)}
@@ -90,9 +90,9 @@ function bumpStreak(){
 }
 // ---------- i18n ----------
 var UI={
- ar:{topics:'المواضيع',question:'السؤال',answer:'جوابك النموذجي',listenQ:'استمع للسؤال ثم أجب بصوتك',speakNow:'اضغط الميكروفون وتكلم',model:'الجواب النموذجي',next:'التالي ←',prev:'→ السابق',heard:'سمعتُ:',score:'النتيجة',aiNew:'✨ سؤال ذكي جديد',aiKey:'مفتاح Gemini (اختياري)',aiKeyHelp:'ضع مفتاح Google AI Studio هنا لتوليد أسئلة لا نهائية بالذكاء الاصطناعي',save:'حفظ',back:'رجوع',tapword:'ضغطة = نطق · ضغطتان = تهجئة',aiLoading:'يولّد الذكاء الاصطناعي...',noKey:'ضع مفتاح Gemini أولاً في الإعدادات ⚙',settings:'الإعدادات',ofXP:'نقطة',hideQ:'إخفاء السؤال',showQ:'كشف السؤال',practice:'تدرّب الآن',freeMode:'🎲 أسئلة عشوائية من كل المواضيع'},
- fr:{topics:'Sujets',question:'La question',answer:'Ta réponse modèle',listenQ:'Écoute la question puis réponds à voix haute',speakNow:'Appuie sur le micro et parle',model:'Réponse modèle',next:'Suivant →',prev:'← Précédent',heard:'J\'ai entendu :',score:'Score',aiNew:'✨ Nouvelle question IA',aiKey:'Clé Gemini (optionnel)',aiKeyHelp:'Colle ta clé Google AI Studio ici pour des questions infinies générées par IA',save:'Enregistrer',back:'Retour',tapword:'1 tap = prononcer · 2 taps = épeler',aiLoading:'L\'IA génère...',noKey:'Mets d\'abord la clé Gemini dans les paramètres ⚙',settings:'Paramètres',ofXP:'XP',hideQ:'Cacher la question',showQ:'Révéler la question',practice:'Entraîne-toi',freeMode:'🎲 Questions aléatoires de tous les sujets'},
- en:{topics:'Topics',question:'The question',answer:'Your model answer',listenQ:'Listen to the question then answer out loud',speakNow:'Tap the mic and speak',model:'Model answer',next:'Next →',prev:'← Previous',heard:'I heard:',score:'Score',aiNew:'✨ New AI question',aiKey:'Gemini key (optional)',aiKeyHelp:'Paste your Google AI Studio key here for endless AI-generated questions',save:'Save',back:'Back',tapword:'1 tap = speak · 2 taps = spell',aiLoading:'AI is generating...',noKey:'Set your Gemini key first in settings ⚙',settings:'Settings',ofXP:'XP',hideQ:'Hide question',showQ:'Reveal question',practice:'Practice now',freeMode:'🎲 Random questions from all topics'}
+ ar:{topics:'المواضيع',question:'السؤال',answer:'جوابك النموذجي',listenQ:'استمع للسؤال ثم أجب بصوتك',speakNow:'اضغط الميكروفون وتكلم',model:'الجواب النموذجي',next:'التالي ←',prev:'→ السابق',heard:'سمعتُ:',score:'النتيجة',aiNew:'✨ سؤال ذكي جديد',aiKey:'مفتاح Gemini (اختياري)',aiKeyHelp:'ضع مفتاح Google AI Studio هنا لتوليد أسئلة لا نهائية بالذكاء الاصطناعي',save:'حفظ',back:'رجوع',tapword:'ضغطة = نطق · ضغطتان = تهجئة',aiLoading:'يولّد الذكاء الاصطناعي...',noKey:'ضع مفتاح Gemini أولاً في الإعدادات ⚙',settings:'الإعدادات',ofXP:'نقطة',hideQ:'إخفاء السؤال',showQ:'كشف السؤال',practice:'تدرّب الآن',freeMode:'🎲 أسئلة عشوائية من كل المواضيع',myTopic:'⭐ أسئلتي',addQ:'➕ أضف سؤالك الخاص',qFr:'السؤال بالفرنسية *',aFr:'الجواب بالفرنسية *',trAr:'الترجمة العربية (اختياري)',trEn:'الترجمة الإنجليزية (اختياري)',saveQA:'💾 حفظ السؤال',needQA:'اكتب السؤال والجواب بالفرنسية على الأقل',emptyMy:'لا أسئلة بعد — أضف أول سؤال بالزر الأخضر',delQ:'حذف',added:'✓ أُضيف — تدرّب عليه الآن'},
+ fr:{topics:'Sujets',question:'La question',answer:'Ta réponse modèle',listenQ:'Écoute la question puis réponds à voix haute',speakNow:'Appuie sur le micro et parle',model:'Réponse modèle',next:'Suivant →',prev:'← Précédent',heard:'J\'ai entendu :',score:'Score',aiNew:'✨ Nouvelle question IA',aiKey:'Clé Gemini (optionnel)',aiKeyHelp:'Colle ta clé Google AI Studio ici pour des questions infinies générées par IA',save:'Enregistrer',back:'Retour',tapword:'1 tap = prononcer · 2 taps = épeler',aiLoading:'L\'IA génère...',noKey:'Mets d\'abord la clé Gemini dans les paramètres ⚙',settings:'Paramètres',ofXP:'XP',hideQ:'Cacher la question',showQ:'Révéler la question',practice:'Entraîne-toi',freeMode:'🎲 Questions aléatoires de tous les sujets',myTopic:'⭐ Mes questions',addQ:'➕ Ajoute ta question',qFr:'Question en français *',aFr:'Réponse en français *',trAr:'Traduction arabe (optionnel)',trEn:'Traduction anglaise (optionnel)',saveQA:'💾 Enregistrer',needQA:'Écris au moins la question et la réponse en français',emptyMy:'Aucune question — ajoute la première avec le bouton vert',delQ:'Suppr.',added:'✓ Ajouté — entraîne-toi maintenant'},
+ en:{topics:'Topics',question:'The question',answer:'Your model answer',listenQ:'Listen to the question then answer out loud',speakNow:'Tap the mic and speak',model:'Model answer',next:'Next →',prev:'← Previous',heard:'I heard:',score:'Score',aiNew:'✨ New AI question',aiKey:'Gemini key (optional)',aiKeyHelp:'Paste your Google AI Studio key here for endless AI-generated questions',save:'Save',back:'Back',tapword:'1 tap = speak · 2 taps = spell',aiLoading:'AI is generating...',noKey:'Set your Gemini key first in settings ⚙',settings:'Settings',ofXP:'XP',hideQ:'Hide question',showQ:'Reveal question',practice:'Practice now',freeMode:'🎲 Random questions from all topics',myTopic:'⭐ My questions',addQ:'➕ Add your own question',qFr:'Question in French *',aFr:'Answer in French *',trAr:'Arabic translation (optional)',trEn:'English translation (optional)',saveQA:'💾 Save question',needQA:'Write at least the question and answer in French',emptyMy:'No questions yet — add the first with the green button',delQ:'Delete',added:'✓ Added — practice it now'}
 };
 function T(){return UI[st.lang]||UI.ar}
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -292,14 +292,18 @@ function go(sc,params){stopLoop();view={screen:sc,params:params||{}};render()}
 function dialogueBack(){
   var ov=document.querySelector('.etts-ov');if(ov){ov.remove();return true}
   if(view.screen==='play'){go('topic',{tid:view.params.tid});return true}
-  if(view.screen==='topic'||view.screen==='settings'){go('home');return true}
+  if(view.screen==='topic'||view.screen==='settings'||view.screen==='add'){go('home');return true}
   return false;
 }
 window.dialogueBack=dialogueBack;
 if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App){
   Capacitor.Plugins.App.addListener('backButton',function(){ if(!dialogueBack()){try{Capacitor.Plugins.App.exitApp()}catch(e){}} });
 }
+function customTopic(){
+  return {id:'my',icon:'⭐',fr:'Mes questions',ar:'أسئلتي',en:'My questions',qa:st.custom||[]};
+}
 function topicById(tid){
+  if(tid==='my')return customTopic();
   var r=null;(window.DIALOGUE_DATA||[]).forEach(function(t){if(t.id===tid)r=t});
   return r;
 }
@@ -313,7 +317,7 @@ function render(){
    +'<div class="stat">⭐ '+totalStars()+'</div>'
    +'<div class="stat">✨ '+st.xp+'</div>'
    +'<div class="langbtns">'
-   +'<button class="langb voicebtn" onclick="openVoiceSettings()" title="Voix">\U0001F399\uFE0E</button>'
+   +'<button class="langb voicebtn" onclick="openVoiceSettings()" title="Voix">🎙️</button>'
    +['ar','fr','en'].map(function(l){return '<button class="langb'+(st.lang===l?' on':'')+'" onclick="setLang(\''+l+'\')">'+l.toUpperCase()+'</button>'}).join('')
    +'</div></div><div class="screen" id="scr"></div>';
   document.getElementById('app').innerHTML=h;
@@ -321,6 +325,7 @@ function render(){
   else if(view.screen==='topic')renderTopic();
   else if(view.screen==='play')renderPlay();
   else if(view.screen==='settings')renderSettings();
+  else if(view.screen==='add')renderAdd();
 }
 function setLang(l){st.lang=l;save();document.documentElement.lang=l;document.documentElement.dir=(l==='ar'?'rtl':'ltr');render()}
 window.setLang=setLang;
@@ -341,8 +346,19 @@ function renderHome(){
      +'<div class="st">'+(doneCount?'⭐ '+doneCount+'/'+tp.qa.length:'')+'</div>'
      +'</div>';
   });
+  // my custom questions card
+  var ct=customTopic();
+  var cdone=0;
+  ct.qa.forEach(function(_,i){if(st.done['my_'+i])cdone++});
+  h+='<div class="topic" style="border:1px solid rgba(74,222,128,.4)" onclick="go(\'topic\',{tid:\'my\'})">'
+   +'<div class="ic">⭐</div>'
+   +'<div class="nm">'+esc(st.lang==='ar'?ct.ar:st.lang==='en'?ct.en:ct.fr)+'</div>'
+   +'<div class="sb">'+ct.qa.length+' ❓</div>'
+   +'<div class="st">'+(cdone?'⭐ '+cdone+'/'+ct.qa.length:'')+'</div>'
+   +'</div>';
   h+='</div>';
-  h+='<button class="bigbtn purple" style="margin-top:16px" onclick="startFreeMode()">'+t.freeMode+'</button>';
+  h+='<button class="bigbtn" style="margin-top:16px;background:linear-gradient(135deg,#059669,#10b981)" onclick="go(\'add\')">'+t.addQ+'</button>';
+  h+='<button class="bigbtn purple" onclick="startFreeMode()">'+t.freeMode+'</button>';
   h+='<button class="bigbtn ghost" onclick="go(\'settings\')">⚙ '+t.settings+'</button>';
   document.getElementById('scr').innerHTML=h;
 }
@@ -357,6 +373,10 @@ function renderTopic(){
   var h='<div class="backbar"><button class="iconbtn" onclick="go(\'home\')">‹</button><div class="t">'+tp.icon+' '+esc(nm)+'</div><button class="iconbtn" onclick="aiNewInTopic()">✨</button></div>';
   h+='<div class="progbar"><div style="width:'+Math.round(doneCount/tp.qa.length*100)+'%"></div></div>';
   h+='<div style="font-size:11px;color:var(--dim);margin-bottom:12px">'+doneCount+'/'+tp.qa.length+'</div>';
+  if(tp.id==='my'&&!tp.qa.length){
+    h+='<div class="card" style="text-align:center;color:var(--dim);font-size:13px;padding:18px">'+t.emptyMy+'</div>';
+    h+='<button class="bigbtn" style="background:linear-gradient(135deg,#059669,#10b981)" onclick="go(\'add\')">'+t.addQ+'</button>';
+  }
   tp.qa.forEach(function(x,i){
     var done=st.done[tp.id+'_'+i];
     var sc=st.scores[tp.id+'_'+i]||0;
@@ -364,8 +384,12 @@ function renderTopic(){
      +'<span style="width:26px;height:26px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none">'+(i+1)+'</span>'
      +'<span style="flex:1;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:left">'+esc(x.q)+'</span>'
      +'<span style="font-size:11px;color:var(--gold);flex:none">'+(done?'⭐':(sc?sc+'%':''))+'</span>'
+     +(tp.id==='my'?'<span style="flex:none;font-size:14px;opacity:.7" onclick="delCustom('+i+',event)">🗑</span>':'')
      +'</button>';
   });
+  if(tp.id==='my'&&tp.qa.length){
+    h+='<button class="bigbtn" style="background:linear-gradient(135deg,#059669,#10b981)" onclick="go(\'add\')">'+t.addQ+'</button>';
+  }
   h+='<button class="bigbtn" onclick="go(\'play\',{tid:\''+tp.id+'\',idx:0})">'+t.practice+'</button>';
   h+='<button class="bigbtn purple" onclick="aiNewInTopic()">'+t.aiNew+'</button>';
   document.getElementById('scr').innerHTML=h;
@@ -380,6 +404,51 @@ function aiNewInTopic(){
   });
 }
 window.aiNewInTopic=aiNewInTopic;
+// ---------- custom questions ----------
+function renderAdd(){
+  var t=T();
+  var h='<div class="backbar"><button class="iconbtn" onclick="go('+"'home'"+')">‹</button><div class="t">'+t.addQ+'</div><span style="width:42px"></span></div>';
+  h+='<div class="card">'
+   +'<div style="font-size:12px;color:var(--dim);margin:8px 0 3px">'+t.qFr+'</div><input class="keyinp" id="cq" placeholder="Comment ça va ?">'
+   +'<div style="font-size:12px;color:var(--dim);margin:8px 0 3px">'+t.aFr+'</div><input class="keyinp" id="ca" placeholder="Ça va très bien, merci !">'
+   +'<div style="font-size:12px;color:var(--dim);margin:10px 0 3px">'+t.trAr+'</div>'
+   +'<input class="keyinp" id="cqar" placeholder="كيف حالك؟" dir="rtl"><input class="keyinp" id="caar" placeholder="أنا بخير، شكراً!" dir="rtl">'
+   +'<div style="font-size:12px;color:var(--dim);margin:10px 0 3px">'+t.trEn+'</div>'
+   +'<input class="keyinp" id="cqen" placeholder="How are you?"><input class="keyinp" id="caen" placeholder="I am very well, thanks!">'
+   +'<div class="btnrow" style="margin-top:12px"><button class="bigbtn" style="background:linear-gradient(135deg,#059669,#10b981)" onclick="saveCustom()">'+t.saveQA+'</button></div>'
+   +'</div>';
+  document.getElementById('scr').innerHTML=h;
+}
+function gv(id){var e=document.getElementById(id);return e?e.value.trim():''}
+function saveCustom(){
+  var t=T();
+  var q=gv('cq'),a=gv('ca');
+  if(!q||!a){toast('⚠ '+t.needQA);return}
+  st.custom=st.custom||[];
+  st.custom.push({q:q,a:a,qar:gv('cqar')||'',aar:gv('caar')||'',qen:gv('cqen')||'',aen:gv('caen')||'',mine:true});
+  save();
+  toast(t.added);
+  go('play',{tid:'my',idx:st.custom.length-1});
+}
+window.saveCustom=saveCustom;
+function delCustom(i,ev){
+  if(ev)ev.stopPropagation();
+  if(!confirm(T().delQ+'?'))return;
+  st.custom.splice(i,1);
+  // shift done/scores keys
+  var nd={},ns={};
+  Object.keys(st.done).forEach(function(k){
+    if(k.indexOf('my_')===0){var n=parseInt(k.slice(3),10);if(n<i)nd[k]=st.done[k];else if(n>i)nd['my_'+(n-1)]=st.done[k]}
+    else nd[k]=st.done[k];
+  });
+  Object.keys(st.scores).forEach(function(k){
+    if(k.indexOf('my_')===0){var n=parseInt(k.slice(3),10);if(n<i)ns[k]=st.scores[k];else if(n>i)ns['my_'+(n-1)]=st.scores[k]}
+    else ns[k]=st.scores[k];
+  });
+  st.done=nd;st.scores=ns;save();
+  renderTopic();
+}
+window.delCustom=delCustom;
 // ---------- play screen ----------
 function startFreeMode(){
   var all=[];
@@ -469,7 +538,7 @@ function renderSettings(){
    +'<input class="keyinp" id="gkey" type="password" placeholder="AIza..." value="'+esc(geminiKey())+'">'
    +'<div class="btnrow"><button class="bigbtn" onclick="saveKey()">'+t.save+'</button></div>'
    +'<div style="font-size:11px;color:var(--dim);margin-top:8px;direction:ltr;text-align:left">aistudio.google.com → Get API key</div></div>';
-  h+='<div class="card"><b>\U0001F399\uFE0E Voice / الصوت</b><div class="btnrow"><button class="bigbtn blue" onclick="openVoiceSettings()">🎙</button></div></div>';
+  h+='<div class="card"><b>🎙️ Voice / الصوت</b><div class="btnrow"><button class="bigbtn blue" onclick="openVoiceSettings()">🎙</button></div></div>';
   document.getElementById('scr').innerHTML=h;
 }
 function saveKey(){
