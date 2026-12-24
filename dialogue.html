@@ -76,7 +76,7 @@ input.keyinp{width:100%;background:var(--card2);border:1.5px solid var(--line);b
 <script>
 'use strict';
 // ---------- state ----------
-var st={lang:'ar',xp:0,streak:0,lastDay:'',done:{},scores:{},custom:[]};
+var st={lang:'ar',xp:0,streak:0,lastDay:'',done:{},scores:{},custom:[],imports:[]};
 try{var s=JSON.parse(localStorage.getItem('dialogue_state'));if(s)st=Object.assign(st,s)}catch(e){}
 function save(){localStorage.setItem('dialogue_state',JSON.stringify(st))}
 function todayKey(){return new Date().toISOString().slice(0,10)}
@@ -90,9 +90,9 @@ function bumpStreak(){
 }
 // ---------- i18n ----------
 var UI={
- ar:{topics:'المواضيع',question:'السؤال',answer:'جوابك النموذجي',listenQ:'استمع للسؤال ثم أجب بصوتك',speakNow:'اضغط الميكروفون وتكلم',model:'الجواب النموذجي',next:'التالي ←',prev:'→ السابق',heard:'سمعتُ:',score:'النتيجة',aiNew:'✨ سؤال ذكي جديد',aiKey:'مفتاح Gemini (اختياري)',aiKeyHelp:'ضع مفتاح Google AI Studio هنا لتوليد أسئلة لا نهائية بالذكاء الاصطناعي',save:'حفظ',back:'رجوع',tapword:'ضغطة = نطق · ضغطتان = تهجئة',aiLoading:'يولّد الذكاء الاصطناعي...',noKey:'ضع مفتاح Gemini أولاً في الإعدادات ⚙',settings:'الإعدادات',ofXP:'نقطة',hideQ:'إخفاء السؤال',showQ:'كشف السؤال',practice:'تدرّب الآن',freeMode:'🎲 أسئلة عشوائية من كل المواضيع',myTopic:'⭐ أسئلتي',addQ:'➕ أضف سؤالك الخاص',qFr:'السؤال بالفرنسية *',aFr:'الجواب بالفرنسية *',trAr:'الترجمة العربية (اختياري)',trEn:'الترجمة الإنجليزية (اختياري)',saveQA:'💾 حفظ السؤال',needQA:'اكتب السؤال والجواب بالفرنسية على الأقل',emptyMy:'لا أسئلة بعد — أضف أول سؤال بالزر الأخضر',delQ:'حذف',added:'✓ أُضيف — تدرّب عليه الآن'},
- fr:{topics:'Sujets',question:'La question',answer:'Ta réponse modèle',listenQ:'Écoute la question puis réponds à voix haute',speakNow:'Appuie sur le micro et parle',model:'Réponse modèle',next:'Suivant →',prev:'← Précédent',heard:'J\'ai entendu :',score:'Score',aiNew:'✨ Nouvelle question IA',aiKey:'Clé Gemini (optionnel)',aiKeyHelp:'Colle ta clé Google AI Studio ici pour des questions infinies générées par IA',save:'Enregistrer',back:'Retour',tapword:'1 tap = prononcer · 2 taps = épeler',aiLoading:'L\'IA génère...',noKey:'Mets d\'abord la clé Gemini dans les paramètres ⚙',settings:'Paramètres',ofXP:'XP',hideQ:'Cacher la question',showQ:'Révéler la question',practice:'Entraîne-toi',freeMode:'🎲 Questions aléatoires de tous les sujets',myTopic:'⭐ Mes questions',addQ:'➕ Ajoute ta question',qFr:'Question en français *',aFr:'Réponse en français *',trAr:'Traduction arabe (optionnel)',trEn:'Traduction anglaise (optionnel)',saveQA:'💾 Enregistrer',needQA:'Écris au moins la question et la réponse en français',emptyMy:'Aucune question — ajoute la première avec le bouton vert',delQ:'Suppr.',added:'✓ Ajouté — entraîne-toi maintenant'},
- en:{topics:'Topics',question:'The question',answer:'Your model answer',listenQ:'Listen to the question then answer out loud',speakNow:'Tap the mic and speak',model:'Model answer',next:'Next →',prev:'← Previous',heard:'I heard:',score:'Score',aiNew:'✨ New AI question',aiKey:'Gemini key (optional)',aiKeyHelp:'Paste your Google AI Studio key here for endless AI-generated questions',save:'Save',back:'Back',tapword:'1 tap = speak · 2 taps = spell',aiLoading:'AI is generating...',noKey:'Set your Gemini key first in settings ⚙',settings:'Settings',ofXP:'XP',hideQ:'Hide question',showQ:'Reveal question',practice:'Practice now',freeMode:'🎲 Random questions from all topics',myTopic:'⭐ My questions',addQ:'➕ Add your own question',qFr:'Question in French *',aFr:'Answer in French *',trAr:'Arabic translation (optional)',trEn:'English translation (optional)',saveQA:'💾 Save question',needQA:'Write at least the question and answer in French',emptyMy:'No questions yet — add the first with the green button',delQ:'Delete',added:'✓ Added — practice it now'}
+ ar:{topics:'المواضيع',question:'السؤال',answer:'جوابك النموذجي',listenQ:'استمع للسؤال ثم أجب بصوتك',speakNow:'اضغط الميكروفون وتكلم',model:'الجواب النموذجي',next:'التالي ←',prev:'→ السابق',heard:'سمعتُ:',score:'النتيجة',aiNew:'✨ سؤال ذكي جديد',aiKey:'مفتاح Gemini (اختياري)',aiKeyHelp:'ضع مفتاح Google AI Studio هنا لتوليد أسئلة لا نهائية بالذكاء الاصطناعي',save:'حفظ',back:'رجوع',tapword:'ضغطة = نطق · ضغطتان = تهجئة',aiLoading:'يولّد الذكاء الاصطناعي...',noKey:'ضع مفتاح Gemini أولاً في الإعدادات ⚙',settings:'الإعدادات',ofXP:'نقطة',hideQ:'إخفاء السؤال',showQ:'كشف السؤال',practice:'تدرّب الآن',freeMode:'🎲 أسئلة عشوائية من كل المواضيع',myTopic:'⭐ أسئلتي',addQ:'➕ أضف سؤالك الخاص',qFr:'السؤال بالفرنسية *',aFr:'الجواب بالفرنسية *',trAr:'الترجمة العربية (اختياري)',trEn:'الترجمة الإنجليزية (اختياري)',saveQA:'💾 حفظ السؤال',needQA:'اكتب السؤال والجواب بالفرنسية على الأقل',emptyMy:'لا أسئلة بعد — أضف أول سؤال بالزر الأخضر',delQ:'حذف',added:'✓ أُضيف — تدرّب عليه الآن',importBtn:'📥 استيراد نص',pasteHere:'الصق النموذج هنا — أسئلة وأجوبة بصيغة 🇫🇷🇸🇾🇬🇧',parseNow:'🔍 فكّك النص',foundQA:'سؤالاً وجواباً',topicTitle:'اسم الموضوع',saveImport:'💾 احفظ كموضوع',nothingFound:'لم أجد أسئلة — تأكد من الصيغة',delTopic:'حذف الموضوع',importedT:'موضوع مستورد'},
+ fr:{topics:'Sujets',question:'La question',answer:'Ta réponse modèle',listenQ:'Écoute la question puis réponds à voix haute',speakNow:'Appuie sur le micro et parle',model:'Réponse modèle',next:'Suivant →',prev:'← Précédent',heard:'J\'ai entendu :',score:'Score',aiNew:'✨ Nouvelle question IA',aiKey:'Clé Gemini (optionnel)',aiKeyHelp:'Colle ta clé Google AI Studio ici pour des questions infinies générées par IA',save:'Enregistrer',back:'Retour',tapword:'1 tap = prononcer · 2 taps = épeler',aiLoading:'L\'IA génère...',noKey:'Mets d\'abord la clé Gemini dans les paramètres ⚙',settings:'Paramètres',ofXP:'XP',hideQ:'Cacher la question',showQ:'Révéler la question',practice:'Entraîne-toi',freeMode:'🎲 Questions aléatoires de tous les sujets',myTopic:'⭐ Mes questions',addQ:'➕ Ajoute ta question',qFr:'Question en français *',aFr:'Réponse en français *',trAr:'Traduction arabe (optionnel)',trEn:'Traduction anglaise (optionnel)',saveQA:'💾 Enregistrer',needQA:'Écris au moins la question et la réponse en français',emptyMy:'Aucune question — ajoute la première avec le bouton vert',delQ:'Suppr.',added:'✓ Ajouté — entraîne-toi maintenant',importBtn:'📥 Importer un texte',pasteHere:'Colle le modèle ici — questions/réponses au format 🇫🇷🇸🇾🇬🇧',parseNow:'🔍 Analyser',foundQA:'questions-réponses',topicTitle:'Nom du sujet',saveImport:'💾 Enregistrer comme sujet',nothingFound:'Aucune question trouvée — vérifie le format',delTopic:'Supprimer le sujet',importedT:'sujet importé'},
+ en:{topics:'Topics',question:'The question',answer:'Your model answer',listenQ:'Listen to the question then answer out loud',speakNow:'Tap the mic and speak',model:'Model answer',next:'Next →',prev:'← Previous',heard:'I heard:',score:'Score',aiNew:'✨ New AI question',aiKey:'Gemini key (optional)',aiKeyHelp:'Paste your Google AI Studio key here for endless AI-generated questions',save:'Save',back:'Back',tapword:'1 tap = speak · 2 taps = spell',aiLoading:'AI is generating...',noKey:'Set your Gemini key first in settings ⚙',settings:'Settings',ofXP:'XP',hideQ:'Hide question',showQ:'Reveal question',practice:'Practice now',freeMode:'🎲 Random questions from all topics',myTopic:'⭐ My questions',addQ:'➕ Add your own question',qFr:'Question in French *',aFr:'Answer in French *',trAr:'Arabic translation (optional)',trEn:'English translation (optional)',saveQA:'💾 Save question',needQA:'Write at least the question and answer in French',emptyMy:'No questions yet — add the first with the green button',delQ:'Delete',added:'✓ Added — practice it now',importBtn:'📥 Import text',pasteHere:'Paste the template here — Q&A in 🇫🇷🇸🇾🇬🇧 format',parseNow:'🔍 Parse',foundQA:'Q&A pairs',topicTitle:'Topic name',saveImport:'💾 Save as topic',nothingFound:'No questions found — check the format',delTopic:'Delete topic',importedT:'imported topic'}
 };
 function T(){return UI[st.lang]||UI.ar}
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -292,7 +292,7 @@ function go(sc,params){stopLoop();view={screen:sc,params:params||{}};render()}
 function dialogueBack(){
   var ov=document.querySelector('.etts-ov');if(ov){ov.remove();return true}
   if(view.screen==='play'){go('topic',{tid:view.params.tid});return true}
-  if(view.screen==='topic'||view.screen==='settings'||view.screen==='add'){go('home');return true}
+  if(view.screen==='topic'||view.screen==='settings'||view.screen==='add'||view.screen==='import'){go('home');return true}
   return false;
 }
 window.dialogueBack=dialogueBack;
@@ -305,6 +305,7 @@ function customTopic(){
 function topicById(tid){
   if(tid==='my')return customTopic();
   var r=null;(window.DIALOGUE_DATA||[]).forEach(function(t){if(t.id===tid)r=t});
+  if(!r&&(st.imports||[]).forEach){(st.imports||[]).forEach(function(t){if(t.id===tid)r=t})}
   return r;
 }
 function totalStars(){
@@ -326,6 +327,7 @@ function render(){
   else if(view.screen==='play')renderPlay();
   else if(view.screen==='settings')renderSettings();
   else if(view.screen==='add')renderAdd();
+  else if(view.screen==='import')renderImport();
 }
 function setLang(l){st.lang=l;save();document.documentElement.lang=l;document.documentElement.dir=(l==='ar'?'rtl':'ltr');render()}
 window.setLang=setLang;
@@ -346,6 +348,16 @@ function renderHome(){
      +'<div class="st">'+(doneCount?'⭐ '+doneCount+'/'+tp.qa.length:'')+'</div>'
      +'</div>';
   });
+  (st.imports||[]).forEach(function(tp){
+    var doneI=0;
+    tp.qa.forEach(function(_,i){if(st.done[tp.id+'_'+i])doneI++});
+    h+='<div class="topic" style="border:1px solid rgba(96,165,250,.4)" onclick="go(\'topic\',{tid:\''+tp.id+'\'})">'
+     +'<div class="ic">'+tp.icon+'</div>'
+     +'<div class="nm">'+esc(st.lang==='ar'?tp.ar:st.lang==='en'?tp.en:tp.fr)+'</div>'
+     +'<div class="sb">'+tp.qa.length+' ❓</div>'
+     +'<div class="st">'+(doneI?'⭐ '+doneI+'/'+tp.qa.length:'')+'</div>'
+     +'</div>';
+  });
   // my custom questions card
   var ct=customTopic();
   var cdone=0;
@@ -359,6 +371,7 @@ function renderHome(){
   h+='</div>';
   h+='<button class="bigbtn" style="margin-top:16px;background:linear-gradient(135deg,#059669,#10b981)" onclick="go(\'add\')">'+t.addQ+'</button>';
   h+='<button class="bigbtn purple" onclick="startFreeMode()">'+t.freeMode+'</button>';
+  h+='<button class="bigbtn ghost" style="border:1px dashed rgba(96,165,250,.5);color:#93c5fd" onclick="go(\'import\')">'+t.importBtn+'</button>';
   h+='<button class="bigbtn ghost" onclick="go(\'settings\')">⚙ '+t.settings+'</button>';
   document.getElementById('scr').innerHTML=h;
 }
@@ -392,6 +405,7 @@ function renderTopic(){
   }
   h+='<button class="bigbtn" onclick="go(\'play\',{tid:\''+tp.id+'\',idx:0})">'+t.practice+'</button>';
   h+='<button class="bigbtn purple" onclick="aiNewInTopic()">'+t.aiNew+'</button>';
+  if(tp.id.indexOf('imp_')===0)h+='<button class="bigbtn ghost" style="color:#fca5a5" onclick="delImportTopic()">🗑 '+t.delTopic+'</button>';
   document.getElementById('scr').innerHTML=h;
 }
 function aiNewInTopic(){
@@ -449,6 +463,84 @@ function delCustom(i,ev){
   renderTopic();
 }
 window.delCustom=delCustom;
+// ---------- template import ----------
+function parseTemplate(txt){
+  var lines=txt.split(/\r?\n/);
+  var out=[];var cur={};var title='';
+  function flush(){if(cur.q&&cur.a)out.push(cur);cur={}}
+  function clean(x){return x.replace(/\\\./g,'.').replace(/[*_`#]/g,'').trim()}
+  lines.forEach(function(raw){
+    var l=clean(raw);
+    if(!l)return;
+    if(/^\d+\s*\.\s/.test(l)||/^\d+\.\S/.test(l)){if(cur.q||cur.a)flush();return}
+    var m;
+    m=l.match(/🇫🇷[^:：]*Question\s*[:：]\s*(.+)/i);
+    if(m){if(cur.q)flush();cur.q=m[1].trim();return}
+    m=l.match(/🇫🇷[^:：]*R[ée]ponse\s*[:：]\s*(.+)/i);
+    if(m){cur.a=m[1].trim();if(cur.q&&cur.aar!==undefined){}return}
+    m=l.match(/(?:🇸🇾\s*)?السؤال\s*[:：]\s*(.+)/);
+    if(m){cur.qar=m[1].trim();return}
+    m=l.match(/(?:🇸🇾\s*)?الجواب\s*[:：]\s*(.+)/);
+    if(m){cur.aar=m[1].trim();return}
+    m=l.match(/🇬🇧[^:：]*Question\s*[:：]\s*(.+)/i);
+    if(m){cur.qen=m[1].trim();return}
+    m=l.match(/🇬🇧[^:：]*Answer\s*[:：]\s*(.+)/i);
+    if(m){cur.aen=m[1].trim();return}
+    if(/^#{1,4}\s*\D/.test(raw.trim())&&!title){title=clean(raw).replace(/^#+\s*/,'')}
+    else if(/^\D/.test(l)&&l.length<90&&l.indexOf('–')>0&&!title){title=l}
+  });
+  flush();
+  return {title:title,pairs:out};
+}
+var importParsed=null;
+function renderImport(){
+  var t=T();
+  var h='<div class="backbar"><button class="iconbtn" onclick="go('+"'home'"+')">‹</button><div class="t">'+t.importBtn+'</div><span style="width:42px"></span></div>';
+  h+='<div class="card">'
+   +'<div style="font-size:12px;color:var(--dim);margin-bottom:6px">'+t.pasteHere+'</div>'
+   +'<textarea id="imptxt" class="keyinp" rows="9" style="height:auto;min-height:150px;resize:vertical;font-family:inherit" placeholder="🇫🇷 Question : ...&#10;🇫🇷 Réponse : ...&#10;🇸🇾 السؤال: ...&#10;🇸🇾 الجواب: ...&#10;🇬🇧 Question: ...&#10;🇬🇧 Answer: ..." oninput="liveParse()"></textarea>'
+   +'<div id="impcount" style="font-size:12px;color:#93c5fd;margin:6px 0"></div>'
+   +'<div style="font-size:12px;color:var(--dim);margin:8px 0 3px">'+t.topicTitle+'</div>'
+   +'<input class="keyinp" id="imptitle" placeholder="CAF — Prestations familiales">'
+   +'<div class="btnrow" style="margin-top:12px"><button class="bigbtn" style="background:linear-gradient(135deg,#2563eb,#3b82f6)" onclick="saveImport()">'+t.saveImport+'</button></div>'
+   +'</div>';
+  document.getElementById('scr').innerHTML=h;
+}
+function liveParse(){
+  var t=T();
+  var txt=document.getElementById('imptxt').value;
+  importParsed=parseTemplate(txt);
+  var el=document.getElementById('impcount');
+  if(importParsed.pairs.length){
+    el.textContent='✅ '+importParsed.pairs.length+' '+t.foundQA;
+    if(importParsed.title&&!document.getElementById('imptitle').value)document.getElementById('imptitle').value=importParsed.title;
+  }else el.textContent=txt.trim()?('⚠ '+t.nothingFound):'';
+}
+window.liveParse=liveParse;
+function saveImport(){
+  var t=T();
+  if(!importParsed||!importParsed.pairs.length){
+    liveParse();
+    if(!importParsed||!importParsed.pairs.length){toast('⚠ '+t.nothingFound);return}
+  }
+  var title=document.getElementById('imptitle').value.trim()||importParsed.title||('📥 '+new Date().toLocaleDateString());
+  st.imports=st.imports||[];
+  var id='imp_'+Date.now();
+  st.imports.push({id:id,icon:'📥',fr:title,ar:title,en:title,qa:importParsed.pairs});
+  save();
+  toast(t.added);
+  go('topic',{tid:id});
+}
+window.saveImport=saveImport;
+function delImportTopic(){
+  if(!confirm(T().delTopic+'?'))return;
+  var tid=view.params.tid;
+  st.imports=(st.imports||[]).filter(function(x){return x.id!==tid});
+  Object.keys(st.done).forEach(function(k){if(k.indexOf(tid+'_')===0)delete st.done[k]});
+  Object.keys(st.scores).forEach(function(k){if(k.indexOf(tid+'_')===0)delete st.scores[k]});
+  save();go('home');
+}
+window.delImportTopic=delImportTopic;
 // ---------- play screen ----------
 function startFreeMode(){
   var all=[];
