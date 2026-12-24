@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Dialogue+ — تدريب المحادثة</title>
+<style>
+:root{--bg:#060b18;--card:#101827;--card2:#0b1220;--line:rgba(255,255,255,.09);--txt:#eef2ff;--dim:#8b93b8;--gold:#fbbf24;--blue:#3b82f6;--green:#22c55e;--mint:#34d399;--red:#ef4444;--orange:#fb923c;--purple:#8b5cf6}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(900px 600px at 85% -5%,#1e3a5f55 0%,transparent 55%),radial-gradient(700px 500px at -5% 40%,#3b1d5e44 0%,transparent 50%),var(--bg);color:var(--txt);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;min-height:100vh}
+.topbar{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,#0d1526,#060b18);padding:12px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.applogo{font-size:20px;font-weight:800}
+.applogo span{color:var(--gold)}
+.stat{font-size:12px;color:var(--dim);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 8px}
+.langbtns{margin-inline-start:auto;display:flex;gap:4px}
+.langb{font-size:11px;font-weight:700;padding:4px 5px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--txt);cursor:pointer}
+.langb.voicebtn{font-size:13px;padding:2px 4px;border-color:var(--gold);color:var(--gold)}
+.langb.on{background:var(--gold);color:#111;border-color:var(--gold)}
+.screen{padding:14px;max-width:560px;margin:0 auto;padding-bottom:100px;animation:fadein .25s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+h2.sec{font-size:16px;font-weight:800;margin:16px 0 10px;color:var(--dim)}
+.topicgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.topic{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center;cursor:pointer;position:relative;transition:transform .12s}
+.topic:active{transform:scale(.97)}
+.topic .ic{font-size:30px}
+.topic .nm{font-size:14px;font-weight:800;margin-top:6px}
+.topic .sb{font-size:10px;color:var(--dim);margin-top:3px}
+.topic .st{font-size:10px;color:var(--gold);margin-top:4px;min-height:13px}
+.bigbtn{display:block;width:100%;background:linear-gradient(135deg,#34d399,#10b981);color:#031b12;border:none;border-radius:14px;padding:15px;font-size:17px;font-weight:800;cursor:pointer;margin-top:10px}
+.bigbtn.blue{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff}
+.bigbtn.purple{background:linear-gradient(135deg,#8b5cf6,#6366f1);color:#fff}
+.bigbtn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.bigbtn:disabled{opacity:.45}
+.iconbtn{width:42px;height:42px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:19px;display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:pointer;color:var(--txt)}
+.iconbtn.live{border-color:var(--gold);box-shadow:0 0 0 2px rgba(251,191,36,.35)}
+.backbar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.backbar .t{font-weight:800;font-size:16px;flex:1;text-align:center}
+.wordplay{font-size:21px;line-height:2;font-weight:600;direction:ltr;text-align:left}
+.trans{font-size:14px;color:var(--dim);margin-top:6px;line-height:1.8}
+.hint{font-size:11px;color:var(--dim);opacity:.7;margin-top:8px}
+.micbtn{display:block;width:110px;height:110px;margin:14px auto;border-radius:50%;border:none;background:linear-gradient(135deg,#22c55e,#10b981);color:#fff;font-size:44px;cursor:pointer;box-shadow:0 6px 30px rgba(34,197,94,.45),inset 0 2px 8px rgba(255,255,255,.25);transition:transform .15s}
+.micbtn:active{transform:scale(.94)}
+.micbtn.rec{background:linear-gradient(135deg,#ef4444,#f97316);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.micstatus{text-align:center;font-size:13px;color:var(--dim);min-height:20px;margin-bottom:8px}
+.scorering{width:92px;height:92px;border-radius:50%;margin:8px auto;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;background:conic-gradient(var(--ringcol,#22c55e) calc(var(--pct,0)*1%),#ffffff14 0)}
+.scorering::before{content:'';position:absolute;width:70px;height:70px;border-radius:50%;background:var(--card)}
+.scorering{position:relative}
+.scorering span{position:relative;z-index:1}
+.w{padding:2px 3px;border-radius:4px}
+.w.ok{color:#86efac}
+.w.close{color:#fdba74;background:rgba(251,146,60,.12)}
+.w.miss{color:#fca5a5;background:rgba(239,68,68,.12)}
+.heard{font-size:13px;color:var(--dim);margin-top:8px;direction:ltr;text-align:left;font-style:italic}
+.fb2{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:14px;font-weight:600}
+.fb2.good{background:rgba(34,197,94,.12);color:#86efac}
+.fb2.mid{background:rgba(251,191,36,.1);color:#fde68a}
+.fb2.low{background:rgba(239,68,68,.1);color:#fca5a5}
+.qabox{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.qalabel{font-size:11px;font-weight:800;color:var(--gold);margin-bottom:6px}
+.progbar{height:6px;background:#ffffff12;border-radius:3px;margin:8px 0 4px;overflow:hidden}
+.progbar>div{height:100%;background:linear-gradient(90deg,#34d399,#3b82f6);border-radius:3px;transition:width .3s}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#1e293b;border:1px solid var(--line);color:var(--txt);padding:10px 18px;border-radius:12px;font-size:14px;z-index:300;animation:fadein .3s}
+input.keyinp{width:100%;background:var(--card2);border:1.5px solid var(--line);border-radius:12px;padding:11px;color:var(--txt);font-size:14px;direction:ltr;text-align:left;margin-top:8px}
+.btnrow{display:flex;gap:8px;margin-top:10px}
+.btnrow .bigbtn{margin-top:0}
+.navrow{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.navrow .num{flex:1;text-align:center;font-weight:800;font-size:15px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="js/edge-tts.js"></script>
+<script src="data/dialogue.js"></script>
+<script>
+'use strict';
+// ---------- state ----------
+var st={lang:'ar',xp:0,streak:0,lastDay:'',done:{},scores:{}};
+try{var s=JSON.parse(localStorage.getItem('dialogue_state'));if(s)st=Object.assign(st,s)}catch(e){}
+function save(){localStorage.setItem('dialogue_state',JSON.stringify(st))}
+function todayKey(){return new Date().toISOString().slice(0,10)}
+function bumpStreak(){
+  var t=todayKey();
+  if(st.lastDay!==t){
+    var y=new Date(Date.now()-864e5).toISOString().slice(0,10);
+    st.streak=(st.lastDay===y)?st.streak+1:1;
+    st.lastDay=t;save();
+  }
+}
+// ---------- i18n ----------
+var UI={
+ ar:{topics:'المواضيع',question:'السؤال',answer:'جوابك النموذجي',listenQ:'استمع للسؤال ثم أجب بصوتك',speakNow:'اضغط الميكروفون وتكلم',model:'الجواب النموذجي',next:'التالي ←',prev:'→ السابق',heard:'سمعتُ:',score:'النتيجة',aiNew:'✨ سؤال ذكي جديد',aiKey:'مفتاح Gemini (اختياري)',aiKeyHelp:'ضع مفتاح Google AI Studio هنا لتوليد أسئلة لا نهائية بالذكاء الاصطناعي',save:'حفظ',back:'رجوع',tapword:'ضغطة = نطق · ضغطتان = تهجئة',aiLoading:'يولّد الذكاء الاصطناعي...',noKey:'ضع مفتاح Gemini أولاً في الإعدادات ⚙',settings:'الإعدادات',ofXP:'نقطة',hideQ:'إخفاء السؤال',showQ:'كشف السؤال',practice:'تدرّب الآن',freeMode:'🎲 أسئلة عشوائية من كل المواضيع'},
+ fr:{topics:'Sujets',question:'La question',answer:'Ta réponse modèle',listenQ:'Écoute la question puis réponds à voix haute',speakNow:'Appuie sur le micro et parle',model:'Réponse modèle',next:'Suivant →',prev:'← Précédent',heard:'J\'ai entendu :',score:'Score',aiNew:'✨ Nouvelle question IA',aiKey:'Clé Gemini (optionnel)',aiKeyHelp:'Colle ta clé Google AI Studio ici pour des questions infinies générées par IA',save:'Enregistrer',back:'Retour',tapword:'1 tap = prononcer · 2 taps = épeler',aiLoading:'L\'IA génère...',noKey:'Mets d\'abord la clé Gemini dans les paramètres ⚙',settings:'Paramètres',ofXP:'XP',hideQ:'Cacher la question',showQ:'Révéler la question',practice:'Entraîne-toi',freeMode:'🎲 Questions aléatoires de tous les sujets'},
+ en:{topics:'Topics',question:'The question',answer:'Your model answer',listenQ:'Listen to the question then answer out loud',speakNow:'Tap the mic and speak',model:'Model answer',next:'Next →',prev:'← Previous',heard:'I heard:',score:'Score',aiNew:'✨ New AI question',aiKey:'Gemini key (optional)',aiKeyHelp:'Paste your Google AI Studio key here for endless AI-generated questions',save:'Save',back:'Back',tapword:'1 tap = speak · 2 taps = spell',aiLoading:'AI is generating...',noKey:'Set your Gemini key first in settings ⚙',settings:'Settings',ofXP:'XP',hideQ:'Hide question',showQ:'Reveal question',practice:'Practice now',freeMode:'🎲 Random questions from all topics'}
+};
+function T(){return UI[st.lang]||UI.ar}
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function toast(msg){
+  var d=document.createElement('div');d.className='toast';d.textContent=msg;
+  document.body.appendChild(d);
+  setTimeout(function(){d.remove()},2600);
+}
+// ---------- loop TTS ----------
+var loopKey=null,loopTimer=null;
+function stopLoop(){
+  if(loopTimer){clearTimeout(loopTimer);loopTimer=null}
+  loopKey=null;
+  if(window.EdgeTTS)EdgeTTS.stop();
+  document.querySelectorAll('.iconbtn.live').forEach(function(b){b.classList.remove('live')});
+}
+function loopSpeak(key,text,lang){
+  stopLoop();
+  loopKey=key;
+  var btn=document.querySelector('[data-loop="'+key+'"]');
+  if(btn)btn.classList.add('live');
+  var go=function(){
+    if(loopKey!==key)return;
+    var p=window.EdgeTTS?EdgeTTS.play(text,lang||'fr'):Promise.resolve();
+    Promise.resolve(p).then(function(){
+      if(loopKey===key)loopTimer=setTimeout(go,700);
+    }).catch(function(){if(loopKey===key)loopTimer=setTimeout(go,1500)});
+  };
+  go();
+}
+function toggleLoop(key,text,lang){
+  if(loopKey===key){stopLoop()}else{loopSpeak(key,text,lang)}
+}
+function speakOnce(text,lang){stopLoop();if(window.EdgeTTS)EdgeTTS.play(text,lang||'fr')}
+// ---------- word tap speak/spell ----------
+var tapTimers={};
+function wordTap(el,w){
+  var id=w+Math.random();
+  if(tapTimers[w]){
+    clearTimeout(tapTimers[w]);delete tapTimers[w];
+    spellWord(w);
+  }else{
+    tapTimers[w]=setTimeout(function(){delete tapTimers[w];speakOnce(w,'fr')},300);
+  }
+}
+function spellWord(w){
+  var letters=[...w].join(', ');
+  speakOnce(letters,'fr');
+}
+function wordSpans(text){
+  return (text||'').split(/\s+/).filter(Boolean).map(function(w){
+    return '<span style="cursor:pointer" onclick="wordTap(this,\''+w.replace(/'/g,"\\'")+'\')">'+esc(w)+'</span>';
+  }).join(' ');
+}
+window.wordTap=wordTap;
+// ---------- speech compare (adapted from Parle) ----------
+function norm(s){
+  return (s||'').toLowerCase()
+    .normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .replace(/[^a-z0-9àâäéèêëîïôöùûüç\s'-]/gi,' ')
+    .replace(/\s+/g,' ').trim();
+}
+function lev(a,b){
+  var m=a.length,n=b.length,dp=[];
+  for(var i=0;i<=m;i++){dp.push([i]);for(var j=1;j<=n;j++)dp[i].push(0)}
+  for(j=0;j<=n;j++)dp[0][j]=j;
+  for(i=1;i<=m;i++)for(j=1;j<=n;j++){
+    dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,(a[i-1]===b[j-1]?dp[i-1][j-1]:dp[i-1][j-1]+1));
+  }
+  return dp[m][n];
+}
+function compareSpeech(target,said){
+  var tw=norm(target).split(' ').filter(Boolean);
+  var sw=norm(said).split(' ').filter(Boolean);
+  var marks=[],sims=[],n=tw.length;
+  for(var i=0;i<n;i++){
+    var best=0;
+    for(var j=0;j<sw.length;j++){
+      var L=lev(tw[i],sw[j]);
+      var sim=1-L/Math.max(tw[i].length,sw[j].length,1);
+      if(sim>best)best=sim;
+    }
+    sims.push(best);
+    marks.push(best>=0.9?'ok':best>=0.6?'close':'miss');
+  }
+  var total=0;sims.forEach(function(x){total+=x});
+  return {score:n?Math.round(total/n*100):0,marks:marks,tw:tw};
+}
+// ---------- speech recognition ----------
+function getSR(){
+  try{
+    if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.SpeechRecognition)return Capacitor.Plugins.SpeechRecognition;
+  }catch(e){}
+  return null;
+}
+var listening=false,curRec=null;
+function startListen(target){
+  var SR=getSR();
+  if(!SR){
+    // fallback: web speech api (rarely works in webview)
+    var W=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(W){startWebListen(target,W);return}
+    alert(T().speakNow+' — mic unavailable here');
+    return;
+  }
+  stopLoop();
+  SR.requestPermissions().then(function(){
+    listening=true;curRec={target:target};renderRecState();
+    try{SR.removeAllListeners()}catch(e){}
+    SR.start({language:'fr-FR',maxResults:3,partialResults:false,popup:false,prompt:''}).then(function(res){
+      listening=false;
+      var said='';
+      if(res&&res.matches&&res.matches.length)said=res.matches[0];
+      finishListen(said);
+    }).catch(function(){listening=false;finishListen('')});
+  }).catch(function(){alert('🎤 permission refusée / مرفوض')});
+}
+function startWebListen(target,W){
+  try{
+    var r=new W();r.lang='fr-FR';r.maxAlternatives=3;
+    listening=true;curRec={target:target};renderRecState();
+    r.onresult=function(e){listening=false;var said='';try{said=e.results[0][0].transcript}catch(x){};finishListen(said)};
+    r.onerror=function(){listening=false;finishListen('')};
+    r.onend=function(){if(listening){listening=false;finishListen('')}};
+    r.start();
+  }catch(e){listening=false}
+}
+function stopListen(){try{getSR().stop()}catch(e){}}
+function renderRecState(){
+  document.querySelectorAll('.micbtn').forEach(function(b){
+    b.classList.toggle('rec',listening);
+    b.textContent=listening?'⏹':'🎤';
+  });
+  var st=document.getElementById('micstatus');
+  if(st)st.textContent=listening?(st.lang==='ar'?'🔴 أستمع... تكلم الآن':'🔴 Écoute... parle !'):'';
+}
+function micTap(){
+  if(listening){stopListen();listening=false;finishListen('');return}
+  if(play&&play.item)startListen(play.item.a);
+}
+window.micTap=micTap;
+function feedbackText(score,said){
+  var L=st.lang;
+  if(!said)return{cls:'low',txt:L==='ar'?'لم أسمع شيئاً — حاول في مكان هادئ':L==='fr'?'Rien entendu — réessaie dans le calme':'Nothing heard — try in a quiet place'};
+  var txt=L==='ar'?(score>=90?'ممتاز! نطقك شبه مثالي 🏆':score>=70?'جيد جداً — انتبه للكلمات الحمراء 💪':score>=55?'جيد — استمع للنموذج وكرر 🎯':'تحتاج تدريباً — استمع وأعد المحاولة 📖')
+    :L==='fr'?(score>=90?'Excellent ! Prononciation presque parfaite.':score>=70?'Très bien — attention aux mots rouges.':score>=55?'Bien — réécoute le modèle et répète.':'Encore un effort — écoute le modèle.')
+    :(score>=90?'Excellent! Almost perfect pronunciation.':score>=70?'Very good — watch the red words.':score>=55?'Good — listen to the model and repeat.':'Keep practicing — listen to the model.');
+  return{cls:score>=90?'good':score>=55?'mid':'low',txt:txt};
+}
+function finishListen(said){
+  if(!curRec)return;
+  var rec=curRec;curRec=null;listening=false;renderRecState();
+  var res=compareSpeech(rec.target,said||'');
+  play.lastSaid=said;play.lastScore=res.score;
+  bumpStreak();
+  // save best score per qa
+  var key=play.topicId+'_'+play.idx;
+  if(!st.scores[key]||res.score>st.scores[key])st.scores[key]=res.score;
+  if(res.score>=55&&!st.done[key])st.done[key]=true;
+  st.xp+=Math.round(res.score/10);save();
+  var fb=feedbackText(res.score,said);
+  var words=norm(rec.target).split(' ').filter(Boolean);
+  play.resultHtml=
+   '<div class="scorering" style="--pct:'+res.score+';--ringcol:'+(res.score>=90?'#22c55e':res.score>=55?'#fbbf24':'#ef4444')+'"><span style="color:'+(res.score>=90?'#86efac':res.score>=55?'#fde68a':'#fca5a5')+'">'+res.score+'%</span></div>'+
+   '<div class="wordplay" style="font-size:18px">'+words.map(function(w,i){return '<span class="w '+(res.marks[i]||'miss')+'">'+esc(play.item.a.split(/\s+/)[i]||w)+'</span>'}).join(' ')+'</div>'+
+   '<div class="heard">🎤 '+esc(said||'…')+'</div>'+
+   '<div class="fb2 '+fb.cls+'">'+fb.txt+'</div>';
+  renderPlay();
+  if(said)speakOnce(fb.txt,st.lang);
+}
+// ---------- AI (Gemini, optional) ----------
+function geminiKey(){try{return localStorage.getItem('gemini_key')||''}catch(e){return''}}
+function aiGenerate(topic,cb){
+  var key=geminiKey();
+  if(!key){toast(T().noKey);return}
+  toast(T().aiLoading);
+  var prompt='Tu es un professeur de français pour un apprenant syrien (niveau A2-B1). '
+   +'Génère UNE question orale simple et naturelle sur le thème « '+topic.fr+' » ainsi que SA réponse modèle courte (1-2 phrases). '
+   +'Réponds UNIQUEMENT en JSON strict: {"q":"...","a":"...","qar":"...","aar":"...","qen":"...","aen":"..."} '
+   +'où q/a sont en français, qar/aar la traduction arabe, qen/aen la traduction anglaise.';
+  var url='https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(key);
+  fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.9,maxOutputTokens:400}})
+  }).then(function(r){return r.json()}).then(function(j){
+    try{
+      var txt=j.candidates[0].content.parts[0].text;
+      var m=txt.match(/\{[\s\S]*\}/);
+      var obj=JSON.parse(m[0]);
+      if(obj.q&&obj.a)cb(null,obj);else cb('bad format');
+    }catch(e){cb('parse error')}
+  }).catch(function(e){cb('network error')});
+}
+// ---------- views ----------
+var view={screen:'home'};
+var play=null;
+function go(sc,params){stopLoop();view={screen:sc,params:params||{}};render()}
+function dialogueBack(){
+  var ov=document.querySelector('.etts-ov');if(ov){ov.remove();return true}
+  if(view.screen==='play'){go('topic',{tid:view.params.tid});return true}
+  if(view.screen==='topic'||view.screen==='settings'){go('home');return true}
+  return false;
+}
+window.dialogueBack=dialogueBack;
+if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App){
+  Capacitor.Plugins.App.addListener('backButton',function(){ if(!dialogueBack()){try{Capacitor.Plugins.App.exitApp()}catch(e){}} });
+}
+function topicById(tid){
+  var r=null;(window.DIALOGUE_DATA||[]).forEach(function(t){if(t.id===tid)r=t});
+  return r;
+}
+function totalStars(){
+  var n=0;Object.keys(st.scores).forEach(function(k){if(st.scores[k]>=55)n++});
+  return n;
+}
+function render(){
+  var h='<div class="topbar"><div class="applogo">Dialogue<span>+</span></div>'
+   +'<div class="stat">🔥 '+st.streak+'</div>'
+   +'<div class="stat">⭐ '+totalStars()+'</div>'
+   +'<div class="stat">✨ '+st.xp+'</div>'
+   +'<div class="langbtns">'
+   +'<button class="langb voicebtn" onclick="openVoiceSettings()" title="Voix">\U0001F399\uFE0E</button>'
+   +['ar','fr','en'].map(function(l){return '<button class="langb'+(st.lang===l?' on':'')+'" onclick="setLang(\''+l+'\')">'+l.toUpperCase()+'</button>'}).join('')
+   +'</div></div><div class="screen" id="scr"></div>';
+  document.getElementById('app').innerHTML=h;
+  if(view.screen==='home')renderHome();
+  else if(view.screen==='topic')renderTopic();
+  else if(view.screen==='play')renderPlay();
+  else if(view.screen==='settings')renderSettings();
+}
+function setLang(l){st.lang=l;save();document.documentElement.lang=l;document.documentElement.dir=(l==='ar'?'rtl':'ltr');render()}
+window.setLang=setLang;
+function openVoiceSettings(){stopLoop();if(window.EdgeTTS&&EdgeTTS.openSettings)EdgeTTS.openSettings()}
+window.openVoiceSettings=openVoiceSettings;
+
+function renderHome(){
+  var t=T();
+  var h='<h2 class="sec">'+t.topics+'</h2><div class="topicgrid">';
+  (window.DIALOGUE_DATA||[]).forEach(function(tp){
+    var nm=st.lang==='ar'?tp.ar:st.lang==='en'?tp.en:tp.fr;
+    var doneCount=0;
+    tp.qa.forEach(function(_,i){if(st.done[tp.id+'_'+i])doneCount++});
+    h+='<div class="topic" onclick="go(\'topic\',{tid:\''+tp.id+'\'})">'
+     +'<div class="ic">'+tp.icon+'</div>'
+     +'<div class="nm">'+esc(nm)+'</div>'
+     +'<div class="sb">'+tp.qa.length+' ❓</div>'
+     +'<div class="st">'+(doneCount?'⭐ '+doneCount+'/'+tp.qa.length:'')+'</div>'
+     +'</div>';
+  });
+  h+='</div>';
+  h+='<button class="bigbtn purple" style="margin-top:16px" onclick="startFreeMode()">'+t.freeMode+'</button>';
+  h+='<button class="bigbtn ghost" onclick="go(\'settings\')">⚙ '+t.settings+'</button>';
+  document.getElementById('scr').innerHTML=h;
+}
+window.go=go;
+function renderTopic(){
+  var t=T();
+  var tp=topicById(view.params.tid);
+  if(!tp){go('home');return}
+  var nm=st.lang==='ar'?tp.ar:st.lang==='en'?tp.en:tp.fr;
+  var doneCount=0;
+  tp.qa.forEach(function(_,i){if(st.done[tp.id+'_'+i])doneCount++});
+  var h='<div class="backbar"><button class="iconbtn" onclick="go(\'home\')">‹</button><div class="t">'+tp.icon+' '+esc(nm)+'</div><button class="iconbtn" onclick="aiNewInTopic()">✨</button></div>';
+  h+='<div class="progbar"><div style="width:'+Math.round(doneCount/tp.qa.length*100)+'%"></div></div>';
+  h+='<div style="font-size:11px;color:var(--dim);margin-bottom:12px">'+doneCount+'/'+tp.qa.length+'</div>';
+  tp.qa.forEach(function(x,i){
+    var done=st.done[tp.id+'_'+i];
+    var sc=st.scores[tp.id+'_'+i]||0;
+    h+='<button class="card" style="width:100%;text-align:start;cursor:pointer;display:flex;align-items:center;gap:10px" onclick="go(\'play\',{tid:\''+tp.id+'\',idx:'+i+'})">'
+     +'<span style="width:26px;height:26px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none">'+(i+1)+'</span>'
+     +'<span style="flex:1;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:left">'+esc(x.q)+'</span>'
+     +'<span style="font-size:11px;color:var(--gold);flex:none">'+(done?'⭐':(sc?sc+'%':''))+'</span>'
+     +'</button>';
+  });
+  h+='<button class="bigbtn" onclick="go(\'play\',{tid:\''+tp.id+'\',idx:0})">'+t.practice+'</button>';
+  h+='<button class="bigbtn purple" onclick="aiNewInTopic()">'+t.aiNew+'</button>';
+  document.getElementById('scr').innerHTML=h;
+}
+function aiNewInTopic(){
+  var tp=topicById(view.params.tid);
+  aiGenerate(tp,function(err,obj){
+    if(err){toast('⚠ '+err);return}
+    obj.ai=true;
+    tp.qa.push(obj);
+    go('play',{tid:tp.id,idx:tp.qa.length-1});
+  });
+}
+window.aiNewInTopic=aiNewInTopic;
+// ---------- play screen ----------
+function startFreeMode(){
+  var all=[];
+  (window.DIALOGUE_DATA||[]).forEach(function(tp){tp.qa.forEach(function(x,i){all.push({tid:tp.id,idx:i})})});
+  var pick=all[Math.floor(Math.random()*all.length)];
+  go('play',pick);
+}
+window.startFreeMode=startFreeMode;
+function renderPlay(){
+  var t=T();
+  var tp=topicById(view.params.tid);
+  if(!tp){go('home');return}
+  var idx=view.params.idx||0;
+  var item=tp.qa[idx];
+  if(!item){go('topic',{tid:tp.id});return}
+  if(!play||play.topicId!==tp.id||play.idx!==idx){
+    play={topicId:tp.id,idx:idx,item:item,resultHtml:'',showQ:true,lastSaid:'',lastScore:0};
+    // auto-speak the question when entering
+    setTimeout(function(){if(view.screen==='play')speakOnce(item.q,'fr')},400);
+  }
+  play.item=item;
+  var nm=st.lang==='ar'?tp.ar:st.lang==='en'?tp.en:tp.fr;
+  var h='<div class="backbar"><button class="iconbtn" onclick="go(\'topic\',{tid:\''+tp.id+'\'})">‹</button><div class="t">'+tp.icon+' '+esc(nm)+'</div><button class="iconbtn" onclick="toggleQView()" title="'+t.hideQ+'">'+(play.showQ?'🙈':'👁')+'</button></div>';
+  h+='<div class="navrow">'
+   +'<button class="iconbtn" '+(idx<=0?'disabled style="opacity:.3"':'')+' onclick="navQ(-1)">⏮</button>'
+   +'<div class="num">'+(idx+1)+' / '+tp.qa.length+'</div>'
+   +'<button class="iconbtn" '+(idx>=tp.qa.length-1?'disabled style="opacity:.3"':'')+' onclick="navQ(1)">⏭</button>'
+   +'</div>';
+  // question card
+  h+='<div class="card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'
+   +'<span style="font-size:11px;font-weight:800;color:var(--gold)">'+t.question+'</span>'
+   +'<span style="flex:1"></span>'
+   +'<button class="iconbtn" data-loop="q" style="width:32px;height:32px;font-size:14px" onclick="toggleLoop(\'q\',play.item.q,\'fr\')">🔁</button>'
+   +'<button class="iconbtn" style="width:32px;height:32px;font-size:14px" onclick="speakOnce(play.item.q,\'fr\')">🔊</button>'
+   +'</div>';
+  if(play.showQ){
+    h+='<div class="wordplay" style="font-size:19px">'+wordSpans(item.q)+'</div>';
+    h+='<div class="trans">'+esc(item.qar)+'</div>';
+    if(st.lang==='en')h+='<div class="trans" style="opacity:.75">'+esc(item.qen)+'</div>';
+  }else{
+    h+='<div class="hint" style="font-size:15px;padding:8px 0">❓ ❓ ❓ — '+t.listenQ+'</div>';
+  }
+  h+='</div>';
+  // mic
+  h+='<div class="card" style="text-align:center">'
+   +'<div style="font-size:13px;color:var(--dim);margin-bottom:4px">'+t.speakNow+'</div>'
+   +'<button class="micbtn" id="micbtn" onclick="micTap()">🎤</button>'
+   +'<div class="micstatus" id="micstatus"></div>'
+   +(play.resultHtml||'')
+   +'</div>';
+  // model answer card
+  h+='<div class="card qabox"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'
+   +'<span class="qalabel" style="margin:0">✅ '+t.model+'</span>'
+   +'<span style="flex:1"></span>'
+   +'<button class="iconbtn" data-loop="a" style="width:32px;height:32px;font-size:14px" onclick="toggleLoop(\'a\',play.item.a,\'fr\')">🔁</button>'
+   +'</div>'
+   +'<div class="wordplay" style="font-size:17px">'+wordSpans(item.a)+'</div>'
+   +'<div class="trans">'+esc(item.aar)+'</div>';
+  if(st.lang==='en')h+='<div class="trans" style="opacity:.75">'+esc(item.aen)+'</div>';
+  h+='<div class="hint">'+t.tapword+'</div></div>';
+  // nav buttons
+  h+='<div class="btnrow"><button class="bigbtn ghost" '+(idx<=0?'disabled':'')+' onclick="navQ(-1)">'+t.prev+'</button>'
+   +'<button class="bigbtn" '+(idx>=tp.qa.length-1?'disabled':'')+' onclick="navQ(1)">'+t.next+'</button></div>';
+  document.getElementById('scr').innerHTML=h;
+}
+function navQ(d){
+  var tp=topicById(view.params.tid);
+  var ni=(view.params.idx||0)+d;
+  if(ni<0||ni>=tp.qa.length)return;
+  play=null;
+  go('play',{tid:view.params.tid,idx:ni});
+}
+window.navQ=navQ;
+function toggleQView(){
+  if(!play)return;
+  play.showQ=!play.showQ;
+  var scr=document.getElementById('scr');
+  var keepResult=play.resultHtml;
+  renderPlay();
+}
+window.toggleQView=toggleQView;
+// ---------- settings ----------
+function renderSettings(){
+  var t=T();
+  var h='<div class="backbar"><button class="iconbtn" onclick="go(\'home\')">‹</button><div class="t">⚙ '+t.settings+'</div><span style="width:42px"></span></div>';
+  h+='<div class="card"><b>✨ '+t.aiKey+'</b><div style="font-size:12px;color:var(--dim);margin-top:6px">'+t.aiKeyHelp+'</div>'
+   +'<input class="keyinp" id="gkey" type="password" placeholder="AIza..." value="'+esc(geminiKey())+'">'
+   +'<div class="btnrow"><button class="bigbtn" onclick="saveKey()">'+t.save+'</button></div>'
+   +'<div style="font-size:11px;color:var(--dim);margin-top:8px;direction:ltr;text-align:left">aistudio.google.com → Get API key</div></div>';
+  h+='<div class="card"><b>\U0001F399\uFE0E Voice / الصوت</b><div class="btnrow"><button class="bigbtn blue" onclick="openVoiceSettings()">🎙</button></div></div>';
+  document.getElementById('scr').innerHTML=h;
+}
+function saveKey(){
+  var v=document.getElementById('gkey').value.trim();
+  try{localStorage.setItem('gemini_key',v)}catch(e){}
+  toast('✓');
+  go('home');
+}
+window.saveKey=saveKey;
+// ---------- boot ----------
+document.documentElement.lang=st.lang;
+document.documentElement.dir=(st.lang==='ar'?'rtl':'ltr');
+render();
+</script>
+</body>
+</html>
