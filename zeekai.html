@@ -1023,10 +1023,10 @@ function startListeningGame(){
 }
 function nextListeningQuestion(arr){
  var st=window._listen,q=st.used[st.round],wrong=sampleArr(arr.filter(function(x){return x.meaning!==q.meaning}),3),opts=shuffleArr([q].concat(wrong));
- gameShell(tt('لعبة الاستماع'),'<div class="gamescore">'+tt('النقاط')+': '+st.score+' / '+st.total+' · '+(st.round+1)+'/'+st.total+'</div><div class="actions"><button class="primary" id="hearBtn">🔊 '+tt('استمع')+'</button></div>'+opts.map(function(x){return '<button class="gamechoice" data-ans="'+esc(x.meaning)+'">'+esc(x.meaning)+'</button>'}).join(''));
+ gameShell(tt('لعبة الاستماع'),'<div class="gamescore">'+tt('النقاط')+': '+st.score+' / '+st.total+' · '+(st.round+1)+'/'+st.total+'</div><div class="actions"><button class="primary" id="hearBtn">🔊 '+tt('استمع')+'</button></div><div class="hint" id="listenResult"></div>'+opts.map(function(x){return '<button class="gamechoice" data-ans="'+esc(x.meaning)+'">'+esc(x.meaning)+'</button>'}).join(''));
  document.getElementById('hearBtn').onclick=function(){loopGameSpeech(q.target,q.lang)};
  setTimeout(function(){loopGameSpeech(q.target,q.lang)},250);
- document.querySelectorAll('[data-ans]').forEach(function(b){b.onclick=function(){stopGameSpeechLoop();var ok=b.dataset.ans===q.meaning;if(ok)st.score++;b.classList.add(ok?'good':'bad');document.querySelectorAll('[data-ans]').forEach(function(x){if(x.dataset.ans===q.meaning)x.classList.add('good');x.disabled=true});setTimeout(function(){st.round++;if(st.round>=st.total)gameFinish(tt('لعبة الاستماع'),st.score,st.total);else nextListeningQuestion(arr)},4000)}});
+ document.querySelectorAll('[data-ans]').forEach(function(b){b.onclick=function(){stopGameSpeechLoop();var ok=b.dataset.ans===q.meaning;if(ok)st.score++;b.classList.add(ok?'good':'bad');var lr=document.getElementById('listenResult');if(lr)lr.innerHTML=esc(tt('العبارة الصحيحة'))+': <b>'+esc(q.target)+'</b>';document.querySelectorAll('[data-ans]').forEach(function(x){if(x.dataset.ans===q.meaning)x.classList.add('good');x.disabled=true});setTimeout(function(){st.round++;if(st.round>=st.total)gameFinish(tt('لعبة الاستماع'),st.score,st.total);else nextListeningQuestion(arr)},4000)}});
 }
 function normAnswer(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.,;:!?؟،«»"“”'’‘()[\]{}…_-]/g,'').replace(/\s+/g,' ').trim()}
 function startWritingGame(){
