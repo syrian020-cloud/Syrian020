@@ -505,7 +505,10 @@ function requestedItemCount(request){
  var x=String(request||'').replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))}).replace(/[۰-۹]/g,function(d){return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))}).toLowerCase();
   var unit='(?:عبارات|عباره|عبارة|جملة|جمل|كلمات|كلمة|بطاقات|بطاقة|أسئلة|اسئلة|سؤال|فعل|أفعال|افعال|أمثلة|امثلة|مثال|phrases?|sentences?|words?|items?|cards?|expressions?|verbs?|examples?)';
  var re=new RegExp('(?:^|\\D)(\\d{1,3})\\s*'+unit,'gi'),m,all=[],usable=[];
- while((m=re.exec(x))){var n=parseInt(m[1],10)||0;if(!n)continue;all.push(n);var before=x.slice(Math.max(0,m.index-20),m.index);if(!/(?:باستخدام|باستعمال|using|with|من)\s*$/.test(before))usable.push(n)}
+ function addCount(n,before){n=parseInt(n,10)||0;if(!n)return;all.push(n);if(!/(?:باستخدام|باستعمال|using|with|من)\s*$/.test(before||''))usable.push(n)}
+ while((m=re.exec(x))){var after=x.slice(re.lastIndex,re.lastIndex+1);if(/[a-z]/.test(after))continue;addCount(m[1],x.slice(Math.max(0,m.index-20),m.index))}
+ var rev=new RegExp(unit+'\s*(?:عدد|عددها|count|of)?\s*(\d{1,3})','gi');
+ while((m=rev.exec(x)))addCount(m[1],x.slice(Math.max(0,m.index-20),m.index));
  var arr=usable.length?usable:all;
  return arr.length?Math.min(Math.max.apply(null,arr),150):0;
 }
@@ -576,7 +579,7 @@ function parseTrilingualInput(txt){
  function push(){if(Object.keys(cur).length)items.push(cur);cur={}}
  function labeled(line){
   var m=line.match(/^\s*([A-Za-z]{2,12}|[\u0600-\u06FF]{2,20})\s*[:：-]\s*(.+)$/);
-  if(m){var ck=canonLangKey(m[1]);if(ck)return {lang:ck,text:m[2].trim()}}
+  if(m){var ck=canonLangKey(m[1]);if(!ck&&m[1]==='فرنسا')ck='fr';if(ck)return {lang:ck,text:m[2].trim()}}
   var flagMap={'🇫🇷':'fr','🇸🇾':'ar','🇺🇸':'en','🇬🇧':'en','🇩🇪':'de','🇪🇸':'es','🇹🇷':'tr','🇮🇹':'it','🇷🇺':'ru','🇵🇹':'pt','🇳🇱':'nl','🇨🇳':'zh','🇯🇵':'ja','🇰🇷':'ko'};
   for(var f in flagMap)if(line.indexOf(f)===0)return {lang:flagMap[f],text:line.slice(f.length).trim()};
   return null;
