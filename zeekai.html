@@ -715,6 +715,51 @@ function setupPracticeBoard(){
  c.addEventListener('pointerdown',start);c.addEventListener('pointermove',move);c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
 }
 function clearPracticeBoard(){var c=document.getElementById('practiceCanvas');if(!c)return;c.getContext('2d').clearRect(0,0,c.width,c.height)}
+function openFullPracticeBoard(text,lang){
+ var old=document.getElementById('fullPracticeBoard');if(old)old.remove();
+ var ov=document.createElement('div');
+ ov.id='fullPracticeBoard';
+ ov.style.cssText='position:fixed;inset:0;z-index:3000;background:#0b1026;display:flex;flex-direction:column;padding:8px;gap:7px';
+ var colors=['#172554','#dc2626','#2563eb','#16a34a','#9333ea','#f59e0b'];
+ ov.innerHTML='<div style="display:flex;align-items:center;gap:7px;color:#e0e7ff">'+
+  '<button class="iconbtn" id="fbClose">✕</button><b style="flex:1;text-align:center">🎨 '+tt('لوحة التدريب')+'</b>'+
+  '<button class="smallbtn" id="fbListen">🔊</button></div>'+
+  '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center">'+
+  colors.map(function(c,i){return '<button class="smallbtn fbColor" data-color="'+c+'" style="width:30px;height:30px;border-radius:50%;background:'+c+';min-width:30px;padding:0;border:2px solid '+(i?'transparent':'#fff')+'"></button>'}).join('')+
+  '<span style="width:6px"></span>'+
+  '<button class="smallbtn fbSize" data-size="2">•</button><button class="smallbtn fbSize" data-size="4" style="font-weight:900">●</button><button class="smallbtn fbSize" data-size="8" style="font-weight:900;font-size:18px">●</button>'+
+  '<button class="smallbtn" id="fbErase">🩹 '+tt('ممحاة')+'</button><button class="smallbtn" id="fbUndo">↩</button><button class="smallbtn" id="fbClear">🧽 '+tt('مسح')+'</button>'+
+  '<button class="smallbtn" id="fbGuide">👁</button><button class="smallbtn" id="fbLines">📓</button></div>'+
+  '<div id="fbWrap" style="position:relative;flex:1;background:#fff;border-radius:14px;overflow:hidden;min-height:0">'+
+  '<div id="fbGuideText" dir="auto" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#64748b33;font-size:30px;font-weight:800;line-height:1.7;pointer-events:none;overflow-wrap:anywhere">'+esc(text)+'</div>'+
+  '<canvas id="fbCanvas" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair"></canvas></div>';
+ document.body.appendChild(ov);
+ var c=document.getElementById('fbCanvas'),wrap=document.getElementById('fbWrap'),ctx=c.getContext('2d');
+ var drawing=false,last=null,color='#172554',lineWidth=4,erasing=false,undoStack=[];
+ function resize(){
+  var r=wrap.getBoundingClientRect(),d=window.devicePixelRatio||1;
+  c.width=Math.max(1,Math.round(r.width*d));c.height=Math.max(1,Math.round(r.height*d));
+  ctx.setTransform(d,0,0,d,0,0);ctx.lineCap='round';ctx.lineJoin='round';
+ }
+ function brush(){ctx.strokeStyle=erasing?'#ffffff':color;ctx.lineWidth=erasing?lineWidth*5:lineWidth}
+ function pos(e){var r=c.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+ function snapshot(){try{undoStack.push(ctx.getImageData(0,0,c.width,c.height));if(undoStack.length>30)undoStack.shift()}catch(e){}}
+ function start(e){drawing=true;last=pos(e);snapshot();brush();c.setPointerCapture&&c.setPointerCapture(e.pointerId);e.preventDefault()}
+ function move(e){if(!drawing)return;var p=pos(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;e.preventDefault()}
+ function end(){drawing=false}
+ resize();setTimeout(resize,80);
+ c.addEventListener('pointerdown',start);c.addEventListener('pointermove',move);c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+ document.getElementById('fbClose').onclick=function(){ov.remove()};
+ document.getElementById('fbListen').onclick=function(){speakOnce(text,null,lang)};
+ document.getElementById('fbClear').onclick=function(){snapshot();ctx.clearRect(0,0,c.width,c.height)};
+ document.getElementById('fbUndo').onclick=function(){var img=undoStack.pop();if(img){ctx.clearRect(0,0,c.width,c.height);ctx.putImageData(img,0,0)}};
+ document.getElementById('fbErase').onclick=function(){erasing=!erasing;this.style.borderColor=erasing?'#fbbf24':'';this.style.color=erasing?'#fbbf24':''};
+ document.getElementById('fbGuide').onclick=function(){var g=document.getElementById('fbGuideText');g.style.display=g.style.display==='none'?'flex':'none'};
+ document.getElementById('fbLines').onclick=function(){wrap.style.backgroundImage=wrap.style.backgroundImage?'':'repeating-linear-gradient(#fff 0px,#fff 33px,#7dd3fc55 34px,#fff 35px)'};
+ document.querySelectorAll('.fbColor').forEach(function(b){b.onclick=function(){color=b.dataset.color;erasing=false;document.getElementById('fbErase').style.borderColor='';document.getElementById('fbErase').style.color='';document.querySelectorAll('.fbColor').forEach(function(x){x.style.borderColor='transparent'});b.style.borderColor='#fff'}});
+ document.querySelectorAll('.fbSize').forEach(function(b){b.onclick=function(){lineWidth=parseInt(b.dataset.size,10)||4;document.querySelectorAll('.fbSize').forEach(function(x){x.style.borderColor=''});b.style.borderColor='#fbbf24'}});
+ brush();
+}
 function openPronunciationTraining(text,lang){
  text=pronunciationTargetForLang(text,lang);
  stopWordLoop();stopPhraseLoop();stopGameSpeechLoop();stopSpeech();
@@ -722,7 +767,7 @@ function openPronunciationTraining(text,lang){
  bindSpeech(document.getElementById('sheet'));
  document.querySelectorAll('.trainphrase .w').forEach(function(w){w.onclick=function(e){e.stopPropagation();var now=Date.now();if(w._lastTap&&now-w._lastTap<360){clearTimeout(w._tapTimer);w._lastTap=0;stopWordLoop();stopSpelling();stopSpeech();var q=(w.dataset.word||'')+' clipart';window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q),'_blank');return}w._lastTap=now;clearTimeout(w._tapTimer);w._tapTimer=setTimeout(function(){w._lastTap=0;if(activeWordLoop===w){stopWordLoop();stopSpelling();stopSpeech();return}spellWordTraining(w)},360)};w.ondblclick=function(e){e.stopPropagation()}});
  document.getElementById('closeSheet').onclick=closeSheet;
- document.getElementById('trainBoardToggle').onclick=function(){var b=document.getElementById('practiceBoard');b.hidden=!b.hidden;if(!b.hidden)setupPracticeBoard()};
+ document.getElementById('trainBoardToggle').onclick=function(){openFullPracticeBoard(text,lang)};
  document.getElementById('boardListen').onclick=function(){speakOnce(text,null,lang)};
  document.getElementById('boardClear').onclick=function(){clearPracticeBoard()};
  var loopBtn=document.getElementById('trainLoop');loopBtn.dataset.loopsay=text;loopBtn.dataset.lang=lang;loopBtn.onclick=function(){togglePhraseLoop(loopBtn)};
