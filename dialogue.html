@@ -594,9 +594,9 @@ function renderGenAI(){
 function genAITopic(){
   var t=T();
   var key=geminiKey();
-  if(!key){toast('⚠ '+t.noKey);go('settings');return}
+  if(!key){toast('\u26a0 '+t.noKey);go('settings');return}
   var topic=document.getElementById('gentopic').value.trim();
-  if(!topic){toast('⚠ '+t.genPh);return}
+  if(!topic){toast('\u26a0 '+t.genPh);return}
   var status=document.getElementById('genstatus');
   var btn=document.getElementById('genbtn');
   status.textContent=t.genLoading;btn.disabled=true;btn.style.opacity='.5';
@@ -604,30 +604,50 @@ function genAITopic(){
    +'Level: simple spoken French (A2-B1), real-life situations in France. '
    +'Return ONLY a valid JSON array of 8 objects, no markdown, no commentary. Each object exactly: '
    +'{"q":"french question","a":"french model answer (one or two natural sentences)","qar":"arabic translation of the question","aar":"arabic translation of the answer","qen":"english translation of the question","aen":"english translation of the answer"}';
-  fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+encodeURIComponent(key),{
-    method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.9}})
-  }).then(function(r){return r.json()}).then(function(j){
-    btn.disabled=false;btn.style.opacity='1';
-    var txt='';
-    try{txt=j.candidates[0].content.parts[0].text}catch(e){}
-    var m=txt.match(/\[[\s\S]*\]/);
-    if(!m){status.textContent='⚠ '+t.genErr;return}
-    var arr;
-    try{arr=JSON.parse(m[0])}catch(e){status.textContent='⚠ '+t.genErr;return}
+  var MODELS=['gemini-flash-latest','gemini-2.5-flash','gemini-2.0-flash','gemini-1.5-flash'];
+  function finish(msg){btn.disabled=false;btn.style.opacity='1';status.textContent=msg}
+  function handle(arr){
     arr=(arr||[]).filter(function(x){return x&&x.q&&x.a});
-    if(!arr.length){status.textContent='⚠ '+t.genErr;return}
+    if(!arr.length)return false;
     arr.forEach(function(x){x.ai=true;x.qar=x.qar||'';x.aar=x.aar||'';x.qen=x.qen||'';x.aen=x.aen||''});
     st.imports=st.imports||[];
     var id='imp_'+Date.now();
-    st.imports.push({id:id,icon:'✨',fr:topic,ar:topic,en:topic,qa:arr});
+    st.imports.push({id:id,icon:'\u2728',fr:topic,ar:topic,en:topic,qa:arr});
     save();
     toast(t.genDone);
     go('topic',{tid:id});
-  }).catch(function(){
-    btn.disabled=false;btn.style.opacity='1';
-    status.textContent='⚠ '+t.genErr;
-  });
+    return true;
+  }
+  function extract(txt){
+    if(!txt)return null;
+    var m=txt.match(/\[[\s\S]*\]/);
+    if(!m)return null;
+    try{return JSON.parse(m[0])}catch(e){return null}
+  }
+  function tryModel(i){
+    if(i>=MODELS.length){finish('\u26a0 '+t.genErr);return}
+    fetch('https://generativelanguage.googleapis.com/v1beta/models/'+MODELS[i]+':generateContent?key='+encodeURIComponent(key),{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.9}})
+    }).then(function(r){return r.json()}).then(function(j){
+      if(j&&j.error){
+        var msg=(j.error.message||'error').slice(0,120);
+        var code=j.error.code||0;
+        if(code===404||/not found|not supported|deprecated/i.test(msg)){tryModel(i+1);return}
+        finish('\u26a0 '+(st.lang==='ar'?'السبب: ':'')+msg);
+        return;
+      }
+      var txt='';
+      try{txt=j.candidates[0].content.parts[0].text}catch(e){}
+      var arr=extract(txt);
+      if(arr&&handle(arr))return;
+      if(!arr){tryModel(i+1);return}
+      finish('\u26a0 '+t.genErr);
+    }).catch(function(e){
+      if(i<MODELS.length-1){tryModel(i+1)}else finish('\u26a0 '+(st.lang==='ar'?'لا يوجد اتصال بالإنترنت أو الشبكة محظورة':'network error'));
+    });
+  }
+  tryModel(0);
 }
 window.genAITopic=genAITopic;
 // ---------- play screen ----------
