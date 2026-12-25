@@ -498,7 +498,7 @@ async function generateLessonWithAI(request){
 }
 function stripLinePrefix(x){return String(x||'').trim().replace(/^\s*(?:[-*•]|\d+[.)\\-])\s*/,'').trim()}
 function parseTrilingualInput(txt){
- var lines=String(txt||'').replace(/\r/g,'').split('\n').map(stripLinePrefix).filter(Boolean),items=[],cur={},pipeLangs=null;
+ var lines=String(txt||'').replace(/\r/g,'').split('\n').map(stripLinePrefix),items=[],cur={},pipeLangs=null;
  function push(){if(Object.keys(cur).length)items.push(cur);cur={}}
  function labeled(line){
   var m=line.match(/^\s*([A-Za-z]{2,12}|[\u0600-\u06FF]{2,20})\s*[:：-]\s*(.+)$/);
@@ -509,6 +509,7 @@ function parseTrilingualInput(txt){
  }
  function langListFromParts(parts){var arr=parts.map(function(x){return canonLangKey(x)});return arr.length>=2&&arr.every(Boolean)?arr:null}
  lines.forEach(function(line){
+  if(!line){push();return}
   if(line.indexOf('|')>=0){
    var p=line.split('|').map(function(x){return x.trim()}),langs=langListFromParts(p);
    if(langs){pipeLangs=langs;push();return}
