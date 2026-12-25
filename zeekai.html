@@ -947,7 +947,7 @@ async function exportBackup(){
  var txt=JSON.stringify(state,null,2),plugins=window.Capacitor&&window.Capacitor.Plugins,fs=plugins&&plugins.Filesystem,share=plugins&&plugins.Share;
  if(fs&&fs.writeFile){
   try{
-   var name='zeek-ai-backup-'+new Date().toISOString().slice(0,10)+'.json',r=await fs.writeFile({path:'zeekai/'+name,data:txt,directory:'DOCUMENTS',recursive:true});
+   var name='zeek-ai-backup-'+new Date().toISOString().slice(0,10)+'.json',r=await fs.writeFile({path:'zeekai/'+name,data:txt,directory:'DOCUMENTS',recursive:true,encoding:'utf8'});
    if(share&&share.share)await share.share({title:'zeek AI backup',text:tt('شارك أو احفظ ملف النسخة'),url:r.uri});
    else toast(tt('تم حفظ النسخة الاحتياطية'));
    return;
