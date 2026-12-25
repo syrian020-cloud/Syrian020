@@ -1051,7 +1051,9 @@ function rescueCards(){
  collectGameLessons().forEach(function(lesson){(lesson.sections||[]).forEach(function(sec){(sec.items||[]).forEach(function(it){
   if(!tl||!it[tl])return;
   var meaningLang=ml&&ml!==tl&&it[ml]?ml:'',target=it[tl],meaning=meaningLang?it[meaningLang]:'',key=tl+'|'+target;
-  if(!seen[key]){seen[key]=1;out.push({target:target,lang:tl,meaning:meaning,meaningLang:meaningLang,key:key})}
+  var p={target:target,lang:tl,meaning:meaning,meaningLang:meaningLang,key:key};
+  if(seen[key]==null){seen[key]=out.length;out.push(p)}
+  else if(!out[seen[key]].meaning&&meaning)out[seen[key]]=p;
  })})});
  return out;
 }
