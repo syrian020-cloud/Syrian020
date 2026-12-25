@@ -507,7 +507,7 @@ function requestedItemCount(request){
  var re=new RegExp('(?:^|\\D)(\\d{1,3})\\s*'+unit,'gi'),m,all=[],usable=[];
  function addCount(n,before){n=parseInt(n,10)||0;if(!n)return;all.push(n);if(!/(?:باستخدام|باستعمال|using|with|من)\s*$/.test(before||''))usable.push(n)}
  while((m=re.exec(x))){var after=x.slice(re.lastIndex,re.lastIndex+1);if(/[a-z]/.test(after))continue;addCount(m[1],x.slice(Math.max(0,m.index-20),m.index))}
- var rev=new RegExp(unit+'\s*(?:عدد|عددها|count|of)?\s*(\d{1,3})','gi');
+ var rev=new RegExp(unit+'\s*(?:عددها|عدد|count|of)?\s*(\d{1,3})','gi');
  while((m=rev.exec(x)))addCount(m[1],x.slice(Math.max(0,m.index-20),m.index));
  var arr=usable.length?usable:all;
  return arr.length?Math.min(Math.max.apply(null,arr),150):0;
