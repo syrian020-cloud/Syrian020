@@ -807,6 +807,8 @@ async function toggleLessonLoop(lesson){
  stopPhraseLoop();
  var btn=document.getElementById('loopBtn');
  if(loopOn){loopOn=false;loopToken++;stopSpeech();if(btn)btn.classList.remove('on');return}
+ var speakLangs=loopLangs(lesson),hasSpeakable=(lesson.sections||[]).some(function(sec){return (sec.items||[]).some(function(item){return speakLangs.some(function(lang){return !!item[lang]})})});
+ if(!hasSpeakable){if(btn)btn.classList.remove('on');toast(tt('لا توجد عبارات للتكرار'));return}
  loopOn=true;var token=++loopToken;if(btn)btn.classList.add('on');
  try{
   while(loopOn&&token===loopToken){
@@ -815,7 +817,6 @@ async function toggleLessonLoop(lesson){
     for(var ii=0;ii<items.length;ii++){
      if(!loopOn||token!==loopToken)return;
      var item=items[ii],el=document.querySelector('[data-item="'+ii+'"]');if(el)el.classList.add('playing');
-     var speakLangs=loopLangs(lesson);
      for(var li=0;li<speakLangs.length;li++){
       var lang=speakLangs[li];
       if(item[lang]&&loopOn&&token===loopToken)await speakAudio(item[lang],lang,null).catch(function(){});
