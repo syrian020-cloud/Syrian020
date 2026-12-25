@@ -956,8 +956,16 @@ async function exportBackup(){
 }
 function mergeLessonArrays(dst,src){(src||[]).forEach(function(x){if(x&&x.id&&!dst.some(function(y){return y.id===x.id}))dst.push(x)})}
 function mergeFolderArrays(dst,src){(src||[]).forEach(function(x){if(!x||!x.id)return;var old=dst.find(function(y){return y.id===x.id});if(!old)dst.push(x);else{mergeFolderArrays(old.folders||(old.folders=[]),x.folders||[]);mergeLessonArrays(old.lessons||(old.lessons=[]),x.lessons||[])}})}
+function safeImportedId(x){x=String(x||'');return /^[A-Za-z0-9_-]{1,80}$/.test(x)?x:uid()}
+function sanitizeBackupIds(v){
+ if(Array.isArray(v)){v.forEach(sanitizeBackupIds);return}
+ if(!v||typeof v!=='object')return;
+ if(Object.prototype.hasOwnProperty.call(v,'id'))v.id=safeImportedId(v.id);
+ Object.keys(v).forEach(function(k){sanitizeBackupIds(v[k])});
+}
 function importBackupObject(x){
  if(!x||!Array.isArray(x.folders))throw new Error('bad backup');
+ sanitizeBackupIds(x);
  mergeFolderArrays(state.folders||(state.folders=[]),x.folders||[]);mergeLessonArrays(state.lessons||(state.lessons=[]),x.lessons||[]);save();render();toast(tt('تم استيراد النسخة ودمجها دون حذف الحالي'))
 }
 function updateFab(){var w=document.getElementById('fabWrap');if(w)w.style.display=view.type==='folder'?'block':'none';var m=document.getElementById('fabMenu');if(m)m.classList.remove('show')}
