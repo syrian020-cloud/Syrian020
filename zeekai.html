@@ -954,7 +954,7 @@ function defaultGameLangs(){
  return best||{target:'fr',meaning:'ar'};
 }
 function gameCards(){
- var out=[],seen={},pref=gameLangPrefs(),def=defaultGameLangs(),wantTarget=pref.target||def.target,wantMeaning=pref.meaning||def.meaning;
+ var out=[],seen={},pref=gameLangPrefs(),def=defaultGameLangs(),counts=gamePairCountMap(),wantTarget=pref.target||def.target,wantMeaning=pref.meaning||def.meaning;if(!counts[wantTarget+'|'+wantMeaning]){wantTarget=def.target;wantMeaning=def.meaning}
  collectGameLessons().forEach(function(lesson){(lesson.sections||[]).forEach(function(sec){(sec.items||[]).forEach(function(it){
   var ls=itemLangs(it);if(!ls.length)return;
   var tl=wantTarget,ml=wantMeaning;
