@@ -438,7 +438,7 @@ function renderEditor(){
  if(view.editingLessonId&&generatedDraft){document.getElementById('lessonTitle').value=generatedDraft.title||'';document.getElementById('lessonInput').value=view.prefillText||lessonToText(generatedDraft);document.getElementById('saveBtn').disabled=false;renderDraft()}
  document.getElementById('backBtn').onclick=goBack;
  document.getElementById('tplBtn').onclick=function(){var ta=document.getElementById('lessonInput');ta.value='🇫🇷 Je coupe les légumes.\n🇸🇾 بقطّع الخضرة.\n🇺🇸 I cut the vegetables.\n\n🇫🇷 Je fais bouillir de l’eau.\n🇸🇾 بغلّي المي.\n🇺🇸 I boil some water.';ta.focus()};
- document.getElementById('parseBtn').onclick=function(){var txt=document.getElementById('lessonInput').value,d=parseTrilingualInput(txt);if(!itemCount(d)){setStatus(tt('لم أجد نصًا لغويًا واضحًا. استعمل الأعلام أو تسميات مثل de: وen: أو سطر لغات مثل de | en'));return}generatedDraft=d;setStatus(cardsStatus('converted',itemCount(d)));renderDraft();document.getElementById('saveBtn').disabled=false};
+ document.getElementById('parseBtn').onclick=function(){var txt=document.getElementById('lessonInput').value,d=parseTrilingualInput(txt);if(!itemCount(d)){setStatus(tt('لم أجد نصًا لغويًا واضحًا. استعمل الأعلام أو تسميات مثل de: وen: أو سطر لغات مثل de | en'));return}generatedDraft=d;generatedDraft._convertedFromText=true;setStatus(cardsStatus('converted',itemCount(d)));renderDraft();document.getElementById('saveBtn').disabled=false};
  document.getElementById('aiBtn').onclick=generateDraft;
  document.getElementById('saveBtn').onclick=saveDraft;
 }
@@ -448,7 +448,7 @@ function renderDraft(){var el=document.getElementById('draftPreview');if(!el||!g
 function lessonItemsFlat(sections){var out=[];(sections||[]).forEach(function(sec){(sec.items||[]).forEach(function(it){out.push(it)})});return out}
 function lessonItemContentKey(it){return itemLangs(it).map(function(l){return l+'='+String(it[l]||'').replace(/\s+/g,' ').trim()}).join('|')}
 function copyCardMedia(src,dst){['customImage','customImageTitle','imgSeed','_clipartUrl','_clipartTitle','_clipartSeed'].forEach(function(k){if(src[k]!=null)dst[k]=src[k]})}
-function mergeEditedLessonSections(oldSections,newSections){
+function mergeEditedLessonSections(oldSections,newSections,preserveStructure){
  oldSections=oldSections||[];newSections=newSections||[];
  var oldFlat=lessonItemsFlat(oldSections),newFlat=lessonItemsFlat(newSections),used={};
  newFlat.forEach(function(ni){
@@ -457,7 +457,7 @@ function mergeEditedLessonSections(oldSections,newSections){
    if(!used[i]&&lessonItemContentKey(oldFlat[i])===key){used[i]=1;copyCardMedia(oldFlat[i],ni);break}
   }
  });
- if(oldSections.length&&oldFlat.length===newFlat.length){
+ if(preserveStructure&&oldSections.length&&oldFlat.length===newFlat.length){
   var out=[],ix=0;
   oldSections.forEach(function(sec){
    var len=(sec.items||[]).length;
@@ -468,8 +468,9 @@ function mergeEditedLessonSections(oldSections,newSections){
  }
  return newSections;
 }
-function saveDraft(){if(!generatedDraft)return;var title=document.getElementById('lessonTitle').value.trim()||generatedDraft.title||tt('درس zeek AI'),arr=currentLessons(),target=view.editingLessonId?arr.find(function(x){return x.id===view.editingLessonId}):null,id;
- if(target){target.title=title;target.sections=mergeEditedLessonSections(target.sections,generatedDraft.sections||[]);id=target.id;toast(tt('تم تعديل الدرس'))}
+function saveDraft(){if(!generatedDraft)return;var title=document.getElementById('lessonTitle').value.trim()||generatedDraft.title||tt('درس zeek AI'),arr=currentLessons(),target=view.editingLessonId?arr.find(function(x){return x.id===view.editingLessonId}):null,id,preserveStructure=!!generatedDraft._convertedFromText;
+ delete generatedDraft._convertedFromText;
+ if(target){target.title=title;target.sections=mergeEditedLessonSections(target.sections,generatedDraft.sections||[],preserveStructure);id=target.id;toast(tt('تم تعديل الدرس'))}
  else{generatedDraft.title=title;generatedDraft.id=uid();generatedDraft.created=Date.now();arr.unshift(generatedDraft);id=generatedDraft.id;toast(tt('تم حفظ الدرس'))}
  save();view={type:'lesson',folderId:view.folderId,lessonId:id};generatedDraft=null;render()}
 async function generateDraft(){
