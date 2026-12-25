@@ -933,14 +933,24 @@ function availableGameLangs(){
  var out=[];collectGameLessons().forEach(function(lesson){(lesson.sections||[]).forEach(function(sec){(sec.items||[]).forEach(function(it){itemLangs(it).forEach(function(l){if(out.indexOf(l)<0)out.push(l)})})})});
  return out.length?out:LANG_ORDER.slice();
 }
-function defaultGameLangs(){
- var counts={},best=null,bestN=0;
+function gamePairCountMap(){
+ var counts={};
  collectGameLessons().forEach(function(lesson){(lesson.sections||[]).forEach(function(sec){(sec.items||[]).forEach(function(it){
   var ls=itemLangs(it);if(ls.length<2)return;
   for(var a=0;a<ls.length;a++)for(var b=0;b<ls.length;b++)if(a!==b&&it[ls[a]]&&it[ls[b]]){
-   var k=ls[a]+'|'+ls[b];counts[k]=(counts[k]||0)+1;if(counts[k]>bestN){bestN=counts[k];best={target:ls[a],meaning:ls[b]}}
+   var k=ls[a]+'|'+ls[b];counts[k]=(counts[k]||0)+1;
   }
  })})});
+ return counts;
+}
+function meaningLangsForTarget(target,counts){
+ counts=counts||gamePairCountMap();var out=[];
+ Object.keys(counts).forEach(function(k){var p=k.split('|');if(p[0]===target&&out.indexOf(p[1])<0)out.push(p[1])});
+ return out;
+}
+function defaultGameLangs(){
+ var counts=gamePairCountMap(),best=null,bestN=0;
+ Object.keys(counts).forEach(function(k){if(counts[k]>bestN){bestN=counts[k];var p=k.split('|');best={target:p[0],meaning:p[1]}}});
  return best||{target:'fr',meaning:'ar'};
 }
 function gameCards(){
@@ -955,9 +965,15 @@ function gameCards(){
  return out;
 }
 function gameLangPickerHtml(){
- var langs=availableGameLangs(),pref=gameLangPrefs(),def=defaultGameLangs(),target=pref.target&&langs.indexOf(pref.target)>=0?pref.target:def.target,meaning=pref.meaning&&langs.indexOf(pref.meaning)>=0&&pref.meaning!==target?pref.meaning:def.meaning;
- function opts(sel){return langs.map(function(l){return '<option value="'+l+'" '+(l===sel?'selected':'')+'>'+langFlag(l)+' '+esc(langMeta(l).name)+'</option>'}).join('')}
- return '<div class="looplangrow"><span>🎯 '+tt('لغة اللعبة')+'</span><select class="field" id="gameTargetLang">'+opts(target)+'</select></div><div class="looplangrow"><span>🌍 '+tt('لغة المعنى')+'</span><select class="field" id="gameMeaningLang">'+opts(meaning)+'</select></div>';
+ var langs=availableGameLangs(),pref=gameLangPrefs(),def=defaultGameLangs(),counts=gamePairCountMap();
+ var targets=langs.filter(function(l){return meaningLangsForTarget(l,counts).length});
+ if(!targets.length)targets=langs;
+ var target=pref.target&&targets.indexOf(pref.target)>=0?pref.target:(targets.indexOf(def.target)>=0?def.target:targets[0]);
+ var meanings=meaningLangsForTarget(target,counts);
+ if(!meanings.length)meanings=langs.filter(function(x){return x!==target});
+ var meaning=pref.meaning&&meanings.indexOf(pref.meaning)>=0?pref.meaning:(meanings.indexOf(def.meaning)>=0?def.meaning:meanings[0]);
+ function opts(sel,list){return list.map(function(l){return '<option value="'+l+'" '+(l===sel?'selected':'')+'>'+langFlag(l)+' '+esc(langMeta(l).name)+'</option>'}).join('')}
+ return '<div class="looplangrow"><span>🎯 '+tt('لغة اللعبة')+'</span><select class="field" id="gameTargetLang">'+opts(target,targets)+'</select></div><div class="looplangrow"><span>🌍 '+tt('لغة المعنى')+'</span><select class="field" id="gameMeaningLang">'+opts(meaning,meanings)+'</select></div>';
 }
 function gamePairs(){return gameCards().filter(function(x){return x.target&&x.meaning})}
 function gameShell(title,body){
@@ -969,7 +985,7 @@ function gameShell(title,body){
 function openGamesMenu(){
  window._finishGame=null;
  gameShell(tt('الألعاب'),gameLangPickerHtml()+'<p class="hint">'+tt('اختر لعبة')+'</p><div class="gamemenu"><button data-game="match">🔗 '+tt('لعبة الوصل')+'</button><button data-game="listen">🎧 '+tt('لعبة الاستماع')+'</button><button data-game="write">⌨️ '+tt('لعبة الكتابة')+'</button><button data-game="rescue">🛟 '+tt('إنقاذ الكلمات والعبارات')+'</button></div>');
- function saveLangs(){var t=document.getElementById('gameTargetLang'),m=document.getElementById('gameMeaningLang');if(!t||!m)return;var tv=t.value,mv=m.value;if(tv===mv){var alt=availableGameLangs().filter(function(x){return x!==tv})[0];if(alt)mv=alt}saveGameLangPrefs({target:tv,meaning:mv})}
+ function saveLangs(){var t=document.getElementById('gameTargetLang'),m=document.getElementById('gameMeaningLang');if(!t||!m)return;var tv=t.value,mv=m.value,valid=meaningLangsForTarget(tv);if(valid.length&&valid.indexOf(mv)<0)mv=valid[0];if(tv===mv){var alt=availableGameLangs().filter(function(x){return x!==tv})[0];if(alt)mv=alt}saveGameLangPrefs({target:tv,meaning:mv})}
  var gt=document.getElementById('gameTargetLang'),gm=document.getElementById('gameMeaningLang');
  if(gt)gt.onchange=function(){saveLangs();openGamesMenu()};
  if(gm)gm.onchange=function(){saveLangs();openGamesMenu()};
@@ -1031,8 +1047,17 @@ function nextWritingQuestion(){
  }
  document.getElementById('checkWrite').onclick=check;input.onkeydown=function(e){if(e.key==='Enter')check()};
 }
+function rescueCards(){
+ var out=[],seen={},pref=gameLangPrefs(),def=defaultGameLangs(),tl=pref.target||def.target,ml=pref.meaning||def.meaning;
+ collectGameLessons().forEach(function(lesson){(lesson.sections||[]).forEach(function(sec){(sec.items||[]).forEach(function(it){
+  if(!tl||!it[tl])return;
+  var meaningLang=ml&&ml!==tl&&it[ml]?ml:'',target=it[tl],meaning=meaningLang?it[meaningLang]:'',key=tl+'|'+target;
+  if(!seen[key]){seen[key]=1;out.push({target:target,lang:tl,meaning:meaning,meaningLang:meaningLang,key:key})}
+ })})});
+ return out;
+}
 function rescuePool(){
- return gameCards().map(function(x){var words=String(x.target||'').split(/\s+/).filter(Boolean);return {x:x,words:words}}).filter(function(o){return o.words.length>=2});
+ return rescueCards().map(function(x){var words=String(x.target||'').split(/\s+/).filter(Boolean);return {x:x,words:words}}).filter(function(o){return o.words.length>=2});
 }
 function startRescueGame(){
  var arr=rescuePool();if(arr.length<2){notEnoughGames();return}
