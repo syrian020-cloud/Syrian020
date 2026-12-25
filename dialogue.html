@@ -626,10 +626,11 @@ function genAITopic(){
   }
   function tryModel(i){
     if(i>=MODELS.length){finish('\u26a0 '+t.genErr);return}
+    var ctl=new AbortController();var tmo=setTimeout(function(){ctl.abort()},18000);
     fetch('https://generativelanguage.googleapis.com/v1beta/models/'+MODELS[i]+':generateContent?key='+encodeURIComponent(key),{
-      method:'POST',headers:{'Content-Type':'application/json'},
+      method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
       body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.9}})
-    }).then(function(r){return r.json()}).then(function(j){
+    }).then(function(r){clearTimeout(tmo);return r.json()}).then(function(j){
       if(j&&j.error){
         var msg=(j.error.message||'error').slice(0,120);
         var code=j.error.code||0;
@@ -644,10 +645,20 @@ function genAITopic(){
       if(!arr){tryModel(i+1);return}
       finish('\u26a0 '+t.genErr);
     }).catch(function(e){
-      if(i<MODELS.length-1){tryModel(i+1)}else finish('\u26a0 '+(st.lang==='ar'?'لا يوجد اتصال بالإنترنت أو الشبكة محظورة':'network error'));
+      clearTimeout(tmo);
+      if(i<MODELS.length-1){tryModel(i+1)}else finish('\u26a0 '+(st.lang==='ar'?'انتهت المهلة — الإنترنت بطيء أو جوجل محجوب عندك. جرّب: ١) إطفاء VPN أو تشغيله ٢) شبكة أخرى':'timeout — slow network or Google blocked; try toggling VPN or another network'));
     });
   }
-  tryModel(0);
+  var pc=new AbortController();var pto=setTimeout(function(){pc.abort()},8000);
+  status.textContent=(st.lang==='ar'?'🔍 أفحص الاتصال بجوجل...':'🔍 Checking connection...');
+  fetch('https://www.google.com/generate_204',{method:'GET',mode:'no-cors',signal:pc.signal}).then(function(){
+    clearTimeout(pto);
+    status.textContent=t.genLoading;
+    tryModel(0);
+  }).catch(function(){
+    clearTimeout(pto);
+    finish('\u26a0 '+(st.lang==='ar'?'لا يوجد اتصال بجوجل — الإنترنت مقطوع أو محجوب. جرّب إطفاء/تشغيل VPN أو شبكة أخرى':'No connection to Google — check internet or toggle VPN'));
+  });
 }
 window.genAITopic=genAITopic;
 // ---------- play screen ----------
