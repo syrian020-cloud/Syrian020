@@ -445,8 +445,31 @@ function renderEditor(){
 function cardsStatus(kind,n){var l=uiLang();if(l==='fr')return '✅ '+(kind==='generated'?'Génération':'Conversion')+' de '+n+' cartes. Vérifiez puis enregistrez.';if(l==='en')return '✅ '+(kind==='generated'?'Generated':'Converted')+' '+n+' cards. Review then save.';return '✅ تم '+(kind==='generated'?'توليد':'تحويل')+' '+n+' بطاقة. راجعها ثم احفظ.'}
 function setStatus(x){var el=document.getElementById('genStatus');if(el)el.textContent=x}
 function renderDraft(){var el=document.getElementById('draftPreview');if(!el||!generatedDraft)return;window._zeekImageItems=[];el.innerHTML='<div class="section"><div class="sectitle">معاينة الدرس</div>'+generatedDraft.sections.map(function(sec){return '<div class="section"><div class="sectitle">'+esc(sec.title)+'</div>'+(sec.items||[]).slice(0,6).map(function(it,i){return lessonItemHtml(it,i)}).join('')+((sec.items||[]).length>6?'<div class="meta">… والمزيد بعد الحفظ</div>':'')+'</div>'}).join('')+'</div>';bindSpeech(el);startAiImages()}
+function lessonItemsFlat(sections){var out=[];(sections||[]).forEach(function(sec){(sec.items||[]).forEach(function(it){out.push(it)})});return out}
+function lessonItemContentKey(it){return itemLangs(it).map(function(l){return l+'='+String(it[l]||'').replace(/\s+/g,' ').trim()}).join('|')}
+function copyCardMedia(src,dst){['customImage','customImageTitle','imgSeed','_clipartUrl','_clipartTitle','_clipartSeed'].forEach(function(k){if(src[k]!=null)dst[k]=src[k]})}
+function mergeEditedLessonSections(oldSections,newSections){
+ oldSections=oldSections||[];newSections=newSections||[];
+ var oldFlat=lessonItemsFlat(oldSections),newFlat=lessonItemsFlat(newSections),used={};
+ newFlat.forEach(function(ni){
+  var key=lessonItemContentKey(ni);
+  for(var i=0;i<oldFlat.length;i++){
+   if(!used[i]&&lessonItemContentKey(oldFlat[i])===key){used[i]=1;copyCardMedia(oldFlat[i],ni);break}
+  }
+ });
+ if(oldSections.length&&oldFlat.length===newFlat.length){
+  var out=[],ix=0;
+  oldSections.forEach(function(sec){
+   var len=(sec.items||[]).length;
+   var copy=Object.assign({},sec,{items:newFlat.slice(ix,ix+len)});
+   ix+=len;out.push(copy);
+  });
+  return out;
+ }
+ return newSections;
+}
 function saveDraft(){if(!generatedDraft)return;var title=document.getElementById('lessonTitle').value.trim()||generatedDraft.title||tt('درس zeek AI'),arr=currentLessons(),target=view.editingLessonId?arr.find(function(x){return x.id===view.editingLessonId}):null,id;
- if(target){target.title=title;target.sections=generatedDraft.sections||[];id=target.id;toast(tt('تم تعديل الدرس'))}
+ if(target){target.title=title;target.sections=mergeEditedLessonSections(target.sections,generatedDraft.sections||[]);id=target.id;toast(tt('تم تعديل الدرس'))}
  else{generatedDraft.title=title;generatedDraft.id=uid();generatedDraft.created=Date.now();arr.unshift(generatedDraft);id=generatedDraft.id;toast(tt('تم حفظ الدرس'))}
  save();view={type:'lesson',folderId:view.folderId,lessonId:id};generatedDraft=null;render()}
 async function generateDraft(){
