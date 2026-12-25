@@ -774,8 +774,10 @@ function openFullPracticeBoard(text,lang){
  function end(){drawing=false}
  resize();setTimeout(resize,80);
  c.addEventListener('pointerdown',start);c.addEventListener('pointermove',move);c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
- document.getElementById('fbClose').onclick=function(){ov.remove()};
- document.getElementById('fbListen').onclick=function(){speakOnce(text,null,lang)};
+ var fbListen=document.getElementById('fbListen');
+ fbListen.dataset.loopsay=text;fbListen.dataset.lang=lang;
+ document.getElementById('fbClose').onclick=function(){if(activePhraseLoop===fbListen){stopPhraseLoop();stopSpeech()}ov.remove()};
+ fbListen.onclick=function(){togglePhraseLoop(fbListen)};
  document.getElementById('fbClear').onclick=function(){snapshot();ctx.clearRect(0,0,c.width,c.height)};
  document.getElementById('fbUndo').onclick=function(){var img=undoStack.pop();if(img){ctx.clearRect(0,0,c.width,c.height);ctx.putImageData(img,0,0)}};
  document.getElementById('fbErase').onclick=function(){erasing=!erasing;this.style.borderColor=erasing?'#fbbf24':'';this.style.color=erasing?'#fbbf24':''};
