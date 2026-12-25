@@ -1,0 +1,25 @@
+{
+ "name": "Dialogue+ — تدريب المحادثة",
+ "short_name": "Dialogue+",
+ "description": "1000 نص إملاء فرنسي شائع مع ترجمة عربية وإنجليزية وتتبع تقدم",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#060b18",
+ "theme_color": "#111827",
+ "icons": [
+  {
+   "src": "icon-dialogue-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-dialogue-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
