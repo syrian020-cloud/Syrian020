@@ -608,9 +608,10 @@ function bindSpeech(root){
  root.querySelectorAll('.w').forEach(function(w){w.onclick=function(e){e.stopPropagation();clearTimeout(wordTimer);wordTimer=setTimeout(function(){toggleWordLoop(w)},260)};w.ondblclick=function(e){e.stopPropagation();clearTimeout(wordTimer);stopWordLoop();stopSpeech();var q=(w.dataset.word||'')+' clipart';window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q),'_blank')}});
 }
 function stopPhraseLoop(){stopWordLoop();phraseLoopToken++;if(activePhraseLoop){activePhraseLoop.classList.remove('on');activePhraseLoop=null}}
+function stopLessonLoop(){loopOn=false;loopToken++;var btn=document.getElementById('loopBtn');if(btn)btn.classList.remove('on')}
 async function togglePhraseLoop(btn){
  if(activePhraseLoop===btn){stopPhraseLoop();stopSpeech();return}
- stopPhraseLoop();stopSpeech();
+ stopPhraseLoop();stopLessonLoop();stopSpeech();
  activePhraseLoop=btn;btn.classList.add('on');var token=++phraseLoopToken,text=btn.dataset.loopsay,lang=btn.dataset.lang;
  while(activePhraseLoop===btn&&token===phraseLoopToken){await speakAudio(text,lang,null).catch(function(){});if(token!==phraseLoopToken)break;await new Promise(function(r){setTimeout(r,300)})}
  if(activePhraseLoop===btn){activePhraseLoop=null;btn.classList.remove('on')}
